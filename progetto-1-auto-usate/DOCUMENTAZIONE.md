@@ -96,3 +96,25 @@ Sulle 558.799 vendite filtrate, la mediana è 12.100 e la media è
 13.611,36. La metà centrale dei prezzi va da 6.900 a 18.200.
 L’istogramma mostra una coda verso i prezzi elevati. Per la scelta
 dell’istogramma si vedano le pagine PDF 7–10 della Parte 3 del corso.
+
+### Controllo della variabile odometer
+
+Delle 558.799 vendite filtrate, 94 hanno la lettura del contachilometri
+vuota. Le altre 558.705 letture sono numeriche, finite e positive.
+La mediana è 52.257. Il minimo, pari a 1, compare in 1.315 vendite.
+Il massimo, pari a 999.999, compare in 72 vendite, mentre ciascuno
+dei nove valori distinti immediatamente inferiori compare una o due volte.
+
+Il significato delle ripetizioni agli estremi e l’unità di misura
+restano da confermare. In questa fase abbiamo conservato i valori originali.
+
+### Verifica dell’influenza delle letture estreme
+
+Eseguire `.\.venv\Scripts\python.exe .\analisi_odometer.py` dopo aver
+generato `dati/vendite_filtrate.csv`. Lo script confronta il prezzo
+mediano nelle stesse quattro fasce, prima con tutte le 558.705 letture
+presenti e poi escludendo le letture 1 e 999.999. Nel secondo confronto
+restano 557.318 vendite. La variazione massima osservata nelle quattro
+mediane è 100 e riguarda la prima fascia. Conserviamo le letture estreme
+nell’analisi descrittiva e rimandiamo alla regressione la verifica del
+loro effetto sulle stime del modello.

@@ -37,3 +37,22 @@ La distribuzione presenta una lunga coda verso i prezzi elevati.
 La media (13.611,36) supera la mediana (12.100), coerentemente con
 l’asimmetria osservata. La metà centrale delle vendite si colloca tra
 6.900 e 18.200, con uno scarto interquartile di 11.300.
+
+### Relazione tra lettura del contachilometri e prezzo di vendita
+
+Abbiamo raggruppato le 558.705 vendite con `odometer` disponibile in
+quattro fasce di percorrenza e calcolato il prezzo mediano in ciascuna.
+Le 94 vendite prive della lettura sono state escluse da questo confronto.
+
+| Fascia di odometer          | Numero di vendite | Prezzo mediano |
+| --------------------------- | ----------------: | -------------: |
+| Meno di 25.000              |           118.461 |         18.400 |
+| Da 25.000 a meno di 50.000  |           151.646 |         15.500 |
+| Da 50.000 a meno di 100.000 |           151.329 |         10.400 |
+| Da 100.000 in su            |           137.269 |          3.900 |
+
+Il prezzo mediano diminuisce in tutte le fasce successive. Escludendo
+le letture estreme 1 e 999.999, la mediana della prima fascia passa da
+18.400 a 18.500 e le altre tre restano invariate. L’associazione osservata
+può riflettere anche differenze di anno, marca e modello tra i gruppi.
+Le soglie sono espresse nell’unità originale del dataset, ancora da confermare.
