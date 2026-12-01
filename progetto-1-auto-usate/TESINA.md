@@ -56,3 +56,11 @@ le letture estreme 1 e 999.999, la mediana della prima fascia passa da
 18.400 a 18.500 e le altre tre restano invariate. L’associazione osservata
 può riflettere anche differenze di anno, marca e modello tra i gruppi.
 Le soglie sono espresse nell’unità originale del dataset, ancora da confermare.
+
+Per rappresentare lo stato del veicolo abbiamo ricavato la variabile
+`condition_score` dai codici originali di `condition`. Abbiamo mantenuto
+i valori interi da 1 a 5 e diviso per dieci i codici a due cifre.
+Questa interpretazione ricostruisce una scala continua nei livelli
+osservati, da 1,0 a 5,0 a passi di 0,1. Si tratta di una convenzione
+inferita dalla distribuzione dei codici. Le 11.794 celle vuote sono
+state mantenute come valori mancanti.

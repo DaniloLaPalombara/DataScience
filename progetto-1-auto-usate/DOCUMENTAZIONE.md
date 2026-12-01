@@ -118,3 +118,29 @@ restano 557.318 vendite. La variazione massima osservata nelle quattro
 mediane è 100 e riguarda la prima fascia. Conserviamo le letture estreme
 nell’analisi descrittiva e rimandiamo alla regressione la verifica del
 loro effetto sulle stime del modello.
+
+### Interpretazione di condition
+
+Nelle 558.799 vendite filtrate, `condition` presenta 547.005 valori
+compilati, 11.794 celle vuote e 41 codici distinti. Abbiamo adottato
+una scala da 1,0 a 5,0: i codici da 1 a 5 rappresentano punteggi
+interi, mentre quelli a due cifre rappresentano i decimi. Per esempio,
+4 corrisponde a 4,0 e 41 a 4,1.
+
+La scelta è motivata dalla struttura dei dati: la conversione produce
+tutti e 41 i punteggi da 1,0 a 5,0 a passi di 0,1, senza salti né
+sovrapposizioni. La scala è inferita dai codici osservati nel CSV.
+Conserviamo il campo originale e useremo il punteggio derivato
+`condition_score` nella regressione. Le celle vuote restano mancanti.
+
+### VIN ripetuti e separazione tra addestramento e test
+
+Eseguendo `verifica_vin.py` sulle 558.799 vendite filtrate abbiamo
+trovato 550.284 VIN distinti e nessun VIN vuoto. Gli 8.326 VIN che
+compaiono più volte riguardano complessivamente 16.841 righe.
+
+Conserviamo le vendite con VIN ripetuto. Per valutare la regressione
+su veicoli mai visti, assegneremo tutte le righe con lo stesso VIN
+allo stesso gruppo. Il VIN servirà per suddividere i dati e sarà
+escluso dalle variabili predittive. Dopo la divisione verificheremo
+che il numero di VIN comuni ad addestramento e test sia zero.
