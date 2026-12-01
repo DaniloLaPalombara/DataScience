@@ -39,3 +39,20 @@ con questi indizi di disallineamento e i 12 privi del prezzo di vendita.
 I due gruppi sono distinti. Dopo questi due filtri il conteggio atteso è
 di 558.799 record, prima degli ulteriori controlli. Il CSV originale è
 stato conservato integralmente.
+
+### Verifica iniziale della serie mensile FRED
+
+Il file `CUUR0000SETA02.csv` contiene la data (`observation_date`) e
+l’indice dei prezzi (`CUUR0000SETA02`). Per riprodurre il controllo,
+eseguire `.\.venv\Scripts\python.exe .\verifica_fred.py` dalla cartella del progetto.
+
+Abbiamo verificato che ciascuna data segue la precedente di un mese.
+Il calendario comprende tutti gli 887 mesi da dicembre 1952 a ottobre
+2026, in ordine e senza duplicati. L’indice è compilato per 881 mesi.
+Le sei celle vuote corrispondono a marzo, giugno, luglio, agosto,
+ottobre e novembre 1968.
+
+In questa fase abbiamo conservato tutte le date. Eliminare le righe vuote
+e trattare poi le osservazioni rimaste come equidistanti falserebbe
+alcune distanze temporali. Per esempio, febbraio e aprile 1968
+diventerebbero righe adiacenti pur distando due mesi.
