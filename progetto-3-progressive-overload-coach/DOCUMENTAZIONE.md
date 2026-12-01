@@ -1,95 +1,116 @@
 # Progetto 3 – Progressive Overload Coach
 
-## 1 dicembre 2026 – Progettazione e configurazione
+## 1 dicembre 2026 – Configurazione e sviluppo del backend
 
-### 1. Obiettivo del progetto
+### 1. Analisi del dataset
 
-Realizzare un chatbot Rasa per registrare allenamenti, consultare lo storico, monitorare i progressi, cercare record personali, gestire obiettivi e suggerire carichi. Il professore ha approvato il progetto richiedendo diversi intent e gli altri componenti di Rasa.
-
-Abbiamo consultato la consegna, le slide della Parte 15 (I chatbot, in particolare la sezione su Rasa) e gli esempi di tesina. A differenza di FitBot, il nostro chatbot si concentrerà sulle prestazioni registrate, non sulla generazione di schede o diete.
-
-### 2. Analisi dei dati
-
-Abbiamo esaminato il CSV `elevate_workout_history(1).csv`:
+Abbiamo analizzato il CSV contenente lo storico degli allenamenti esportato da Elevate.
 
 | Caratteristica | Risultato |
 |---|---:|
-| Righe (singole serie) | 1.170 |
+| Serie di allenamento | 1.170 |
 | Colonne | 10 |
 | Utenti | 1 |
 | Giornate di allenamento | 117 |
 | Esercizi distinti | 68 |
 | Periodo | 30/03/2026 – 23/11/2026 |
-| Righe duplicate | 0 |
+| Duplicati | 0 |
 | Carichi mancanti | 51 |
 | Righe cardio con unità non chiare | 11 |
 | Serie con zero ripetizioni | 6 |
 
-Ogni riga rappresenta una serie e contiene, tra gli altri campi, data, esercizio, numero della serie, peso e ripetizioni. Non abbiamo modificato il CSV. Abbiamo proposto di conservarlo in locale e importarlo successivamente in SQLite, senza sostituire i carichi mancanti con zero.
+Abbiamo conservato il CSV originale senza modificarlo, inserendolo nella cartella `dati/privati/`, esclusa da GitHub.
 
-Lo storico servirà alle azioni del chatbot; il dataset conversazionale per addestrare Rasa sarà creato separatamente.
+### 2. Configurazione dell'ambiente
 
-### 3. Ambiente di sviluppo configurato
+Abbiamo installato e configurato:
 
-| Strumento | Versione |
-|---|---|
-| Python | 3.10.11 |
-| Rasa Open Source | 3.6.21 |
-| Rasa SDK | 3.6.2 |
-| Git | 2.56.1.windows.1 |
-| Editor / terminale | VS Code / PowerShell esterno |
+- Python 3.10.11;
+- Rasa 3.6.21;
+- Rasa SDK 3.6.2;
+- Git 2.56.1;
+- Ambiente virtuale `.venv`.
 
-Abbiamo installato Python 3.10 perché Rasa 3.6 non supporta Python 3.12, mantenendo le altre versioni. Abbiamo installato Git, clonato il repository condiviso e creato la cartella `progetto-3-progressive-overload-coach` con un ambiente virtuale `.venv` dedicato.
+Abbiamo clonato il repository condiviso e creato la cartella `progetto-3-progressive-overload-coach`.
 
-Repository: https://github.com/DaniloLaPalombara/DataScience
-
-Comandi principali utilizzati nella cartella del progetto:
+**Comandi principali:**
 
 ```powershell
-# Crea l'ambiente virtuale e installa Rasa
 py -3.10 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install "rasa==3.6.21"
-
-# Verifica dipendenze e versione
 .\.venv\Scripts\python.exe -m pip check
-.\.venv\Scripts\python.exe -m rasa --version
-
-# Inizializza il chatbot dimostrativo (già eseguito)
 .\.venv\Scripts\python.exe -m rasa init
 ```
 
-Il controllo delle dipendenze ha restituito `No broken requirements found.`. Windows ha bloccato `rasa.exe` tramite un criterio di controllo delle applicazioni; l'avvio con `python -m rasa` ha funzionato senza modificare le protezioni, da utilizzare se consentito dalle politiche del PC. La causa specifica del blocco non è stata accertata. È comparso anche un avviso non bloccante relativo a SQLAlchemy 2.0; non abbiamo modificato la dipendenza.
+Abbiamo inizializzato Rasa, addestrato il modello dimostrativo e verificato il corretto funzionamento attraverso una prima conversazione.
 
-### 4. Primo chatbot funzionante
+Abbiamo inoltre configurato `requirements.txt` e `.gitignore`.
 
-Rasa ha generato i file iniziali e addestrato il modello dimostrativo. Abbiamo verificato la presenza dei seguenti file:
+### 3. Sviluppo del backend
 
-| File | Funzione |
+Abbiamo creato il file `database.py`, utilizzando SQLite e le librerie standard di Python.
+
+Sono state create due tabelle:
+
+- `workouts`: registrazioni degli allenamenti;
+- `goals`: obiettivi personali.
+
+Abbiamo importato il CSV nel database `allenamenti.db` e implementato progressivamente le seguenti funzioni:
+
+| Funzione | Operazione |
 |---|---|
-| `config.yml` | Configura NLU e politiche di dialogo |
-| `domain.yml` | Definisce intent, entità, slot, risposte, form e azioni |
-| `data/nlu.yml` | Contiene le frasi di addestramento NLU |
-| `data/stories.yml` | Contiene esempi di percorsi conversazionali |
-| `data/rules.yml` | Definisce regole di dialogo |
-| `actions/actions.py` | Contiene le azioni personalizzate Python |
-| `endpoints.yml`, `credentials.yml` | Configurano servizi e canali |
-| `tests/test_stories.yml` | Contiene test conversazionali |
-| `models/` | Contiene i modelli addestrati |
+| `create_database()` | Creazione delle tabelle |
+| `import_workouts()` | Importazione senza duplicati |
+| `verify_database()` | Verifica dei dati importati |
+| `get_exercises()` | Recupero degli esercizi |
+| `get_history()` | Consultazione dello storico |
+| `get_last_workout()` | Recupero dell'ultimo allenamento |
+| `get_personal_record()` | Ricerca dei record personali |
+| `get_progress()` | Calcolo degli indicatori giornalieri |
+| `calculate_variation()` | Calcolo delle variazioni |
+| `compare_progress()` | Confronto delle prestazioni |
+| `save_workout()` | Registrazione di nuovi allenamenti |
+| `save_goal()` | Registrazione degli obiettivi |
+| `get_goal()` | Monitoraggio degli obiettivi |
+| `suggest_weight()` | Suggerimento dei carichi |
 
-Primo test effettivamente eseguito:
+Abbiamo aggiunto alcune funzioni di formattazione per rendere leggibili i risultati durante i test da terminale.
 
-```text
-Utente: hello
-Bot: Hey! How are you?
+### 4. Problemi riscontrati
+
+- **Incompatibilità con Python 3.12:** risolta installando Python 3.10.
+- **Blocco di `rasa.exe`:** risolto utilizzando `python -m rasa`, senza modificare le protezioni di Windows.
+- **Avviso SQLAlchemy:** non bloccante, nessuna modifica effettuata.
+- **Denominazioni degli esercizi:** utilizzati i nomi esatti presenti nel database. I sinonimi verranno gestiti successivamente.
+- **Record personali:** modificata la funzione per distinguere i record con carico da quelli senza carico riportato.
+- **Dati mancanti e anomalie:** gestiti durante le interrogazioni e i calcoli.
+
+### 5. Test effettuati
+
+Abbiamo verificato manualmente ogni funzionalità tramite PowerShell. Per le operazioni di scrittura abbiamo utilizzato copie temporanee del database, evitando di alterare lo storico originale.
+
+Abbiamo verificato anche la sintassi del file:
+
+```powershell
+.\.venv\Scripts\python.exe -m py_compile database.py
 ```
 
-Il test conferma che il chatbot dimostrativo si avvia e risponde, non che il coach sia già implementato o valutato. Non abbiamo ancora analizzato nel dettaglio la configurazione generata.
+Il controllo è stato superato senza errori.
 
-### 5. Git e prossima attività
+### 6. Stato del lavoro
 
-Abbiamo creato e verificato il `.gitignore`: ambiente virtuale, cache, modelli, storico personale, database locali e credenziali sono esclusi. Il salvataggio di `requirements.txt`, le ulteriori esclusioni per i risultati locali e il primo commit/push sono ancora da confermare.
+**Completato:**
 
-Prossimo passo: creare il database SQLite e importare lo storico, poi progettare il dataset conversazionale e le funzionalità del coach.
+- Analisi del dataset.
+- Configurazione dell'ambiente.
+- Inizializzazione di Rasa.
+- Implementazione del backend SQLite.
+- Test manuali delle funzionalità.
 
-Per l'orale, oggi è importante capire la differenza tra dati degli allenamenti e dati NLU, perché usiamo un ambiente virtuale, il ruolo dei file Rasa e perché il primo test non costituisce una valutazione completa.
+**Prossime attività:**
+
+- Creazione del dataset conversazionale.
+- Definizione di intent, entità, slot, form, stories e rules.
+- Sviluppo delle custom actions.
+- Integrazione, addestramento e valutazione del chatbot.
