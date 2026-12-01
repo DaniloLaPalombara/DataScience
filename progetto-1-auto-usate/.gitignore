@@ -1,0 +1,8 @@
+# Ambiente Python locale del progetto
+/.venv/
+
+# Dataset originali
+/dati/
+
+# File temporanei generati da Python
+__pycache__/
