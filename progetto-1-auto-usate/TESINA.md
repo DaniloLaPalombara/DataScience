@@ -15,3 +15,11 @@ della data di vendita.
 
 Per la regressione prevediamo quindi di escludere questi due gruppi.
 Il conteggio atteso dopo i due filtri è di 558.799 record.
+
+## Serie temporale dei prezzi dei veicoli usati
+
+Per studiare l’andamento dei prezzi utilizziamo la serie mensile FRED
+CUUR0000SETA02, un indice dei prezzi al consumo di auto e camion usati
+negli Stati Uniti. Il periodo osservato va da dicembre 1952 a ottobre 2026. La verifica delle date ha confermato una sequenza completa di
+887 mesi. L’indice è disponibile per 881 mesi, con sei valori mancanti
+nel 1968.
