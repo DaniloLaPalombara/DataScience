@@ -56,3 +56,43 @@ In questa fase abbiamo conservato tutte le date. Eliminare le righe vuote
 e trattare poi le osservazioni rimaste come equidistanti falserebbe
 alcune distanze temporali. Per esempio, febbraio e aprile 1968
 diventerebbero righe adiacenti pur distando due mesi.
+
+### Applicazione dei due filtri alle vendite
+
+Lo script `prepara_vendite.py` ha letto 558.837 record da `dati/archive.zip`.
+Ha escluso 12 vendite prive di prezzo e 26 con data numerica e indizi di
+disallineamento. Ha scritto le restanti 558.799 vendite in
+`dati/vendite_filtrate.csv`, conservando tutte le 16 colonne.
+
+Per riprodurre il passaggio dalla cartella del progetto:
+`.\.venv\Scripts\python.exe .\prepara_vendite.py`
+
+### Controllo dei prezzi di vendita
+
+Nel dataset filtrato, tutti i 558.799 valori di `sellingprice` sono
+numerici, finiti e positivi. Il minimo è 1 e compare in quattro vendite.
+Il massimo è 230.000 e compare una sola volta, per una Ford Escape del
+2014 con `mmr` pari a 22.800. Abbiamo conservato questi record: il
+confronto segnala valori da approfondire, ma non fornisce un prezzo
+sostitutivo verificabile.
+
+### Riproduzione dell’analisi dei prezzi
+
+Dalla cartella del progetto, con i dataset originali in `dati/` e
+l’ambiente `.venv` già creato, eseguire in PowerShell:
+
+```powershell
+# Installa la versione di Matplotlib usata per la figura.
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# Rigenera il CSV filtrato a partire dallo ZIP originale.
+.\.venv\Scripts\python.exe .\prepara_vendite.py
+
+# Calcola le statistiche e salva l’istogramma nella cartella risultati.
+.\.venv\Scripts\python.exe .\analisi_prezzi.py
+```
+
+Sulle 558.799 vendite filtrate, la mediana è 12.100 e la media è
+13.611,36. La metà centrale dei prezzi va da 6.900 a 18.200.
+L’istogramma mostra una coda verso i prezzi elevati. Per la scelta
+dell’istogramma si vedano le pagine PDF 7–10 della Parte 3 del corso.

@@ -13,8 +13,9 @@ del veicolo (VIN). Questi indizi di disallineamento rendono incerta anche
 l’interpretazione del prezzo. Altri 12 record sono privi sia del prezzo sia
 della data di vendita.
 
-Per la regressione prevediamo quindi di escludere questi due gruppi.
-Il conteggio atteso dopo i due filtri è di 558.799 record.
+Abbiamo escluso le 12 vendite prive di prezzo e i 26 record con indizi
+di disallineamento. Dopo questi due filtri, il dataset utilizzato per
+l’analisi esplorativa contiene 558.799 vendite.
 
 ## Serie temporale dei prezzi dei veicoli usati
 
@@ -23,3 +24,16 @@ CUUR0000SETA02, un indice dei prezzi al consumo di auto e camion usati
 negli Stati Uniti. Il periodo osservato va da dicembre 1952 a ottobre 2026. La verifica delle date ha confermato una sequenza completa di
 887 mesi. L’indice è disponibile per 881 mesi, con sei valori mancanti
 nel 1968.
+
+### Distribuzione dei prezzi di vendita
+
+![Distribuzione dei prezzi di vendita dei veicoli usati](risultati/distribuzione_prezzi.png)
+
+_Figura 1. Numero di vendite per fasce di prezzo di ampiezza 2.000.
+La linea arancione indica la mediana e la linea nera tratteggiata la media._
+
+La fascia più frequente comprende i prezzi da 10.000 a meno di 12.000.
+La distribuzione presenta una lunga coda verso i prezzi elevati.
+La media (13.611,36) supera la mediana (12.100), coerentemente con
+l’asimmetria osservata. La metà centrale delle vendite si colloca tra
+6.900 e 18.200, con uno scarto interquartile di 11.300.
