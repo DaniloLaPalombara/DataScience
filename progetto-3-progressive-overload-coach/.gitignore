@@ -1,0 +1,43 @@
+# Ambiente virtuale Python
+.venv/
+
+# File temporanei generati da Python
+__pycache__/
+*.pyc
+
+# Modelli addestrati di Rasa
+models/
+.rasa/
+
+# Storico personale degli allenamenti
+dati/privati/
+elevate_workout_history*.csv
+
+# Database locali
+*.db
+*.sqlite
+*.sqlite3
+
+# Credenziali e configurazioni private
+.env
+credentials.yml
+
+# Log e file temporanei
+*.log
+
+# Configurazioni locali di Visual Studio Code
+.vscode/
+# Risultati locali potenzialmente sensibili
+results/
+.pytest_cache/
+
+# File ausiliari del database SQLite
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
