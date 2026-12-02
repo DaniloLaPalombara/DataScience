@@ -892,6 +892,257 @@ Non è possibile determinare il meccanismo
 che ha generato i dati mancanti sulla base
 del solo confronto dei prezzi.
 
+### Analisi geografica delle vendite
+
+Abbiamo analizzato la variabile categorica `state`, che
+identifica il codice geografico associato alla vendita
+del veicolo.
+
+L’obiettivo è studiare la distribuzione geografica
+delle osservazioni e confrontare i prezzi e le
+caratteristiche dei veicoli nelle differenti aree.
+
+#### Disponibilità e identificazione dei codici geografici
+
+Tutte le 558.799 vendite presentano un codice geografico
+disponibile.
+
+Abbiamo uniformato la scrittura dei codici convertendoli
+in minuscolo ed eliminando eventuali spazi superflui.
+
+| Controllo                     | Risultato |
+| ----------------------------- | --------: |
+| Vendite complessive           |   558.799 |
+| Codice geografico disponibile |   558.799 |
+| Codice geografico mancante    |         0 |
+| Codici originali distinti     |        38 |
+| Codici normalizzati distinti  |        38 |
+| Varianti di scrittura         |         0 |
+
+Il confronto con un dizionario contenente i codici
+dei 50 stati americani e del Distretto di Columbia
+ha permesso di riconoscere 33 codici.
+
+I cinque codici rimanenti corrispondono alle
+denominazioni standard di quattro province
+canadesi e di Porto Rico.
+
+| Codice | Area geografica | Vendite |
+| ------ | --------------- | ------: |
+| ON     | Ontario         |   3.442 |
+| PR     | Porto Rico      |   2.725 |
+| QC     | Québec          |   1.245 |
+| AB     | Alberta         |     928 |
+| NS     | Nuova Scozia    |      61 |
+| Totale |                 |   8.401 |
+
+La presenza di questi codici indica che il dataset
+non è limitato ai soli stati americani.
+
+| Area geografica   | Vendite |
+| ----------------- | ------: |
+| Stati USA         | 550.398 |
+| Province canadesi |   5.676 |
+| Porto Rico        |   2.725 |
+| Totale            | 558.799 |
+
+Non abbiamo eliminato le vendite associate
+ai codici esterni al dizionario iniziale.
+
+Per garantire l’omogeneità del confronto tra stati
+americani, i grafici successivi considerano soltanto
+le vendite associate ai codici riconosciuti
+dal dizionario statunitense.
+
+#### Distribuzione delle vendite per stato
+
+![Stati americani con il maggior numero di vendite](risultati/vendite_per_stato.png)
+
+_Figura da numerare. I 15 stati americani con il
+maggior numero di vendite nel dataset. La barra
+più scura evidenzia lo stato maggiormente
+rappresentato._
+
+| Stato          | Numero di vendite |
+| -------------- | ----------------: |
+| Florida        |            82.945 |
+| California     |            73.148 |
+| Pennsylvania   |            53.907 |
+| Texas          |            45.913 |
+| Georgia        |            34.750 |
+| New Jersey     |            27.784 |
+| Illinois       |            23.478 |
+| North Carolina |            21.845 |
+| Ohio           |            21.575 |
+| Tennessee      |            20.895 |
+| Missouri       |            16.013 |
+| Michigan       |            15.511 |
+| Nevada         |            12.685 |
+| Virginia       |            12.025 |
+| Maryland       |            11.157 |
+
+La Florida è lo stato maggiormente rappresentato,
+con 82.945 vendite, seguita dalla California
+con 73.148 vendite.
+
+I primi 15 stati raccolgono complessivamente
+473.631 vendite, pari all’86,05% delle osservazioni
+associate ai codici degli stati USA.
+
+La distribuzione evidenzia quindi una forte
+concentrazione geografica delle osservazioni.
+
+Le frequenze ottenute descrivono la composizione
+del dataset e non rappresentano necessariamente
+le quote effettive del mercato automobilistico.
+
+#### Confronto dei prezzi mediani per stato
+
+Per approfondire le differenze geografiche
+abbiamo calcolato il prezzo mediano delle vendite
+associate a ciascuno stato.
+
+Abbiamo limitato il confronto agli stati
+rappresentati da almeno 100 vendite.
+
+Dei 33 stati riconosciuti, 31 soddisfano questo
+criterio. Oklahoma e Alabama risultano esclusi
+soltanto da questo specifico confronto.
+
+![Stati americani con il prezzo mediano di vendita più elevato](risultati/prezzo_mediano_per_stato.png)
+
+_Figura da numerare. I 15 stati americani con
+il prezzo mediano più elevato tra quelli
+rappresentati da almeno 100 vendite._
+
+| Stato        | Vendite | Prezzo mediano (USD) |
+| ------------ | ------: | -------------------: |
+| Tennessee    |  20.895 |               16.000 |
+| Colorado     |   7.775 |               14.500 |
+| Pennsylvania |  53.907 |               14.200 |
+| Michigan     |  15.511 |               13.900 |
+| Illinois     |  23.478 |               13.900 |
+| Nevada       |  12.685 |               13.500 |
+| Missouri     |  16.013 |               13.200 |
+| Washington   |   7.416 |               13.100 |
+| Minnesota    |   9.429 |               12.500 |
+| Florida      |  82.945 |               12.500 |
+| Ohio         |  21.575 |               12.500 |
+| Wisconsin    |   9.851 |               12.300 |
+| California   |  73.148 |               12.200 |
+| New Jersey   |  27.784 |               12.200 |
+| Hawaii       |   1.237 |               11.750 |
+
+Il Tennessee presenta il prezzo mediano più elevato,
+pari a 16.000 USD.
+
+Gli stati con prezzo mediano inferiore sono
+riportati nella seguente tabella.
+
+| Stato          | Vendite | Prezzo mediano (USD) |
+| -------------- | ------: | -------------------: |
+| New Mexico     |     171 |                3.100 |
+| Massachusetts  |   6.729 |                5.200 |
+| Maryland       |  11.157 |                5.900 |
+| Virginia       |  12.025 |                6.800 |
+| North Carolina |  21.845 |                7.300 |
+
+La differenza tra il prezzo mediano del Tennessee
+e quello del New Mexico è pari a 12.900 USD.
+
+Questo confronto deve essere interpretato
+considerando anche le differenti numerosità
+e caratteristiche dei veicoli presenti nei gruppi.
+
+#### Distribuzione dei prezzi mediante boxplot
+
+Abbiamo utilizzato i boxplot per confrontare
+le distribuzioni dei prezzi nei dieci stati
+con il maggior numero di vendite.
+
+![Distribuzione dei prezzi negli stati americani maggiormente rappresentati](risultati/boxplot_prezzi_per_stato.png)
+
+_Figura da numerare. Boxplot dei prezzi nei dieci
+stati maggiormente rappresentati, ordinati per
+prezzo mediano decrescente. Gli outlier non sono
+visualizzati, ma rimangono inclusi nelle statistiche._
+
+| Stato          | Q1 (USD) | Mediana (USD) | Q3 (USD) | IQR (USD) |
+| -------------- | -------: | ------------: | -------: | --------: |
+| Tennessee      |   10.800 |        16.000 |   22.600 |    11.800 |
+| Pennsylvania   |   10.200 |        14.200 |   20.000 |     9.800 |
+| Illinois       |   10.000 |        13.900 |   19.000 |     9.000 |
+| Florida        |    7.100 |        12.500 |   18.500 |    11.400 |
+| Ohio           |    6.700 |        12.500 |   19.000 |    12.300 |
+| California     |    6.900 |        12.200 |   19.250 |    12.350 |
+| New Jersey     |    7.500 |        12.200 |   17.800 |    10.300 |
+| Texas          |    6.600 |        11.700 |   17.700 |    11.100 |
+| Georgia        |    6.200 |        11.400 |   17.100 |    10.900 |
+| North Carolina |    3.500 |         7.300 |   12.100 |     8.600 |
+
+Tra i dieci stati analizzati, la California
+presenta lo scarto interquartile maggiore,
+pari a 12.350 USD.
+
+Il North Carolina presenta invece lo scarto
+interquartile minore, pari a 8.600 USD.
+
+Il confronto evidenzia differenze sia nella
+posizione sia nella dispersione delle distribuzioni.
+
+#### Confronto delle caratteristiche dei veicoli per stato
+
+Per approfondire l’interpretazione delle differenze
+geografiche abbiamo confrontato anche l’anno mediano
+del modello e la lettura mediana del contachilometri.
+
+| Stato          | Anno mediano | Odometer mediano | Prezzo mediano (USD) |
+| -------------- | -----------: | ---------------: | -------------------: |
+| Florida        |         2012 |           45.925 |               12.500 |
+| California     |         2012 |           53.435 |               12.200 |
+| Pennsylvania   |         2012 |           40.658 |               14.200 |
+| Texas          |         2011 |           59.942 |               11.700 |
+| Georgia        |         2011 |           60.140 |               11.400 |
+| New Jersey     |         2012 |           44.707 |               12.200 |
+| Illinois       |         2012 |         34.824,5 |               13.900 |
+| North Carolina |         2008 |           99.036 |                7.300 |
+| Ohio           |         2012 |           48.559 |               12.500 |
+| Tennessee      |         2012 |           37.754 |               16.000 |
+| Missouri       |         2012 |           42.313 |               13.200 |
+| Michigan       |         2012 |         51.181,5 |               13.900 |
+| Nevada         |         2012 |           48.264 |               13.500 |
+| Virginia       |         2008 |           96.996 |                6.800 |
+| Maryland       |         2007 |           98.416 |                5.900 |
+
+La mediana della percorrenza viene calcolata
+utilizzando soltanto le letture disponibili,
+senza effettuare imputazioni.
+
+Gli stati caratterizzati da prezzi mediani
+inferiori, come Maryland, Virginia e North
+Carolina, presentano anche anni mediani
+del modello meno recenti e letture mediane
+del contachilometri più elevate.
+
+Il Tennessee, che presenta il prezzo mediano
+maggiore tra gli stati ammessi al confronto,
+è caratterizzato da un anno mediano pari
+al 2012 e da una lettura mediana del
+contachilometri pari a 37.754.
+
+Questi risultati suggeriscono che le differenze
+geografiche dei prezzi possano essere associate
+anche alla diversa composizione dei veicoli
+presenti nei singoli stati.
+
+Non è quindi possibile attribuire direttamente
+alla localizzazione le differenze osservate.
+
+Durante la successiva regressione verrà valutato
+il contributo predittivo della variabile `state`
+congiuntamente alle altre caratteristiche
+dei veicoli.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN

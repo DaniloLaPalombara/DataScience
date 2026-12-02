@@ -35,6 +35,9 @@ Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` 
 | `risultati/carrozzerie_piu_vendute.png`        | Le 15 tipologie di carrozzeria maggiormente rappresentate                                              |
 | `risultati/prezzo_mediano_per_carrozzeria.png` | Confronto dei prezzi mediani delle carrozzerie con almeno 100 vendite                                  |
 | `risultati/boxplot_prezzi_carrozzerie.png`     | Boxplot dei prezzi nelle dieci categorie di carrozzeria più frequenti                                  |
+| `risultati/vendite_per_stato.png`              | Distribuzione delle vendite nei 15 stati americani maggiormente rappresentati                          |
+| `risultati/prezzo_mediano_per_stato.png`       | Confronto degli stati con prezzo mediano più elevato                                                   |
+| `risultati/boxplot_prezzi_per_stato.png`       | Boxplot dei prezzi nei dieci stati più rappresentati                                                   |
 | `risultati/serie_prezzi_fred.png`              | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
 | `risultati/previsione_fred.png`                | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
 | `requirements.txt`                             | Elenco delle dipendenze Python del progetto                                                            |
@@ -81,6 +84,9 @@ cd D:\DataScience\progetto-1-auto-usate
 
 # Analizza la trasmissione e confronta i prezzi per anno.
 .\.venv\Scripts\python.exe .\analisi\analisi_trasmissione.py
+
+# Analizza la distribuzione geografica delle vendite e dei prezzi.
+.\.venv\Scripts\python.exe .\analisi\analisi_geografica.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -1272,6 +1278,289 @@ Il confronto per anno del modello rappresenta
 un approfondimento descrittivo, ma non
 consente di isolare l’effetto causale della
 trasmissione sul prezzo di vendita.
+
+## 5.5. Analisi geografica delle vendite
+
+Lo script `analisi/analisi_geografica.py` analizza
+la variabile categorica `state` del dataset filtrato.
+
+L’analisi comprende il controllo dei codici
+geografici, il calcolo delle frequenze,
+il confronto delle distribuzioni dei prezzi
+e l’analisi delle caratteristiche dei veicoli
+nelle diverse aree geografiche.
+
+### Esecuzione dello script
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+.\.venv\Scripts\python.exe .\analisi\analisi_geografica.py
+```
+
+### Parametri dell’analisi
+
+| Parametro              | Valore | Funzione                                                    |
+| ---------------------- | -----: | ----------------------------------------------------------- |
+| `NUMERO_STATI`         |     15 | Numero massimo di stati rappresentati nei diagrammi a barre |
+| `NUMERO_STATI_BOXPLOT` |     10 | Numero massimo di stati rappresentati nel boxplot           |
+| `MINIMO_VENDITE`       |    100 | Soglia minima per il confronto dei prezzi mediani           |
+
+Questi parametri rappresentano scelte esplorative
+coerenti con le precedenti analisi categoriche.
+
+### Normalizzazione dei codici geografici
+
+La funzione `normalizza_stato()` elimina gli
+spazi superflui e converte i codici in minuscolo.
+
+Il dizionario `NOMI_STATI` associa i codici
+postali dei 50 stati americani e del Distretto
+di Columbia ai rispettivi nomi estesi.
+
+La funzione `nome_stato()` restituisce il nome
+esteso quando il codice appartiene al dizionario.
+
+Per i codici non riconosciuti restituisce
+invece il codice stesso in maiuscolo.
+
+### Strutture dati utilizzate
+
+Lo script utilizza:
+
+- `csv.DictReader` per leggere il dataset;
+- `Counter` per calcolare le frequenze dei codici;
+- `defaultdict(list)` per raggruppare prezzi,
+  anni e letture del contachilometri;
+- `defaultdict(set)` per conservare le denominazioni originali;
+- `statistics.mean()` per calcolare la media;
+- `statistics.median()` per calcolare la mediana;
+- `statistics.quantiles()` per calcolare i quartili;
+- Matplotlib per produrre i grafici.
+
+### Controlli di qualità e completezza
+
+| Controllo                              | Risultato |
+| -------------------------------------- | --------: |
+| Vendite complessive                    |   558.799 |
+| Codice disponibile                     |   558.799 |
+| Codice mancante                        |         0 |
+| Codici originali distinti              |        38 |
+| Codici normalizzati distinti           |        38 |
+| Codici riconosciuti dal dizionario USA |        33 |
+| Vendite con codice riconosciuto        |   550.398 |
+| Vendite con codice non riconosciuto    |     8.401 |
+| Codici con più forme di scrittura      |         0 |
+
+Lo script utilizza istruzioni `assert` per
+verificare la completezza dei conteggi
+e la corrispondenza tra le frequenze
+e i prezzi associati ai gruppi.
+
+```text
+550398 + 8401 = 558799
+```
+
+### Identificazione dei codici non riconosciuti
+
+| Codice | Denominazione geografica | Vendite |
+| ------ | ------------------------ | ------: |
+| `on`   | Ontario                  |   3.442 |
+| `pr`   | Porto Rico               |   2.725 |
+| `qc`   | Québec                   |   1.245 |
+| `ab`   | Alberta                  |     928 |
+| `ns`   | Nuova Scozia             |      61 |
+
+I codici non riconosciuti dal dizionario
+iniziale sono compatibili con le denominazioni
+standard di province canadesi e di Porto Rico.
+
+Non vengono eliminati dal dataset.
+
+Lo script comprende questi codici nelle
+statistiche generali riportate nel terminale,
+mentre i grafici considerano soltanto
+gli stati riconosciuti dal dizionario.
+
+### Statistiche descrittive per area geografica
+
+Per ciascun codice geografico disponibile
+la funzione `calcola_statistiche()` restituisce:
+
+- numero di vendite;
+- prezzo minimo e massimo;
+- prezzo medio;
+- prezzo mediano;
+- primo quartile;
+- terzo quartile;
+- scarto interquartile.
+
+I quartili vengono calcolati mediante
+`statistics.quantiles()` utilizzando
+il metodo inclusivo.
+
+Le quote riportate nella tabella generale
+sono calcolate rispetto a tutte le vendite
+con codice geografico disponibile.
+
+Il denominatore è pari a 558.799.
+
+### Distribuzione delle vendite negli stati USA
+
+Gli stati riconosciuti vengono ordinati
+per numero di vendite decrescente.
+
+| Risultato                        |  Valore |
+| -------------------------------- | ------: |
+| Stati rappresentati              |      33 |
+| Vendite negli stati USA          | 550.398 |
+| Stato maggiormente rappresentato | Florida |
+| Vendite Florida                  |  82.945 |
+| Vendite California               |  73.148 |
+| Vendite dei primi 15 stati       | 473.631 |
+| Quota dei primi 15 stati         |  86,05% |
+
+La quota dei primi 15 stati è calcolata
+rispetto alle sole vendite associate
+ai codici riconosciuti dal dizionario.
+
+```text
+473631 / 550398 × 100 = 86,05%
+```
+
+### Confronto dei prezzi mediani
+
+Per essere incluso nel confronto,
+uno stato deve presentare almeno 100 vendite.
+
+| Controllo              |   Risultato |
+| ---------------------- | ----------: |
+| Stati USA riconosciuti |          33 |
+| Stati ammessi          |          31 |
+| Stati esclusi          |           2 |
+| Soglia minima          | 100 vendite |
+
+Gli stati esclusi sono Oklahoma, con 72 vendite,
+e Alabama, con 26 vendite.
+
+Le esclusioni non comportano la rimozione
+delle rispettive vendite dal dataset.
+
+| Stato        | Vendite | Prezzo mediano (USD) |
+| ------------ | ------: | -------------------: |
+| Tennessee    |  20.895 |               16.000 |
+| Colorado     |   7.775 |               14.500 |
+| Pennsylvania |  53.907 |               14.200 |
+| Michigan     |  15.511 |               13.900 |
+| Illinois     |  23.478 |               13.900 |
+
+Lo script riporta anche i cinque stati
+con prezzo mediano inferiore tra quelli
+che soddisfano la soglia.
+
+### Confronto delle caratteristiche dei veicoli
+
+Durante la lettura del dataset vengono
+raggruppati separatamente i prezzi,
+gli anni dei modelli e le letture
+del contachilometri per ciascun codice.
+
+Per i 15 stati maggiormente rappresentati
+vengono calcolati:
+
+- numero complessivo di vendite;
+- anno mediano del modello;
+- numero di letture del contachilometri disponibili;
+- lettura mediana del contachilometri;
+- prezzo mediano di vendita.
+
+La funzione `mediana_o_mancante()` restituisce
+la mediana quando sono presenti osservazioni,
+oppure `None` quando il gruppo è vuoto.
+
+Le letture mancanti del contachilometri
+non vengono sostituite mediante imputazione.
+
+| Stato          | Vendite | Odometer disponibili | Anno mediano | Odometer mediano | Prezzo mediano (USD) |
+| -------------- | ------: | -------------------: | -----------: | ---------------: | -------------------: |
+| Florida        |  82.945 |               82.936 |         2012 |           45.925 |               12.500 |
+| California     |  73.148 |               73.133 |         2012 |           53.435 |               12.200 |
+| Pennsylvania   |  53.907 |               53.903 |         2012 |           40.658 |               14.200 |
+| Texas          |  45.913 |               45.912 |         2011 |           59.942 |               11.700 |
+| Georgia        |  34.750 |               34.747 |         2011 |           60.140 |               11.400 |
+| New Jersey     |  27.784 |               27.782 |         2012 |           44.707 |               12.200 |
+| Illinois       |  23.478 |               23.468 |         2012 |         34.824,5 |               13.900 |
+| North Carolina |  21.845 |               21.844 |         2008 |           99.036 |                7.300 |
+| Ohio           |  21.575 |               21.567 |         2012 |           48.559 |               12.500 |
+| Tennessee      |  20.895 |               20.895 |         2012 |           37.754 |               16.000 |
+| Missouri       |  16.013 |               16.011 |         2012 |           42.313 |               13.200 |
+| Michigan       |  15.511 |               15.510 |         2012 |         51.181,5 |               13.900 |
+| Nevada         |  12.685 |               12.683 |         2012 |           48.264 |               13.500 |
+| Virginia       |  12.025 |               12.023 |         2008 |           96.996 |                6.800 |
+| Maryland       |  11.157 |               11.155 |         2007 |           98.416 |                5.900 |
+
+### Preparazione del boxplot geografico
+
+Per costruire il boxplot vengono selezionati
+i dieci stati con il maggior numero di vendite.
+
+Gli stati selezionati vengono successivamente
+ordinati per prezzo mediano decrescente.
+
+Per ciascuno stato vengono utilizzati
+tutti i prezzi osservati, senza campionamento.
+
+Il boxplot viene generato utilizzando
+`ax.boxplot()` con i seguenti parametri:
+
+| Parametro      | Valore         | Funzione                                     |
+| -------------- | -------------- | -------------------------------------------- |
+| `orientation`  | `"horizontal"` | Rappresentazione orizzontale                 |
+| `patch_artist` | `True`         | Colorazione delle scatole                    |
+| `showfliers`   | `False`        | Nasconde gli outlier nel grafico             |
+| `whis`         | `1.5`          | Definisce i baffi secondo la regola di Tukey |
+
+Gli outlier non vengono visualizzati per
+migliorare la leggibilità del grafico,
+ma rimangono inclusi nelle statistiche.
+
+### Grafici prodotti
+
+| File                                     | Contenuto                                                  |
+| ---------------------------------------- | ---------------------------------------------------------- |
+| `risultati/vendite_per_stato.png`        | I 15 stati americani con più vendite                       |
+| `risultati/prezzo_mediano_per_stato.png` | Stati con prezzo mediano più elevato e almeno 100 vendite  |
+| `risultati/boxplot_prezzi_per_stato.png` | Distribuzione dei prezzi nei dieci stati più rappresentati |
+
+I primi due grafici vengono realizzati mediante
+la funzione `crea_grafico_barre()`.
+
+Tutti i grafici vengono salvati con una
+risoluzione di 200 DPI.
+
+Non sono state introdotte nuove dipendenze
+esterne e il dataset filtrato non viene modificato.
+
+### Limiti e sviluppi successivi
+
+Il dataset comprende anche codici geografici
+riconducibili al Canada e a Porto Rico.
+
+Il dizionario iniziale è limitato ai 50 stati
+americani e al Distretto di Columbia.
+
+Una rappresentazione geografica completa
+richiederà quindi l’estensione delle
+denominazioni e una fonte cartografica adeguata.
+
+Le differenze nei prezzi tra stati possono
+dipendere anche dalla composizione dei
+gruppi in termini di anno, percorrenza,
+marca, modello e stato di conservazione.
+
+Durante la regressione verrà valutato
+il contributo predittivo della localizzazione
+congiuntamente alle altre caratteristiche.
 
 ## 6. VIN ripetuti e suddivisione dei dati
 
