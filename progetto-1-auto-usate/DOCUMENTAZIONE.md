@@ -36,6 +36,10 @@ Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` 
 | `risultati/prezzo_mediano_per_carrozzeria.png` | Confronto dei prezzi mediani delle carrozzerie con almeno 100 vendite                                  |
 | `risultati/boxplot_prezzi_carrozzerie.png`     | Boxplot dei prezzi nelle dieci categorie di carrozzeria più frequenti                                  |
 | `risultati/vendite_per_stato.png`              | Distribuzione delle vendite nei 15 stati americani maggiormente rappresentati                          |
+| `analisi/mappe_geografiche.py`                 | Generazione delle mappe tematiche delle vendite e dei prezzi mediani                                   |
+| `dati/geografia/`                              | Confini geografici ufficiali degli stati americani                                                     |
+| `risultati/mappa_vendite_usa.png`              | Mappa coropletica del numero di vendite per stato                                                      |
+| `risultati/mappa_prezzi_mediani_usa.png`       | Mappa coropletica dei prezzi mediani per stato                                                         |
 | `risultati/prezzo_mediano_per_stato.png`       | Confronto degli stati con prezzo mediano più elevato                                                   |
 | `risultati/boxplot_prezzi_per_stato.png`       | Boxplot dei prezzi nei dieci stati più rappresentati                                                   |
 | `risultati/serie_prezzi_fred.png`              | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
@@ -87,6 +91,9 @@ cd D:\DataScience\progetto-1-auto-usate
 
 # Analizza la distribuzione geografica delle vendite e dei prezzi.
 .\.venv\Scripts\python.exe .\analisi\analisi_geografica.py
+
+# Genera le mappe tematiche delle vendite e dei prezzi.
+.\.venv\Scripts\python.exe .\analisi\mappe_geografiche.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -1561,6 +1568,267 @@ marca, modello e stato di conservazione.
 Durante la regressione verrà valutato
 il contributo predittivo della localizzazione
 congiuntamente alle altre caratteristiche.
+
+## 5.6. Rappresentazione mediante mappe tematiche
+
+Lo script `analisi/mappe_geografiche.py` realizza
+due mappe coropletiche relative alla distribuzione
+geografica delle vendite e dei prezzi mediani
+delle auto usate negli Stati Uniti.
+
+### Fonte cartografica
+
+I confini geografici provengono dai Cartographic
+Boundary Files del 2024 dello United States
+Census Bureau.
+
+| Caratteristica       | Valore                      |
+| -------------------- | --------------------------- |
+| Fonte                | United States Census Bureau |
+| Anno dei confini     | 2024                        |
+| Scala cartografica   | 1:20.000.000                |
+| Formato              | Shapefile                   |
+| Archivio             | `cb_2024_us_state_20m.zip`  |
+| Campo identificativo | `STUSPS`                    |
+
+Indirizzo per il download:
+
+https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip
+
+I dati geografici vengono conservati nella
+cartella `dati/geografia/`.
+
+### Installazione della dipendenza cartografica
+
+Per leggere i file in formato Shapefile viene
+utilizzata la libreria PyShp, importata in Python
+attraverso il modulo `shapefile`.
+
+L’installazione viene effettuata nell’ambiente
+virtuale del progetto.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pyshp
+```
+
+### Scaricamento dei dati geografici
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+# Crea la cartella dei dati geografici.
+New-Item -ItemType Directory -Force -Path .\dati\geografia
+
+# Scarica l'archivio geografico ufficiale.
+Invoke-WebRequest -Uri "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip" -OutFile ".\dati\geografia\cb_2024_us_state_20m.zip"
+
+# Estrae i file geografici.
+Expand-Archive -Path ".\dati\geografia\cb_2024_us_state_20m.zip" -DestinationPath ".\dati\geografia" -Force
+```
+
+### Esecuzione dello script
+
+```powershell
+.\.venv\Scripts\python.exe .\analisi\mappe_geografiche.py
+```
+
+### Parametri dell’analisi
+
+| Parametro              | Valore    | Funzione                                                             |
+| ---------------------- | --------- | -------------------------------------------------------------------- |
+| `MINIMO_VENDITE`       | 100       | Soglia minima per rappresentare il prezzo mediano                    |
+| `CODICI_USA`           | 51 codici | Identifica i 50 stati americani e il Distretto di Columbia           |
+| `COLORE_SENZA_DATI`    | `#E5E7EB` | Rappresenta le aree prive di osservazioni                            |
+| `COLORE_INSUFFICIENTE` | `#D6B77A` | Rappresenta gli stati con meno di 100 vendite nella mappa dei prezzi |
+
+### Librerie e strutture dati utilizzate
+
+Lo script utilizza:
+
+- `csv.DictReader` per leggere il dataset filtrato;
+- `Counter` per calcolare le frequenze delle vendite;
+- `defaultdict(list)` per raggruppare prezzi e geometrie;
+- `statistics.median()` per calcolare i prezzi mediani;
+- `shapefile.Reader()` per leggere i confini geografici;
+- `matplotlib.patches.Polygon` per rappresentare i poligoni;
+- `matplotlib.colors.Normalize` per normalizzare i valori;
+- `ScalarMappable` per associare i valori ai colori;
+- Matplotlib per creare e salvare le mappe.
+
+### Lettura delle geometrie geografiche
+
+La funzione `leggi_geometrie()` legge i record
+contenuti nello Shapefile.
+
+Il campo `STUSPS` identifica il codice postale
+dello stato e permette di effettuare
+il collegamento con la variabile `state`
+del dataset delle vendite.
+
+Ogni geometria può essere costituita
+da più parti, ad esempio in presenza
+di isole o territori separati.
+
+Le parti vengono individuate utilizzando
+gli indici disponibili nell’attributo
+`shape.parts`.
+
+I rispettivi punti geografici vengono
+conservati in un dizionario associato
+ai codici degli stati.
+
+La funzione `disegna_stati()` costruisce
+i poligoni mediante Matplotlib e assegna
+a ciascuno il colore corrispondente
+al valore da rappresentare.
+
+### Elaborazione dei dati delle vendite
+
+Durante la lettura del dataset:
+
+1. I codici geografici vengono convertiti in maiuscolo.
+2. Vengono individuate le vendite associate ai codici USA.
+3. Viene calcolata la frequenza di ciascuno stato.
+4. I prezzi vengono raggruppati per stato.
+5. Viene calcolato il prezzo mediano di ciascun gruppo.
+6. Vengono conteggiate separatamente le aree non rappresentate.
+
+Lo script non modifica il dataset filtrato.
+
+### Controlli di coerenza
+
+| Controllo                                         | Risultato |
+| ------------------------------------------------- | --------: |
+| Vendite complessive                               |   558.799 |
+| Vendite rappresentate nella mappa delle frequenze |   550.398 |
+| Vendite escluse per area geografica               |     8.401 |
+| Percentuale rappresentata                         |    98,50% |
+| Geometrie geografiche disponibili                 |        51 |
+| Stati con almeno una vendita                      |        33 |
+| Aree senza vendite, incluso DC                    |        18 |
+| Stati con almeno 100 vendite                      |        31 |
+| Stati con meno di 100 vendite                     |         2 |
+
+La percentuale rappresentata viene calcolata come:
+
+```text
+550398 / 558799 × 100 = 98,50%
+```
+
+Lo script verifica inoltre che:
+
+- la somma delle vendite rappresentate e non rappresentate
+  coincida con il numero complessivo di vendite;
+- tutti gli stati presenti nel dataset dispongano
+  della corrispondente geometria geografica.
+
+### Aree geografiche non rappresentate
+
+| Codice | Area geografica | Vendite |
+| ------ | --------------- | ------: |
+| ON     | Ontario         |   3.442 |
+| PR     | Porto Rico      |   2.725 |
+| QC     | Québec          |   1.245 |
+| AB     | Alberta         |     928 |
+| NS     | Nuova Scozia    |      61 |
+| Totale |                 |   8.401 |
+
+Queste vendite rimangono nel dataset, ma
+non vengono rappresentate nelle mappe.
+
+### Aree senza osservazioni
+
+I codici USA privi di vendite sono:
+
+```text
+AK, AR, CT, DC, DE, IA, ID, KS, KY,
+ME, MT, ND, NH, RI, SD, VT, WV, WY
+```
+
+Tali aree vengono rappresentate in grigio.
+
+### Stati con numerosità insufficiente
+
+Nella mappa dei prezzi mediani gli stati
+con meno di 100 vendite vengono rappresentati
+mediante un colore separato.
+
+| Stato    | Numero di vendite |
+| -------- | ----------------: |
+| Alabama  |                26 |
+| Oklahoma |                72 |
+
+La soglia viene applicata soltanto alla
+rappresentazione del prezzo mediano.
+
+Entrambi gli stati rimangono rappresentati
+mediante la scala cromatica nella mappa
+delle frequenze.
+
+### Costruzione delle scale cromatiche
+
+La funzione `crea_mappa()` utilizza due
+differenti scale cromatiche.
+
+| Mappa             | Scala    | Minimo della scala | Massimo della scala |
+| ----------------- | -------- | -----------------: | ------------------: |
+| Numero di vendite | `Blues`  |                  0 |              82.945 |
+| Prezzi mediani    | `Greens` |              0 USD |          16.000 USD |
+
+La normalizzazione dei valori viene
+effettuata mediante `Normalize()`.
+
+La corrispondenza tra colori e valori
+viene mostrata attraverso una barra
+cromatica orizzontale.
+
+### Organizzazione delle mappe
+
+Gli stati contigui vengono rappresentati
+nell’area principale della figura.
+
+Alaska e Hawaii vengono rappresentate
+in due riquadri separati.
+
+Le mappe comprendono:
+
+- titolo descrittivo;
+- confini geografici degli stati;
+- scala cromatica;
+- legenda delle aree prive di osservazioni;
+- legenda delle aree con numerosità insufficiente,
+  quando applicabile;
+- indicazione delle fonti utilizzate.
+
+### Grafici prodotti
+
+| File                                     | Contenuto                                      |
+| ---------------------------------------- | ---------------------------------------------- |
+| `risultati/mappa_vendite_usa.png`        | Distribuzione geografica del numero di vendite |
+| `risultati/mappa_prezzi_mediani_usa.png` | Distribuzione geografica dei prezzi mediani    |
+
+Entrambe le mappe vengono salvate con
+una risoluzione di 200 DPI.
+
+### Limiti della rappresentazione
+
+La rappresentazione utilizza coordinate
+geografiche con una correzione approssimata
+delle proporzioni longitudinali e latitudinali.
+
+Non viene utilizzata una proiezione cartografica
+equivalente.
+
+I riquadri di Alaska e Hawaii non sono
+rappresentati alla stessa scala della
+mappa principale.
+
+Alcune porzioni periferiche delle isole
+possono risultare escluse dai limiti
+grafici adottati.
+
+La rappresentazione è destinata esclusivamente
+all’analisi esplorativa dei dati.
 
 ## 6. VIN ripetuti e suddivisione dei dati
 

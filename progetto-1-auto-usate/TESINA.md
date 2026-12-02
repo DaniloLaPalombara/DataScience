@@ -1143,6 +1143,147 @@ il contributo predittivo della variabile `state`
 congiuntamente alle altre caratteristiche
 dei veicoli.
 
+#### Rappresentazione geografica mediante mappe tematiche
+
+Per approfondire la distribuzione geografica delle vendite
+abbiamo realizzato due mappe tematiche degli Stati Uniti,
+denominate mappe coropletiche.
+
+Questa tecnica di visualizzazione permette di associare
+a ciascuna area geografica un colore la cui intensità
+dipende dal valore della variabile rappresentata.
+
+Per ottenere i confini geografici degli stati abbiamo
+utilizzato i Cartographic Boundary Files del 2024,
+in scala 1:20.000.000, messi a disposizione
+dallo United States Census Bureau.
+
+I confini geografici vengono utilizzati esclusivamente
+come supporto cartografico. Le informazioni relative
+alle vendite e ai prezzi provengono invece
+dal dataset Vehicle Sales Data.
+
+Il collegamento tra i dati delle vendite e le geometrie
+geografiche viene effettuato attraverso i codici
+identificativi degli stati.
+
+##### Copertura geografica
+
+| Controllo                                                 | Risultato |
+| --------------------------------------------------------- | --------: |
+| Vendite complessive                                       |   558.799 |
+| Vendite rappresentate nella mappa delle frequenze         |   550.398 |
+| Vendite escluse per area geografica                       |     8.401 |
+| Percentuale di vendite rappresentate                      |    98,50% |
+| Geometrie disponibili, incluso il Distretto di Columbia   |        51 |
+| Stati con almeno una vendita                              |        33 |
+| Aree senza osservazioni, incluso il Distretto di Columbia |        18 |
+| Stati con almeno 100 vendite                              |        31 |
+| Stati con meno di 100 vendite                             |         2 |
+
+Le mappe rappresentano esclusivamente i 50 stati
+americani e il Distretto di Columbia.
+
+Le vendite associate alle province canadesi e
+a Porto Rico non vengono rappresentate, ma
+rimangono incluse nel dataset filtrato.
+
+##### Mappa geografica delle frequenze di vendita
+
+![Distribuzione geografica delle vendite di auto usate negli Stati Uniti](risultati/mappa_vendite_usa.png)
+
+_Figura da numerare. Mappa tematica del numero
+di vendite di auto usate per stato americano.
+L’intensità della colorazione blu aumenta
+all’aumentare del numero di osservazioni._
+
+La mappa utilizza una scala cromatica lineare
+che associa i colori più intensi agli stati
+con il maggior numero di vendite.
+
+Gli stati privi di osservazioni sono rappresentati
+in grigio, distinguendoli dagli stati con
+un numero ridotto di vendite.
+
+La Florida, con 82.945 vendite, rappresenta
+lo stato maggiormente presente nel dataset,
+seguita dalla California con 73.148 vendite.
+
+La rappresentazione geografica permette di
+individuare la concentrazione delle osservazioni
+in specifiche aree degli Stati Uniti.
+
+Tale concentrazione descrive la composizione
+del dataset e non necessariamente la distribuzione
+effettiva dell’intero mercato americano delle
+auto usate.
+
+##### Mappa geografica dei prezzi mediani
+
+![Distribuzione geografica dei prezzi mediani delle auto usate negli Stati Uniti](risultati/mappa_prezzi_mediani_usa.png)
+
+_Figura da numerare. Mappa tematica dei prezzi
+mediani di vendita per stato americano.
+L’intensità della colorazione verde aumenta
+all’aumentare del prezzo mediano._
+
+La seconda mappa rappresenta il prezzo mediano
+delle vendite associate a ciascuno stato.
+
+Coerentemente con l’analisi geografica precedente,
+sono rappresentati mediante la scala cromatica
+soltanto gli stati con almeno 100 vendite.
+
+Gli stati con un numero di osservazioni inferiore
+alla soglia adottata vengono rappresentati
+con un colore separato.
+
+| Stato    | Numero di vendite |
+| -------- | ----------------: |
+| Alabama  |                26 |
+| Oklahoma |                72 |
+
+Gli stati privi di osservazioni vengono invece
+rappresentati in grigio.
+
+Tra i 31 stati ammessi al confronto, il Tennessee
+presenta il prezzo mediano più elevato,
+pari a 16.000 USD.
+
+Il New Mexico presenta invece il prezzo mediano
+più basso, pari a 3.100 USD.
+
+La rappresentazione cartografica integra
+i diagrammi a barre e i boxplot precedentemente
+realizzati, fornendo una visione spaziale
+delle differenze osservate.
+
+Tali differenze possono dipendere anche dalla
+diversa composizione dei veicoli venduti
+nei singoli stati.
+
+Non è quindi possibile attribuire direttamente
+alla posizione geografica le differenze
+nei prezzi mediani.
+
+##### Limiti della rappresentazione cartografica
+
+Le mappe utilizzano coordinate geografiche
+con una correzione approssimata delle proporzioni
+tra longitudine e latitudine.
+
+Alaska e Hawaii sono rappresentate in riquadri
+separati, con scale differenti rispetto
+agli stati contigui.
+
+La rappresentazione è finalizzata esclusivamente
+all’analisi descrittiva e non è destinata
+alla misurazione di distanze o superfici.
+
+I confini geografici del 2024 costituiscono
+un supporto grafico e non rappresentano
+il periodo temporale delle vendite analizzate.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN
