@@ -1576,6 +1576,255 @@ errori di registrazione, ma evidenzia
 i vantaggi predittivi ottenuti mediante
 un loro trattamento alternativo.
 
+### Gestione dei valori mancanti
+
+L'analisi esplorativa ha evidenziato differenze
+rilevanti tra i prezzi mediani dei veicoli
+con informazioni disponibili e quelli
+con informazioni mancanti.
+
+La semplice imputazione mediante mediana
+non permette al modello di distinguere
+un valore osservato da un valore imputato.
+
+Abbiamo quindi valutato l'introduzione
+di due caratteristiche binarie:
+
+- `condition_mancante`: assume valore 1
+  quando il punteggio di conservazione
+  è originariamente mancante e 0 altrimenti;
+- `odometer_mancante`: assume valore 1
+  quando la percorrenza è originariamente
+  mancante e 0 altrimenti.
+
+L'indicatore `odometer_mancante` viene
+costruito prima del trattamento delle
+percorrenze sospette, in modo da mantenere
+distinte le due tipologie di informazione.
+
+#### Strategie considerate
+
+Tutte le strategie mantengono le quattro
+caratteristiche della strategia C,
+selezionata durante il precedente esperimento.
+
+| Strategia | Condizione mancante | Percorrenza mancante | Feature |
+| --------- | ------------------- | -------------------- | ------: |
+| D         | No                  | No                   |       4 |
+| E         | Sì                  | No                   |       5 |
+| F         | No                  | Sì                   |       5 |
+| G         | Sì                  | Sì                   |       6 |
+
+La strategia D coincide con la strategia C
+del precedente esperimento e costituisce
+il riferimento per il confronto.
+
+#### Procedura sperimentale
+
+Abbiamo mantenuto invariata la suddivisione
+per VIN e utilizzato esclusivamente
+le 447.030 vendite del training set.
+
+Il confronto è stato effettuato mediante
+GroupKFold a cinque fold, utilizzando
+le stesse suddivisioni per tutte le strategie.
+
+L'imputazione mediante mediana viene
+appresa esclusivamente sui dati
+di addestramento di ciascun fold.
+
+Sono state addestrate complessivamente
+20 regressioni lineari.
+
+Il test set non è stato utilizzato
+per confrontare le strategie.
+
+#### Distribuzione dei valori mancanti
+
+| Gruppo                    | Vendite training | Quota (%) | Prezzo mediano (USD) |
+| ------------------------- | ---------------: | --------: | -------------------: |
+| Entrambi disponibili      |          437.534 |   97,8758 |               12.300 |
+| Solo condizione mancante  |            9.421 |    2,1075 |                4.400 |
+| Solo percorrenza mancante |               22 |    0,0049 |                3.100 |
+| Entrambi mancanti         |               53 |    0,0119 |                1.000 |
+
+Complessivamente, 9.474 osservazioni
+presentano la condizione mancante
+e 75 presentano la percorrenza
+originariamente mancante.
+
+Le osservazioni con almeno una
+delle due caratteristiche mancanti
+sono complessivamente 9.496.
+
+La distribuzione dei prezzi mediani
+conferma quanto osservato durante
+l'analisi esplorativa.
+
+I gruppi con informazioni mancanti
+presentano prezzi mediani inferiori
+rispetto al gruppo con entrambe
+le caratteristiche disponibili.
+
+Questa associazione suggerisce
+che la disponibilità delle informazioni
+possa rappresentare una caratteristica
+utile alla previsione del prezzo.
+
+#### Controllo di riproducibilità
+
+La strategia D restituisce un MAE OOF
+pari a 4.995,61 USD, coincidente,
+alla precisione riportata, con quello
+della precedente strategia C.
+
+Il risultato conferma la coerenza
+numerica tra i due esperimenti.
+
+#### Confronto delle prestazioni complessive
+
+![Confronto delle strategie di gestione dei valori mancanti](risultati/confronto_strategie_mancanti.png)
+
+_Figura da numerare. Confronto di MAE e RMSE
+delle quattro strategie di gestione
+dei valori mancanti._
+
+| Strategia | Feature | MAE OOF (USD) | RMSE OOF (USD) | R² OOF |
+| --------- | ------: | ------------: | -------------: | -----: |
+| D         |       4 |      4.995,61 |       7.301,90 | 0,4377 |
+| E         |       5 |      4.979,06 |       7.292,23 | 0,4392 |
+| F         |       5 |      4.995,61 |       7.301,90 | 0,4377 |
+| G         |       6 |      4.979,06 |       7.292,23 | 0,4392 |
+
+Le strategie E e G presentano
+un miglioramento delle prestazioni
+rispetto alla strategia D.
+
+La riduzione del MAE è pari
+a circa 16,55 USD, corrispondente
+allo 0,3314%.
+
+Il miglioramento viene osservato
+in tutti e cinque i fold.
+
+La strategia F non produce invece
+miglioramenti apprezzabili.
+
+L'introduzione dell'indicatore relativo
+alla condizione mancante risulta quindi
+utile per la regressione lineare.
+
+#### Stabilità delle prestazioni
+
+| Strategia | Deviazione standard MAE (USD) |
+| --------- | ----------------------------: |
+| D         |                          3,56 |
+| E         |                          3,63 |
+| F         |                          3,56 |
+| G         |                          3,63 |
+
+La variabilità del MAE tra i fold
+rimane contenuta per tutte le strategie.
+
+#### Analisi degli errori nei sottogruppi
+
+![Errore di previsione in funzione della disponibilità delle caratteristiche](risultati/errore_valori_mancanti.png)
+
+_Figura da numerare. Confronto del MAE
+nei quattro gruppi definiti dalla
+disponibilità originaria delle caratteristiche._
+
+| Gruppo                    |    MAE D |    MAE E |    MAE F |    MAE G |
+| ------------------------- | -------: | -------: | -------: | -------: |
+| Entrambi disponibili      | 5.008,09 | 5.012,92 | 5.008,09 | 5.012,92 |
+| Solo condizione mancante  | 4.396,51 | 3.399,45 | 4.396,51 | 3.399,43 |
+| Solo percorrenza mancante | 4.934,87 | 4.970,81 | 4.934,89 | 4.961,37 |
+| Entrambi mancanti         | 8.535,19 | 6.268,63 | 8.535,21 | 6.255,71 |
+
+Tutti gli errori sono espressi in USD.
+
+La strategia E riduce il MAE
+delle osservazioni con la sola
+condizione mancante di circa il 22,68%.
+
+Per le osservazioni con entrambe
+le caratteristiche mancanti,
+il MAE diminuisce da 8.535,19
+a 6.268,63 USD.
+
+Considerando tutte le 9.474 vendite
+con condizione mancante, il MAE
+passa da 4.419,66 a 3.415,50 USD.
+
+La riduzione è pari a circa il 22,72%.
+
+Si osserva invece un lieve aumento
+dell'errore nel gruppo con entrambe
+le caratteristiche disponibili.
+
+Il miglioramento complessivo risulta
+contenuto a causa della ridotta
+incidenza delle osservazioni mancanti
+sul totale delle vendite.
+
+I risultati dei gruppi con sola
+percorrenza mancante ed entrambe
+le caratteristiche mancanti devono
+essere interpretati con cautela,
+considerando le numerosità
+rispettivamente pari a 22 e 53.
+
+#### Selezione della strategia
+
+La strategia G restituisce il MAE
+minimo prima dell'arrotondamento.
+
+Tuttavia, le prestazioni delle
+strategie E e G risultano
+praticamente equivalenti.
+
+Abbiamo quindi scelto provvisoriamente
+la strategia E, applicando
+il principio di parsimonia.
+
+Il modello mantiene le seguenti
+cinque caratteristiche:
+
+- `year`;
+- `odometer`, trattato mediante la strategia C;
+- `condition_score`;
+- `odometer_sospetto`;
+- `condition_mancante`.
+
+L'indicatore `odometer_mancante`
+non viene selezionato in questa fase,
+poiché non determina miglioramenti
+apprezzabili delle prestazioni.
+
+La scelta potrà essere riesaminata
+durante la valutazione dei modelli
+predittivi non lineari.
+
+#### Evoluzione delle prestazioni
+
+| Modello                                             | MAE OOF (USD) |
+| --------------------------------------------------- | ------------: |
+| Strategia A: caratteristiche originali              |      4.999,91 |
+| Strategia C: trattamento delle percorrenze sospette |      4.995,61 |
+| Strategia E: indicatore della condizione mancante   |      4.979,06 |
+
+Rispetto alla strategia A, il MAE
+complessivo si riduce di 20,85 USD,
+pari a circa lo 0,417%.
+
+Il principale beneficio delle
+trasformazioni introdotte riguarda
+la gestione delle osservazioni
+anomale e incomplete.
+
+Nessuna vendita è stata eliminata
+e il dataset filtrato non è stato modificato.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN

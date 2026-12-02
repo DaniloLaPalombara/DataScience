@@ -87,6 +87,9 @@ L’elenco comprende i dati, gli script e le 33 figure attualmente richiamate ne
 | `feature_engineering/gestione_percorrenze.py`         | Confronto delle strategie di trattamento delle percorrenze sospette mediante cross-validation          |
 | `risultati/confronto_strategie_percorrenza.png`       | Confronto complessivo delle prestazioni delle strategie                                                |
 | `risultati/errore_percorrenze_sospette.png`           | Confronto degli errori per tipo di lettura del contachilometri                                         |
+| `feature_engineering/gestione_mancanti.py`            | Valutazione degli indicatori binari dei valori mancanti mediante cross-validation                      |
+| `risultati/confronto_strategie_mancanti.png`          | Confronto delle prestazioni delle strategie di gestione dei valori mancanti                            |
+| `risultati/errore_valori_mancanti.png`                | Confronto degli errori per disponibilità delle caratteristiche                                         |
 | `risultati/errore_modelli.png`                        | Confronto del MAE dei tre modelli sulle stesse vendite di test (Figura 30)                             |
 | `risultati/prezzi_cluster.png`                        | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo (Figura 31)                  |
 | `risultati/serie_prezzi_fred.png`                     | Andamento percentuale dei prezzi rispetto a dicembre 1952 (Figura 32)                                  |
@@ -155,6 +158,9 @@ cd D:\DataScience\progetto-1-auto-usate
 
 # Confronta le strategie di gestione delle percorrenze sospette.
 .\.venv\Scripts\python.exe .\feature_engineering\gestione_percorrenze.py
+
+# Valuta gli indicatori binari dei valori mancanti.
+.\.venv\Scripts\python.exe .\feature_engineering\gestione_mancanti.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -2429,6 +2435,311 @@ Il test set non viene utilizzato per
 la selezione delle strategie in questo
 esperimento, ma era già stato consultato
 nelle precedenti fasi del progetto.
+
+Il dataset filtrato non viene modificato.
+
+### Gestione dei valori mancanti
+
+Lo script `feature_engineering/gestione_mancanti.py`
+valuta il contributo degli indicatori binari
+relativi alla disponibilità originaria
+della percorrenza e dello stato di conservazione.
+
+#### Esecuzione dello script
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+.\.venv\Scripts\python.exe .\feature_engineering\gestione_mancanti.py
+```
+
+#### Riutilizzo del codice
+
+Lo script importa dal modulo
+`gestione_percorrenze.py`:
+
+| Elemento               | Funzione                                            |
+| ---------------------- | --------------------------------------------------- |
+| `CARTELLA_PROGETTO`    | Percorso principale del progetto                    |
+| `NUMERO_FOLD`          | Numero di fold                                      |
+| `leggi_dataset()`      | Lettura delle caratteristiche, del target e dei VIN |
+| `seleziona_training()` | Riproduzione della suddivisione per VIN             |
+| `prepara_strategia()`  | Trattamento delle percorrenze sospette              |
+| `crea_modello()`       | Costruzione della pipeline                          |
+| `calcola_metriche()`   | Calcolo di MAE, RMSE e R²                           |
+| `formato_migliaia()`   | Formattazione delle etichette numeriche             |
+
+Non sono state introdotte nuove dipendenze.
+
+#### Costruzione degli indicatori
+
+La funzione `prepara_feature()`
+costruisce gli indicatori binari
+prima di applicare la strategia C.
+
+```python
+# Individua le percorrenze originariamente mancanti.
+odometer_mancante = np.isnan(X[:, 1]).astype(float)
+
+# Individua i punteggi di conservazione mancanti.
+condition_mancante = np.isnan(X[:, 2]).astype(float)
+
+# Applica il trattamento delle percorrenze sospette.
+X_base = prepara_strategia(X, "C")
+```
+
+Le nuove caratteristiche vengono aggiunte
+alla matrice mediante `np.column_stack()`.
+
+| Strategia | Feature | Indicatori aggiuntivi                 |
+| --------- | ------: | ------------------------------------- |
+| D         |       4 | Nessuno                               |
+| E         |       5 | condition_mancante                    |
+| F         |       5 | odometer_mancante                     |
+| G         |       6 | condition_mancante, odometer_mancante |
+
+#### Individuazione dei gruppi
+
+La funzione `individua_gruppi()`
+costruisce quattro maschere booleane
+reciprocamente esclusive.
+
+Viene verificato mediante un'istruzione
+`assert` che ciascuna osservazione
+appartenga esattamente a un gruppo.
+
+| Gruppo                    | Dataset completo | Training set |
+| ------------------------- | ---------------: | -----------: |
+| Entrambi disponibili      |          546.976 |      437.534 |
+| Solo condizione mancante  |           11.729 |        9.421 |
+| Solo percorrenza mancante |               29 |           22 |
+| Entrambi mancanti         |               65 |           53 |
+| Totale                    |          558.799 |      447.030 |
+
+I gruppi sono definiti in base
+ai valori originariamente mancanti.
+
+Le letture sospette non vengono
+classificate come originariamente mancanti.
+
+#### Statistiche del training set
+
+| Gruppo                    | Quota (%) | Prezzo mediano (USD) |
+| ------------------------- | --------: | -------------------: |
+| Entrambi disponibili      |   97,8758 |               12.300 |
+| Solo condizione mancante  |    2,1075 |                4.400 |
+| Solo percorrenza mancante |    0,0049 |                3.100 |
+| Entrambi mancanti         |    0,0119 |                1.000 |
+
+#### Procedura di validazione
+
+La funzione `valuta_strategia()`
+utilizza la stessa pipeline
+del precedente esperimento:
+
+```python
+# Crea la pipeline di imputazione e regressione.
+modello = crea_modello()
+```
+
+| Parametro              |  Valore |
+| ---------------------- | ------: |
+| Vendite training       | 447.030 |
+| Fold                   |       5 |
+| Addestramento per fold | 357.624 |
+| Validazione per fold   |  89.406 |
+| Strategie              |       4 |
+| Modelli addestrati     |      20 |
+
+Le suddivisioni vengono costruite
+mediante `GroupKFold` e riutilizzate
+per tutte le strategie.
+
+Le statistiche di imputazione vengono
+apprese esclusivamente sui dati
+di addestramento di ciascun fold.
+
+#### Risultati dei singoli fold
+
+##### MAE (USD)
+
+| Fold |        D |        E |        F |        G |
+| ---- | -------: | -------: | -------: | -------: |
+| 1    | 4.992,54 | 4.976,21 | 4.992,54 | 4.976,20 |
+| 2    | 4.991,83 | 4.977,18 | 4.991,83 | 4.977,18 |
+| 3    | 4.993,91 | 4.975,11 | 4.993,91 | 4.975,11 |
+| 4    | 4.999,66 | 4.982,75 | 4.999,66 | 4.982,75 |
+| 5    | 5.000,12 | 4.984,05 | 5.000,12 | 4.984,05 |
+
+##### RMSE (USD)
+
+| Fold |        D |        E |        F |        G |
+| ---- | -------: | -------: | -------: | -------: |
+| 1    | 7.278,06 | 7.269,04 | 7.278,06 | 7.269,04 |
+| 2    | 7.299,18 | 7.290,68 | 7.299,18 | 7.290,68 |
+| 3    | 7.290,98 | 7.279,84 | 7.290,98 | 7.279,83 |
+| 4    | 7.340,71 | 7.329,49 | 7.340,71 | 7.329,49 |
+| 5    | 7.300,43 | 7.291,95 | 7.300,43 | 7.291,94 |
+
+##### Coefficiente R²
+
+| Fold |      D |      E |      F |      G |
+| ---- | -----: | -----: | -----: | -----: |
+| 1    | 0,4389 | 0,4403 | 0,4389 | 0,4403 |
+| 2    | 0,4383 | 0,4396 | 0,4383 | 0,4396 |
+| 3    | 0,4392 | 0,4409 | 0,4392 | 0,4409 |
+| 4    | 0,4349 | 0,4366 | 0,4349 | 0,4366 |
+| 5    | 0,4371 | 0,4384 | 0,4371 | 0,4384 |
+
+#### Metriche complessive OOF
+
+| Strategia | Feature |      MAE |     RMSE |     R² | Dev. standard MAE |
+| --------- | ------: | -------: | -------: | -----: | ----------------: |
+| D         |       4 | 4.995,61 | 7.301,90 | 0,4377 |              3,56 |
+| E         |       5 | 4.979,06 | 7.292,23 | 0,4392 |              3,63 |
+| F         |       5 | 4.995,61 | 7.301,90 | 0,4377 |              3,56 |
+| G         |       6 | 4.979,06 | 7.292,23 | 0,4392 |              3,63 |
+
+La deviazione standard viene calcolata
+mediante `np.std()` con `ddof=0`.
+
+#### MAE dei gruppi disgiunti
+
+| Gruppo                    | Vendite |        D |        E |        F |        G |
+| ------------------------- | ------: | -------: | -------: | -------: | -------: |
+| Entrambi disponibili      | 437.534 | 5.008,09 | 5.012,92 | 5.008,09 | 5.012,92 |
+| Solo condizione mancante  |   9.421 | 4.396,51 | 3.399,45 | 4.396,51 | 3.399,43 |
+| Solo percorrenza mancante |      22 | 4.934,87 | 4.970,81 | 4.934,89 | 4.961,37 |
+| Entrambi mancanti         |      53 | 8.535,19 | 6.268,63 | 8.535,21 | 6.255,71 |
+
+#### MAE dei gruppi aggregati
+
+| Gruppo                    | Vendite |        D |        E |        F |        G |
+| ------------------------- | ------: | -------: | -------: | -------: | -------: |
+| Condizione mancante       |   9.474 | 4.419,66 | 3.415,50 | 4.419,66 | 3.415,41 |
+| Percorrenza mancante      |      75 | 7.479,10 | 5.887,94 | 7.479,11 | 5.876,04 |
+| Almeno un valore mancante |   9.496 | 4.420,85 | 3.419,10 | 4.420,85 | 3.418,99 |
+
+Tutti i valori del MAE sono espressi in USD.
+
+I gruppi aggregati possono sovrapporsi
+e non devono essere sommati per
+ricostruire il numero totale di vendite.
+
+#### Controllo del MAE ponderato
+
+Lo script verifica che il MAE complessivo
+coincida con la media ponderata
+dei MAE dei quattro gruppi disgiunti.
+
+I pesi corrispondono alle rispettive
+numerosità.
+
+```python
+# Ricostruisce il MAE complessivo.
+mae_ponderato = sum(
+    errori_gruppi[nome] * maschera.sum()
+    for nome, maschera in gruppi_mancanti.items()
+    if maschera.any()
+) / len(y)
+
+# Verifica la coerenza del risultato.
+assert np.isclose(
+    mae_ponderato,
+    metriche_oof["mae"]
+)
+```
+
+#### Controllo di riproducibilità
+
+| Controllo                                      |    Risultato |
+| ---------------------------------------------- | -----------: |
+| MAE precedente strategia C                     | 4.995,61 USD |
+| MAE attuale strategia D                        | 4.995,61 USD |
+| Differenza rispetto al riferimento arrotondato |   0,0020 USD |
+| Tolleranza del controllo                       |     0,02 USD |
+
+Il controllo è stato superato.
+
+#### Riduzione del MAE rispetto alla strategia D
+
+| Strategia | Riduzione assoluta (USD) | Riduzione (%) |
+| --------- | -----------------------: | ------------: |
+| D         |                     0,00 |        0,0000 |
+| E         |                    16,55 |        0,3314 |
+| F         |                  Circa 0 |       Circa 0 |
+| G         |                    16,55 |        0,3314 |
+
+La strategia G presenta il MAE minimo
+prima dell'arrotondamento.
+
+#### Decisione metodologica
+
+Viene adottata provvisoriamente
+la strategia E, poiché presenta
+prestazioni praticamente equivalenti
+alla strategia G con una feature in meno.
+
+Il modello contiene quindi:
+
+1. year;
+2. odometer trattato;
+3. condition_score;
+4. odometer_sospetto;
+5. condition_mancante.
+
+L'indicatore odometer_mancante
+non viene selezionato in questa fase.
+
+#### Grafici prodotti
+
+| File                                         | Contenuto                                                 |
+| -------------------------------------------- | --------------------------------------------------------- |
+| `risultati/confronto_strategie_mancanti.png` | Confronto delle metriche MAE e RMSE                       |
+| `risultati/errore_valori_mancanti.png`       | Confronto del MAE per disponibilità delle caratteristiche |
+
+Entrambi i grafici vengono salvati
+con una risoluzione di 200 DPI.
+
+#### Controlli di coerenza
+
+Lo script verifica:
+
+- corrispondenza delle dimensioni degli array;
+- disponibilità dei prezzi e dei VIN;
+- coerenza dei conteggi con l'EDA;
+- riproduzione della suddivisione per VIN;
+- appartenenza univoca ai gruppi disgiunti;
+- assenza di VIN condivisi nei fold;
+- copertura completa delle previsioni OOF;
+- corrispondenza del MAE ponderato;
+- mancata modifica della matrice originale.
+
+#### Limiti dell'esperimento
+
+La valutazione riguarda esclusivamente
+la regressione lineare.
+
+I gruppi con percorrenza originariamente
+mancante presentano numerosità molto ridotte.
+
+Le metriche di questi sottogruppi
+devono essere interpretate con cautela.
+
+La scelta delle strategie si basa
+sulle previsioni di cross-validation
+del training set e non rappresenta
+una valutazione definitiva sul test set.
+
+Il test set era già stato consultato
+nelle precedenti fasi del progetto.
+
+In questo esperimento viene mantenuta
+l'imputazione mediante mediana globale
+appresa nel rispettivo fold.
+
+Non viene sperimentata l'imputazione
+condizionata all'anno del modello.
 
 Il dataset filtrato non viene modificato.
 
