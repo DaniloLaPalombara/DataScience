@@ -15,39 +15,45 @@ Per le prime due attività abbiamo utilizzato le singole vendite del dataset _Ve
 Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` della cartella `progetto-1-auto-usate`. Le librerie esterne utilizzate sono Matplotlib, NumPy, scikit-learn e statsmodels.
 | PyShp | 3.1.11 | Lettura dei confini geografici in formato Shapefile e supporto alla creazione delle mappe tematiche |
 
-| File                                           | Funzione                                                                                               |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `dati/archive.zip`                             | Archivio originale contenente `car_prices.csv`                                                         |
-| `dati/vendite_filtrate.csv`                    | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
-| `dati/CUUR0000SETA02.csv`                      | Serie mensile FRED utilizzata per l’analisi temporale                                                  |
-| `risultati/distribuzione_prezzi.png`           | Istogramma dei prezzi di vendita, Figura 1 della tesina                                                |
-| `risultati/distribuzione_anni.png`             | Distribuzione delle vendite per anno del modello del veicolo                                           |
-| `risultati/prezzo_mediano_per_anno.png`        | Prezzo mediano di vendita per anno del modello del veicolo                                             |
-| `risultati/errore_modelli.png`                 | Confronto del MAE dei tre modelli sulle stesse vendite di test, Figura 2 della tesina                  |
-| `risultati/prezzi_cluster.png`                 | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo, Figura 3 della tesina       |
-| `risultati/distribuzione_anni.png`             | Distribuzione delle vendite per anno del modello del veicolo                                           |
-| `risultati/prezzo_mediano_per_anno.png`        | Prezzo mediano di vendita per anno del modello del veicolo                                             |
-| `risultati/marche_piu_vendute.png`             | Le 15 marche maggiormente rappresentate nel dataset                                                    |
-| `risultati/prezzo_mediano_per_marca.png`       | Confronto delle marche con prezzo mediano più elevato e almeno 100 vendite                             |
-| `risultati/modelli_piu_venduti.png`            | Le 15 coppie marca-modello maggiormente rappresentate                                                  |
-| `risultati/distribuzione_trasmissione.png`     | Distribuzione delle vendite per tipo di trasmissione                                                   |
-| `risultati/boxplot_prezzi_trasmissione.png`    | Boxplot dei prezzi per tipo di trasmissione                                                            |
-| `risultati/prezzo_trasmissione_per_anno.png`   | Confronto dei prezzi mediani di automatico e manuale per anno del modello                              |
-| `risultati/carrozzerie_piu_vendute.png`        | Le 15 tipologie di carrozzeria maggiormente rappresentate                                              |
-| `risultati/prezzo_mediano_per_carrozzeria.png` | Confronto dei prezzi mediani delle carrozzerie con almeno 100 vendite                                  |
-| `risultati/boxplot_prezzi_carrozzerie.png`     | Boxplot dei prezzi nelle dieci categorie di carrozzeria più frequenti                                  |
-| `risultati/vendite_per_stato.png`              | Distribuzione delle vendite nei 15 stati americani maggiormente rappresentati                          |
-| `analisi/mappe_geografiche.py`                 | Generazione delle mappe tematiche delle vendite e dei prezzi mediani                                   |
-| `dati/geografia/`                              | Confini geografici ufficiali degli stati americani                                                     |
-| `risultati/mappa_vendite_usa.png`              | Mappa coropletica del numero di vendite per stato                                                      |
-| `risultati/mappa_prezzi_mediani_usa.png`       | Mappa coropletica dei prezzi mediani per stato                                                         |
-| `risultati/prezzo_mediano_per_stato.png`       | Confronto degli stati con prezzo mediano più elevato                                                   |
-| `risultati/boxplot_prezzi_per_stato.png`       | Boxplot dei prezzi nei dieci stati più rappresentati                                                   |
-| `risultati/serie_prezzi_fred.png`              | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
-| `risultati/previsione_fred.png`                | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
-| `requirements.txt`                             | Elenco delle dipendenze Python del progetto                                                            |
-| `TESINA.md`                                    | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
-| `DOCUMENTAZIONE.md`                            | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
+| File                                                  | Funzione                                                                                               |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `dati/archive.zip`                                    | Archivio originale contenente `car_prices.csv`                                                         |
+| `dati/vendite_filtrate.csv`                           | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
+| `dati/CUUR0000SETA02.csv`                             | Serie mensile FRED utilizzata per l’analisi temporale                                                  |
+| `risultati/distribuzione_prezzi.png`                  | Istogramma dei prezzi di vendita, Figura 1 della tesina                                                |
+| `risultati/distribuzione_anni.png`                    | Distribuzione delle vendite per anno del modello del veicolo                                           |
+| `risultati/prezzo_mediano_per_anno.png`               | Prezzo mediano di vendita per anno del modello del veicolo                                             |
+| `risultati/errore_modelli.png`                        | Confronto del MAE dei tre modelli sulle stesse vendite di test, Figura 2 della tesina                  |
+| `risultati/prezzi_cluster.png`                        | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo, Figura 3 della tesina       |
+| `risultati/distribuzione_anni.png`                    | Distribuzione delle vendite per anno del modello del veicolo                                           |
+| `risultati/prezzo_mediano_per_anno.png`               | Prezzo mediano di vendita per anno del modello del veicolo                                             |
+| `risultati/marche_piu_vendute.png`                    | Le 15 marche maggiormente rappresentate nel dataset                                                    |
+| `risultati/prezzo_mediano_per_marca.png`              | Confronto delle marche con prezzo mediano più elevato e almeno 100 vendite                             |
+| `risultati/modelli_piu_venduti.png`                   | Le 15 coppie marca-modello maggiormente rappresentate                                                  |
+| `risultati/distribuzione_trasmissione.png`            | Distribuzione delle vendite per tipo di trasmissione                                                   |
+| `risultati/boxplot_prezzi_trasmissione.png`           | Boxplot dei prezzi per tipo di trasmissione                                                            |
+| `risultati/prezzo_trasmissione_per_anno.png`          | Confronto dei prezzi mediani di automatico e manuale per anno del modello                              |
+| `risultati/carrozzerie_piu_vendute.png`               | Le 15 tipologie di carrozzeria maggiormente rappresentate                                              |
+| `analisi/analisi_multivariata.py`                     | Analisi congiunta delle caratteristiche numeriche dei veicoli                                          |
+| `risultati/scatter_anno_percorrenza.png`              | Diagramma a dispersione di anno e percorrenza                                                          |
+| `risultati/boxplot_condizione_per_anno.png`           | Boxplot dello stato di conservazione per fascia di anno                                                |
+| `risultati/scatter_percorrenza_condizione.png`        | Diagramma a dispersione di percorrenza e condizione                                                    |
+| `risultati/heatmap_prezzo_anno_percorrenza.png`       | Heatmap dei prezzi mediani per anno e percorrenza                                                      |
+| `risultati/heatmap_prezzo_condizione_percorrenza.png` | Heatmap dei prezzi mediani per condizione e percorrenza                                                |
+| `risultati/prezzo_mediano_per_carrozzeria.png`        | Confronto dei prezzi mediani delle carrozzerie con almeno 100 vendite                                  |
+| `risultati/boxplot_prezzi_carrozzerie.png`            | Boxplot dei prezzi nelle dieci categorie di carrozzeria più frequenti                                  |
+| `risultati/vendite_per_stato.png`                     | Distribuzione delle vendite nei 15 stati americani maggiormente rappresentati                          |
+| `analisi/mappe_geografiche.py`                        | Generazione delle mappe tematiche delle vendite e dei prezzi mediani                                   |
+| `dati/geografia/`                                     | Confini geografici ufficiali degli stati americani                                                     |
+| `risultati/mappa_vendite_usa.png`                     | Mappa coropletica del numero di vendite per stato                                                      |
+| `risultati/mappa_prezzi_mediani_usa.png`              | Mappa coropletica dei prezzi mediani per stato                                                         |
+| `risultati/prezzo_mediano_per_stato.png`              | Confronto degli stati con prezzo mediano più elevato                                                   |
+| `risultati/boxplot_prezzi_per_stato.png`              | Boxplot dei prezzi nei dieci stati più rappresentati                                                   |
+| `risultati/serie_prezzi_fred.png`                     | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
+| `risultati/previsione_fred.png`                       | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
+| `requirements.txt`                                    | Elenco delle dipendenze Python del progetto                                                            |
+| `TESINA.md`                                           | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
+| `DOCUMENTAZIONE.md`                                   | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
 
 ### Ordine di esecuzione
 
@@ -95,6 +101,9 @@ cd D:\DataScience\progetto-1-auto-usate
 
 # Genera le mappe tematiche delle vendite e dei prezzi.
 .\.venv\Scripts\python.exe .\analisi\mappe_geografiche.py
+
+# Analizza congiuntamente le caratteristiche numeriche.
+.\.venv\Scripts\python.exe .\analisi\analisi_multivariata.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -1839,6 +1848,331 @@ grafici adottati.
 
 La rappresentazione è destinata esclusivamente
 all’analisi esplorativa dei dati.
+
+## 5.7. Analisi multivariata delle caratteristiche
+
+Lo script `analisi/analisi_multivariata.py` analizza
+congiuntamente le variabili numeriche `year`,
+`odometer`, `condition_score` e `sellingprice`.
+
+L’analisi utilizza diagrammi a dispersione,
+boxplot e heatmap dei prezzi mediani.
+
+### Esecuzione dello script
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+.\.venv\Scripts\python.exe .\analisi\analisi_multivariata.py
+```
+
+### Parametri dell’analisi
+
+| Parametro             | Valore | Funzione                                                |
+| --------------------- | -----: | ------------------------------------------------------- |
+| `DIMENSIONE_CAMPIONE` | 20.000 | Numero massimo di osservazioni negli scatter plot       |
+| `RANDOM_STATE`        |     42 | Seme casuale per la riproducibilità                     |
+| `MINIMO_VENDITE`      |    100 | Soglia minima di osservazioni nelle celle delle heatmap |
+
+Il campionamento viene utilizzato esclusivamente
+per i diagrammi a dispersione.
+
+Le statistiche descrittive, i boxplot e le heatmap
+utilizzano tutte le osservazioni valide.
+
+### Librerie e strutture dati utilizzate
+
+Lo script utilizza:
+
+- `csv.DictReader` per leggere il dataset;
+- `defaultdict(list)` per raggruppare le osservazioni;
+- `statistics.median()` per calcolare le mediane;
+- NumPy per rappresentare le variabili numeriche,
+  individuare le osservazioni valide, effettuare
+  il campionamento e costruire le matrici;
+- Matplotlib per produrre scatter plot, boxplot
+  e heatmap.
+
+Non sono state introdotte nuove dipendenze esterne.
+
+### Preparazione delle variabili
+
+La funzione `numero_o_nan()` converte
+i campi numerici in valori di tipo `float`.
+
+Le celle vuote vengono rappresentate mediante
+`np.nan`.
+
+La funzione `converti_condition()` applica
+la convenzione di normalizzazione già verificata
+durante l’analisi dello stato di conservazione.
+
+Le quattro variabili vengono successivamente
+convertite in array NumPy.
+
+Lo script verifica attraverso istruzioni `assert`:
+
+- la corrispondenza tra le dimensioni degli array;
+- la disponibilità degli anni e dei prezzi;
+- la validità dei punteggi di conservazione;
+- la presenza di anni compresi tra 1982 e 2015;
+- l’assenza di letture negative del contachilometri.
+
+### Disponibilità delle osservazioni
+
+| Variabile         | Disponibili | Mancanti |
+| ----------------- | ----------: | -------: |
+| `year`            |     558.799 |        0 |
+| `odometer`        |     558.705 |       94 |
+| `condition_score` |     547.005 |   11.794 |
+| `sellingprice`    |     558.799 |        0 |
+
+| Controllo                                  | Risultato |
+| ------------------------------------------ | --------: |
+| Vendite complessive                        |   558.799 |
+| Vendite con tutte le variabili disponibili |   546.976 |
+| Vendite con almeno un valore mancante      |    11.823 |
+| Percentuale di osservazioni complete       |    97,88% |
+
+La selezione delle osservazioni valide viene
+effettuata mediante maschere booleane costruite
+utilizzando `np.isfinite()`.
+
+Per ciascuna rappresentazione vengono selezionate
+soltanto le osservazioni che dispongono
+delle variabili richieste.
+
+Non vengono effettuate imputazioni.
+
+### Definizione delle fasce
+
+Gli intervalli sono chiusi a sinistra
+e aperti a destra.
+
+La funzione `individua_fascia()` determina
+l’intervallo al quale appartiene ciascun valore.
+
+#### Fasce di percorrenza
+
+| Fascia          | Limite inferiore incluso | Limite superiore escluso |
+| --------------- | -----------------------: | -----------------------: |
+| 0-24.999        |                        0 |                   25.000 |
+| 25.000-49.999   |                   25.000 |                   50.000 |
+| 50.000-99.999   |                   50.000 |                  100.000 |
+| 100.000 e oltre |                  100.000 |                 Infinito |
+
+#### Fasce dell’anno del modello
+
+| Fascia         | Limite inferiore incluso | Limite superiore escluso |
+| -------------- | -----------------------: | -----------------------: |
+| Prima del 2000 |                        0 |                     2000 |
+| 2000-2004      |                     2000 |                     2005 |
+| 2005-2009      |                     2005 |                     2010 |
+| 2010-2012      |                     2010 |                     2013 |
+| 2013-2015      |                     2013 |                     2016 |
+
+#### Fasce dello stato di conservazione
+
+| Fascia  | Limite inferiore incluso | Limite superiore escluso |
+| ------- | -----------------------: | -----------------------: |
+| 1,0-1,9 |                        1 |                        2 |
+| 2,0-2,9 |                        2 |                        3 |
+| 3,0-3,9 |                        3 |                        4 |
+| 4,0-5,0 |                        4 |                      5,1 |
+
+Il limite superiore dell’ultima fascia
+è pari a 5,1 per comprendere anche
+il punteggio massimo pari a 5,0.
+
+### Diagrammi a dispersione
+
+La funzione `crea_scatter()` seleziona
+le osservazioni con entrambe le variabili
+disponibili.
+
+Il campionamento viene effettuato mediante
+`np.random.default_rng()` e il metodo
+`choice()` senza reinserimento.
+
+```python
+# Inizializza il generatore casuale riproducibile.
+generatore = np.random.default_rng(RANDOM_STATE)
+
+# Seleziona un campione senza reinserimento.
+indici = generatore.choice(
+    numero_validi,
+    size=numero_campione,
+    replace=False
+)
+```
+
+| Analisi                  | Osservazioni valide | Osservazioni rappresentate |
+| ------------------------ | ------------------: | -------------------------: |
+| Anno e percorrenza       |             558.705 |                     20.000 |
+| Percorrenza e condizione |             546.976 |                     20.000 |
+
+I punti sono rappresentati con dimensione
+ridotta e trasparenza pari a 0,15 per
+limitare la sovrapposizione grafica.
+
+I valori estremi della percorrenza
+non vengono eliminati.
+
+### Boxplot della condizione per anno
+
+La funzione `crea_boxplot_condizione()`
+raggruppa i punteggi di conservazione
+nelle cinque fasce dell’anno del modello.
+
+Vengono utilizzate tutte le 547.005
+osservazioni con anno e condizione disponibili.
+
+| Fascia di anno | Vendite |   Q1 | Mediana |   Q3 |
+| -------------- | ------: | ---: | ------: | ---: |
+| Prima del 2000 |   8.714 | 1,90 |    2,00 | 2,30 |
+| 2000-2004      |  48.218 | 1,90 |    2,30 | 2,90 |
+| 2005-2009      | 126.272 | 2,10 |    2,80 | 3,50 |
+| 2010-2012      | 175.917 | 3,00 |    3,70 | 4,20 |
+| 2013-2015      | 187.884 | 3,50 |    4,10 | 4,50 |
+
+I quartili vengono calcolati mediante
+`np.percentile()`.
+
+A differenza dei boxplot dei prezzi,
+in questo caso viene utilizzato
+`showfliers=True`, poiché la variabile
+è limitata all’intervallo da 1 a 5.
+
+### Costruzione delle heatmap
+
+La funzione `crea_heatmap()` raggruppa
+le osservazioni secondo una combinazione
+di due fasce.
+
+Per ciascuna combinazione vengono calcolati
+il numero di vendite e, se viene raggiunta
+la soglia minima, il prezzo mediano.
+
+Vengono costruite due matrici NumPy:
+
+- `matrice_conteggi`, contenente le frequenze;
+- `matrice_mediane`, contenente i prezzi mediani.
+
+Le celle prive di osservazioni o con
+numerosità insufficiente vengono rappresentate
+mediante `np.nan` nella matrice delle mediane.
+
+Lo script verifica che la somma delle frequenze
+delle celle coincida con il numero complessivo
+di osservazioni valide.
+
+```python
+# Verifica la completezza del raggruppamento.
+assert (
+    matrice_conteggi.sum() == maschera.sum()
+), "Errore nel raggruppamento della heatmap."
+```
+
+La rappresentazione grafica viene realizzata
+mediante `ax.imshow()` e la scala cromatica
+`Blues`.
+
+Ogni cella riporta il prezzo mediano
+e il numero di osservazioni utilizzate.
+
+### Heatmap prezzo, anno e percorrenza
+
+| Controllo           | Risultato |
+| ------------------- | --------: |
+| Osservazioni valide |   558.705 |
+| Numero di righe     |         5 |
+| Numero di colonne   |         4 |
+| Celle complessive   |        20 |
+| Celle rappresentate |        20 |
+
+#### Matrice delle frequenze
+
+| Anno           | 0-24.999 | 25.000-49.999 | 50.000-99.999 | 100.000 e oltre |
+| -------------- | -------: | ------------: | ------------: | --------------: |
+| Prima del 2000 |      232 |           103 |           998 |           8.190 |
+| 2000-2004      |      688 |           610 |         8.266 |          42.421 |
+| 2005-2009      |    1.052 |         4.519 |        52.217 |          73.436 |
+| 2010-2012      |   22.431 |        77.650 |        64.632 |          12.625 |
+| 2013-2015      |   94.058 |        68.764 |        25.216 |             597 |
+
+#### Matrice dei prezzi mediani (USD)
+
+| Anno           | 0-24.999 | 25.000-49.999 | 50.000-99.999 | 100.000 e oltre |
+| -------------- | -------: | ------------: | ------------: | --------------: |
+| Prima del 2000 |      425 |         3.100 |         1.400 |             800 |
+| 2000-2004      |    1.000 |         7.100 |         4.100 |           2.200 |
+| 2005-2009      |   10.350 |        13.000 |         8.600 |           4.900 |
+| 2010-2012      |   16.700 |        15.900 |        11.400 |           8.300 |
+| 2013-2015      |   19.000 |        15.375 |        12.100 |          10.600 |
+
+### Heatmap prezzo, condizione e percorrenza
+
+| Controllo           | Risultato |
+| ------------------- | --------: |
+| Osservazioni valide |   546.976 |
+| Numero di righe     |         4 |
+| Numero di colonne   |         4 |
+| Celle complessive   |        16 |
+| Celle rappresentate |        16 |
+
+#### Matrice delle frequenze
+
+| Condizione | 0-24.999 | 25.000-49.999 | 50.000-99.999 | 100.000 e oltre |
+| ---------- | -------: | ------------: | ------------: | --------------: |
+| 1,0-1,9    |    2.840 |         4.023 |        11.951 |          32.102 |
+| 2,0-2,9    |   10.423 |        22.261 |        41.643 |          58.146 |
+| 3,0-3,9    |   24.727 |        55.186 |        60.792 |          31.768 |
+| 4,0-5,0    |   79.817 |        69.319 |        34.067 |           7.911 |
+
+#### Matrice dei prezzi mediani (USD)
+
+| Condizione | 0-24.999 | 25.000-49.999 | 50.000-99.999 | 100.000 e oltre |
+| ---------- | -------: | ------------: | ------------: | --------------: |
+| 1,0-1,9    |    9.600 |        10.100 |         5.800 |           2.200 |
+| 2,0-2,9    |   13.800 |        12.700 |         8.600 |           3.700 |
+| 3,0-3,9    |   17.100 |        14.600 |        11.000 |           6.000 |
+| 4,0-5,0    |   19.700 |        17.600 |        13.500 |           8.500 |
+
+### Grafici prodotti
+
+| File                                                  | Contenuto                                         |
+| ----------------------------------------------------- | ------------------------------------------------- |
+| `risultati/scatter_anno_percorrenza.png`              | Relazione tra anno e percorrenza                  |
+| `risultati/boxplot_condizione_per_anno.png`           | Distribuzione della condizione per fascia di anno |
+| `risultati/scatter_percorrenza_condizione.png`        | Relazione tra percorrenza e condizione            |
+| `risultati/heatmap_prezzo_anno_percorrenza.png`       | Prezzo mediano per anno e percorrenza             |
+| `risultati/heatmap_prezzo_condizione_percorrenza.png` | Prezzo mediano per condizione e percorrenza       |
+
+Tutti i grafici vengono salvati con una
+risoluzione di 200 DPI.
+
+### Limiti e sviluppi successivi
+
+La suddivisione in fasce rappresenta
+una scelta metodologica esplorativa.
+
+Gruppi differenti possono presentare
+caratteristiche non direttamente confrontabili.
+
+Nelle fasce degli anni meno recenti sono
+state osservate mediane particolarmente
+basse per i veicoli con percorrenza
+inferiore a 25.000.
+
+Una possibile spiegazione riguarda
+le letture anomale del contachilometri,
+ma tale ipotesi richiede ulteriori verifiche.
+
+L’analisi multivariata verrà completata
+mediante il calcolo delle matrici
+di correlazione Pearson e Spearman.
+
+Il dataset filtrato non viene modificato.
 
 ## 6. VIN ripetuti e suddivisione dei dati
 

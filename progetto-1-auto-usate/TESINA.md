@@ -1284,6 +1284,296 @@ I confini geografici del 2024 costituiscono
 un supporto grafico e non rappresentano
 il periodo temporale delle vendite analizzate.
 
+### Analisi multivariata delle caratteristiche dei veicoli
+
+Dopo aver analizzato individualmente le principali
+caratteristiche dei veicoli, abbiamo approfondito
+le relazioni tra più variabili contemporaneamente.
+
+L’analisi multivariata costituisce un collegamento
+tra l’analisi esplorativa dei dati e la successiva
+costruzione dei modelli predittivi.
+
+Le variabili considerate sono:
+
+- `year`: anno del modello del veicolo;
+- `odometer`: lettura del contachilometri;
+- `condition_score`: punteggio di conservazione normalizzato;
+- `sellingprice`: prezzo effettivo di vendita.
+
+La variabile `mmr` non viene considerata in questa
+fase, poiché il contributo predittivo della stima
+di mercato verrà valutato separatamente.
+
+#### Disponibilità delle variabili numeriche
+
+| Variabile         | Valori disponibili | Valori mancanti |
+| ----------------- | -----------------: | --------------: |
+| `year`            |            558.799 |               0 |
+| `odometer`        |            558.705 |              94 |
+| `condition_score` |            547.005 |          11.794 |
+| `sellingprice`    |            558.799 |               0 |
+
+Delle 558.799 vendite complessive, 546.976
+presentano tutte e quattro le variabili disponibili,
+mentre 11.823 presentano almeno un valore mancante.
+
+In particolare, 65 vendite presentano
+contemporaneamente la percorrenza e lo stato
+di conservazione mancanti.
+
+Durante questa fase non abbiamo effettuato
+imputazioni dei valori mancanti.
+
+Per ciascuna analisi sono state utilizzate
+le osservazioni che presentano tutte le
+variabili richieste dal relativo confronto.
+
+#### Relazione tra anno del modello e percorrenza
+
+Per studiare la relazione tra anno del modello
+e percorrenza abbiamo utilizzato un diagramma
+a dispersione, denominato scatter plot.
+
+Questa rappresentazione permette di osservare
+la distribuzione congiunta di due variabili
+numeriche e individuare eventuali relazioni,
+concentrazioni di osservazioni e valori estremi.
+
+![Relazione tra anno del modello e percorrenza](risultati/scatter_anno_percorrenza.png)
+
+_Figura da numerare. Diagramma a dispersione
+dell’anno del modello e della lettura del
+contachilometri._
+
+Delle 558.705 osservazioni con entrambe
+le variabili disponibili, abbiamo selezionato
+un campione casuale di 20.000 vendite
+senza reinserimento.
+
+Il campionamento è stato effettuato utilizzando
+un seme casuale fisso, pari a 42, per garantire
+la riproducibilità della rappresentazione.
+
+La selezione del campione riguarda esclusivamente
+la visualizzazione grafica e non comporta
+modifiche al dataset.
+
+La relazione tra le due variabili verrà
+quantificata attraverso la successiva
+analisi delle correlazioni.
+
+#### Relazione tra anno e stato di conservazione
+
+Per approfondire la relazione tra anno del modello
+e stato di conservazione abbiamo suddiviso
+i veicoli in cinque fasce temporali.
+
+Per ciascuna fascia sono stati calcolati
+i quartili e la mediana dei punteggi
+di conservazione disponibili.
+
+![Distribuzione dello stato di conservazione per anno del modello](risultati/boxplot_condizione_per_anno.png)
+
+_Figura da numerare. Boxplot dei punteggi
+di conservazione nelle cinque fasce
+dell’anno del modello._
+
+| Fascia di anno | Vendite |   Q1 | Mediana |   Q3 |  IQR |
+| -------------- | ------: | ---: | ------: | ---: | ---: |
+| Prima del 2000 |   8.714 | 1,90 |    2,00 | 2,30 | 0,40 |
+| 2000-2004      |  48.218 | 1,90 |    2,30 | 2,90 | 1,00 |
+| 2005-2009      | 126.272 | 2,10 |    2,80 | 3,50 | 1,40 |
+| 2010-2012      | 175.917 | 3,00 |    3,70 | 4,20 | 1,20 |
+| 2013-2015      | 187.884 | 3,50 |    4,10 | 4,50 | 1,00 |
+
+Il punteggio mediano di conservazione aumenta
+progressivamente passando dalle fasce degli
+anni meno recenti a quelle più recenti.
+
+In particolare, i veicoli precedenti al 2000
+presentano un punteggio mediano pari a 2,00,
+mentre i veicoli appartenenti alla fascia
+2013-2015 presentano una mediana pari a 4,10.
+
+Il risultato suggerisce una relazione positiva
+tra anno del modello e stato di conservazione.
+
+La fascia 2005-2009 presenta lo scarto
+interquartile maggiore, pari a 1,40.
+
+La relazione tra le due variabili dovrà
+essere considerata durante la costruzione
+dei modelli di regressione, valutando anche
+eventuali problemi di multicollinearità.
+
+#### Relazione tra percorrenza e stato di conservazione
+
+Abbiamo utilizzato un secondo diagramma
+a dispersione per approfondire la relazione
+tra lettura del contachilometri e punteggio
+di conservazione.
+
+![Relazione tra percorrenza e stato di conservazione](risultati/scatter_percorrenza_condizione.png)
+
+_Figura da numerare. Diagramma a dispersione
+della lettura del contachilometri e del
+punteggio di conservazione._
+
+Le osservazioni con entrambe le variabili
+disponibili sono 546.976.
+
+Anche in questo caso abbiamo utilizzato
+un campione casuale riproducibile di
+20.000 vendite per limitare la sovrapposizione
+dei punti nella rappresentazione grafica.
+
+La relazione verrà approfondita attraverso
+il calcolo dei coefficienti di correlazione.
+
+#### Analisi congiunta del prezzo, dell’anno e della percorrenza
+
+Per studiare simultaneamente tre variabili
+abbiamo utilizzato una heatmap.
+
+La heatmap rappresenta una matrice nella quale
+l’intensità del colore di ciascuna cella
+dipende dal valore numerico associato.
+
+In questo caso, le righe rappresentano
+le fasce dell’anno del modello, le colonne
+rappresentano le fasce di percorrenza
+e il colore rappresenta il prezzo mediano
+delle vendite appartenenti alla combinazione
+delle due categorie.
+
+Ciascuna cella riporta anche il numero
+di osservazioni utilizzate.
+
+Per limitare i confronti basati su gruppi
+scarsamente rappresentati abbiamo adottato
+una soglia minima di 100 vendite per cella.
+
+![Prezzo mediano per anno del modello e percorrenza](risultati/heatmap_prezzo_anno_percorrenza.png)
+
+_Figura da numerare. Heatmap dei prezzi mediani
+per fascia dell’anno del modello e percorrenza._
+
+L’analisi utilizza 558.705 osservazioni valide.
+
+Tutte le 20 combinazioni delle fasce
+raggiungono la soglia minima stabilita.
+
+| Anno del modello | 0-24.999 | 25.000-49.999 | 50.000-99.999 | 100.000 e oltre |
+| ---------------- | -------: | ------------: | ------------: | --------------: |
+| Prima del 2000   |      425 |         3.100 |         1.400 |             800 |
+| 2000-2004        |    1.000 |         7.100 |         4.100 |           2.200 |
+| 2005-2009        |   10.350 |        13.000 |         8.600 |           4.900 |
+| 2010-2012        |   16.700 |        15.900 |        11.400 |           8.300 |
+| 2013-2015        |   19.000 |        15.375 |        12.100 |          10.600 |
+
+I valori riportati nella tabella rappresentano
+i prezzi mediani di vendita espressi in USD.
+
+All’interno di ciascuna fascia di percorrenza
+il prezzo mediano aumenta passando dalle fasce
+degli anni meno recenti a quelle più recenti.
+
+Per le fasce 2010-2012 e 2013-2015 si osserva
+inoltre una riduzione progressiva del prezzo
+mediano all’aumentare della percorrenza.
+
+Per le prime tre fasce di anno emerge invece
+un comportamento differente.
+
+I veicoli con una lettura del contachilometri
+inferiore a 25.000 presentano un prezzo
+mediano inferiore rispetto ai veicoli
+appartenenti alla fascia immediatamente
+successiva.
+
+Una possibile spiegazione riguarda la presenza
+di letture anomale del contachilometri,
+già individuate durante le precedenti analisi.
+
+Tale ipotesi richiede tuttavia una verifica
+specifica e non può essere confermata
+sulla base della sola heatmap.
+
+#### Analisi congiunta del prezzo, della percorrenza
+
+e dello stato di conservazione
+
+Abbiamo realizzato una seconda heatmap
+per studiare il prezzo mediano in funzione
+della percorrenza e dello stato di conservazione.
+
+I punteggi di conservazione sono stati
+suddivisi in quattro fasce.
+
+![Prezzo mediano per condizione e percorrenza](risultati/heatmap_prezzo_condizione_percorrenza.png)
+
+_Figura da numerare. Heatmap dei prezzi mediani
+per fascia di conservazione e percorrenza._
+
+L’analisi considera 546.976 osservazioni valide.
+
+Tutte le 16 combinazioni delle fasce raggiungono
+la soglia minima di 100 vendite.
+
+| Condizione | 0-24.999 | 25.000-49.999 | 50.000-99.999 | 100.000 e oltre |
+| ---------- | -------: | ------------: | ------------: | --------------: |
+| 1,0-1,9    |    9.600 |        10.100 |         5.800 |           2.200 |
+| 2,0-2,9    |   13.800 |        12.700 |         8.600 |           3.700 |
+| 3,0-3,9    |   17.100 |        14.600 |        11.000 |           6.000 |
+| 4,0-5,0    |   19.700 |        17.600 |        13.500 |           8.500 |
+
+I valori rappresentano i prezzi mediani
+di vendita espressi in USD.
+
+In tutte le fasce di percorrenza, il prezzo
+mediano aumenta progressivamente al migliorare
+dello stato di conservazione.
+
+Ad esempio, nella fascia di percorrenza
+pari o superiore a 100.000, il prezzo mediano
+passa da 2.200 USD per la fascia di condizione
+peggiore a 8.500 USD per quella migliore.
+
+La differenza è pari a 6.300 USD.
+
+Questo risultato suggerisce che lo stato
+di conservazione possa fornire informazioni
+utili alla previsione del prezzo anche
+quando viene considerata la percorrenza.
+
+L’analisi non consente tuttavia di isolare
+l’effetto causale delle singole caratteristiche,
+poiché possono essere presenti ulteriori
+differenze tra i veicoli appartenenti
+alle diverse combinazioni.
+
+#### Considerazioni conclusive dell’analisi multivariata
+
+L’analisi congiunta evidenzia l’importanza
+di considerare simultaneamente anno del modello,
+percorrenza e stato di conservazione.
+
+Le rappresentazioni grafiche mostrano
+relazioni non sempre uniformi tra le
+caratteristiche dei veicoli e i prezzi
+di vendita.
+
+Questi risultati motivano la successiva
+valutazione di modelli predittivi in grado
+di rappresentare anche relazioni non lineari
+e interazioni tra le variabili.
+
+Prima di procedere con il potenziamento
+dei modelli di regressione verranno
+calcolati i coefficienti di correlazione
+di Pearson e Spearman.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN
