@@ -98,19 +98,43 @@ Abbiamo verificato anche la sintassi del file:
 
 Il controllo è stato superato senza errori.
 
-### 6. Stato del lavoro
+## Giorno 2 – 02/12/2026
 
-**Completato:**
+### Attività svolte
 
-- Analisi del dataset.
-- Configurazione dell'ambiente.
-- Inizializzazione di Rasa.
-- Implementazione del backend SQLite.
-- Test manuali delle funzionalità.
+- Sincronizzazione del repository GitHub.
+- Definizione degli intent, delle entità e degli slot.
+- Configurazione della pipeline NLU di Rasa.
+- Creazione del dataset di addestramento in lingua italiana.
+- Implementazione della normalizzazione degli esercizi e della
+  gestione delle denominazioni ambigue.
+- Configurazione iniziale di domain.yml, rules.yml e stories.yml.
+- Validazione dei dati di addestramento.
 
-**Prossime attività:**
+### Addestramento dei modelli NLU
 
-- Creazione del dataset conversazionale.
-- Definizione di intent, entità, slot, form, stories e rules.
-- Sviluppo delle custom actions.
-- Integrazione, addestramento e valutazione del chatbot.
+Sono state sviluppate quattro versioni del modello:
+
+- V1: addestramento iniziale e individuazione degli errori
+  nel riconoscimento delle entità numeriche.
+- V2: aggiunta di 60 esempi di addestramento.
+  L'intervento non ha risolto gli errori numerici osservati.
+- V3: introduzione delle espressioni regolari per distinguere
+  peso, serie, ripetizioni e numero di sessioni.
+- V4: personalizzazione del tokenizer, estensione delle
+  espressioni regolari e aggiunta di 28 esempi per le
+  notazioni abbreviate.
+
+### Risultati
+
+- V2: 3 entità numeriche corrette su 9 nei tre test comuni.
+- V3: 9 entità numeriche corrette su 9 negli stessi test.
+- V4: superamento dei quattro test sulle notazioni abbreviate
+  e degli otto test di regressione.
+
+Il modello V4 è stato selezionato come riferimento per
+le successive fasi di sviluppo.
+
+I risultati riguardano test preliminari di sviluppo.
+La valutazione su un dataset indipendente verrà effettuata
+successivamente.

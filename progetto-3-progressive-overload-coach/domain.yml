@@ -1,34 +1,183 @@
+
 version: "3.1"
 
+# INTENT
+# Definisce le richieste riconosciute dal chatbot.
 intents:
+
+  # Funzionalita del Progressive Overload Coach
+  - log_workout
+  - get_history
+  - get_last_workout
+  - get_progress
+  - get_personal_record
+  - set_goal
+  - get_goal
+  - suggest_weight
+
+  # Gestione della conversazione
   - greet
   - goodbye
+  - help
   - affirm
   - deny
-  - mood_great
-  - mood_unhappy
-  - bot_challenge
+  - inform
+  - cancel
+  - out_of_scope
+  - nlu_fallback
 
+
+# ENTITA
+# Informazioni estratte dai messaggi dell'utente.
+entities:
+  - exercise
+  - weight
+  - reps
+  - sets
+  - date
+  - limit
+
+
+# SLOT
+# Memorizzano le informazioni durante la conversazione.
+slots:
+
+  # Nome dell'esercizio
+  exercise:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: exercise
+
+  # Carico utilizzato durante l'allenamento
+  weight:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: weight
+        intent: log_workout
+
+  # Numero di ripetizioni per serie
+  reps:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: reps
+        intent: log_workout
+
+  # Numero di serie
+  sets:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: sets
+        intent: log_workout
+
+  # Data dell'allenamento
+  date:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: date
+        intent: log_workout
+
+  # Numero di giornate da consultare
+  limit:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: limit
+        intent:
+          - get_history
+          - get_progress
+
+  # Carico da raggiungere come obiettivo
+  target_weight:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: weight
+        intent: set_goal
+
+  # Ripetizioni da raggiungere come obiettivo
+  target_reps:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: reps
+        intent: set_goal
+
+
+# RISPOSTE
+# Messaggi predefiniti utilizzati dal chatbot.
 responses:
+
   utter_greet:
-  - text: "Hey! How are you?"
-
-  utter_cheer_up:
-  - text: "Here is something to cheer you up:"
-    image: "https://i.imgur.com/nGF1K8f.jpg"
-
-  utter_did_that_help:
-  - text: "Did that help you?"
-
-  utter_happy:
-  - text: "Great, carry on!"
+    - text: "Ciao! Sono il tuo Progressive Overload Coach. Come posso aiutarti?"
+    - text: "Ciao! Vuoi registrare un allenamento o consultare i tuoi progressi?"
 
   utter_goodbye:
-  - text: "Bye"
+    - text: "Alla prossima! Buon allenamento!"
+    - text: "A presto! Continua a monitorare i tuoi progressi."
 
-  utter_iamabot:
-  - text: "I am a bot, powered by Rasa."
+  utter_help:
+    - text: |
+        Posso aiutarti a:
+        - Registrare nuovi allenamenti.
+        - Consultare lo storico.
+        - Recuperare l'ultimo allenamento.
+        - Monitorare i progressi.
+        - Cercare i record personali.
+        - Registrare e controllare gli obiettivi.
+        - Suggerire una progressione dei carichi.
 
+  utter_out_of_scope:
+    - text: "Posso aiutarti soltanto con gli allenamenti, i progressi e gli obiettivi."
+
+  utter_fallback:
+    - text: "Non ho capito bene la tua richiesta. Puoi riformularla?"
+
+  utter_cancel:
+    - text: "Operazione annullata."
+
+  utter_ask_exercise:
+    - text: "Di quale esercizio stiamo parlando?"
+
+  utter_ask_weight:
+    - text: "Quanti chilogrammi hai utilizzato?"
+
+  utter_ask_reps:
+    - text: "Quante ripetizioni hai eseguito per serie?"
+
+  utter_ask_sets:
+    - text: "Quante serie hai eseguito?"
+
+  utter_ask_date:
+    - text: "In quale giorno hai svolto l'allenamento?"
+
+  utter_ask_limit:
+    - text: "Quante giornate di allenamento vuoi consultare?"
+
+  utter_ask_target_weight:
+    - text: "Quale carico vuoi raggiungere?"
+
+  utter_ask_target_reps:
+    - text: "Quante ripetizioni vuoi raggiungere?"
+
+
+# CONFIGURAZIONE DELLA SESSIONE
 session_config:
+
+  # La sessione scade dopo 60 minuti di inattivita
   session_expiration_time: 60
-  carry_over_slots_to_new_session: true
+
+  # Non trasferisce gli slot alla sessione successiva
+  carry_over_slots_to_new_session: false

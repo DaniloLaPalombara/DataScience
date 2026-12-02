@@ -1,91 +1,561 @@
+# Dataset conversazionale iniziale del Progressive Overload Coach
 version: "3.1"
 
 nlu:
+- intent: log_workout
+  examples: |
+    - Ho fatto [3](sets) serie da [10](reps) con [60](weight) kg di [Panca inclinata con bilanciere](exercise)
+    - Registra [Leg Extension](exercise) con [45](weight) kg per [12](reps) ripetizioni
+    - Segna il mio allenamento di [Hack Squat](exercise)
+    - Aggiungi [2](sets) serie di [Dip parallele](exercise) da [8](reps)
+    - [Oggi](date) ho eseguito [4](sets) serie da [6](reps) di [trazioni](exercise)
+    - [Ieri](date) ho fatto [Low Row](exercise) con [50](weight) chili
+    - Ho sollevato [70](weight) kg allo [Squat al Multipower](exercise) per [9](reps) volte
+    - Salva una nuova serie di [Face Pull](exercise)
+    - Vorrei inserire un allenamento
+    - Segna [3](sets) x [12](reps) di [Leg Curl seduto](exercise)
+    - Ho completato [10](reps) ripetizioni con [12,5](weight) kg di [Curl bicipiti alternato](exercise)
+    - Aggiungi al diario [Shoulder Press (presa neutra)](exercise)
+    - Registra per [ieri](date) [2](sets) serie da [15](reps) di [Calf Press 45°](exercise)
+    - Voglio salvare le serie di [oggi](date)
+    - Inserisci [3](sets) serie con [80](weight) kg alla [Leg Press 45°](exercise)
+    - Ho fatto [8](reps) ripetizioni di [pull-up](exercise) [oggi](date)
+    - Annota la sessione di [Pec Deck](exercise)
+    - Salva [4](sets) serie da [10](reps) di [Lat Machine presa stretta](exercise) con [55](weight) kg
+    - Registra un allenamento di [leg press](exercise)
+    - Ho fatto [3](sets) serie di [squat](exercise)
+    - Ho completato [5](sets) serie da [9](reps) ripetizioni con [42](weight) kg di [Leg Extension](exercise)
+    - Alla [Leg Press 45°](exercise) ho eseguito [4](sets) serie da [8](reps) ripetizioni con [110](weight) kg
+    - Ho utilizzato [65](weight) kg per [3](sets) serie da [12](reps) di [Hack Squat](exercise)
+    - Registra [5](sets) serie da [6](reps) con [90](weight) kg di [Squat al Multipower](exercise)
+    - Con [35](weight) kg ho fatto [4](sets) serie da [14](reps) di [Low Row](exercise)
+    - Ho fatto [9](reps) ripetizioni per [3](sets) serie con [75](weight) kg di [Belt Squat (Squat con cintura)](exercise)
+    - Segna [Pec Deck](exercise), [50](weight) kg, [4](sets) serie e [11](reps) ripetizioni
+    - Per la [Shoulder Press (presa neutra)](exercise) ho fatto [13](reps) ripetizioni con [25](weight) kg per [2](sets) serie
+    - Aggiungi [3](sets) serie con [17.5](weight) kg da [15](reps) ripetizioni di [Face Pull](exercise)
+    - Ho sollevato [82.5](weight) kg per [7](reps) ripetizioni in [5](sets) serie di [Hack Squat](exercise)
+    - [4](sets) serie di [Leg Curl seduto](exercise) con [32.5](weight) kg e [12](reps) ripetizioni ciascuna
+    - [Lat Machine presa stretta](exercise) con [55](weight) kg per [10](reps) ripetizioni, [3](sets) serie
+    - [Ieri](date) ho completato [2](sets) serie da [14](reps) con [30](weight) kg di [Pec Deck](exercise)
+    - [Oggi](date) ho utilizzato [95](weight) kg per [4](sets) serie da [6](reps) di [Leg Press 45°](exercise)
+    - [Stamattina](date) ho fatto [3](sets) serie da [13](reps) di [Face Pull](exercise) con [22](weight) kg
+    - Per il [Low Row](exercise) registra [4](sets) serie, [9](reps) ripetizioni per serie, carico [47](weight) kg
+    - Inserisci [6](sets) serie da [5](reps) ripetizioni di [Squat al Multipower](exercise) con [85](weight) kg
+    - Carico [70](weight) kg, ripetizioni [8](reps), serie [4](sets), esercizio [Hack Squat](exercise)
+    - Serie [3](sets), carico [18](weight) kg, ripetizioni [14](reps), [Curl concentrati con manubri](exercise)
+    - Ripetizioni [11](reps), serie [5](sets), peso [35](weight) kg, [Leg Curl seduto](exercise)
+    - Registra [Leg Extension](exercise) con un carico di [52](weight) kg
+    - Ho fatto [4](sets) serie di [Low Row](exercise)
+    - Segna [15](reps) ripetizioni di [Leg Curl sdraiato](exercise)
+    - Ho eseguito [3](sets) serie da [9](reps) di [Dip parallele](exercise)
+    - Registra [2](sets) serie da [13](reps) di [Trazioni alla sbarra presa prona (Pull-up)](exercise)
+    - Ho fatto [6](reps) ripetizioni con [37.5](weight) kg di [Shoulder Press (presa neutra)](exercise)
+    - Ho usato [12](weight) kg nei [Curl concentrati con manubri](exercise) per [12](reps) ripetizioni e [4](sets) serie
+    - Con [10](weight) kg ho completato [3](sets) serie da [10](reps) di [Curl bicipiti alternato](exercise)
+    - Ho eseguito [8](reps) ripetizioni per [4](sets) serie con [8](weight) kg di [Curl Scott con manubri](exercise)
+    - Registra [3](sets) serie da [15](reps) con [12,5](weight) kg di [Alzate Posteriori Monobraccio ai Cavi](exercise)
+    - Ho fatto [4](sets)x[8](reps) con [60](weight) kg di [Hack Squat](exercise)
+    - Registra [5](sets)x[12](reps) con [35](weight) kg di [Leg Extension](exercise)
+    - Ho eseguito [2](sets)x[15](reps) di [Face Pull](exercise) con [20](weight) kg
+    - Segna [3](sets)x[8](reps) di [Dip parallele](exercise)
+    - [4](sets)x[10](reps) di [Pec Deck](exercise) con [45](weight) kg
+    - Ho fatto [5](sets) x [8](reps) con [80](weight) kg di [Squat al Multipower](exercise)
+    - Registra [3](sets) x [12](reps) con [25](weight) kg di [Leg Curl seduto](exercise)
+    - [2](sets) x [10](reps) di [Trazioni alla sbarra presa prona (Pull-up)](exercise)
+    - Ho completato [4](sets) x [15](reps) con [15](weight) kg di [Face Pull](exercise)
+    - Inserisci [6](sets) x [5](reps) di [Belt Squat (Squat con cintura)](exercise) con [90](weight) kg
+    - Ho fatto [3](sets)×[12](reps) con [17,5](weight) kg di [Curl bicipiti alternato](exercise)
+    - Registra [4](sets)×[9](reps) di [Leg Press 45°](exercise) con [120](weight) kg
+    - Ho completato [2](sets)×[14](reps) di [Leg Curl sdraiato](exercise)
+    - Segna [5](sets)×[6](reps) con [70](weight) kg di [High Row alla Macchina](exercise)
+    - [3](sets)×[15](reps) di [Curl Scott con manubri](exercise) con [10](weight) kg
+    - Ho fatto [4](sets)X[11](reps) con [55](weight) kg di [Low Row](exercise)
+    - Registra [3](sets)X[9](reps) di [Shoulder Press (presa neutra)](exercise)
+    - Con [40](weight) kg ho fatto [5](sets)x[10](reps) di [Lat Machine presa stretta](exercise)
+    - [Ieri](date) alla [Leg Extension](exercise) ho eseguito [3](sets)x[14](reps) con [50](weight) kg
+    - [Oggi](date) ho fatto [4](sets)x[7](reps) con [85](weight) kg di [Hack Squat](exercise)
+
+- intent: get_history
+  examples: |
+    - Mostrami lo storico di [Leg Extension](exercise)
+    - Fammi vedere gli allenamenti passati di [trazioni](exercise)
+    - Elenca le ultime [5](limit) giornate di [Hack Squat](exercise)
+    - Vorrei consultare il diario di [Low Row](exercise)
+    - Quali serie ho registrato per [Face Pull](exercise)?
+    - Recupera le ultime [3](limit) sessioni di [Pec Deck](exercise)
+    - Voglio vedere lo storico
+    - Mostra i carichi che ho usato alla [Leg Press 45°](exercise) nelle ultime [4](limit) sedute
+    - Quali allenamenti ho salvato di [Dip parallele](exercise)?
+    - Fammi leggere le registrazioni precedenti
+    - Elenca le serie passate di [Leg Curl sdraiato](exercise)
+    - Consulta gli ultimi [2](limit) allenamenti di [Belt Squat (Squat con cintura)](exercise)
+    - Mi fai vedere il riepilogo delle serie di [Curl Scott con manubri](exercise)?
+    - Visualizza la cronologia di [French press con manubri](exercise)
+    - Recupera lo storico della [Pressa orizzontale](exercise)
+    - Mostrami lo storico del [leg curl](exercise)
+
+- intent: get_last_workout
+  examples: |
+    - Quanto ho sollevato l'ultima volta alla [Leg Press 45°](exercise)?
+    - Mostrami l'ultimo allenamento di [trazioni](exercise)
+    - Qual è stata la mia ultima prestazione di [Hack Squat](exercise)?
+    - Quante ripetizioni ho fatto l'ultima volta di [Dip parallele](exercise)?
+    - Ricordami l'ultima sessione
+    - Che peso ho usato nella seduta più recente di [Low Row](exercise)?
+    - Recupera le serie dell'ultima giornata di [Leg Extension](exercise)
+    - Com'è andato l'ultimo [Face Pull](exercise)?
+    - Mi dici cosa ho fatto l'ultima volta?
+    - Fammi vedere solo la seduta più recente di [Pec Deck](exercise)
+    - Ultime serie eseguite di [Leg Curl seduto](exercise)
+    - Che carico avevo nell'ultimo allenamento di [Calf Press 45°](exercise)?
+    - Quando ho fatto l'ultima sessione di [Squat al Multipower](exercise)?
+    - Quali erano le ripetizioni dell'ultima seduta di [Pulley (Presa Larga)](exercise)?
+    - Mostra la registrazione più recente
+    - Ultimo allenamento di [leg press](exercise)
+
+- intent: get_progress
+  examples: |
+    - Quanto sono migliorato nelle [trazioni](exercise)?
+    - Come stanno andando i miei carichi alla [Leg Extension](exercise)?
+    - Confronta le ultime [5](limit) giornate di [Hack Squat](exercise)
+    - Mostrami i progressi di [Low Row](exercise)
+    - Il volume di [Leg Press 45°](exercise) è aumentato?
+    - Sono migliorato nel tempo?
+    - Analizza l'andamento di [Face Pull](exercise)
+    - Come sono cambiate le ripetizioni di [Dip parallele](exercise)?
+    - Calcola la variazione del carico di [Pec Deck](exercise)
+    - Confronta le prestazioni di [Leg Curl seduto](exercise) nelle ultime [3](limit) sedute
+    - Vorrei sapere se sto progredendo
+    - Mostrami la differenza tra prima e ultima seduta di [Belt Squat (Squat con cintura)](exercise)
+    - Ho aumentato il volume negli ultimi [4](limit) allenamenti di [Squat al Multipower](exercise)?
+    - Valuta i miei progressi nel [Curl bicipiti alternato](exercise)
+    - Sto facendo più ripetizioni di [pull-up](exercise)?
+    - Come sto andando con lo [squat](exercise)?
+
+- intent: get_personal_record
+  examples: |
+    - Qual è il mio record di [trazioni](exercise)?
+    - Qual è il peso più alto che ho sollevato alla [Leg Press 45°](exercise)?
+    - Mostra il mio PR di [Hack Squat](exercise)
+    - Qual è la mia migliore serie di [Leg Extension](exercise)?
+    - Quante ripetizioni ho fatto al massimo di [Dip parallele](exercise)?
+    - Voglio conoscere il mio record personale
+    - Qual è il massimo carico registrato per [Low Row](exercise)?
+    - Trova la prestazione migliore di [Face Pull](exercise)
+    - Dimmi il mio personal record di [Pec Deck](exercise)
+    - Qual è il mio primato di [Leg Curl seduto](exercise)?
+    - Quale serie è stata la migliore?
+    - Quante ripetizioni record ho nelle [pull-up](exercise)?
+    - Ho un record nel [Curl Scott con manubri](exercise)?
+    - Mostrami la serie con il peso più alto di [Squat al Multipower](exercise)
+    - Qual è il mio miglior risultato alla [Pressa orizzontale](exercise)?
+    - Qual è il mio record di [leg curl](exercise)?
+    
+
+- intent: set_goal
+  examples: |
+    - Voglio arrivare a [100](weight) kg di [Leg Press 45°](exercise)
+    - Il mio obiettivo è fare [15](reps) [trazioni](exercise)
+    - Imposta un obiettivo di [80](weight) kg per [10](reps) ripetizioni di [Hack Squat](exercise)
+    - Vorrei fissare un nuovo obiettivo
+    - Punta a [60](weight) kg nel [Low Row](exercise)
+    - Voglio riuscire a fare [12](reps) ripetizioni di [Dip parallele](exercise)
+    - Registra un traguardo per [Leg Extension](exercise)
+    - Mi pongo come obiettivo [20](weight) chili di [Curl Scott con manubri](exercise)
+    - Il mio prossimo traguardo sono [10](reps) ripetizioni con [50](weight) kg di [Pec Deck](exercise)
+    - Salva un obiettivo personale
+    - Voglio raggiungere [90](weight) kg di [Squat al Multipower](exercise)
+    - Aggiungi un target di [14](reps) ripetizioni per [pull-up](exercise)
+    - Vorrei arrivare a [70](weight) kg per [8](reps) di [Lat Machine presa stretta](exercise)
+    - Definisci un obiettivo di carico per [Leg Curl seduto](exercise)
+    - Fissiamo come traguardo [30](weight) kg di [Face Pull](exercise)
+    - Voglio arrivare a [100](weight) kg di [leg press](exercise)
+    - Voglio raggiungere [75](weight) kg di [Hack Squat](exercise)
+    - Il mio obiettivo è fare [16](reps) ripetizioni di [Dip parallele](exercise)
+    - Vorrei sollevare [90](weight) kg per [8](reps) ripetizioni di [Squat al Multipower](exercise)
+    - Voglio completare [12](reps) ripetizioni con [65](weight) kg di [Leg Extension](exercise)
+    - Imposta come obiettivo [100](weight) kg nella [Leg Press 45°](exercise)
+    - Vorrei riuscire a fare [14](reps) ripetizioni di [Trazioni alla sbarra presa prona (Pull-up)](exercise)
+    - Il mio prossimo traguardo è [10](reps) ripetizioni con [45](weight) kg di [Low Row](exercise)
+    - Registra un obiettivo di [27.5](weight) kg per la [Shoulder Press (presa neutra)](exercise)
+    - Come obiettivo voglio fare [9](reps) ripetizioni con [80](weight) kg di [Belt Squat (Squat con cintura)](exercise)
+    - Imposta [15](reps) ripetizioni come traguardo per [Face Pull](exercise)
+    - Vorrei arrivare a [12](weight) kg per [12](reps) ripetizioni di [Curl Scott con manubri](exercise)
+    - Per il [Leg Curl seduto](exercise) voglio raggiungere [35](weight) kg
+    - Per la [Pec Deck](exercise) il mio obiettivo è [13](reps) ripetizioni con [55](weight) kg
+    - Il mio carico obiettivo per [Hack Squat](exercise) è [87.5](weight) kg
+    - Voglio impostare un traguardo di [20](reps) ripetizioni per [Dip parallele](exercise)
+
+- intent: get_goal
+  examples: |
+    - Ho raggiunto il mio obiettivo di [trazioni](exercise)?
+    - Mostrami gli obiettivi di [Hack Squat](exercise)
+    - Quanto manca al mio traguardo di [Leg Extension](exercise)?
+    - Quali obiettivi ho impostato per [Low Row](exercise)?
+    - Controlla lo stato del mio obiettivo
+    - Sono arrivato al target di [Leg Press 45°](exercise)?
+    - Verifica se ho raggiunto il traguardo di [Dip parallele](exercise)
+    - Fammi vedere i miei obiettivi
+    - A che punto sono con l'obiettivo di [Pec Deck](exercise)?
+    - Quanto mi manca per raggiungere il target?
+    - Consulta gli obiettivi di [Face Pull](exercise)
+    - Il mio obiettivo per [Squat al Multipower](exercise) è stato raggiunto?
+    - Mostrami lo stato dei traguardi di [Leg Curl seduto](exercise)
+    - Ho completato il mio obiettivo personale?
+    - Qual è il target che avevo salvato per [pull-up](exercise)?
+    - Mostrami gli obiettivi dello [squat](exercise)
+
+- intent: suggest_weight
+  examples: |
+    - Quanto peso dovrei usare alla [Leg Press 45°](exercise)?
+    - Mi consigli un carico per [Hack Squat](exercise)?
+    - Devo aumentare il peso di [Leg Extension](exercise)?
+    - Suggeriscimi il prossimo carico di [Low Row](exercise)
+    - Posso aumentare il peso?
+    - Con che carico mi conviene allenare il [Face Pull](exercise)?
+    - Dovrei mantenere il peso delle [trazioni](exercise)?
+    - Che peso uso la prossima volta di [Pec Deck](exercise)?
+    - Consigliami come progredire con i carichi
+    - Aumento il carico del [Leg Curl seduto](exercise) o lo mantengo?
+    - Quale peso suggerisci per [Squat al Multipower](exercise)?
+    - Quanto dovrei aggiungere alla [Pressa orizzontale](exercise)?
+    - È il momento di aumentare il peso di [Dip parallele](exercise)?
+    - Dammi un suggerimento per il prossimo allenamento di [Curl Scott con manubri](exercise)
+    - Quale carico mi consigli?
+    - Che peso uso per il [leg curl](exercise)?
+
 - intent: greet
   examples: |
-    - hey
-    - hello
-    - hi
-    - hello there
-    - good morning
-    - good evening
-    - moin
-    - hey there
-    - let's go
-    - hey dude
-    - goodmorning
-    - goodevening
-    - good afternoon
+    - ciao
+    - buongiorno
+    - buonasera
+    - salve
+    - ehi
+    - ciao coach
+    - buon pomeriggio
+    - ciao a te
+    - hey coach
+    - salve coach
+    - buondì
+    - ehi ciao
 
 - intent: goodbye
   examples: |
-    - cu
-    - good by
-    - cee you later
-    - good night
-    - bye
-    - goodbye
-    - have a nice day
-    - see you around
-    - bye bye
-    - see you later
+    - arrivederci
+    - a presto
+    - ci vediamo
+    - alla prossima
+    - buonanotte
+    - ti saluto
+    - ciao a dopo
+    - a domani
+    - buona giornata
+    - ci sentiamo
+    - alla prossima volta
+    - addio
+
+- intent: help
+  examples: |
+    - cosa puoi fare?
+    - come funzioni?
+    - aiutami
+    - mi serve aiuto
+    - quali sono le tue funzioni?
+    - come si usa il coach?
+    - mostrami i comandi
+    - che cosa posso chiederti?
+    - spiegami come utilizzarti
+    - dammi una mano
+    - quali richieste accetti?
+    - come posso usare il chatbot?
 
 - intent: affirm
   examples: |
-    - yes
-    - y
-    - indeed
-    - of course
-    - that sounds good
-    - correct
+    - sì
+    - si
+    - confermo
+    - va bene
+    - certo
+    - esatto
+    - corretto
+    - sì confermo
+    - procedi pure
+    - assolutamente sì
+    - ok confermato
+    - è giusto
 
 - intent: deny
   examples: |
     - no
-    - n
-    - never
-    - I don't think so
-    - don't like that
-    - no way
-    - not really
+    - non confermo
+    - non è corretto
+    - direi di no
+    - no grazie
+    - assolutamente no
+    - non va bene
+    - negativo
+    - non è giusto
+    - non voglio confermare
+    - no non è così
+    - non ancora
 
-- intent: mood_great
+- intent: inform
   examples: |
-    - perfect
-    - great
-    - amazing
-    - feeling like a king
-    - wonderful
-    - I am feeling very good
-    - I am great
-    - I am amazing
-    - I am going to save the world
-    - super stoked
-    - extremely good
-    - so so perfect
-    - so good
-    - so perfect
+    - [Leg Extension](exercise)
+    - [trazioni](exercise)
+    - [Hack Squat](exercise)
+    - [Low Row](exercise)
+    - [Face Pull](exercise)
+    - [12](reps) ripetizioni
+    - [3](sets) serie
+    - [50](weight) kg
+    - con [22,5](weight) chili
+    - sono [8](reps) ripetizioni
+    - [4](sets) set
+    - [ieri](date)
+    - [oggi](date)
+    - il [30/11/2026](date)
+    - [5](limit) giornate
+    - le ultime [3](limit) sedute
+    - [Leg Press 45°](exercise)
+    - intendo [Leg Curl seduto](exercise)
+    - [Dip parallele](exercise)
+    - [12](reps) rep
+    - [2](sets) serie da [10](reps)
+    - [60](weight) kg per [8](reps) ripetizioni
+    - [pull-up](exercise)
+    - [1-1/4 squat al Multipower](exercise)
+    - [Adductor macchina](exercise)
+    - [Alzate Posteriori Monobraccio ai Cavi](exercise)
+    - [Belt Squat (Squat con cintura)](exercise)
+    - [Calf press](exercise)
+    - [Calf Press 45°](exercise)
+    - [Calf Press alla Macchina](exercise)
+    - [Calf raises al multipower](exercise)
+    - [Corsa (Outdoor)](exercise)
+    - [Corsa di Recupero 8km](exercise)
+    - [Corsa Lunga 15km](exercise)
+    - [Corsa Lunga 8km](exercise)
+    - [Croci ai Cavi Bassi](exercise)
+    - [Croci al cavo basso](exercise)
+    - [Croci con manubri su panca inclinata](exercise)
+    - [Crossover Lat Pulldown](exercise)
+    - [Curl Bicipiti ai Cavi Bassi](exercise)
+    - [Curl bicipiti alternato](exercise)
+    - [Curl Bicipiti su Panca Scott con Bilanciere EZ](exercise)
+    - [Curl con manubri su panca inclinata 60°](exercise)
+    - [Curl concentrati con manubri](exercise)
+    - [Curl femorali seduto](exercise)
+    - [Curl Scott con manubri](exercise)
+    - [Curl su panca inclinata con manubri](exercise)
+    - [Estensioni su panca inclinata](exercise)
+    - [French press con manubri](exercise)
+    - [High Row alla Macchina](exercise)
+    - [Iperestensioni 45° Focus glutei](exercise)
+    - [Iperestensioni 45° Glute Focus (Round Back)](exercise)
+    - [Lat Machine presa stretta](exercise)
+    - [Leg Curl a una gamba](exercise)
+    - [Leg curl da sdraiato alla macchina](exercise)
+    - [Leg Curl sdraiato](exercise)
+    - [Leg Curl seduto](exercise)
+    - [Leg Extension Unilaterale](exercise)
+    - [Leg Press 45° Monopodalico](exercise)
+    - [Leg Press a una gamba](exercise)
+    - [Low Row Unilaterale](exercise)
+    - [Macchina per adduzione](exercise)
+    - [Panca inclinata con bilanciere](exercise)
+    - [Pec Deck](exercise)
+    - [Pec Deck Machine](exercise)
+    - [Peck Back](exercise)
+    - [Preacher Hammer Curl](exercise)
+    - [Pressa orizzontale](exercise)
+    - [Pulldown a braccia tese](exercise)
+    - [Pulley (Presa Larga)](exercise)
+    - [Pulley Unilaterale](exercise)
+    - [Push down ai cavi](exercise)
+    - [Push-down a un braccio](exercise)
+    - [Push-down con presa a V](exercise)
+    - [Push-down tricipiti ai cavi](exercise)
+    - [Rear delt fly alla macchina](exercise)
+    - [Rematore a corpo libero con bilanciere](exercise)
+    - [Rematore con bilanciere Trap Bar chest supported](exercise)
+    - [Rematore con T-bar](exercise)
+    - [Shoulder Press (presa neutra)](exercise)
+    - [Spinte su panca a 45° alla Smith Machine](exercise)
+    - [Spinte su panca inclinata 30° con manubri](exercise)
+    - [Squat al Multipower](exercise)
+    - [Trazioni alla sbarra presa prona (Pull-up)](exercise)
+    - [V-Squat Machine](exercise)
+    - [leg press](exercise)
+    - [leg curl](exercise)
+    - [squat](exercise)
+    - [3](sets)x[12](reps)
+    - [4](sets)x[8](reps)
+    - [5](sets) x [10](reps)
+    - [2](sets) x [15](reps)
+    - [6](sets)×[4](reps)
+    - [3](sets)×[9](reps)
+    - [4](sets)X[7](reps)
+    - Ho eseguito [5](sets)x[11](reps)
 
-- intent: mood_unhappy
+- intent: cancel
   examples: |
-    - my day was horrible
-    - I am sad
-    - I don't feel very well
-    - I am disappointed
-    - super sad
-    - I'm so sad
-    - sad
-    - very sad
-    - unhappy
-    - not good
-    - not very good
-    - extremly sad
-    - so saad
-    - so sad
+    - annulla
+    - annulla la registrazione
+    - lascia perdere
+    - interrompi
+    - voglio annullare
+    - ferma tutto
+    - cancella questa operazione
+    - non continuare
+    - esci dalla registrazione
+    - stop
+    - annulla la richiesta
+    - voglio interrompere il form
 
-- intent: bot_challenge
+- intent: out_of_scope
   examples: |
-    - are you a bot?
-    - are you a human?
-    - am I talking to a bot?
-    - am I talking to a human?
+    - che tempo fa oggi?
+    - quanto costa un biglietto per Roma?
+    - raccontami una barzelletta
+    - chi ha vinto la partita?
+    - traduci questa frase in inglese
+    - come si prepara la carbonara?
+    - prenotami un hotel
+    - scrivi una poesia
+    - qual è la capitale del Canada?
+    - consigliami un film
+    - preparami una dieta
+    - creami una scheda di allenamento
+
+# Elenco dei nomi realmente presenti nello storico e alias univoci.
+- lookup: exercise
+  examples: |
+    - 1-1/4 squat al Multipower
+    - Adductor macchina
+    - Alzate Posteriori Monobraccio ai Cavi
+    - Belt Squat (Squat con cintura)
+    - Calf press
+    - Calf Press 45°
+    - Calf Press alla Macchina
+    - Calf raises al multipower
+    - Corsa (Outdoor)
+    - Corsa di Recupero 8km
+    - Corsa Lunga 15km
+    - Corsa Lunga 8km
+    - Croci ai Cavi Bassi
+    - Croci al cavo basso
+    - Croci con manubri su panca inclinata
+    - Crossover Lat Pulldown
+    - Curl Bicipiti ai Cavi Bassi
+    - Curl bicipiti alternato
+    - Curl Bicipiti su Panca Scott con Bilanciere EZ
+    - Curl con manubri su panca inclinata 60°
+    - Curl concentrati con manubri
+    - Curl femorali seduto
+    - Curl Scott con manubri
+    - Curl su panca inclinata con manubri
+    - Dip parallele
+    - Estensioni su panca inclinata
+    - Face Pull
+    - French press con manubri
+    - Hack Squat
+    - High Row alla Macchina
+    - Iperestensioni 45° Focus glutei
+    - Iperestensioni 45° Glute Focus (Round Back)
+    - Lat Machine presa stretta
+    - Leg Curl a una gamba
+    - Leg curl da sdraiato alla macchina
+    - Leg Curl sdraiato
+    - Leg Curl seduto
+    - Leg Extension
+    - Leg Extension Unilaterale
+    - Leg Press 45°
+    - Leg Press 45° Monopodalico
+    - Leg Press a una gamba
+    - Low Row
+    - Low Row Unilaterale
+    - Macchina per adduzione
+    - Panca inclinata con bilanciere
+    - Pec Deck
+    - Pec Deck Machine
+    - Peck Back
+    - Preacher Hammer Curl
+    - Pressa orizzontale
+    - Pulldown a braccia tese
+    - Pulley (Presa Larga)
+    - Pulley Unilaterale
+    - Push down ai cavi
+    - Push-down a un braccio
+    - Push-down con presa a V
+    - Push-down tricipiti ai cavi
+    - Rear delt fly alla macchina
+    - Rematore a corpo libero con bilanciere
+    - Rematore con bilanciere Trap Bar chest supported
+    - Rematore con T-bar
+    - Shoulder Press (presa neutra)
+    - Spinte su panca a 45° alla Smith Machine
+    - Spinte su panca inclinata 30° con manubri
+    - Squat al Multipower
+    - Trazioni alla sbarra presa prona (Pull-up)
+    - V-Squat Machine
+    - trazioni
+    - pull-up
+    - pull up
+    - trazioni presa prona
+    - leg press
+    - leg curl
+    - squat
+    - Ho utilizzato [42](weight) kg
+    - Il carico era di [17.5](weight) kg
+    - Con [12,5](weight) kg
+    - Il peso utilizzato era [65](weight) kg
+    - Un carico di [8](weight) kg
+    - Ho completato [9](reps) ripetizioni
+    - [14](reps) ripetizioni per serie
+    - Ne ho fatte [11](reps) per serie
+    - Ogni serie da [6](reps) ripetizioni
+    - Un totale di [5](sets) serie
+    - Ho eseguito [4](sets) serie
+    - Le serie erano [6](sets)
+    - [2](sets) serie in tutto
+    - Precisamente [13](reps) ripetizioni
+    - Il numero di serie è [3](sets)
+
+- synonym: Trazioni alla sbarra presa prona (Pull-up)
+  examples: |
+    - trazioni
+    - pull-up
+    - pull up
+    - trazioni presa prona
+
+
+# Espressione regolare per il riconoscimento del carico.
+# Supporta numeri interi e decimali con punto o virgola.
+- regex: weight
+  examples: |
+    - (?i)\b\d+(?:[.,]\d+)?(?=\s*(?:kg|chili|chilogrammi)\b)
+
+# Riconoscimento delle serie, anche in forma abbreviata.
+- regex: sets
+  examples: |
+    - (?i)\b\d+(?=\s*(?:serie|set)\b)
+    - (?i)\b\d+(?=\s*[x×]\s*\d+\b)
+
+# Riconoscimento delle ripetizioni, anche in forma abbreviata.
+- regex: reps
+  examples: |
+    - (?i)\b\d+(?=\s*(?:ripetizioni|ripetizione|rep|reps)\b)
+    - (?i)(?<=serie da )\d+\b
+    - (?i)(?<=set da )\d+\b
+    - (?i)(?<=\dx)\d+\b
+    - (?i)(?<=\d×)\d+\b
+    - (?i)(?<=\d x )\d+\b
+    - (?i)(?<=\d × )\d+\b
+
+# Espressione regolare per il numero di giornate
+# richieste durante la consultazione dello storico.
+- regex: limit
+  examples: |
+    - (?i)\b\d+(?=\s*(?:giornate|sessioni|allenamenti)\b)
+
