@@ -92,6 +92,11 @@ L’elenco comprende i dati, gli script e le 33 figure attualmente richiamate ne
 | `risultati/errore_valori_mancanti.png`                | Confronto degli errori per disponibilità delle caratteristiche                                         |
 | `risultati/errore_modelli.png`                        | Confronto del MAE dei tre modelli sulle stesse vendite di test (Figura 30)                             |
 | `risultati/prezzi_cluster.png`                        | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo (Figura 31)                  |
+| `feature_engineering/verifica_nuove_feature.py`       | Verifica preliminare dell'età, della percorrenza annua e della trasformazione logaritmica              |
+| `feature_engineering/nuove_feature.py`                | Valutazione predittiva delle nuove caratteristiche numeriche mediante cross-validation                 |
+| `risultati/prezzo_mediano_per_eta.png`                | Relazione tra età del veicolo e prezzo mediano di vendita                                              |
+| `risultati/confronto_nuove_feature.png`               | Confronto delle metriche MAE e RMSE delle nuove configurazioni                                         |
+| `risultati/miglioramento_nuove_feature.png`           | Riduzione del MAE rispetto alla configurazione di riferimento                                          |
 | `risultati/serie_prezzi_fred.png`                     | Andamento percentuale dei prezzi rispetto a dicembre 1952 (Figura 32)                                  |
 | `risultati/previsione_fred.png`                       | Prezzi osservati e previsti rispetto a ottobre 2024 (Figura 33)                                        |
 | `requirements.txt`                                    | Elenco delle dipendenze Python del progetto                                                            |
@@ -161,6 +166,12 @@ cd D:\DataScience\progetto-1-auto-usate
 
 # Valuta gli indicatori binari dei valori mancanti.
 .\.venv\Scripts\python.exe .\feature_engineering\gestione_mancanti.py
+
+# Verifica preliminarmente le nuove caratteristiche numeriche.
+.\.venv\Scripts\python.exe .\feature_engineering\verifica_nuove_feature.py
+
+# Valuta il contributo predittivo delle nuove caratteristiche.
+.\.venv\Scripts\python.exe .\feature_engineering\nuove_feature.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -2740,6 +2751,478 @@ appresa nel rispettivo fold.
 
 Non viene sperimentata l'imputazione
 condizionata all'anno del modello.
+
+Il dataset filtrato non viene modificato.
+
+### Creazione di nuove caratteristiche numeriche
+
+Questa fase comprende due script:
+
+- `feature_engineering/verifica_nuove_feature.py`;
+- `feature_engineering/nuove_feature.py`.
+
+Il primo verifica la costruzione delle caratteristiche
+e ne analizza le proprietà statistiche.
+
+Il secondo valuta il contributo predittivo
+delle trasformazioni mediante cross-validation.
+
+#### Esecuzione degli script
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+# Verifica preliminare delle nuove caratteristiche.
+.\.venv\Scripts\python.exe .\feature_engineering\verifica_nuove_feature.py
+
+# Valutazione predittiva delle nuove caratteristiche.
+.\.venv\Scripts\python.exe .\feature_engineering\nuove_feature.py
+```
+
+#### Librerie utilizzate
+
+Gli script utilizzano:
+
+- `csv` per la lettura del dataset;
+- `re` per riconoscere il formato delle date;
+- `datetime` per verificare la validità delle date;
+- `collections.Counter` per il calcolo delle frequenze;
+- NumPy per le operazioni sulle matrici;
+- SimpleImputer per l'imputazione;
+- FunctionTransformer per le trasformazioni;
+- LinearRegression per la regressione;
+- GroupKFold per la cross-validation;
+- Matplotlib per le rappresentazioni grafiche.
+
+Non sono state introdotte nuove dipendenze.
+
+#### Estrazione dell'anno di vendita
+
+La funzione `estrai_anno_vendita()` riconosce
+le date in formato ISO e in formato testuale inglese.
+
+Esempio del formato effettivamente osservato:
+
+`Tue Dec 16 2014 12:30:00 GMT-0800 (PST)`
+
+La funzione verifica la validità della componente
+relativa alla data mediante datetime.
+
+Eventuali formati non riconosciuti
+generano un'eccezione ValueError.
+
+Viene utilizzato l'anno riportato nella data
+originale, senza conversione del fuso orario.
+
+La funzione `leggi_anni_vendita()` verifica inoltre
+che l'ordine dei VIN coincida con quello
+ottenuto durante la lettura delle altre caratteristiche.
+
+#### Riutilizzo del codice
+
+| Modulo                      | Funzioni riutilizzate                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `gestione_percorrenze.py`   | leggi_dataset, seleziona_training, calcola_metriche, formato_migliaia, individua_percorrenze_sospette |
+| `gestione_mancanti.py`      | prepara_feature                                                                                       |
+| `verifica_nuove_feature.py` | leggi_anni_vendita                                                                                    |
+
+#### Parametri dell'esperimento
+
+| Parametro                             |              Valore |
+| ------------------------------------- | ------------------: |
+| NUMERO_FOLD                           |                   5 |
+| MINIMO_VENDITE_GRAFICO                |                 100 |
+| MAE_RIFERIMENTO_PRECEDENTE            |            4.979,06 |
+| Denominatore minimo percorrenza annua |                   1 |
+| Strategie                             | H, I, J, K, L, M, N |
+
+#### Suddivisione del dataset
+
+| Controllo           | Risultato |
+| ------------------- | --------: |
+| Vendite complessive |   558.799 |
+| VIN distinti        |   550.284 |
+| VIN training        |   440.227 |
+| VIN test            |   110.057 |
+| Vendite training    |   447.030 |
+| Vendite test        |   111.769 |
+| VIN condivisi       |         0 |
+
+#### Verifica preliminare dell'età
+
+| Statistica       |  Valore |
+| ---------------- | ------: |
+| Vendite nel 2014 |  43.062 |
+| Vendite nel 2015 | 403.968 |
+| Età minima       |      -1 |
+| Età massima      |      33 |
+| Età media        |    4,87 |
+| Età mediana      |       3 |
+| Primo quartile   |       2 |
+| Terzo quartile   |       7 |
+| Età negative     |     161 |
+| Età nulle        |  11.542 |
+| Età positive     | 435.327 |
+
+Tutte le età negative derivano
+dalla combinazione anno modello 2015
+e anno di vendita 2014.
+
+#### Distribuzione delle vendite per età
+
+| Età | Vendite | Prezzo mediano (USD) |
+| --- | ------: | -------------------: |
+| -1  |     161 |               21.250 |
+| 0   |  11.542 |               20.400 |
+| 1   |  66.261 |               17.400 |
+| 2   |  79.089 |               14.500 |
+| 3   |  79.908 |               14.300 |
+| 4   |  36.801 |               14.400 |
+| 5   |  20.838 |               10.400 |
+| 6   |  17.464 |                8.800 |
+| 7   |  25.336 |                8.000 |
+| 8   |  24.489 |                6.500 |
+| 9   |  20.994 |                5.100 |
+| 10  |  16.771 |                3.900 |
+| 11  |  13.471 |                3.400 |
+| 12  |  10.280 |                2.600 |
+| 13  |   7.425 |                1.950 |
+| 14  |   5.125 |                1.550 |
+| 15  |   3.962 |                1.300 |
+| 16  |   2.506 |                1.000 |
+| 17  |   1.635 |                  900 |
+| 18  |   1.162 |                  800 |
+| 19  |     646 |                  650 |
+| 20  |     496 |                  550 |
+| 21  |     283 |                  500 |
+| 22  |     156 |                  500 |
+| 23  |      97 |                  500 |
+| 24  |      50 |                  500 |
+| 25  |      33 |                  400 |
+| 26  |      10 |                  450 |
+| 27  |      11 |                  900 |
+| 28  |       5 |                  500 |
+| 29  |       9 |                4.000 |
+| 30  |       6 |                2.800 |
+| 31  |       5 |                2.200 |
+| 32  |       1 |                5.250 |
+| 33  |       2 |               12.750 |
+
+Nel grafico vengono rappresentate soltanto
+le età con almeno 100 osservazioni.
+
+#### Verifica della percorrenza annua
+
+| Controllo                               | Risultato |
+| --------------------------------------- | --------: |
+| Percorrenze sospette                    |     1.105 |
+| Percorrenze mancanti originali          |        75 |
+| Percorrenze da imputare                 |     1.180 |
+| Età non positive con percorrenza valida |    11.686 |
+| Valori disponibili                      |   445.850 |
+| Valori mancanti                         |     1.180 |
+
+| Statistica    |     Valore |
+| ------------- | ---------: |
+| Minimo        |       0,12 |
+| Media         |  16.122,73 |
+| Percentile 25 |  10.240,00 |
+| Percentile 50 |  14.036,50 |
+| Percentile 75 |  19.809,32 |
+| Percentile 95 |  33.338,00 |
+| Percentile 99 |  45.457,34 |
+| Massimo       | 223.459,00 |
+
+| Soglia diagnostica | Vendite sopra la soglia |
+| ------------------ | ----------------------: |
+| 50.000             |                   2.856 |
+| 100.000            |                      57 |
+| 200.000            |                       3 |
+
+Le statistiche preliminari sono calcolate
+prima dell'imputazione.
+
+#### Verifica della trasformazione logaritmica
+
+| Statistica         |  Valore |
+| ------------------ | ------: |
+| Valori disponibili | 445.850 |
+| Valori mancanti    |   1.180 |
+| Minimo             |  1,0986 |
+| Mediana            | 10,8677 |
+| Massimo            | 13,7954 |
+
+Non sono presenti valori infiniti.
+
+#### Preparazione delle caratteristiche di base
+
+La funzione `prepara_dati_base()` applica
+la strategia E e aggiunge l'anno di vendita.
+
+La matrice di ingresso della pipeline contiene:
+
+1. year;
+2. odometer trattato;
+3. condition_score;
+4. odometer_sospetto;
+5. condition_mancante;
+6. anno_vendita.
+
+L'ultima colonna viene utilizzata
+per costruire le feature derivate
+e non viene fornita direttamente alla regressione.
+
+| Controllo                          | Risultato |
+| ---------------------------------- | --------: |
+| Vendite training                   |   447.030 |
+| Colonne prima delle trasformazioni |         6 |
+| Percorrenze da imputare            |     1.180 |
+| Condizioni da imputare             |     9.474 |
+
+#### Costruzione delle nuove caratteristiche
+
+La funzione `trasforma_feature()` viene eseguita
+dopo l'imputazione all'interno della pipeline.
+
+```python
+# Calcola l'età approssimativa del veicolo.
+eta = anno_vendita - anno_modello
+
+# Calcola la percorrenza annua evitando
+# divisioni per zero o per valori negativi.
+percorrenza_annua = percorrenza / np.maximum(eta, 1)
+
+# Calcola il logaritmo naturale della percorrenza.
+log_odometer = np.log1p(percorrenza)
+
+# Costruisce la trasformazione quadratica.
+eta_quadrato = eta ** 2
+
+# Costruisce l'interazione tra età e condizione.
+eta_condizione = eta * condizione
+```
+
+La funzione verifica che tutte le caratteristiche
+trasformate siano finite e che il numero
+delle colonne coincida con quello previsto.
+
+#### Composizione delle strategie
+
+Gli indicatori `odometer_sospetto`
+e `condition_mancante` e la variabile
+`condition_score` sono presenti in tutte
+le configurazioni.
+
+| Strategia | Caratteristiche aggiuntive rispetto alle tre comuni                        | Totale |
+| --------- | -------------------------------------------------------------------------- | -----: |
+| H         | year, odometer                                                             |      5 |
+| I         | eta_veicolo, odometer                                                      |      5 |
+| J         | year, odometer, percorrenza_annua                                          |      6 |
+| K         | year, log_odometer                                                         |      5 |
+| L         | eta_veicolo, odometer, eta_quadrato                                        |      6 |
+| M         | eta_veicolo, odometer, eta_condizione                                      |      6 |
+| N         | eta_veicolo, log_odometer, percorrenza_annua, eta_quadrato, eta_condizione |      8 |
+
+#### Pipeline del modello
+
+La funzione `crea_pipeline()` restituisce:
+
+```python
+# Apprende le mediane sui dati di addestramento,
+# costruisce le feature derivate e addestra il modello.
+return make_pipeline(
+    SimpleImputer(strategy="median"),
+
+    FunctionTransformer(
+        trasforma_feature,
+        kw_args={"strategia": strategia},
+        validate=True
+    ),
+
+    LinearRegression()
+)
+```
+
+L'imputazione precede la trasformazione
+per garantire la coerenza matematica
+tra le caratteristiche imputate e quelle derivate.
+
+#### Procedura di validazione
+
+| Parametro                         |  Valore |
+| --------------------------------- | ------: |
+| Vendite training                  | 447.030 |
+| Fold                              |       5 |
+| Vendite di addestramento per fold | 357.624 |
+| Vendite di validazione per fold   |  89.406 |
+| Strategie                         |       7 |
+| Modelli addestrati                |      35 |
+
+Le suddivisioni vengono materializzate una sola volta
+e riutilizzate per tutte le strategie.
+
+Per ciascuna configurazione vengono ottenute
+447.030 previsioni out-of-fold.
+
+#### Risultati dei singoli fold
+
+##### MAE (USD)
+
+| Fold |        H |        I |        J |        K |        L |        M |        N |
+| ---- | -------: | -------: | -------: | -------: | -------: | -------: | -------: |
+| 1    | 4.976,21 | 4.979,58 | 4.933,90 | 4.869,90 | 4.946,64 | 4.918,62 | 4.806,43 |
+| 2    | 4.977,18 | 4.978,80 | 4.935,25 | 4.877,47 | 4.947,50 | 4.918,07 | 4.812,02 |
+| 3    | 4.975,11 | 4.976,63 | 4.934,71 | 4.875,66 | 4.943,84 | 4.915,28 | 4.809,93 |
+| 4    | 4.982,75 | 4.984,99 | 4.941,84 | 4.883,23 | 4.951,44 | 4.924,77 | 4.819,77 |
+| 5    | 4.984,05 | 4.986,66 | 4.945,44 | 4.886,79 | 4.951,27 | 4.924,64 | 4.821,96 |
+
+##### RMSE (USD)
+
+| Fold |        H |        I |        J |        K |        L |        M |        N |
+| ---- | -------: | -------: | -------: | -------: | -------: | -------: | -------: |
+| 1    | 7.269,04 | 7.272,61 | 7.231,69 | 7.204,28 | 7.253,18 | 7.236,30 | 7.169,32 |
+| 2    | 7.290,68 | 7.292,69 | 7.249,19 | 7.218,32 | 7.272,97 | 7.254,28 | 7.180,86 |
+| 3    | 7.279,84 | 7.281,11 | 7.242,22 | 7.223,10 | 7.260,78 | 7.242,45 | 7.178,46 |
+| 4    | 7.329,49 | 7.331,78 | 7.291,57 | 7.269,01 | 7.310,28 | 7.294,06 | 7.226,15 |
+| 5    | 7.291,95 | 7.294,25 | 7.256,58 | 7.238,16 | 7.272,16 | 7.255,48 | 7.193,99 |
+
+##### Coefficiente R²
+
+| Fold |      H |      I |      J |      K |      L |      M |      N |
+| ---- | -----: | -----: | -----: | -----: | -----: | -----: | -----: |
+| 1    | 0,4403 | 0,4397 | 0,4460 | 0,4502 | 0,4427 | 0,4453 | 0,4555 |
+| 2    | 0,4396 | 0,4393 | 0,4460 | 0,4507 | 0,4423 | 0,4452 | 0,4564 |
+| 3    | 0,4409 | 0,4407 | 0,4467 | 0,4496 | 0,4439 | 0,4467 | 0,4564 |
+| 4    | 0,4366 | 0,4363 | 0,4424 | 0,4459 | 0,4396 | 0,4421 | 0,4524 |
+| 5    | 0,4384 | 0,4381 | 0,4439 | 0,4467 | 0,4415 | 0,4440 | 0,4534 |
+
+#### Metriche complessive OOF
+
+| Strategia | Feature |      MAE |     RMSE |     R² | Dev. standard MAE |
+| --------- | ------: | -------: | -------: | -----: | ----------------: |
+| H         |       5 | 4.979,06 | 7.292,23 | 0,4392 |              3,63 |
+| I         |       5 | 4.981,33 | 7.294,52 | 0,4388 |              3,83 |
+| J         |       6 | 4.938,23 | 7.254,28 | 0,4450 |              4,58 |
+| K         |       5 | 4.878,61 | 7.230,61 | 0,4486 |              5,90 |
+| L         |       6 | 4.948,14 | 7.273,90 | 0,4420 |              2,89 |
+| M         |       6 | 4.920,28 | 7.256,54 | 0,4447 |              3,79 |
+| N         |       8 | 4.814,02 | 7.189,78 | 0,4548 |              5,91 |
+
+La deviazione standard del MAE viene calcolata
+mediante np.std() con ddof=0.
+
+#### Previsioni negative per fold
+
+| Fold   |      H |      I |      J |     K |      L |     M |     N |
+| ------ | -----: | -----: | -----: | ----: | -----: | ----: | ----: |
+| 1      |  2.749 |  2.734 |  2.744 | 1.545 |  2.014 | 1.850 |   819 |
+| 2      |  2.708 |  2.715 |  2.700 | 1.493 |  2.022 | 1.832 |   810 |
+| 3      |  2.774 |  2.782 |  2.763 | 1.540 |  2.102 | 1.872 |   857 |
+| 4      |  2.685 |  2.685 |  2.682 | 1.478 |  2.045 | 1.853 |   825 |
+| 5      |  2.791 |  2.786 |  2.787 | 1.549 |  2.087 | 1.922 |   875 |
+| Totale | 13.707 | 13.702 | 13.676 | 7.605 | 10.270 | 9.329 | 4.186 |
+
+#### Intervallo delle previsioni OOF
+
+| Strategia | Minimo (USD) | Massimo (USD) | Negative (%) |
+| --------- | -----------: | ------------: | -----------: |
+| H         |   -45.499,85 |     24.213,15 |       3,0662 |
+| I         |   -45.804,90 |     24.693,37 |       3,0651 |
+| J         |   -35.052,39 |     26.056,24 |       3,0593 |
+| K         |   -12.364,38 |     49.558,11 |       1,7012 |
+| L         |   -37.094,21 |     25.948,03 |       2,2974 |
+| M         |   -42.074,16 |     26.720,13 |       2,0869 |
+| N         |   -18.076,76 |     37.488,91 |       0,9364 |
+
+Le previsioni negative vengono conteggiate
+senza applicare correzioni.
+
+#### Riduzione del MAE rispetto a H
+
+| Strategia | Riduzione (USD) | Riduzione (%) |
+| --------- | --------------: | ------------: |
+| H         |            0,00 |        0,0000 |
+| I         |           -2,27 |       -0,0456 |
+| J         |           40,83 |        0,8201 |
+| K         |          100,45 |        2,0175 |
+| L         |           30,92 |        0,6210 |
+| M         |           58,78 |        1,1806 |
+| N         |          165,04 |        3,3146 |
+
+#### Controllo di riproducibilità
+
+| Controllo                                      |    Risultato |
+| ---------------------------------------------- | -----------: |
+| MAE precedente E                               | 4.979,06 USD |
+| MAE attuale H                                  | 4.979,06 USD |
+| Differenza rispetto al riferimento arrotondato |   0,0011 USD |
+| Tolleranza                                     |     0,02 USD |
+
+Il controllo è stato superato.
+
+#### Grafici prodotti
+
+| File                                        | Contenuto                          |
+| ------------------------------------------- | ---------------------------------- |
+| `risultati/prezzo_mediano_per_eta.png`      | Relazione tra età e prezzo mediano |
+| `risultati/confronto_nuove_feature.png`     | Confronto MAE e RMSE               |
+| `risultati/miglioramento_nuove_feature.png` | Riduzione del MAE rispetto a H     |
+
+I grafici vengono salvati a 200 DPI.
+
+#### Controlli di coerenza
+
+Gli script verificano:
+
+- validità dei formati delle date;
+- corrispondenza dell'ordine dei VIN;
+- dimensioni delle matrici;
+- disponibilità delle età calcolate;
+- presenza delle 161 età negative e delle 11.542 età nulle;
+- assenza di percorrenze negative;
+- assenza di valori infiniti nelle trasformazioni;
+- coerenza dei conteggi con gli esperimenti precedenti;
+- numero delle caratteristiche prodotte;
+- assenza di VIN condivisi nei fold;
+- copertura completa delle previsioni OOF;
+- riproducibilità della configurazione H;
+- mancata modifica della matrice originale.
+
+#### Decisione metodologica
+
+La strategia N viene adottata provvisoriamente
+come riferimento per le successive analisi.
+
+La configurazione comprende otto caratteristiche.
+
+La selezione definitiva verrà effettuata
+considerando anche le variabili categoriche,
+la multicollinearità e il confronto tra algoritmi.
+
+#### Limiti dell'esperimento
+
+L'età viene approssimata mediante
+la differenza tra gli anni.
+
+La percorrenza annua rappresenta
+una stima dell'intensità di utilizzo.
+
+Il denominatore minimo pari a 1
+è una scelta metodologica convenzionale.
+
+Le età negative vengono mantenute
+in quanto compatibili con la commercializzazione
+anticipata dei modelli, senza poter verificare
+la causa per ciascun veicolo.
+
+Le metriche OOF sono utilizzate
+per confrontare e selezionare le configurazioni.
+
+Non costituiscono una valutazione finale
+indipendente della configurazione selezionata.
+
+Il test set non viene utilizzato nel confronto,
+ma era già stato consultato nelle fasi precedenti.
 
 Il dataset filtrato non viene modificato.
 

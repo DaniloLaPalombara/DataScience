@@ -1825,6 +1825,423 @@ anomale e incomplete.
 Nessuna vendita è stata eliminata
 e il dataset filtrato non è stato modificato.
 
+### Creazione di nuove caratteristiche numeriche
+
+Dopo aver approfondito la gestione delle percorrenze
+sospette e dei valori mancanti, abbiamo valutato
+la costruzione di nuove caratteristiche numeriche
+a partire dalle informazioni disponibili nel dataset.
+
+L'obiettivo è rappresentare relazioni più complesse
+tra le caratteristiche dei veicoli e il prezzo,
+mantenendo invariato l'algoritmo di regressione lineare.
+
+#### Verifica preliminare delle date di vendita
+
+L'estrazione dell'anno di vendita dalla variabile
+`saledate` ha permesso di determinare l'età
+approssimativa dei veicoli al momento della vendita.
+
+Le statistiche sono state calcolate esclusivamente
+sulle 447.030 vendite del training set.
+
+| Anno di vendita | Vendite | Quota (%) |
+| --------------- | ------: | --------: |
+| 2014            |  43.062 |      9,63 |
+| 2015            | 403.968 |     90,37 |
+
+L'età del veicolo viene definita come la differenza
+tra l'anno di vendita e l'anno del modello:
+
+$$
+eta = anno\_vendita - anno\_modello
+$$
+
+Non disponendo della data esatta di produzione
+o immatricolazione, questa caratteristica rappresenta
+un'approssimazione dell'età effettiva del veicolo.
+
+#### Statistiche descrittive dell'età
+
+| Statistica     | Valore |
+| -------------- | -----: |
+| Minimo         |     -1 |
+| Primo quartile |      2 |
+| Mediana        |      3 |
+| Media          |   4,87 |
+| Terzo quartile |      7 |
+| Massimo        |     33 |
+
+| Tipologia    | Vendite | Quota (%) | Prezzo mediano (USD) |
+| ------------ | ------: | --------: | -------------------: |
+| Età negativa |     161 |    0,0360 |               21.250 |
+| Età nulla    |  11.542 |    2,5819 |               20.400 |
+| Età positiva | 435.327 |   97,3821 |               12.000 |
+
+Tutte le età negative sono associate a veicoli
+con anno del modello pari a 2015 e anno
+di vendita pari a 2014.
+
+Questo comportamento è compatibile con
+la commercializzazione anticipata dei veicoli
+appartenenti al model year successivo.
+
+Abbiamo quindi deciso di mantenere tali osservazioni,
+senza correggere automaticamente l'età negativa.
+
+#### Relazione tra età e prezzo di vendita
+
+![Relazione tra età e prezzo mediano di vendita](risultati/prezzo_mediano_per_eta.png)
+
+_Figura da numerare. Prezzo mediano per età
+del veicolo nel training set. Sono rappresentate
+soltanto le età con almeno 100 osservazioni._
+
+| Età | Vendite | Prezzo mediano (USD) |
+| --- | ------: | -------------------: |
+| -1  |     161 |               21.250 |
+| 0   |  11.542 |               20.400 |
+| 1   |  66.261 |               17.400 |
+| 2   |  79.089 |               14.500 |
+| 3   |  79.908 |               14.300 |
+| 4   |  36.801 |               14.400 |
+| 5   |  20.838 |               10.400 |
+| 10  |  16.771 |                3.900 |
+| 15  |   3.962 |                1.300 |
+| 20  |     496 |                  550 |
+| 22  |     156 |                  500 |
+
+La relazione tra età e prezzo mediano risulta
+generalmente decrescente, ma non perfettamente lineare.
+
+La riduzione dei prezzi mediani non avviene
+in modo uniforme tra le differenti età.
+
+Per alcuni veicoli particolarmente datati
+si osservano prezzi mediani più elevati.
+
+Tali risultati sono tuttavia associati a gruppi
+con numerosità molto ridotte e non permettono
+di formulare conclusioni affidabili sull'eventuale
+rivalutazione economica dei veicoli storici.
+
+Il confronto è di natura trasversale e non rappresenta
+l'evoluzione nel tempo del prezzo dello stesso veicolo.
+
+#### Costruzione della percorrenza annua
+
+Per rappresentare l'intensità di utilizzo
+dei veicoli abbiamo definito la caratteristica:
+
+$$
+percorrenza\_annua =
+\frac{odometer}{\max(1,eta)}
+$$
+
+Il denominatore minimo pari a 1 permette di evitare
+divisioni per zero e valori negativi nei casi
+in cui l'età risulti nulla o negativa.
+
+La percorrenza annua costituisce quindi
+una stima approssimativa dell'intensità di utilizzo,
+non una misura annuale direttamente osservata.
+
+Durante la verifica preliminare, le percorrenze
+sospette sono state rappresentate come valori mancanti,
+senza effettuare imputazioni.
+
+| Statistica         |     Valore |
+| ------------------ | ---------: |
+| Valori disponibili |    445.850 |
+| Valori mancanti    |      1.180 |
+| Minimo             |       0,12 |
+| Primo quartile     |  10.240,00 |
+| Mediana            |  14.036,50 |
+| Terzo quartile     |  19.809,32 |
+| Media              |  16.122,73 |
+| Percentile 95      |  33.338,00 |
+| Percentile 99      |  45.457,34 |
+| Massimo            | 223.459,00 |
+
+Sono inoltre presenti 2.856 osservazioni
+con percorrenza annua superiore a 50.000,
+57 superiori a 100.000 e 3 superiori a 200.000.
+
+Tali soglie vengono utilizzate esclusivamente
+a scopo diagnostico e non comportano
+l'eliminazione delle osservazioni.
+
+L'unità di misura della percorrenza rimane
+quella originale del dataset.
+
+#### Trasformazione logaritmica della percorrenza
+
+Abbiamo valutato la trasformazione:
+
+$$
+log\_odometer = \ln(1 + odometer)
+$$
+
+Questa trasformazione comprime le differenze
+tra valori elevati della percorrenza e permette
+di rappresentare una relazione non lineare
+tra percorrenza originale e prezzo.
+
+L'aggiunta di 1 rende la trasformazione definita
+anche per eventuali percorrenze pari a zero.
+
+| Statistica          |  Valore |
+| ------------------- | ------: |
+| Valori disponibili  | 445.850 |
+| Valori mancanti     |   1.180 |
+| Minimo trasformato  |  1,0986 |
+| Mediana trasformata | 10,8677 |
+| Massimo trasformato | 13,7954 |
+
+Non sono stati rilevati valori infiniti.
+
+#### Trasformazione quadratica e interazione
+
+Per rappresentare ulteriori relazioni
+non lineari abbiamo introdotto:
+
+$$
+eta\_quadrato = eta^2
+$$
+
+$$
+eta\_condizione = eta \cdot condition\_score
+$$
+
+La trasformazione quadratica permette
+di rappresentare una relazione curva
+tra età e prezzo.
+
+La caratteristica di interazione permette
+invece di modellare un effetto dello stato
+di conservazione che dipende dall'età
+del veicolo, e viceversa.
+
+#### Strategie considerate
+
+| Strategia | Modifica rispetto alla configurazione E                     | Feature |
+| --------- | ----------------------------------------------------------- | ------: |
+| H         | Nessuna modifica                                            |       5 |
+| I         | Sostituzione dell'anno con l'età                            |       5 |
+| J         | Aggiunta della percorrenza annua                            |       6 |
+| K         | Sostituzione della percorrenza con il logaritmo             |       5 |
+| L         | Sostituzione dell'anno con età ed età quadratica            |       6 |
+| M         | Sostituzione dell'anno con età e interazione età-condizione |       6 |
+| N         | Combinazione delle trasformazioni                           |       8 |
+
+Tutte le strategie mantengono gli indicatori
+`odometer_sospetto` e `condition_mancante`.
+
+La strategia N rappresenta una combinazione
+prestabilita delle trasformazioni considerate.
+
+#### Procedura sperimentale
+
+Per garantire la confrontabilità dei risultati
+abbiamo mantenuto la precedente suddivisione
+per VIN e utilizzato GroupKFold a cinque fold.
+
+Sono state addestrate complessivamente
+35 regressioni lineari.
+
+La pipeline comprende tre componenti:
+
+1. SimpleImputer, per l'imputazione mediante mediana;
+2. FunctionTransformer, per la costruzione delle feature;
+3. LinearRegression, per la stima del prezzo.
+
+Le mediane vengono apprese esclusivamente
+sulle osservazioni di addestramento di ciascun fold.
+
+Le trasformazioni vengono applicate dopo
+l'imputazione, garantendo la coerenza matematica
+tra le caratteristiche originali e quelle derivate.
+
+Il test set non viene utilizzato
+per confrontare le configurazioni.
+
+#### Controllo di riproducibilità
+
+La strategia H restituisce un MAE OOF
+pari a 4.979,06 USD, coincidente alla precisione
+riportata con quello della precedente strategia E.
+
+La differenza rispetto al riferimento arrotondato
+è pari a 0,0011 USD.
+
+Il controllo di riproducibilità è stato superato.
+
+#### Confronto delle prestazioni
+
+![Confronto delle nuove caratteristiche numeriche](risultati/confronto_nuove_feature.png)
+
+_Figura da numerare. Confronto delle metriche
+MAE e RMSE delle sette strategie._
+
+| Strategia | Feature | MAE OOF (USD) | RMSE OOF (USD) | R² OOF |
+| --------- | ------: | ------------: | -------------: | -----: |
+| H         |       5 |      4.979,06 |       7.292,23 | 0,4392 |
+| I         |       5 |      4.981,33 |       7.294,52 | 0,4388 |
+| J         |       6 |      4.938,23 |       7.254,28 | 0,4450 |
+| K         |       5 |      4.878,61 |       7.230,61 | 0,4486 |
+| L         |       6 |      4.948,14 |       7.273,90 | 0,4420 |
+| M         |       6 |      4.920,28 |       7.256,54 | 0,4447 |
+| N         |       8 |      4.814,02 |       7.189,78 | 0,4548 |
+
+La semplice sostituzione dell'anno del modello
+con l'età non determina un miglioramento.
+
+Questo risultato può essere interpretato
+considerando la concentrazione delle vendite
+in un intervallo temporale molto ristretto.
+
+La trasformazione logaritmica della percorrenza
+rappresenta la modifica individuale più efficace,
+riducendo il MAE senza aumentare il numero
+delle caratteristiche utilizzate.
+
+La strategia N presenta i risultati migliori
+per tutte e tre le metriche considerate.
+
+#### Contributo delle trasformazioni
+
+![Contributo delle nuove feature alla riduzione del MAE](risultati/miglioramento_nuove_feature.png)
+
+_Figura da numerare. Riduzione del MAE
+rispetto alla strategia H._
+
+| Strategia | Riduzione MAE (USD) | Riduzione (%) |
+| --------- | ------------------: | ------------: |
+| I         |               -2,27 |       -0,0456 |
+| J         |               40,83 |        0,8201 |
+| K         |              100,45 |        2,0175 |
+| L         |               30,92 |        0,6210 |
+| M         |               58,78 |        1,1806 |
+| N         |              165,04 |        3,3146 |
+
+La combinazione delle trasformazioni
+determina una riduzione del MAE
+pari a 165,04 USD rispetto alla strategia H.
+
+Le strategie L e M modificano anche
+la rappresentazione dell'anno del modello.
+
+Per isolare meglio il contributo delle caratteristiche
+aggiuntive è quindi opportuno confrontarle con I.
+
+Rispetto a tale configurazione, l'età quadratica
+riduce il MAE di 33,19 USD, mentre l'interazione
+tra età e condizione lo riduce di 61,05 USD.
+
+I contributi delle singole trasformazioni
+non sono necessariamente additivi.
+
+#### Stabilità delle prestazioni
+
+| Strategia | Deviazione standard MAE (USD) |
+| --------- | ----------------------------: |
+| H         |                          3,63 |
+| I         |                          3,83 |
+| J         |                          4,58 |
+| K         |                          5,90 |
+| L         |                          2,89 |
+| M         |                          3,79 |
+| N         |                          5,91 |
+
+La strategia N presenta un MAE inferiore
+rispetto al riferimento in tutti e cinque i fold.
+
+La variabilità delle prestazioni rimane
+contenuta rispetto all'entità degli errori.
+
+#### Analisi delle previsioni negative
+
+La regressione lineare non impone vincoli
+di positività alle previsioni.
+
+Abbiamo quindi analizzato il numero
+di prezzi negativi previsti da ciascuna strategia.
+
+| Strategia | Previsioni negative | Quota (%) |
+| --------- | ------------------: | --------: |
+| H         |              13.707 |    3,0662 |
+| I         |              13.702 |    3,0651 |
+| J         |              13.676 |    3,0593 |
+| K         |               7.605 |    1,7012 |
+| L         |              10.270 |    2,2974 |
+| M         |               9.329 |    2,0869 |
+| N         |               4.186 |    0,9364 |
+
+La strategia N riduce il numero
+delle previsioni negative di 9.521 unità,
+corrispondenti a circa il 69,46%.
+
+Il problema non viene completamente eliminato,
+ma risulta significativamente ridimensionato
+in termini pratici.
+
+Le previsioni negative non vengono corrette
+durante questo esperimento, in modo da valutare
+il comportamento originale delle regressioni.
+
+#### Selezione della configurazione
+
+Abbiamo scelto provvisoriamente la strategia N,
+che presenta le migliori prestazioni complessive.
+
+Le caratteristiche selezionate sono:
+
+- eta_veicolo;
+- log_odometer;
+- condition_score;
+- odometer_sospetto;
+- condition_mancante;
+- percorrenza_annua;
+- eta_quadrato;
+- eta_condizione.
+
+La configurazione verrà utilizzata come riferimento
+durante la successiva valutazione
+delle caratteristiche categoriche.
+
+La selezione definitiva dovrà considerare anche
+la multicollinearità e il comportamento
+dei successivi algoritmi di regressione.
+
+#### Evoluzione complessiva delle prestazioni
+
+| Strategia                               | MAE OOF (USD) |
+| --------------------------------------- | ------------: |
+| A - Caratteristiche originali           |      4.999,91 |
+| C - Gestione delle percorrenze sospette |      4.995,61 |
+| E - Gestione dei valori mancanti        |      4.979,06 |
+| N - Nuove caratteristiche numeriche     |      4.814,02 |
+
+Rispetto alla configurazione A, la riduzione
+complessiva del MAE è pari a 185,89 USD,
+corrispondente a circa il 3,718%.
+
+I risultati mostrano come la preparazione
+delle caratteristiche possa migliorare
+le prestazioni predittive anche mantenendo
+invariato l'algoritmo di regressione.
+
+Le metriche OOF vengono utilizzate per selezionare
+le configurazioni e non rappresentano una valutazione
+finale indipendente del modello selezionato.
+
+L'utilizzo dell'età presuppone che sia noto
+il momento temporale per il quale viene stimato
+il prezzo del veicolo.
+
+Nessuna vendita è stata eliminata
+e il dataset filtrato non è stato modificato.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN
