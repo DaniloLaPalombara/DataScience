@@ -13,6 +13,7 @@ Per le prime due attività abbiamo utilizzato le singole vendite del dataset _Ve
 ## 1. Ambiente e file del progetto
 
 Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` della cartella `progetto-1-auto-usate`. Le librerie esterne utilizzate sono Matplotlib, NumPy, scikit-learn e statsmodels.
+| PyShp | 3.1.11 | Lettura dei confini geografici in formato Shapefile e supporto alla creazione delle mappe tematiche |
 
 | File                                           | Funzione                                                                                               |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -1770,10 +1771,19 @@ delle frequenze.
 La funzione `crea_mappa()` utilizza due
 differenti scale cromatiche.
 
-| Mappa             | Scala    | Minimo della scala | Massimo della scala |
-| ----------------- | -------- | -----------------: | ------------------: |
-| Numero di vendite | `Blues`  |                  0 |              82.945 |
-| Prezzi mediani    | `Greens` |              0 USD |          16.000 USD |
+| Mappa             | Scala                  | Minimo della scala | Massimo della scala |
+| ----------------- | ---------------------- | -----------------: | ------------------: |
+| Numero di vendite | `Blues_personalizzata` |                  0 |              82.945 |
+| Prezzi mediani    | `Greens`               |              0 USD |          16.000 USD |
+
+Per la mappa delle frequenze viene utilizzata
+una versione personalizzata della scala `Blues`,
+ottenuta escludendo le tonalità più vicine al bianco.
+
+Questa scelta permette di distinguere gli stati
+con poche osservazioni dallo sfondo e dalle
+aree prive di dati, mantenendo una normalizzazione
+lineare dei valori.
 
 La normalizzazione dei valori viene
 effettuata mediante `Normalize()`.

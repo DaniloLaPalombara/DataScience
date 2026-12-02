@@ -209,9 +209,18 @@ def crea_mappa(
 
         valori_validi = list(valori.values())
 
-        # Utilizza una scala cromatica blu
-        # per rappresentare le frequenze delle vendite.
-        scala_colori = plt.get_cmap("Blues")
+        # Utilizza una porzione della scala cromatica blu,
+        # escludendo le tonalità troppo vicine al bianco.
+        # In questo modo anche gli stati con poche vendite
+        # rimangono distinguibili dallo sfondo.
+        scala_originale = plt.get_cmap("Blues")
+
+        scala_colori = mcolors.LinearSegmentedColormap.from_list(
+            "Blues_personalizzata",
+            scala_originale(
+                [0.25, 0.40, 0.55, 0.70, 0.85, 1.0]
+            )
+        )
 
     # Interrompe la funzione se non esistono dati.
     if not valori_validi:
