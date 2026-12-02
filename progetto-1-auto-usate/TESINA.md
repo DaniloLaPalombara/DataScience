@@ -2242,6 +2242,641 @@ il prezzo del veicolo.
 Nessuna vendita è stata eliminata
 e il dataset filtrato non è stato modificato.
 
+### Codifica delle variabili categoriche
+
+Le precedenti configurazioni della regressione lineare
+utilizzavano esclusivamente caratteristiche numeriche.
+
+Nonostante i miglioramenti ottenuti mediante
+l'imputazione, la gestione delle anomalie
+e la costruzione delle nuove feature,
+il modello non disponeva di informazioni relative
+alla marca, al modello e all'allestimento del veicolo.
+
+Abbiamo quindi valutato l'introduzione
+delle caratteristiche categoriche,
+mantenendo come riferimento la strategia N.
+
+#### Variabili categoriche considerate
+
+| Variabile    | Significato              |
+| ------------ | ------------------------ |
+| make         | Marca del veicolo        |
+| model        | Modello del veicolo      |
+| body         | Tipologia di carrozzeria |
+| transmission | Tipo di trasmissione     |
+| state        | Area geografica          |
+| trim         | Allestimento del veicolo |
+
+Le denominazioni sono state normalizzate
+rimuovendo gli spazi iniziali e finali
+e uniformando maiuscole e minuscole.
+
+Non sono state effettuate aggregazioni semantiche
+tra denominazioni differenti.
+
+#### Costruzione delle categorie composte
+
+La denominazione del modello non identifica
+necessariamente un veicolo in modo univoco.
+
+Analogamente, uno stesso allestimento può essere
+utilizzato da produttori differenti
+o appartenere a modelli diversi.
+
+Abbiamo quindi costruito due categorie composte:
+
+- marca-modello;
+- marca-modello-allestimento.
+
+Questa rappresentazione permette di contestualizzare
+le informazioni categoriche rispetto
+allo specifico veicolo.
+
+Quando almeno una delle componenti necessarie
+è mancante, la categoria composta viene
+considerata mancante.
+
+#### Verifica preliminare della cardinalità
+
+Le statistiche sono state calcolate
+esclusivamente sulle 447.030 vendite
+del training set.
+
+| Variabile                  | Categorie distinte | Mancanti | Mancanti (%) |
+| -------------------------- | -----------------: | -------: | -----------: |
+| Marca                      |                 65 |    8.172 |         1,83 |
+| Modello                    |                841 |    8.254 |         1,85 |
+| Carrozzeria                |                 45 |   10.491 |         2,35 |
+| Trasmissione               |                  2 |   52.250 |        11,69 |
+| Area geografica            |                 38 |        0 |         0,00 |
+| Allestimento               |              1.827 |    8.448 |         1,89 |
+| Marca-modello              |                883 |    8.254 |         1,85 |
+| Marca-modello-allestimento |              3.965 |    8.530 |         1,91 |
+
+La combinazione marca-modello-allestimento
+presenta la cardinalità più elevata.
+
+La sua introduzione potrebbe migliorare
+l'accuratezza del modello, ma comporta
+un significativo aumento della dimensionalità.
+
+#### Analisi delle categorie rare
+
+Sono state confrontate differenti soglie
+di frequenza minima per valutare
+la possibilità di raggruppare le categorie
+poco rappresentate.
+
+| Soglia | Coppie marca-modello rare | Vendite interessate (%) | Combinazioni con allestimento rare | Vendite interessate (%) |
+| ------ | ------------------------: | ----------------------: | ---------------------------------: | ----------------------: |
+| 5      |                       159 |                  0,0711 |                              1.121 |                  0,5211 |
+| 10     |                       230 |                  0,1789 |                              1.607 |                  1,2625 |
+| 20     |                       297 |                  0,3952 |                              2.113 |                  2,8438 |
+| 50     |                       417 |                  1,2881 |                              2.780 |                  7,6094 |
+| 100    |                       500 |                  2,6098 |                              3.178 |                 14,0404 |
+
+Le percentuali sono calcolate rispetto
+alle osservazioni con categoria disponibile.
+
+L'utilizzo di soglie elevate determina
+un raggruppamento particolarmente rilevante
+per le combinazioni comprendenti l'allestimento.
+
+Tale raggruppamento può ridurre la complessità
+del modello, ma può anche comportare
+una perdita di informazione.
+
+#### Gestione delle categorie sconosciute
+
+Durante la cross-validation alcune categorie
+presenti nelle osservazioni di validazione
+non risultano presenti nell'addestramento
+del rispettivo fold.
+
+| Variabile                  | Vendite con categorie sconosciute | Quota sulle disponibili (%) |
+| -------------------------- | --------------------------------: | --------------------------: |
+| Marca                      |                                 8 |                      0,0018 |
+| Modello                    |                                63 |                      0,0144 |
+| Carrozzeria                |                                 2 |                      0,0005 |
+| Trasmissione               |                                 0 |                      0,0000 |
+| Area geografica            |                                 0 |                      0,0000 |
+| Allestimento               |                               283 |                      0,0645 |
+| Marca-modello              |                                84 |                      0,0191 |
+| Marca-modello-allestimento |                               545 |                      0,1243 |
+
+Sebbene il fenomeno sia limitato,
+è necessario gestirlo per consentire
+al modello di effettuare previsioni
+anche in presenza di categorie mai osservate.
+
+#### One-Hot Encoding
+
+La regressione lineare richiede
+una rappresentazione numerica delle feature.
+
+L'assegnazione diretta di valori interi
+alle categorie introdurrebbe un ordinamento
+artificiale tra denominazioni nominali.
+
+Abbiamo quindi utilizzato il One-Hot Encoding,
+che rappresenta ciascuna categoria
+mediante una caratteristica binaria.
+
+Per ogni variabile vengono distinte
+tre tipologie di informazione:
+
+- categorie che raggiungono la frequenza minima;
+- categorie rare o sconosciute;
+- valori mancanti.
+
+Le categorie rare e sconosciute vengono
+raggruppate in una categoria comune.
+
+I valori mancanti mantengono invece
+una rappresentazione separata.
+
+Le frequenze e le categorie vengono apprese
+esclusivamente sulle osservazioni
+di addestramento di ciascun fold.
+
+#### Utilizzo delle matrici sparse
+
+Il One-Hot Encoding può produrre
+un numero elevato di caratteristiche.
+
+Una rappresentazione densa memorizzerebbe
+anche tutti gli elementi nulli,
+comportando un significativo consumo di memoria.
+
+Abbiamo quindi utilizzato matrici sparse,
+che consentono una rappresentazione
+più efficiente dei dati codificati.
+
+| Frequenza minima | Colonne totali stimate | Memoria densa stimata (GiB) |
+| ---------------- | ---------------------: | --------------------------: |
+| 1                |                  5.012 |                       16,69 |
+| 5                |                  3.722 |                       12,40 |
+| 10               |                  3.162 |                       10,53 |
+| 20               |                  2.578 |                        8,59 |
+| 50               |                  1.781 |                        5,93 |
+| 100              |                  1.294 |                        4,31 |
+
+La memoria stimata per la rappresentazione
+sparsa CSR è pari a circa 73,33 MiB,
+considerando il numero massimo teorico
+di elementi non nulli.
+
+Le stime riguardano il training set completo
+e non comprendono la memoria aggiuntiva
+richiesta dall'addestramento.
+
+#### Standardizzazione delle caratteristiche numeriche
+
+Le caratteristiche numeriche della strategia N
+presentano ordini di grandezza differenti.
+
+Per migliorare il condizionamento numerico
+del problema di regressione abbiamo introdotto
+la standardizzazione mediante StandardScaler:
+
+$$
+z = \frac{x-\mu_{train}}{\sigma_{train}}
+$$
+
+La media e la deviazione standard vengono apprese
+esclusivamente sul training del rispettivo fold.
+
+La standardizzazione viene applicata
+alle caratteristiche numeriche,
+mentre le caratteristiche categoriche
+mantengono la rappresentazione binaria.
+
+#### Procedura di preprocessing
+
+Il preprocessing viene realizzato mediante
+ColumnTransformer, che permette di applicare
+trattamenti differenti alle variabili
+numeriche e categoriche.
+
+Il ramo numerico comprende:
+
+1. imputazione mediante mediana;
+2. costruzione delle feature della strategia N;
+3. standardizzazione.
+
+Il ramo categorico comprende:
+
+1. gestione dei valori mancanti;
+2. raggruppamento delle categorie rare;
+3. codifica One-Hot mediante matrici sparse.
+
+Le caratteristiche trasformate vengono unite
+e utilizzate dalla regressione lineare.
+
+Tutte le operazioni che richiedono
+l'apprendimento di parametri vengono effettuate
+esclusivamente sui dati di addestramento
+di ciascun fold.
+
+#### Strategie sperimentali
+
+| Strategia | Variabili categoriche aggiunte                                    |
+| --------- | ----------------------------------------------------------------- |
+| O         | Nessuna                                                           |
+| P         | Marca                                                             |
+| Q         | Marca e marca-modello                                             |
+| R         | Carrozzeria                                                       |
+| S         | Trasmissione                                                      |
+| T         | Area geografica                                                   |
+| U         | Marca, marca-modello, carrozzeria, trasmissione e area geografica |
+| V         | Tutte le precedenti e marca-modello-allestimento                  |
+
+Tutte le strategie mantengono
+le otto caratteristiche numeriche
+della configurazione N.
+
+La frequenza minima delle categorie
+è inizialmente fissata a 20 osservazioni.
+
+Il confronto viene effettuato mediante
+GroupKFold a cinque fold,
+mantenendo invariata la suddivisione per VIN.
+
+Sono state addestrate complessivamente
+40 regressioni lineari.
+
+#### Confronto delle prestazioni
+
+![Confronto delle variabili categoriche](risultati/confronto_variabili_categoriche.png)
+
+_Figura da numerare. Confronto delle metriche MAE
+e RMSE delle strategie O-V._
+
+| Strategia | Feature medie | MAE OOF (USD) | RMSE OOF (USD) | R² OOF |
+| --------- | ------------: | ------------: | -------------: | -----: |
+| O         |           8,0 |      4.814,02 |       7.189,78 | 0,4548 |
+| P         |          55,0 |      4.071,55 |       5.975,57 | 0,6234 |
+| Q         |         623,8 |      2.614,07 |       4.029,93 | 0,8287 |
+| R         |          44,8 |      4.202,41 |       6.456,46 | 0,5604 |
+| S         |          12,0 |      4.810,03 |       7.185,61 | 0,4555 |
+| T         |          47,0 |      4.780,98 |       7.135,09 | 0,4631 |
+| U         |         703,6 |      2.535,88 |       3.921,08 | 0,8378 |
+| V         |       2.373,6 |      1.958,40 |       3.263,49 | 0,8877 |
+
+La strategia O riproduce le prestazioni
+della precedente configurazione N.
+
+L'introduzione delle informazioni categoriche
+determina un miglioramento particolarmente
+rilevante delle prestazioni predittive.
+
+La strategia V presenta i risultati migliori
+per tutte le metriche considerate.
+
+Rispetto al riferimento numerico,
+il MAE diminuisce di 2.855,62 USD,
+corrispondenti a circa il 59,32%.
+
+#### Contributo delle variabili categoriche
+
+![Contributo delle variabili categoriche](risultati/miglioramento_variabili_categoriche.png)
+
+_Figura da numerare. Riduzione del MAE
+rispetto alla strategia O._
+
+| Strategia | Riduzione MAE (USD) |
+| --------- | ------------------: |
+| P         |              742,47 |
+| Q         |            2.199,95 |
+| R         |              611,61 |
+| S         |                3,99 |
+| T         |               33,05 |
+| U         |            2.278,14 |
+| V         |            2.855,62 |
+
+La marca e il modello rappresentano
+informazioni particolarmente rilevanti.
+
+Il passaggio dalla strategia P alla Q
+determina una riduzione aggiuntiva del MAE
+pari a 1.457,48 USD.
+
+L'introduzione dell'allestimento,
+confrontando U e V, determina
+un'ulteriore riduzione del MAE
+pari a 577,48 USD, circa il 22,77%.
+
+La trasmissione e l'area geografica presentano
+un contributo individuale più contenuto.
+
+La loro utilità congiunta con le altre feature
+verrà verificata durante la successiva
+fase di selezione delle caratteristiche.
+
+I miglioramenti delle singole configurazioni
+non devono essere interpretati come contributi
+indipendenti o necessariamente additivi.
+
+#### Dimensionalità delle configurazioni
+
+![Dimensionalità dopo il One-Hot Encoding](risultati/dimensionalita_one_hot.png)
+
+_Figura da numerare. Numero medio di caratteristiche
+ottenute nei cinque fold._
+
+La strategia V produce mediamente
+2.373,6 caratteristiche, comprese
+tra un minimo di 2.371 e un massimo di 2.378.
+
+La densità media delle matrici è pari
+a circa lo 0,5898%.
+
+La rappresentazione sparsa permette quindi
+di gestire efficientemente l'aumento
+della dimensionalità.
+
+#### Ottimizzazione della frequenza minima
+
+Dopo aver selezionato la strategia V,
+abbiamo confrontato sei differenti
+frequenze minime delle categorie.
+
+La configurazione del modello rimane invariata,
+mentre viene modificata esclusivamente
+la soglia di raggruppamento delle categorie rare.
+
+Sono state addestrate 30 regressioni lineari
+mediante GroupKFold a cinque fold.
+
+![Prestazioni per frequenza minima](risultati/confronto_soglie_categoriche.png)
+
+_Figura da numerare. Confronto delle prestazioni
+predittive per frequenza minima delle categorie._
+
+| Soglia | Feature medie | MAE OOF (USD) | RMSE OOF (USD) | R² OOF |
+| ------ | ------------: | ------------: | -------------: | -----: |
+| 1      |       4.900,8 |      1.876,43 |       2.970,23 | 0,9070 |
+| 5      |       3.554,2 |      1.891,50 |       3.036,52 | 0,9028 |
+| 10     |       2.974,6 |      1.911,95 |       3.114,38 | 0,8977 |
+| 20     |       2.373,6 |      1.958,40 |       3.263,49 | 0,8877 |
+| 50     |       1.623,4 |      2.057,74 |       3.482,88 | 0,8721 |
+| 100    |       1.155,6 |      2.209,78 |       3.749,60 | 0,8517 |
+
+Le prestazioni peggiorano progressivamente
+all'aumentare della frequenza minima.
+
+Questo risultato suggerisce che anche
+le categorie meno rappresentate contengono
+informazioni utili alla previsione del prezzo.
+
+![Variazione del MAE per frequenza minima](risultati/miglioramento_soglie_categoriche.png)
+
+_Figura da numerare. Riduzione del MAE
+rispetto alla soglia 20._
+
+La soglia 1 produce il MAE minimo,
+ma comporta una dimensionalità maggiore.
+
+#### Compromesso tra accuratezza e dimensionalità
+
+![Compromesso tra accuratezza e dimensionalità](risultati/compromesso_soglie_categoriche.png)
+
+_Figura da numerare. Relazione tra MAE OOF
+e numero medio di caratteristiche._
+
+Abbiamo confrontato le soglie rispetto
+alla configurazione con MAE minimo.
+
+| Soglia | Riduzione delle feature (%) | Aumento MAE (%) |
+| ------ | --------------------------: | --------------: |
+| 1      |                        0,00 |            0,00 |
+| 5      |                       27,48 |            0,80 |
+| 10     |                       39,30 |            1,89 |
+| 20     |                       51,57 |            4,37 |
+| 50     |                       66,87 |            9,66 |
+| 100    |                       76,42 |           17,76 |
+
+La soglia 5 comporta un aumento del MAE
+di soli 15,07 USD rispetto alla soglia 1,
+riducendo contemporaneamente
+la dimensionalità del 27,48%.
+
+Abbiamo quindi selezionato la soglia 5
+come compromesso tra accuratezza
+e complessità della rappresentazione.
+
+Questa scelta non corrisponde
+al minimo assoluto del MAE,
+ma rappresenta una decisione metodologica
+basata su più criteri.
+
+#### Analisi del costo computazionale
+
+![Costo computazionale per frequenza minima](risultati/tempi_soglie_categoriche.png)
+
+_Figura da numerare. Tempi di valutazione
+delle differenti frequenze minime._
+
+| Soglia | Tempo complessivo dei cinque fold (s) |
+| ------ | ------------------------------------: |
+| 1      |                                269,29 |
+| 5      |                                243,77 |
+| 10     |                                208,32 |
+| 20     |                                186,44 |
+| 50     |                                122,07 |
+| 100    |                                112,68 |
+
+L'aumento della dimensionalità
+è accompagnato da un aumento
+dei tempi di elaborazione osservati.
+
+Il costo computazionale dipende tuttavia
+anche dal condizionamento numerico
+della matrice e dal comportamento
+del risolutore iterativo.
+
+I tempi sono riferiti a singole esecuzioni
+e dipendono dall'ambiente hardware.
+
+#### Verifica della sensibilità alla tolleranza numerica
+
+La regressione lineare su matrici sparse
+utilizza un risolutore iterativo.
+
+Negli esperimenti precedenti era stata impostata
+una tolleranza numerica pari a 1e-8.
+
+Per verificare la possibilità di ridurre
+il costo computazionale abbiamo confrontato
+le tolleranze 1e-8, 1e-6 e 1e-4.
+
+La strategia V e la frequenza minima pari a 5
+sono state mantenute invariate.
+
+Il riferimento con tolleranza 1e-8
+proviene dall'esperimento precedente.
+
+Le due configurazioni alternative
+sono state valutate mediante cinque fold,
+addestrando complessivamente dieci nuovi modelli.
+
+Per ridurre le elaborazioni ridondanti,
+le matrici trasformate vengono costruite
+una sola volta per ciascun fold
+e riutilizzate per entrambe le tolleranze.
+
+![Confronto delle tolleranze numeriche](risultati/confronto_tolleranze_numeriche.png)
+
+_Figura da numerare. Effetto della tolleranza
+numerica sulle prestazioni predittive._
+
+| Tolleranza | MAE OOF (USD) | RMSE OOF (USD) | R² OOF |
+| ---------- | ------------: | -------------: | -----: |
+| 1e-8       |      1.891,50 |       3.036,52 | 0,9028 |
+| 1e-6       |      1.891,51 |       3.036,52 | 0,9028 |
+| 1e-4       |      1.897,86 |       3.052,68 | 0,9017 |
+
+La tolleranza 1e-6 mantiene sostanzialmente
+invariate le prestazioni predittive.
+
+La differenza assoluta del MAE
+è pari a circa 0,01 USD.
+
+Anche nei singoli fold le differenze
+risultano particolarmente contenute.
+
+#### Confronto dei tempi per tolleranza numerica
+
+![Tempi delle tolleranze numeriche](risultati/tempi_tolleranze_numeriche.png)
+
+_Figura da numerare. Confronto dei tempi
+di elaborazione per tolleranza numerica._
+
+| Tolleranza | Tempo (s) | Aumento MAE (%) | Risparmio tempo (%) |
+| ---------- | --------: | --------------: | ------------------: |
+| 1e-8       |    243,77 |          0,0000 |                0,00 |
+| 1e-6       |    107,06 |          0,0006 |               56,08 |
+| 1e-4       |     25,96 |          0,3360 |               89,35 |
+
+| Operazione    | Tolleranza 1e-6 (s) | Tolleranza 1e-4 (s) |
+| ------------- | ------------------: | ------------------: |
+| Preprocessing |                9,74 |                9,74 |
+| Addestramento |               97,31 |               16,21 |
+| Previsione    |                0,01 |                0,01 |
+
+La maggior parte del costo computazionale
+della configurazione con tolleranza 1e-6
+è associata all'addestramento.
+
+La tolleranza 1e-6 è stata quindi selezionata
+per i successivi esperimenti di regressione lineare,
+poiché mantiene sostanzialmente invariata
+l'accuratezza con un tempo di calcolo inferiore.
+
+Il confronto dei tempi rimane indicativo,
+poiché il riferimento proviene
+da una precedente esecuzione
+e comprende alcune operazioni accessorie
+non incluse nei nuovi tempi separati.
+
+La verifica misura la sensibilità
+delle prestazioni alla tolleranza numerica
+e non costituisce una dimostrazione formale
+della convergenza del risolutore.
+
+#### Analisi delle previsioni negative
+
+| Tolleranza | Previsioni negative |
+| ---------- | ------------------: |
+| 1e-8       |              11.158 |
+| 1e-6       |              11.156 |
+| 1e-4       |              11.233 |
+
+La configurazione selezionata produce
+11.156 previsioni negative,
+pari a circa il 2,50% delle previsioni OOF.
+
+Il problema rappresenta un limite
+della regressione lineare ordinaria.
+
+Non sono state applicate correzioni
+alle previsioni durante gli esperimenti,
+per mantenere confrontabili i risultati.
+
+#### Configurazione categorica selezionata
+
+| Parametro                         | Valore       |
+| --------------------------------- | ------------ |
+| Strategia                         | V            |
+| Frequenza minima                  | 5            |
+| Tolleranza numerica               | 1e-6         |
+| Feature numeriche                 | 8            |
+| Variabili categoriche di ingresso | 6            |
+| Feature complessive medie         | 3.554,2      |
+| MAE OOF                           | 1.891,51 USD |
+| RMSE OOF                          | 3.036,52 USD |
+| R² OOF                            | 0,9028       |
+
+La configurazione viene adottata
+come riferimento per le successive
+analisi di multicollinearità
+e selezione delle caratteristiche.
+
+#### Evoluzione complessiva del feature engineering
+
+| Configurazione                          | MAE OOF (USD) |
+| --------------------------------------- | ------------: |
+| A - Caratteristiche originali           |      4.999,91 |
+| C - Gestione delle percorrenze sospette |      4.995,61 |
+| E - Gestione dei valori mancanti        |      4.979,06 |
+| N - Nuove caratteristiche numeriche     |      4.814,02 |
+| V - Codifica categorica, soglia 20      |      1.958,40 |
+| V - Soglia 5                            |      1.891,50 |
+| V - Soglia 5 e tolleranza 1e-6          |      1.891,51 |
+
+Rispetto alla configurazione originale,
+la riduzione complessiva del MAE
+è pari a 3.108,40 USD,
+corrispondenti a circa il 62,17%.
+
+Il coefficiente R² passa da 0,4349 a 0,9028.
+
+Questi risultati evidenziano l'importanza
+della rappresentazione delle caratteristiche,
+anche mantenendo invariato
+l'algoritmo di regressione.
+
+#### Limiti della configurazione
+
+La rappresentazione contemporanea di marca,
+marca-modello e marca-modello-allestimento
+può introdurre dipendenze lineari
+e ridondanze tra le colonne.
+
+Il One-Hot Encoding completo,
+in presenza dell'intercetta,
+introduce inoltre dipendenze lineari
+tra le colonne delle singole variabili categoriche.
+
+I coefficienti della regressione non vengono
+quindi interpretati direttamente
+prima dell'analisi della multicollinearità.
+
+Le metriche OOF vengono utilizzate
+per confrontare e selezionare le configurazioni.
+
+Non costituiscono una valutazione finale
+indipendente del modello selezionato.
+
+Il test set non è stato utilizzato
+nei presenti esperimenti,
+sebbene fosse già stato consultato
+nelle precedenti fasi del progetto.
+
+Nessuna vendita è stata eliminata
+e il dataset filtrato non è stato modificato.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN

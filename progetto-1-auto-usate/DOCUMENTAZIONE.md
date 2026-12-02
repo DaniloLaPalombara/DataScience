@@ -97,6 +97,19 @@ L’elenco comprende i dati, gli script e le 33 figure attualmente richiamate ne
 | `risultati/prezzo_mediano_per_eta.png`                | Relazione tra età del veicolo e prezzo mediano di vendita                                              |
 | `risultati/confronto_nuove_feature.png`               | Confronto delle metriche MAE e RMSE delle nuove configurazioni                                         |
 | `risultati/miglioramento_nuove_feature.png`           | Riduzione del MAE rispetto alla configurazione di riferimento                                          |
+| `feature_engineering/verifica_categoriche.py`         | Verifica preliminare delle variabili categoriche, della cardinalità e delle categorie rare             |
+| `feature_engineering/codifica_categoriche.py`         | Confronto predittivo delle variabili categoriche mediante One-Hot Encoding                             |
+| `feature_engineering/ottimizzazione_soglia.py`        | Ottimizzazione della frequenza minima delle categorie                                                  |
+| `feature_engineering/verifica_stabilita_numerica.py`  | Confronto delle tolleranze numeriche e dei tempi di calcolo                                            |
+| `risultati/confronto_variabili_categoriche.png`       | Confronto delle prestazioni delle strategie categoriche                                                |
+| `risultati/miglioramento_variabili_categoriche.png`   | Contributo delle configurazioni categoriche alla riduzione del MAE                                     |
+| `risultati/dimensionalita_one_hot.png`                | Dimensionalità delle caratteristiche dopo il One-Hot Encoding                                          |
+| `risultati/confronto_soglie_categoriche.png`          | Prestazioni predittive per frequenza minima delle categorie                                            |
+| `risultati/miglioramento_soglie_categoriche.png`      | Riduzione del MAE rispetto alla soglia di riferimento                                                  |
+| `risultati/compromesso_soglie_categoriche.png`        | Compromesso tra accuratezza predittiva e dimensionalità                                                |
+| `risultati/tempi_soglie_categoriche.png`              | Costo computazionale delle differenti frequenze minime                                                 |
+| `risultati/confronto_tolleranze_numeriche.png`        | Effetto della tolleranza numerica sulle prestazioni                                                    |
+| `risultati/tempi_tolleranze_numeriche.png`            | Confronto del costo computazionale delle tolleranze                                                    |
 | `risultati/serie_prezzi_fred.png`                     | Andamento percentuale dei prezzi rispetto a dicembre 1952 (Figura 32)                                  |
 | `risultati/previsione_fred.png`                       | Prezzi osservati e previsti rispetto a ottobre 2024 (Figura 33)                                        |
 | `requirements.txt`                                    | Elenco delle dipendenze Python del progetto                                                            |
@@ -172,6 +185,18 @@ cd D:\DataScience\progetto-1-auto-usate
 
 # Valuta il contributo predittivo delle nuove caratteristiche.
 .\.venv\Scripts\python.exe .\feature_engineering\nuove_feature.py
+
+# Verifica preliminarmente le variabili categoriche.
+.\.venv\Scripts\python.exe .\feature_engineering\verifica_categoriche.py
+
+# Confronta le strategie di codifica categorica.
+.\.venv\Scripts\python.exe -u .\feature_engineering\codifica_categoriche.py
+
+# Ottimizza la frequenza minima delle categorie.
+.\.venv\Scripts\python.exe -u .\feature_engineering\ottimizzazione_soglia.py
+
+# Verifica la sensibilità alla tolleranza numerica.
+.\.venv\Scripts\python.exe -u .\feature_engineering\verifica_stabilita_numerica.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -3225,6 +3250,688 @@ Il test set non viene utilizzato nel confronto,
 ma era già stato consultato nelle fasi precedenti.
 
 Il dataset filtrato non viene modificato.
+
+### Codifica delle variabili categoriche
+
+La fase comprende quattro script:
+
+- `feature_engineering/verifica_categoriche.py`;
+- `feature_engineering/codifica_categoriche.py`;
+- `feature_engineering/ottimizzazione_soglia.py`;
+- `feature_engineering/verifica_stabilita_numerica.py`.
+
+Gli script vengono eseguiti nell'ordine indicato.
+
+#### Esecuzione degli script
+
+```powershell
+# Verifica la cardinalità delle variabili categoriche.
+.\.venv\Scripts\python.exe .\feature_engineering\verifica_categoriche.py
+
+# Confronta le configurazioni categoriche.
+.\.venv\Scripts\python.exe -u .\feature_engineering\codifica_categoriche.py
+
+# Ottimizza la frequenza minima delle categorie.
+.\.venv\Scripts\python.exe -u .\feature_engineering\ottimizzazione_soglia.py
+
+# Verifica la sensibilità alla tolleranza numerica.
+.\.venv\Scripts\python.exe -u .\feature_engineering\verifica_stabilita_numerica.py
+```
+
+Il parametro -u consente di visualizzare
+immediatamente gli aggiornamenti nel terminale.
+
+Non sono richieste nuove dipendenze.
+
+#### Librerie e componenti utilizzati
+
+| Componente          | Utilizzo                                |
+| ------------------- | --------------------------------------- |
+| csv                 | Lettura del dataset                     |
+| collections.Counter | Conteggio delle categorie               |
+| json                | Serializzazione delle categorie         |
+| time.perf_counter   | Misurazione dei tempi                   |
+| NumPy               | Gestione delle matrici                  |
+| BaseEstimator       | Costruzione dell'encoder personalizzato |
+| TransformerMixin    | Integrazione dell'encoder               |
+| SimpleImputer       | Imputazione numerica                    |
+| FunctionTransformer | Costruzione delle feature numeriche     |
+| StandardScaler      | Standardizzazione                       |
+| OneHotEncoder       | Codifica categorica                     |
+| ColumnTransformer   | Combinazione dei preprocessori          |
+| LinearRegression    | Regressione                             |
+| GroupKFold          | Cross-validation per VIN                |
+| Matplotlib          | Produzione dei grafici                  |
+
+#### Suddivisione del dataset
+
+| Controllo                         |  Valore |
+| --------------------------------- | ------: |
+| Vendite complessive               | 558.799 |
+| VIN complessivi                   | 550.284 |
+| VIN training                      | 440.227 |
+| VIN test                          | 110.057 |
+| Vendite training                  | 447.030 |
+| Vendite test                      | 111.769 |
+| VIN condivisi                     |       0 |
+| Numero di fold                    |       5 |
+| Vendite di addestramento per fold | 357.624 |
+| Vendite di validazione per fold   |  89.406 |
+
+La suddivisione viene recuperata mediante
+le funzioni già sviluppate
+negli esperimenti precedenti.
+
+#### Script verifica_categoriche.py
+
+Lo script effettua una verifica preliminare
+delle variabili categoriche sul training set.
+
+Non esegue il One-Hot Encoding
+e non addestra modelli.
+
+| Funzione                       | Descrizione                                                |
+| ------------------------------ | ---------------------------------------------------------- |
+| normalizza_categoria           | Rimuove gli spazi esterni e uniforma le maiuscole          |
+| leggi_categoriche              | Legge le variabili categoriche e verifica l'ordine dei VIN |
+| costruisci_categorie_composte  | Costruisce marca-modello e marca-modello-allestimento      |
+| analizza_cardinalita           | Calcola categorie distinte e valori mancanti               |
+| analizza_categorie_frequenti   | Mostra le categorie più rappresentate                      |
+| analizza_categorie_rare        | Confronta le soglie diagnostiche                           |
+| analizza_categorie_sconosciute | Verifica le categorie non osservate nei fold               |
+| stima_dimensionalita           | Stima il numero di colonne e il costo delle matrici        |
+
+Le celle vuote vengono rappresentate mediante None.
+
+Le categorie composte vengono rappresentate
+mediante tuple per evitare ambiguità
+tra le denominazioni.
+
+#### Cardinalità delle variabili
+
+| Variabile          | Disponibili | Mancanti | Categorie |
+| ------------------ | ----------: | -------: | --------: |
+| make               |     438.858 |    8.172 |        65 |
+| model              |     438.776 |    8.254 |       841 |
+| body               |     436.539 |   10.491 |        45 |
+| transmission       |     394.780 |   52.250 |         2 |
+| state              |     447.030 |        0 |        38 |
+| trim               |     438.582 |    8.448 |     1.827 |
+| marca_modello      |     438.776 |    8.254 |       883 |
+| marca_modello_trim |     438.500 |    8.530 |     3.965 |
+
+#### Categorie rare
+
+Le frequenze minime diagnostiche utilizzate
+sono 5, 10, 20, 50 e 100.
+
+Una categoria viene considerata rara
+se la sua frequenza è strettamente inferiore
+alla soglia considerata.
+
+| Soglia | Coppie marca-modello rare | Vendite interessate (%) | Combinazioni marca-modello-trim rare | Vendite interessate (%) |
+| ------ | ------------------------: | ----------------------: | -----------------------------------: | ----------------------: |
+| 5      |                       159 |                  0,0711 |                                1.121 |                  0,5211 |
+| 10     |                       230 |                  0,1789 |                                1.607 |                  1,2625 |
+| 20     |                       297 |                  0,3952 |                                2.113 |                  2,8438 |
+| 50     |                       417 |                  1,2881 |                                2.780 |                  7,6094 |
+| 100    |                       500 |                  2,6098 |                                3.178 |                 14,0404 |
+
+Le percentuali sono calcolate
+sulle osservazioni con categoria disponibile.
+
+#### Categorie sconosciute nella cross-validation
+
+| Variabile          | Vendite con categorie sconosciute | Quota (%) |
+| ------------------ | --------------------------------: | --------: |
+| make               |                                 8 |    0,0018 |
+| model              |                                63 |    0,0144 |
+| body               |                                 2 |    0,0005 |
+| transmission       |                                 0 |    0,0000 |
+| state              |                                 0 |    0,0000 |
+| trim               |                               283 |    0,0645 |
+| marca_modello      |                                84 |    0,0191 |
+| marca_modello_trim |                               545 |    0,1243 |
+
+Le categorie sconosciute vengono individuate
+confrontando le categorie disponibili
+nella validazione con quelle osservate
+nell'addestramento del rispettivo fold.
+
+#### Stima della dimensionalità
+
+| Soglia | Colonne complessive stimate | Memoria densa (GiB) |
+| ------ | --------------------------: | ------------------: |
+| 1      |                       5.012 |             16,6931 |
+| 5      |                       3.722 |             12,3966 |
+| 10     |                       3.162 |             10,5315 |
+| 20     |                       2.578 |              8,5864 |
+| 50     |                       1.781 |              5,9319 |
+| 100    |                       1.294 |              4,3098 |
+
+La memoria densa viene stimata mediante:
+
+numero*righe * numero*colonne * 8 byte.
+
+La memoria CSR viene stimata considerando:
+
+- 8 byte per valore float64;
+- 4 byte per indice di colonna;
+- 4 byte per puntatore di riga.
+
+La stima massima della memoria CSR
+è pari a circa 73,33 MiB.
+
+Le stime non comprendono le strutture
+temporanee e la memoria dell'algoritmo.
+
+La dimensionalità stimata sul training completo
+può differire da quella effettiva dei singoli fold.
+
+#### Script codifica_categoriche.py
+
+Lo script confronta otto configurazioni
+delle variabili categoriche.
+
+La frequenza minima iniziale è pari a 20.
+
+Vengono mantenute le otto feature numeriche
+della strategia N.
+
+#### Serializzazione delle categorie
+
+La funzione serializza_categoria()
+rappresenta le categorie mediante stringhe.
+
+Le categorie realmente osservate vengono
+serializzate mediante JSON
+e precedute dal prefisso categoria:.
+
+Sono riservate due etichette:
+
+- **MANCANTE**;
+- **RARA_O_SCONOSCIUTA**.
+
+La serializzazione impedisce collisioni
+tra le categorie originali
+e le etichette riservate.
+
+#### Encoder personalizzato
+
+La classe EncoderCategorieRare eredita
+da BaseEstimator e TransformerMixin.
+
+| Metodo    | Operazione                                            |
+| --------- | ----------------------------------------------------- |
+| fit       | Apprende le categorie frequenti e la codifica One-Hot |
+| raggruppa | Applica le regole di raggruppamento apprese           |
+| transform | Produce la matrice sparsa delle categorie             |
+
+Le categorie frequenti vengono individuate
+esclusivamente sui dati di addestramento.
+
+I valori mancanti non partecipano
+al raggruppamento delle categorie rare.
+
+Le categorie sconosciute vengono associate
+alla categoria rara o sconosciuta.
+
+L'encoder riserva sempre entrambe
+le categorie speciali.
+
+Qualora una categoria speciale non sia presente
+nell'addestramento, il modello non può
+apprenderne un effetto specifico.
+
+OneHotEncoder utilizza:
+
+- categories definite dall'encoder personalizzato;
+- handle_unknown="ignore";
+- sparse_output=True;
+- dtype=np.float64.
+
+#### Matrice di ingresso
+
+La funzione prepara_matrice()
+unisce le informazioni numeriche
+e categoriche in una matrice di tipo object.
+
+La matrice contiene 12 colonne:
+
+1. year;
+2. odometer trattato;
+3. condition_score;
+4. odometer_sospetto;
+5. condition_mancante;
+6. anno_vendita;
+7. make;
+8. marca_modello;
+9. body;
+10. transmission;
+11. state;
+12. marca_modello_trim.
+
+Le prime sei colonne consentono di costruire
+le otto feature numeriche della strategia N.
+
+#### Pipeline numerica
+
+```python
+# Imputa i valori mancanti, costruisce le feature
+# derivate e standardizza le caratteristiche numeriche.
+return make_pipeline(
+    SimpleImputer(strategy="median"),
+
+    FunctionTransformer(
+        trasforma_feature,
+        kw_args={"strategia": "N"},
+        validate=True
+    ),
+
+    StandardScaler()
+)
+```
+
+#### Preprocessore complessivo
+
+La funzione crea_preprocessore()
+utilizza ColumnTransformer
+per combinare i due rami.
+
+Il parametro sparse_threshold è pari a 1.0.
+
+Le colonne non selezionate vengono escluse
+mediante remainder="drop".
+
+Le configurazioni comprendenti variabili
+categoriche vengono verificate
+per assicurare che la matrice sia sparsa.
+
+#### Configurazioni sperimentali
+
+| Strategia | Variabili categoriche                                              |
+| --------- | ------------------------------------------------------------------ |
+| O         | Nessuna                                                            |
+| P         | make                                                               |
+| Q         | make, marca_modello                                                |
+| R         | body                                                               |
+| S         | transmission                                                       |
+| T         | state                                                              |
+| U         | make, marca_modello, body, transmission, state                     |
+| V         | make, marca_modello, body, transmission, state, marca_modello_trim |
+
+La regressione utilizzata nell'esperimento
+iniziale è LinearRegression(tol=1e-8).
+
+#### Metriche OOF delle configurazioni
+
+| Strategia | Feature medie |      MAE |     RMSE |     R² |
+| --------- | ------------: | -------: | -------: | -----: |
+| O         |           8,0 | 4.814,02 | 7.189,78 | 0,4548 |
+| P         |          55,0 | 4.071,55 | 5.975,57 | 0,6234 |
+| Q         |         623,8 | 2.614,07 | 4.029,93 | 0,8287 |
+| R         |          44,8 | 4.202,41 | 6.456,46 | 0,5604 |
+| S         |          12,0 | 4.810,03 | 7.185,61 | 0,4555 |
+| T         |          47,0 | 4.780,98 | 7.135,09 | 0,4631 |
+| U         |         703,6 | 2.535,88 | 3.921,08 | 0,8378 |
+| V         |       2.373,6 | 1.958,40 | 3.263,49 | 0,8877 |
+
+MAE e RMSE sono espressi in USD.
+
+#### Previsioni negative
+
+| Strategia | Numero |
+| --------- | -----: |
+| O         |  4.186 |
+| P         | 12.972 |
+| Q         | 19.628 |
+| R         | 12.654 |
+| S         |  4.191 |
+| T         |  5.251 |
+| U         | 19.640 |
+| V         | 12.354 |
+
+Le previsioni negative vengono conteggiate
+senza applicare correzioni.
+
+#### Dettaglio della strategia V
+
+| Fold | MAE (USD) |
+| ---- | --------: |
+| 1    |  1.960,30 |
+| 2    |  1.953,68 |
+| 3    |  1.958,91 |
+| 4    |  1.962,90 |
+| 5    |  1.956,20 |
+
+| Statistica              |   Valore |
+| ----------------------- | -------: |
+| Feature minime          |    2.371 |
+| Feature massime         |    2.378 |
+| Feature medie           |  2.373,6 |
+| Densità media           |  0,5898% |
+| Deviazione standard MAE | 3,20 USD |
+
+Il controllo di riproducibilità
+della strategia O rispetto alla N
+è stato superato.
+
+#### Script ottimizzazione_soglia.py
+
+Lo script riutilizza la preparazione
+delle caratteristiche e la valutazione
+implementate in codifica_categoriche.py.
+
+La funzione prepara_training()
+ricostruisce il medesimo training set.
+
+La funzione valuta_soglia()
+valuta la strategia V
+con una specifica frequenza minima.
+
+Il tempo viene misurato mediante perf_counter().
+
+Le frequenze minime considerate sono:
+
+1, 5, 10, 20, 50 e 100.
+
+La soglia 20 viene valutata per prima
+per verificare la riproducibilità
+del precedente esperimento.
+
+#### Controllo di riproducibilità della soglia 20
+
+| Controllo                                      |       Valore |
+| ---------------------------------------------- | -----------: |
+| MAE precedente                                 | 1.958,40 USD |
+| MAE riprodotto                                 | 1.958,40 USD |
+| Differenza rispetto al riferimento arrotondato |   0,0014 USD |
+| Tolleranza ammessa                             |     0,02 USD |
+| Feature minime                                 |        2.371 |
+| Feature massime                                |        2.378 |
+| Feature medie                                  |      2.373,6 |
+
+Il controllo è stato superato.
+
+#### Risultati dell'ottimizzazione
+
+| Soglia | Feature medie |      MAE |     RMSE |     R² | Negative | Tempo (s) |
+| ------ | ------------: | -------: | -------: | -----: | -------: | --------: |
+| 1      |       4.900,8 | 1.876,43 | 2.970,23 | 0,9070 |   10.766 |    269,29 |
+| 5      |       3.554,2 | 1.891,50 | 3.036,52 | 0,9028 |   11.158 |    243,77 |
+| 10     |       2.974,6 | 1.911,95 | 3.114,38 | 0,8977 |   11.519 |    208,32 |
+| 20     |       2.373,6 | 1.958,40 | 3.263,49 | 0,8877 |   12.354 |    186,44 |
+| 50     |       1.623,4 | 2.057,74 | 3.482,88 | 0,8721 |   14.071 |    122,07 |
+| 100    |       1.155,6 | 2.209,78 | 3.749,60 | 0,8517 |   16.026 |    112,68 |
+
+Sono state addestrate complessivamente
+30 regressioni lineari.
+
+Il tempo totale delle valutazioni
+è pari a circa 1.142,58 secondi.
+
+La soglia 1 produce il MAE minimo.
+
+La soglia 5 viene selezionata
+come compromesso tra accuratezza,
+dimensionalità e costo computazionale.
+
+#### Script verifica_stabilita_numerica.py
+
+Lo script valuta la sensibilità
+delle prestazioni alla tolleranza
+del risolutore della regressione lineare.
+
+| Parametro                 | Valore     |
+| ------------------------- | ---------- |
+| Strategia                 | V          |
+| Frequenza minima          | 5          |
+| Tolleranza di riferimento | 1e-8       |
+| Tolleranze alternative    | 1e-6, 1e-4 |
+| Fold                      | 5          |
+
+La configurazione di riferimento
+non viene nuovamente addestrata.
+
+I risultati precedenti vengono conservati
+nelle strutture RIFERIMENTO
+e MAE_FOLD_RIFERIMENTO.
+
+#### Riutilizzo del preprocessing
+
+Per ciascun fold viene costruito
+un unico preprocessore mediante:
+
+```python
+# Costruisce il preprocessore della strategia V
+# utilizzando la frequenza minima selezionata.
+preprocessore = crea_preprocessore(
+    "V",
+    5
+)
+
+# Apprende tutte le trasformazioni
+# esclusivamente sui dati di addestramento.
+X_train = preprocessore.fit_transform(
+    X[indici_train]
+)
+
+# Trasforma le osservazioni di validazione
+# utilizzando i parametri già appresi.
+X_val = preprocessore.transform(
+    X[indici_val]
+)
+```
+
+Le stesse matrici vengono riutilizzate
+per entrambe le tolleranze alternative.
+
+Vengono eseguite cinque operazioni
+complete di preprocessing
+e dieci nuovi addestramenti.
+
+#### Dimensionalità delle matrici
+
+| Fold | Feature | Densità (%) | Preprocessing (s) |
+| ---- | ------: | ----------: | ----------------: |
+| 1    |   3.554 |      0,3939 |              2,00 |
+| 2    |   3.554 |      0,3939 |              1,94 |
+| 3    |   3.553 |      0,3940 |              1,91 |
+| 4    |   3.557 |      0,3936 |              1,95 |
+| 5    |   3.553 |      0,3940 |              1,94 |
+
+La dimensionalità media è pari a 3.554,2.
+
+Il controllo di coerenza con
+il precedente esperimento è stato superato.
+
+#### Risultati MAE dei singoli fold
+
+| Fold |     1e-8 |     1e-6 |     1e-4 |
+| ---- | -------: | -------: | -------: |
+| 1    | 1.895,69 | 1.895,63 | 1.900,64 |
+| 2    | 1.884,01 | 1.884,08 | 1.890,52 |
+| 3    | 1.894,16 | 1.894,13 | 1.900,28 |
+| 4    | 1.894,21 | 1.894,30 | 1.901,13 |
+| 5    | 1.889,43 | 1.889,42 | 1.896,71 |
+
+#### Risultati RMSE dei nuovi addestramenti
+
+| Fold |     1e-6 |     1e-4 |
+| ---- | -------: | -------: |
+| 1    | 3.072,16 | 3.074,84 |
+| 2    | 2.992,30 | 3.017,57 |
+| 3    | 3.027,82 | 3.041,66 |
+| 4    | 3.068,08 | 3.090,20 |
+| 5    | 3.021,48 | 3.038,55 |
+
+#### Risultati R² dei nuovi addestramenti
+
+| Fold |   1e-6 |   1e-4 |
+| ---- | -----: | -----: |
+| 1    | 0,9000 | 0,8998 |
+| 2    | 0,9056 | 0,9040 |
+| 3    | 0,9033 | 0,9024 |
+| 4    | 0,9013 | 0,8999 |
+| 5    | 0,9036 | 0,9025 |
+
+#### Previsioni negative per fold
+
+| Fold   |   1e-6 |   1e-4 |
+| ------ | -----: | -----: |
+| 1      |  2.182 |  2.203 |
+| 2      |  2.277 |  2.301 |
+| 3      |  2.238 |  2.241 |
+| 4      |  2.194 |  2.203 |
+| 5      |  2.265 |  2.285 |
+| Totale | 11.156 | 11.233 |
+
+#### Metriche complessive OOF
+
+| Tolleranza |      MAE |     RMSE |     R² | Dev. standard MAE | Negative |
+| ---------- | -------: | -------: | -----: | ----------------: | -------: |
+| 1e-8       | 1.891,50 | 3.036,52 | 0,9028 |              4,30 |   11.158 |
+| 1e-6       | 1.891,51 | 3.036,52 | 0,9028 |              4,27 |   11.156 |
+| 1e-4       | 1.897,86 | 3.052,68 | 0,9017 |              3,99 |   11.233 |
+
+#### Intervallo delle previsioni
+
+| Tolleranza | Prezzo minimo previsto | Prezzo massimo previsto |
+| ---------- | ---------------------: | ----------------------: |
+| 1e-6       |             -13.038,71 |              159.959,98 |
+| 1e-4       |             -13.043,86 |              159.025,65 |
+
+I valori sono espressi in USD.
+
+#### Tempi di addestramento per fold
+
+| Fold | 1e-6 (s) | 1e-4 (s) |
+| ---- | -------: | -------: |
+| 1    |    17,74 |     3,19 |
+| 2    |    20,90 |     3,28 |
+| 3    |    20,26 |     3,12 |
+| 4    |    19,65 |     3,42 |
+| 5    |    18,76 |     3,20 |
+
+#### Tempi complessivi
+
+| Operazione                             | 1e-6 (s) | 1e-4 (s) |
+| -------------------------------------- | -------: | -------: |
+| Preprocessing                          |     9,74 |     9,74 |
+| Addestramento                          |    97,31 |    16,21 |
+| Previsione                             |     0,01 |     0,01 |
+| Totale stimato per esecuzione autonoma |   107,06 |    25,96 |
+
+Il tempo effettivo complessivo
+delle nuove valutazioni,
+con preprocessing condiviso,
+è pari a 124,31 secondi.
+
+Il preprocessing viene conteggiato
+per entrambe le configurazioni
+nel confronto delle esecuzioni autonome,
+ma viene materialmente effettuato
+una sola volta per ciascun fold.
+
+#### Confronto rispetto alla tolleranza 1e-8
+
+| Tolleranza | Aumento MAE (USD) | Aumento MAE (%) | Risparmio tempo (%) |
+| ---------- | ----------------: | --------------: | ------------------: |
+| 1e-8       |              0,00 |          0,0000 |                0,00 |
+| 1e-6       |              0,01 |          0,0006 |               56,08 |
+| 1e-4       |              6,36 |          0,3360 |               89,35 |
+
+Le percentuali vengono calcolate
+utilizzando i risultati numerici
+prima dell'arrotondamento per la stampa.
+
+#### Grafici prodotti
+
+| File                                                | Contenuto                                    |
+| --------------------------------------------------- | -------------------------------------------- |
+| `risultati/confronto_variabili_categoriche.png`     | Confronto delle metriche delle strategie O-V |
+| `risultati/miglioramento_variabili_categoriche.png` | Riduzione del MAE rispetto a O               |
+| `risultati/dimensionalita_one_hot.png`              | Numero medio di feature per strategia        |
+| `risultati/confronto_soglie_categoriche.png`        | Confronto delle metriche per soglia          |
+| `risultati/miglioramento_soglie_categoriche.png`    | Riduzione del MAE rispetto alla soglia 20    |
+| `risultati/compromesso_soglie_categoriche.png`      | Relazione tra errore e dimensionalità        |
+| `risultati/tempi_soglie_categoriche.png`            | Tempi di calcolo per soglia                  |
+| `risultati/confronto_tolleranze_numeriche.png`      | Confronto delle metriche per tolleranza      |
+| `risultati/tempi_tolleranze_numeriche.png`          | Tempi di calcolo per tolleranza              |
+
+Tutti i grafici vengono salvati a 200 DPI.
+
+#### Controlli di coerenza
+
+Gli script verificano:
+
+- corrispondenza dell'ordine dei VIN;
+- numerosità del dataset;
+- numerosità del training set;
+- assenza di VIN condivisi tra i gruppi;
+- corrispondenza delle dimensioni delle matrici;
+- assenza di valori infiniti nelle feature;
+- mantenimento della rappresentazione sparsa;
+- copertura completa delle previsioni OOF;
+- riproducibilità della strategia numerica N;
+- riproducibilità della soglia 20;
+- coerenza della dimensionalità con soglia 5.
+
+#### Riepilogo degli addestramenti
+
+| Esperimento                   | Modelli addestrati |
+| ----------------------------- | -----------------: |
+| Confronto delle strategie O-V |                 40 |
+| Ottimizzazione delle soglie   |                 30 |
+| Verifica delle tolleranze     |                 10 |
+| Totale                        |                 80 |
+
+#### Configurazione selezionata
+
+| Parametro                       | Valore       |
+| ------------------------------- | ------------ |
+| Strategia                       | V            |
+| Frequenza minima                | 5            |
+| Tolleranza                      | 1e-6         |
+| Feature numeriche               | 8            |
+| Feature categoriche di ingresso | 6            |
+| Feature complessive medie       | 3.554,2      |
+| MAE OOF                         | 1.891,51 USD |
+| RMSE OOF                        | 3.036,52 USD |
+| R² OOF                          | 0,9028       |
+
+La configurazione costituisce il riferimento
+per le successive fasi di feature engineering.
+
+Gli script precedenti mantengono
+i parametri originari,
+per preservare la riproducibilità
+degli esperimenti già effettuati.
+
+#### Limiti metodologici
+
+Il confronto delle soglie e delle tolleranze
+viene effettuato sul training set.
+
+Le metriche OOF sono utilizzate
+per la selezione delle configurazioni.
+
+Il test set non viene utilizzato
+nei presenti esperimenti,
+ma era già stato consultato
+nelle precedenti fasi del progetto.
+
+Il confronto dei tempi è indicativo
+e non costituisce un benchmark rigoroso.
+
+La verifica delle tolleranze non certifica
+formalmente la convergenza del risolutore.
+
+Le dipendenze lineari tra feature numeriche
+e categoriche saranno approfondite
+nella successiva analisi della multicollinearità.
+
+Il dataset filtrato non è stato modificato.
 
 ## 6. VIN ripetuti e suddivisione dei dati
 
