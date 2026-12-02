@@ -35,6 +35,78 @@ Per rappresentare lo stato di conservazione del veicolo abbiamo ricavato il punt
 
 Questa ricodifica è una convenzione inferita dalla distribuzione dei codici. La verifica sulle 547.005 vendite con `condition` disponibile ha restituito tutti i 41 livelli da 1,0 a 5,0, con incrementi di 0,1. Nel dataset filtrato abbiamo conservato le 11.794 celle vuote come valori mancanti.
 
+### Distribuzione dei veicoli per anno del modello
+
+Abbiamo analizzato la variabile `year`, che identifica
+l’anno del modello del veicolo. Tutte le 558.799 vendite
+presentano un anno numerico, intero e positivo. Gli anni
+osservati sono 34 e comprendono il periodo dal 1982 al 2015.
+
+![Distribuzione delle vendite di auto usate per anno del modello](risultati/distribuzione_anni.png)
+
+_Figura da numerare. Distribuzione delle vendite per anno
+del modello del veicolo. La barra più scura evidenzia
+l’anno maggiormente rappresentato nel dataset._
+
+L’anno più rappresentato è il 2012, con 102.313 vendite,
+pari al 18,31% del totale. Complessivamente, i veicoli
+con anno del modello compreso tra il 2012 e il 2014
+rappresentano 281.541 vendite, corrispondenti al 50,38%
+del dataset.
+
+La distribuzione mostra quindi una forte concentrazione
+delle osservazioni negli anni più recenti tra quelli
+disponibili. Questo aspetto è rilevante per la successiva
+regressione, poiché i modelli dispongono di un numero
+differente di esempi per ciascun anno.
+
+### Relazione tra anno del modello e prezzo di vendita
+
+Per studiare l’associazione tra anno del modello e prezzo
+abbiamo raggruppato le vendite per anno e calcolato
+il prezzo mediano di ciascun gruppo.
+
+Abbiamo utilizzato la mediana per limitare l’influenza
+dei prezzi estremi e mantenere la coerenza con le
+precedenti analisi descrittive.
+
+![Prezzo mediano di vendita delle auto usate per anno del modello](risultati/prezzo_mediano_per_anno.png)
+
+_Figura da numerare. Prezzo mediano di vendita in USD
+per ciascun anno del modello. Ogni punto rappresenta
+la mediana dei prezzi delle vendite appartenenti
+allo stesso anno._
+
+| Anno del modello | Numero di vendite | Prezzo mediano (USD) |
+| ---------------: | ----------------: | -------------------: |
+|             1990 |                49 |                  500 |
+|             1995 |               711 |                  550 |
+|             2000 |             5.227 |                1.300 |
+|             2005 |            21.394 |                4.000 |
+|             2010 |            26.485 |               10.500 |
+|             2015 |             9.411 |               21.500 |
+
+Il confronto evidenzia un’associazione generalmente
+positiva tra l’anno del modello e il prezzo mediano
+di vendita. I veicoli più recenti tendono a presentare
+prezzi mediani superiori rispetto a quelli più datati.
+
+La relazione osservata non appare perfettamente lineare.
+Questo risultato motiva il successivo confronto tra
+la regressione lineare e algoritmi capaci di rappresentare
+relazioni non lineari.
+
+Per gli anni meno rappresentati è necessario interpretare
+con cautela il prezzo mediano. Ad esempio, il 1982 presenta
+un prezzo mediano di 12.750 USD, calcolato però su
+solamente due vendite.
+
+L’associazione osservata non misura direttamente
+il deprezzamento nel tempo dello stesso veicolo,
+poiché vengono confrontati veicoli differenti, che
+possono appartenere a marche, modelli e condizioni
+di conservazione diverse.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN
@@ -72,6 +144,57 @@ Per mantenere tutte le vendite nel confronto, abbiamo sostituito i valori mancan
 _Figura 2. Errore assoluto medio (MAE) in dollari per vendita sulle stesse 111.769 vendite di test. Le barre più corte indicano stime più vicine al prezzo effettivo. Gli importi nel grafico sono arrotondati al dollaro._
 
 La riduzione maggiore dell’errore si osserva quando si passa dal prezzo mediano a una previsione che tiene conto dell’anno e della percorrenza del veicolo. Il MAE scende di 1.726,96 USD per vendita. Aggiungendo lo stato di conservazione, l’errore diminuisce di altri 277,42 USD, con un miglioramento del **5,23% rispetto alla regressione con due variabili**. Rispetto alla baseline, la riduzione complessiva è di **2.004,38 USD per vendita**.
+
+### Confronto delle regressioni per fascia di percorrenza
+
+Per approfondire il confronto tra le due regressioni lineari,
+abbiamo suddiviso le 111.769 vendite di test nelle stesse quattro
+fasce di percorrenza utilizzate durante l’analisi esplorativa.
+Abbiamo inoltre considerato separatamente le vendite per le quali
+la lettura del contachilometri non è disponibile.
+
+Per ciascuna fascia abbiamo calcolato il MAE dei due modelli,
+mantenendo le previsioni ottenute dalle regressioni già addestrate.
+In questo modo possiamo verificare se l’aggiunta dello stato di
+conservazione riduce l’errore in misura diversa a seconda della
+percorrenza del veicolo.
+
+| Fascia di percorrenza       | Vendite | MAE senza condizione (USD) | MAE con condizione (USD) | Riduzione (USD) |
+| --------------------------- | ------: | -------------------------: | -----------------------: | --------------: |
+| Meno di 25.000              |  23.610 |                   7.336,60 |                 7.093,90 |          242,69 |
+| Da 25.000 a meno di 50.000  |  30.631 |                   5.990,89 |                 5.697,17 |          293,71 |
+| Da 50.000 a meno di 100.000 |  30.119 |                   4.952,36 |                 4.562,16 |          390,19 |
+| Da 100.000 in su            |  27.390 |                   3.151,47 |                 2.986,05 |          165,41 |
+| Contachilometri mancante    |      19 |                   7.244,04 |                 7.387,61 |         -143,56 |
+| Totale                      | 111.769 |                   5.299,68 |                 5.022,26 |          277,42 |
+
+L’aggiunta dello stato di conservazione riduce il MAE in tutte
+e quattro le fasce di percorrenza. Il miglioramento maggiore
+si osserva nella fascia da 50.000 a meno di 100.000, nella quale
+l’errore diminuisce di **390,19 USD per vendita**, pari al 7,88%
+rispetto alla regressione con anno e percorrenza.
+
+Una possibile interpretazione è che, nelle fasce di percorrenza
+intermedie, veicoli con letture simili del contachilometri possano
+presentare stati di conservazione differenti. La conoscenza di
+questa caratteristica contribuisce quindi a migliorare la stima
+del prezzo di vendita.
+
+Osserviamo inoltre che il MAE diminuisce all’aumentare della
+fascia di percorrenza in entrambi i modelli. Questo risultato
+deve essere interpretato tenendo conto dei prezzi mediani
+individuati durante l’analisi esplorativa, che passano da
+18.400 USD nella prima fascia a 3.900 USD nell’ultima.
+Un errore assoluto inferiore non implica necessariamente
+una maggiore precisione rispetto al valore del veicolo.
+
+Nelle 19 vendite con contachilometri mancante, l’aggiunta
+dello stato di conservazione aumenta invece il MAE di
+143,56 USD. Il numero ridotto di osservazioni non consente
+di generalizzare questo risultato.
+
+Le riduzioni riportate nella tabella sono state calcolate
+prima dell’arrotondamento dei singoli MAE.
 
 ## Clustering dei veicoli per caratteristiche
 
@@ -134,3 +257,25 @@ A ottobre 2026 l’indice è circa **6,4 volte quello di dicembre 1952**, con un
 Per individuare i periodi di maggiore aumento e diminuzione dei prezzi su base annua, abbiamo confrontato il valore dell’indice di ciascun mese con quello dello stesso mese dell’anno precedente. I primi 12 mesi non hanno un termine di confronto nella serie. Ciascuno dei sei valori mancanti del 1968 impedisce inoltre due confronti: quello relativo al mese stesso e quello relativo allo stesso mese del 1969. Abbiamo così ottenuto **863 confronti annuali validi**.
 
 L’aumento più forte si è verificato tra **giugno 2020 e giugno 2021**, quando i prezzi di auto e camion usati negli Stati Uniti sono cresciuti del **45,24%**. In un solo anno il livello dei prezzi è quindi aumentato di quasi la metà. Il calo più forte si è registrato tra **aprile 1953 e aprile 1954**, con una diminuzione del **18,77%**.
+
+### Previsione dei prezzi nei 24 mesi successivi
+
+Abbiamo utilizzato i dati disponibili fino a ottobre 2024 per prevedere
+l’andamento dei prezzi di auto e camion usati negli Stati Uniti nei 24 mesi
+successivi. Abbiamo confrontato due previsioni. La prima mantiene i prezzi
+al livello di ottobre 2024 per tutto il periodo. La seconda usa un modello
+ARIMA(1,1,0) senza deriva, che tiene conto di come la variazione dei prezzi
+in un mese è legata a quella del mese precedente.
+
+![Prezzi osservati e previsti rispetto a ottobre 2024](risultati/previsione_fred.png)
+
+_Figura 5. Variazione dei prezzi rispetto a ottobre 2024. La linea blu
+mostra l’andamento osservato, la linea arancione tratteggiata la previsione
+ARIMA e la linea grigia la previsione a prezzi invariati. Un valore di +1%
+indica prezzi più alti dell’1% rispetto a ottobre 2024._
+
+Per valutare le due previsioni abbiamo misurato, mese per mese, la distanza
+tra il valore previsto dell’indice e quello osservato. Da novembre 2024
+a ottobre 2026, l’errore assoluto medio è stato di 4,604 punti indice
+per la previsione a prezzi invariati e di 4,004 per ARIMA. Su questi
+24 mesi, ARIMA ha quindi ridotto l’errore medio del 13,0%.

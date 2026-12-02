@@ -12,7 +12,7 @@ Per le prime due attività abbiamo utilizzato le singole vendite del dataset _Ve
 
 ## 1. Ambiente e file del progetto
 
-Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` della cartella `progetto-1-auto-usate`. Le librerie esterne utilizzate sono Matplotlib, NumPy e scikit-learn.
+Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` della cartella `progetto-1-auto-usate`. Le librerie esterne utilizzate sono Matplotlib, NumPy, scikit-learn e statsmodels.
 
 | File                                 | Funzione                                                                                               |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
@@ -23,6 +23,8 @@ Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` 
 | `risultati/errore_modelli.png`       | Confronto del MAE dei tre modelli sulle stesse vendite di test, Figura 2 della tesina                  |
 | `risultati/prezzi_cluster.png`       | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo, Figura 3 della tesina       |
 | `risultati/serie_prezzi_fred.png`    | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
+| `risultati/previsione_fred.png`      | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
+| `requirements.txt`                   | Elenco delle dipendenze Python del progetto                                                            |
 | `TESINA.md`                          | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
 | `DOCUMENTAZIONE.md`                  | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
 
@@ -31,11 +33,14 @@ Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` 
 Eseguire i comandi da PowerShell, nella cartella `progetto-1-auto-usate`, con `.venv` già creato e i due file originali presenti in `dati/`.
 
 ```powershell
+# Accede alla cartella del progetto.
+cd D:\DataScience\progetto-1-auto-usate
+
 # Installa le dipendenze elencate nel progetto.
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-# Verifica che le tre librerie usate dagli script siano disponibili.
-.\.venv\Scripts\python.exe -c "import matplotlib, numpy, sklearn; print('Dipendenze disponibili')"
+# Verifica la disponibilità delle librerie utilizzate.
+.\.venv\Scripts\python.exe -c "import matplotlib, numpy, sklearn, statsmodels; print('Dipendenze disponibili')"
 
 # 1. Verifica l'archivio originale e genera il CSV filtrato.
 .\.venv\Scripts\python.exe .\verifiche\verifica_dati.py
@@ -45,6 +50,7 @@ Eseguire i comandi da PowerShell, nella cartella `progetto-1-auto-usate`, con `.
 .\.venv\Scripts\python.exe .\analisi\analisi_prezzi.py
 .\.venv\Scripts\python.exe .\analisi\analisi_odometer.py
 .\.venv\Scripts\python.exe .\analisi\analisi_condition.py
+.\.venv\Scripts\python.exe .\analisi\analisi_anno.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -52,11 +58,16 @@ Eseguire i comandi da PowerShell, nella cartella `progetto-1-auto-usate`, con `.
 .\.venv\Scripts\python.exe .\modelli\regressione_lineare.py
 .\.venv\Scripts\python.exe .\modelli\clustering_auto.py
 
-# 4. Analizza la serie temporale e genera il grafico FRED.
+# 4. Analizza la serie temporale ed esegui la previsione ARIMA.
 .\.venv\Scripts\python.exe .\serie_temporale\analisi_fred.py
+.\.venv\Scripts\python.exe .\serie_temporale\previsione_fred.py
 ```
 
-`prepara_vendite.py` rigenera `dati/vendite_filtrate.csv` a ogni esecuzione. Gli script successivi dedicati alle vendite leggono questo file. `serie_temporale/analisi_fred.py` legge direttamente il CSV FRED e può essere eseguito indipendentemente dagli altri.
+`prepara_vendite.py` rigenera `dati/vendite_filtrate.csv` a ogni esecuzione. Gli script successivi dedicati alle vendite leggono questo file.
+
+Gli script `serie_temporale/analisi_fred.py` e `serie_temporale/previsione_fred.py` leggono direttamente il CSV FRED e possono essere eseguiti indipendentemente dagli script dedicati alle singole vendite.
+
+Lo script `regressione_lineare.py` restituisce sia il confronto complessivo dei modelli sia il confronto delle due regressioni per fascia di percorrenza. Non è quindi necessario eseguire uno script separato per quest’ultimo approfondimento.
 
 ## 2. Verifica e preparazione delle vendite
 
@@ -101,13 +112,17 @@ Tutti i 558.799 prezzi sono numerici, finiti e positivi. Il minimo è 1 USD e co
 
 Lo script calcola la media e i quartili su tutte le 558.799 vendite. Per i quartili utilizza `statistics.quantiles(..., method="inclusive")`.
 
-La Figura 1 mostra i prezzi inferiori a 50.000 USD in fasce di 2.000 USD. La barra più scura evidenzia la fascia più frequente, da **10.000 USD inclusi a 12.000 USD esclusi**, con **60.752 vendite**. La nota sotto il grafico riporta la percentuale di vendite rappresentate, il numero di vendite con prezzo pari o superiore a 50.000 USD e il prezzo massimo osservato. Il riferimento didattico per la scelta dell’istogramma è la Parte 3 del corso, pagine PDF 7–10.
+La Figura 1 mostra i prezzi inferiori a 50.000 USD in fasce di 2.000 USD. La barra più scura evidenzia la fascia più frequente, da **10.000 USD inclusi a 12.000 USD esclusi**, con **60.752 vendite**. La nota sotto il grafico riporta la percentuale di vendite rappresentate, il numero di vendite con prezzo pari o superiore a 50.000 USD e il prezzo massimo osservato.
+
+Il riferimento didattico per la scelta dell’istogramma è la Parte 3 del corso, pagine PDF 7–10.
 
 ## 4. Analisi della lettura del contachilometri
 
 `analisi_odometer.py` distingue letture mancanti, non numeriche, non finite e negative. Delle 558.799 vendite filtrate, 94 hanno la cella vuota. Tutte le altre 558.705 letture sono numeriche, finite e positive. La mediana è 52.257.
 
-Il minimo, pari a 1, compare in 1.315 vendite. Il massimo, pari a 999.999, compare in 72 vendite, mentre ciascuno dei nove valori distinti immediatamente inferiori compare una o due volte. Il significato di queste ripetizioni e l’unità di misura di `odometer` restano da confermare. Per questo la tesina usa la dicitura **lettura del contachilometri** e mantiene l’unità originale.
+Il minimo, pari a 1, compare in 1.315 vendite. Il massimo, pari a 999.999, compare in 72 vendite, mentre ciascuno dei nove valori distinti immediatamente inferiori compare una o due volte.
+
+Il significato di queste ripetizioni e l’unità di misura di `odometer` restano da confermare. Per questo la tesina usa la dicitura **lettura del contachilometri** e mantiene l’unità originale.
 
 ### Confronto con e senza le letture estreme
 
@@ -121,7 +136,9 @@ Lo script calcola il prezzo mediano nelle stesse quattro fasce, prima con tutte 
 | Da 100.000 in su            |                      137.269 |                3.900 |                   137.197 |                                  3.900 |
 | **Totale**                  |                  **558.705** |                      |               **557.318** |                                        |
 
-L’unica variazione della mediana riguarda la prima fascia, con un aumento di 100 USD. Abbiamo mantenuto le letture estreme nella regressione e nel clustering. Il confronto effettuato misura il loro effetto sulle mediane per fascia; l’effetto sul MAE della regressione non è stato misurato separatamente.
+L’unica variazione della mediana riguarda la prima fascia, con un aumento di 100 USD. Abbiamo mantenuto le letture estreme nella regressione e nel clustering.
+
+Il confronto effettuato misura il loro effetto sulle mediane per fascia; l’effetto sul MAE della regressione non è stato misurato separatamente.
 
 ## 5. Interpretazione dello stato di conservazione
 
@@ -135,13 +152,103 @@ Abbiamo adottato la seguente conversione:
 | Codice osservato a due cifre | Dividiamo per dieci            | `41` → 4,1 |
 | Cella vuota                  | Conserviamo il valore mancante | —          |
 
-La conversione produce tutti i 41 livelli da 1,0 a 5,0, a passi di 0,1. La scala è una convenzione inferita dai codici osservati. Il CSV filtrato conserva `condition` originale. Gli script della regressione e del clustering ricavano il punteggio durante la lettura dei dati. Nella tesina questo punteggio è indicato come `condition_score`.
+La conversione produce tutti i 41 livelli da 1,0 a 5,0, a passi di 0,1. La scala è una convenzione inferita dai codici osservati.
+
+Il CSV filtrato conserva `condition` originale. Gli script della regressione e del clustering ricavano il punteggio durante la lettura dei dati. Nella tesina questo punteggio è indicato come `condition_score`.
+
+## 5.1. Analisi dell’anno del modello
+
+Lo script `analisi/analisi_anno.py` legge il dataset
+`dati/vendite_filtrate.csv` e analizza la distribuzione
+della variabile `year` e la sua associazione con
+il prezzo di vendita.
+
+### Esecuzione dello script
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+.\.venv\Scripts\python.exe .\analisi\analisi_anno.py
+```
+
+### Procedura di analisi
+
+Lo script utilizza `csv.DictReader` per leggere il dataset
+e `defaultdict(list)` per raggruppare i prezzi di vendita
+in base all’anno del modello.
+
+Per ciascuna vendita verifica che l’anno sia presente,
+intero e positivo. Gli eventuali valori mancanti o non
+validi secondo questi criteri vengono conteggiati
+separatamente.
+
+Per ciascun anno vengono calcolati:
+
+- numero di vendite;
+- percentuale sul totale delle vendite con anno valido;
+- prezzo mediano di vendita.
+
+Il prezzo mediano viene calcolato mediante la funzione
+`statistics.median()`.
+
+### Risultati dei controlli
+
+| Controllo                       | Risultato |
+| ------------------------------- | --------: |
+| Vendite complessive             |   558.799 |
+| Vendite con anno valido         |   558.799 |
+| Anni mancanti                   |         0 |
+| Anni non validi                 |         0 |
+| Anno minimo osservato           |      1982 |
+| Anno massimo osservato          |      2015 |
+| Anni distinti                   |        34 |
+| Anno più frequente              |      2012 |
+| Vendite dell’anno più frequente |   102.313 |
+| Quota dell’anno più frequente   |    18,31% |
+
+La somma delle vendite raggruppate per anno coincide
+con il numero complessivo di vendite del dataset filtrato.
+
+Lo script verifica questa corrispondenza mediante
+un’istruzione `assert`.
+
+### Grafici prodotti
+
+| File                                    | Contenuto                                      |
+| --------------------------------------- | ---------------------------------------------- |
+| `risultati/distribuzione_anni.png`      | Numero di vendite per anno del modello         |
+| `risultati/prezzo_mediano_per_anno.png` | Prezzo mediano di vendita per anno del modello |
+
+Entrambi i grafici vengono salvati mediante Matplotlib
+con una risoluzione di 200 DPI.
+
+Nel primo grafico viene utilizzato un diagramma a barre
+che evidenzia con un colore più scuro l’anno maggiormente
+rappresentato.
+
+Nel secondo viene utilizzato un diagramma a dispersione.
+I punti non vengono collegati da una linea, per distinguere
+il confronto tra anni dei modelli dall’analisi di una
+serie temporale delle vendite.
+
+Non sono state introdotte nuove dipendenze esterne
+e il dataset filtrato non viene modificato.
+
+### Riferimenti didattici
+
+Parte III – Serie Temporali – Exploratory Data Analysis,
+pagine PDF 2–5.
+
+Statistiche descrittive, visualizzazione dei dati
+e operazioni di raggruppamento (group-by).
 
 ## 6. VIN ripetuti e suddivisione dei dati
 
 `verifica_vin.py` uniforma i VIN eliminando gli spazi esterni e convertendo le lettere in maiuscolo. Il controllo ha individuato 550.284 VIN distinti e nessun VIN vuoto. Gli 8.326 VIN presenti più volte riguardano complessivamente 16.841 vendite.
 
-`divisione_vin.py` ordina i VIN distinti e li suddivide con `test_size=0.20` e `random_state=42`. Ogni vendita segue il gruppo del proprio VIN. In questo modo tutte le vendite dello stesso veicolo finiscono nello stesso insieme e il test valuta le previsioni su veicoli assenti dall’addestramento.
+`divisione_vin.py` ordina i VIN distinti e li suddivide con `test_size=0.20` e `random_state=42`. Ogni vendita segue il gruppo del proprio VIN.
+
+In questo modo tutte le vendite dello stesso veicolo finiscono nello stesso insieme e il test valuta le previsioni su veicoli assenti dall’addestramento.
 
 | Insieme       | VIN distinti |     Vendite |
 | ------------- | -----------: | ----------: |
@@ -153,11 +260,48 @@ Il controllo sull’intersezione restituisce **0 VIN in comune**. Il VIN serve a
 
 ## 7. Baseline e regressioni lineari
 
-`regressione_lineare.py` riproduce con una sola esecuzione i tre risultati presenti nella tesina. Tutti i modelli vengono valutati sulle stesse 111.769 vendite di test.
+`regressione_lineare.py` riproduce con una sola esecuzione il confronto complessivo dei tre modelli e il confronto delle due regressioni per fascia di percorrenza. Tutti i modelli vengono valutati sulle stesse 111.769 vendite di test.
 
-La baseline assegna a ogni vendita il prezzo mediano calcolato sulle 447.030 vendite di addestramento, pari a 12.100 USD. La prima regressione utilizza `year` e `odometer`. La seconda aggiunge il punteggio derivato da `condition`.
+### Modello di riferimento
 
-Per ciascuna regressione, `SimpleImputer(strategy="median")` calcola le mediane delle caratteristiche sui soli dati di addestramento. La pipeline applica questi valori anche al test. Il MAE è la media delle differenze assolute tra prezzi previsti e osservati, espressa in USD.
+La baseline assegna a ogni vendita il prezzo mediano calcolato sulle 447.030 vendite di addestramento, pari a 12.100 USD.
+
+La mediana è stata scelta perché minimizza l’errore assoluto medio tra tutte le possibili previsioni costanti sui dati di addestramento.
+
+### Caratteristiche utilizzate nelle regressioni
+
+La prima regressione utilizza due caratteristiche:
+
+- `year`: anno del modello del veicolo;
+- `odometer`: lettura del contachilometri.
+
+La seconda regressione utilizza tre caratteristiche:
+
+- `year`: anno del modello del veicolo;
+- `odometer`: lettura del contachilometri;
+- `condition_score`: punteggio derivato dallo stato di conservazione.
+
+Entrambe le regressioni utilizzano `sellingprice` come variabile da prevedere.
+
+### Gestione dei valori mancanti
+
+Per ciascuna regressione, `SimpleImputer(strategy="median")` calcola le mediane delle caratteristiche sui soli dati di addestramento. La pipeline applica questi valori anche al test.
+
+Questa procedura permette di mantenere tutte le vendite nel confronto senza utilizzare informazioni provenienti dal test durante la preparazione e l’addestramento dei modelli.
+
+### Metrica di valutazione
+
+Per confrontare i modelli utilizziamo il MAE (_Mean Absolute Error_), ossia l’errore assoluto medio.
+
+```text
+MAE = somma degli errori assoluti / numero di vendite
+```
+
+Per ogni vendita viene calcolata la differenza in valore assoluto tra il prezzo previsto e quello osservato. Successivamente viene calcolata la media di queste differenze.
+
+Il MAE è espresso in USD per vendita. Un valore inferiore indica che, in media, le previsioni sono più vicine ai prezzi effettivi.
+
+### Confronto complessivo dei modelli
 
 | Modello                        | MAE sul test (USD) | Riduzione rispetto alla baseline (USD) | Riduzione percentuale |
 | ------------------------------ | -----------------: | -------------------------------------: | --------------------: |
@@ -165,17 +309,114 @@ Per ciascuna regressione, `SimpleImputer(strategy="median")` calcola le mediane 
 | Anno e percorrenza             |           5.299,68 |                               1.726,96 |                24,58% |
 | Anno, percorrenza e condizione |           5.022,26 |                               2.004,38 |                28,53% |
 
+La riduzione rispetto alla baseline viene calcolata come:
+
+```text
+Riduzione assoluta = MAE baseline - MAE modello
+
+Riduzione percentuale = (Riduzione assoluta / MAE baseline) × 100
+```
+
 L’aggiunta dello stato di conservazione riduce il MAE di **277,42 USD** rispetto alla regressione con due variabili, pari al **5,23%**. Questa percentuale usa come riferimento 5.299,68 USD, il MAE del modello precedente.
+
+Lo script salva il grafico del confronto complessivo in `risultati/errore_modelli.png`, corrispondente alla Figura 2 della tesina.
+
+### Confronto del MAE per fascia di percorrenza
+
+Per approfondire il comportamento delle regressioni abbiamo suddiviso le vendite di test nelle stesse quattro fasce di percorrenza utilizzate durante l’analisi esplorativa.
+
+Le fasce vengono definite utilizzando le letture originali del contachilometri, prima della sostituzione dei valori mancanti.
+
+| Fascia                      | Criterio di appartenenza     |
+| --------------------------- | ---------------------------- |
+| Meno di 25.000              | `odometer < 25000`           |
+| Da 25.000 a meno di 50.000  | `25000 <= odometer < 50000`  |
+| Da 50.000 a meno di 100.000 | `50000 <= odometer < 100000` |
+| Da 100.000 in su            | `odometer >= 100000`         |
+| Contachilometri mancante    | `odometer` mancante          |
+
+I casi con contachilometri mancante vengono considerati separatamente, evitando di assegnarli a una fascia sulla base del valore utilizzato per l’imputazione.
+
+Il confronto utilizza le previsioni dei modelli già addestrati. Non vengono quindi addestrati nuovi modelli per ciascuna fascia.
+
+Per ogni categoria lo script calcola:
+
+- il numero di vendite appartenenti alla categoria;
+- il MAE della regressione con anno e percorrenza;
+- il MAE della regressione con anno, percorrenza e condizione;
+- la riduzione del MAE ottenuta aggiungendo la condizione.
+
+La riduzione viene calcolata come:
+
+```text
+Riduzione = MAE senza condizione - MAE con condizione
+```
+
+Un valore positivo indica un miglioramento del modello, mentre un valore negativo indica un aumento dell’errore.
+
+### Risultati per fascia di percorrenza
+
+| Fascia di `odometer`        |     Vendite | MAE senza condizione (USD) | MAE con condizione (USD) | Riduzione (USD) |
+| --------------------------- | ----------: | -------------------------: | -----------------------: | --------------: |
+| Meno di 25.000              |      23.610 |                   7.336,60 |                 7.093,90 |          242,69 |
+| Da 25.000 a meno di 50.000  |      30.631 |                   5.990,89 |                 5.697,17 |          293,71 |
+| Da 50.000 a meno di 100.000 |      30.119 |                   4.952,36 |                 4.562,16 |          390,19 |
+| Da 100.000 in su            |      27.390 |                   3.151,47 |                 2.986,05 |          165,41 |
+| Contachilometri mancante    |          19 |                   7.244,04 |                 7.387,61 |         -143,56 |
+| **Totale**                  | **111.769** |               **5.299,68** |             **5.022,26** |      **277,42** |
+
+Le riduzioni vengono calcolate prima dell’arrotondamento dei singoli MAE. Per questo motivo la sottrazione dei valori visualizzati nella tabella può produrre una differenza di un centesimo rispetto alla riduzione riportata.
+
+L’aggiunta dello stato di conservazione riduce il MAE in tutte e quattro le fasce con contachilometri disponibile. Il miglioramento assoluto maggiore si osserva nella fascia da 50.000 a meno di 100.000, con una riduzione di **390,19 USD per vendita**.
+
+Nelle 19 vendite con contachilometri mancante il MAE aumenta di 143,56 USD. Il numero ridotto di osservazioni non consente di generalizzare questo risultato.
+
+### Verifica della completezza delle fasce
+
+Il controllo finale restituisce:
+
+```text
+Totale vendite nelle fasce: 111769 su 111769
+```
+
+La somma delle cinque categorie è:
+
+```text
+23610 + 30631 + 30119 + 27390 + 19 = 111769
+```
+
+Tutte le vendite di test sono quindi rappresentate nel confronto.
+
+Il MAE complessivo di ciascuna regressione corrisponde alla media dei MAE delle singole categorie ponderata per il rispettivo numero di vendite.
+
+```text
+MAE complessivo = somma (MAE categoria × vendite categoria)
+                  / numero totale di vendite
+```
+
+Non sarebbe corretto calcolare la semplice media aritmetica dei cinque MAE, poiché le categorie contengono numeri differenti di osservazioni.
+
+### Limiti del confronto per fascia
+
+Il MAE diminuisce all’aumentare della fascia di percorrenza in entrambe le regressioni.
+
+Tuttavia, durante l’analisi esplorativa abbiamo osservato che anche il prezzo mediano di vendita diminuisce all’aumentare della percorrenza. Un errore assoluto inferiore non implica quindi necessariamente una maggiore precisione rispetto al valore del veicolo.
+
+Il confronto effettuato in questa fase misura l’errore in dollari per vendita, senza normalizzarlo rispetto al livello dei prezzi delle singole fasce.
 
 ## 8. Clustering dei veicoli
 
 `clustering_auto.py` usa una riga per vendita e tre caratteristiche: anno del modello, lettura del contachilometri e punteggio di conservazione. Il prezzo viene conservato separatamente e utilizzato per descrivere i gruppi dopo la loro formazione.
 
-Il clustering ha uno scopo descrittivo e utilizza tutte le 558.799 vendite. Lo script sostituisce i valori mancanti con la mediana di ciascuna caratteristica e applica `StandardScaler`. La matrice ottenuta contiene 558.799 righe, tre colonne e zero valori mancanti.
+Il clustering ha uno scopo descrittivo e utilizza tutte le 558.799 vendite. Lo script sostituisce i valori mancanti con la mediana di ciascuna caratteristica e applica `StandardScaler`.
+
+La matrice ottenuta contiene 558.799 righe, tre colonne e zero valori mancanti.
 
 ### Confronto del numero di gruppi
 
-Abbiamo applicato K-means a tutte le vendite per ciascun valore di `k` da 2 a 5, utilizzando `n_init=10` e `random_state=42`. Per confrontare le soluzioni, abbiamo calcolato la silhouette sullo stesso campione di 3.000 vendite, estratto senza reinserimento con seme 42.
+Abbiamo applicato K-means a tutte le vendite per ciascun valore di `k` da 2 a 5, utilizzando `n_init=10` e `random_state=42`.
+
+Per confrontare le soluzioni, abbiamo calcolato la silhouette sullo stesso campione di 3.000 vendite, estratto senza reinserimento con seme 42.
 
 | Numero di gruppi | Silhouette sul campione |
 | ---------------: | ----------------------: |
@@ -201,6 +442,8 @@ Lo script descrive ciascun gruppo usando le mediane dei valori originali osserva
 
 Il secondo gruppo presenta un anno mediano più recente, una percorrenza mediana più bassa e una condizione mediana migliore. Il prezzo mediano supera di 10.900 USD quello del primo gruppo ed è circa 3,4 volte il suo valore.
 
+Lo script salva il grafico della distribuzione dei prezzi nei due gruppi in `risultati/prezzi_cluster.png`, corrispondente alla Figura 3 della tesina.
+
 ## 9. Serie temporale FRED
 
 `serie_temporale/analisi_fred.py` legge `dati/CUUR0000SETA02.csv`. La colonna `observation_date` contiene il mese osservato e `CUUR0000SETA02` contiene l’indice dei prezzi al consumo di auto e camion usati negli Stati Uniti.
@@ -216,7 +459,9 @@ Il secondo gruppo presenta un anno mediano più recente, una percorrenza mediana
 | Mesi con indice mancante     | 6             |
 | Passaggi mensili irregolari  | 0             |
 
-I sei valori mancanti riguardano marzo, giugno, luglio, agosto, ottobre e novembre 1968. Abbiamo conservato tutte le date per rispettare le distanze temporali. Ad esempio, febbraio e aprile 1968 distano due mesi anche se per marzo manca il valore dell’indice.
+I sei valori mancanti riguardano marzo, giugno, luglio, agosto, ottobre e novembre 1968.
+
+Abbiamo conservato tutte le date per rispettare le distanze temporali. Ad esempio, febbraio e aprile 1968 distano due mesi anche se per marzo manca il valore dell’indice.
 
 ### Variazione rispetto a dicembre 1952
 
@@ -226,7 +471,9 @@ Per la Figura 4 lo script calcola, per ogni mese con indice disponibile:
 Variazione percentuale = (indice del mese / indice di dicembre 1952 - 1) × 100
 ```
 
-Il punto di partenza vale 0%. Un valore di +100% indica che il livello dei prezzi è raddoppiato rispetto a dicembre 1952. A ottobre 2026 la variazione è circa **+537%**, corrispondente a un indice pari a circa **6,4 volte** quello iniziale.
+Il punto di partenza vale 0%. Un valore di +100% indica che il livello dei prezzi è raddoppiato rispetto a dicembre 1952.
+
+A ottobre 2026 la variazione è circa **+537%**, corrispondente a un indice pari a circa **6,4 volte** quello iniziale.
 
 Il grafico viene salvato in `risultati/serie_prezzi_fred.png`. I mesi con indice mancante sono rappresentati con `NaN`, così la linea si interrompe nei punti in cui manca l’osservazione.
 
@@ -246,3 +493,82 @@ Dagli 887 mesi si ottengono 875 confronti potenziali. I sei valori mancanti impe
 | Calo annuo massimo    | Aprile 1953 – aprile 1954 |    −18,77% |
 
 La Figura 4 e la variazione annua rispondono a due domande diverse. La figura mostra quanto sono cambiati i prezzi rispetto a un mese di partenza comune. Il confronto annuale individua i periodi in cui i prezzi sono cresciuti o diminuiti più rapidamente nell’arco di dodici mesi.
+
+### Previsione della serie FRED e riproduzione della Figura 5
+
+Dalla cartella del progetto, eseguire in PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe .\serie_temporale\previsione_fred.py
+```
+
+Lo script legge `dati/CUUR0000SETA02.csv` e salva la Figura 5 in `risultati/previsione_fred.png`. Per stimare il modello ARIMA utilizza la libreria Python `statsmodels`.
+
+### Suddivisione cronologica della serie
+
+Abbiamo diviso la serie in ordine cronologico. L’addestramento comprende 863 mesi di calendario, da dicembre 1952 a ottobre 2024. I sei valori mancanti del 1968 restano nelle rispettive posizioni.
+
+Il test comprende i 24 mesi da novembre 2024 a ottobre 2026, tutti con un valore osservato.
+
+| Insieme       | Periodo                          | Mesi di calendario | Valori disponibili |
+| ------------- | -------------------------------- | -----------------: | -----------------: |
+| Addestramento | Dicembre 1952 – ottobre 2024     |                863 |                857 |
+| Test          | Novembre 2024 – ottobre 2026     |                 24 |                 24 |
+| **Totale**    | **Dicembre 1952 – ottobre 2026** |            **887** |            **881** |
+
+Abbiamo prodotto entrambe le previsioni utilizzando solo i dati disponibili fino a ottobre 2024.
+
+### Previsione di riferimento
+
+La previsione di riferimento assegna a tutti i mesi di test l’ultimo valore osservato dell’indice nel periodo di addestramento, pari a 178,744.
+
+La previsione ipotizza quindi che il livello dei prezzi resti invariato per tutti i 24 mesi successivi.
+
+### Modello ARIMA
+
+Per il secondo modello abbiamo esaminato le variazioni mensili nel periodo di addestramento.
+
+La correlazione tra variazioni di due mesi consecutivi è risultata pari a +0,594 su 850 coppie disponibili. Questo risultato ha motivato la prova di un ARIMA(1,1,0) senza deriva.
+
+I tre parametri del modello indicano:
+
+- `p = 1`: un termine autoregressivo;
+- `d = 1`: una differenziazione della serie;
+- `q = 0`: nessun termine a media mobile.
+
+Il modello tiene quindi conto della relazione tra la variazione dell’indice in un mese e quella del mese precedente.
+
+### Valutazione delle previsioni
+
+Per confrontare i due modelli utilizziamo il MAE calcolato sui 24 mesi di test.
+
+In questo caso l’errore non è espresso in dollari, come nella regressione delle singole vendite, ma in punti indice.
+
+| Previsione                                  | Errore assoluto medio sui 24 mesi di test |
+| ------------------------------------------- | ----------------------------------------: |
+| Prezzi invariati al livello di ottobre 2024 |                        4,604 punti indice |
+| ARIMA(1,1,0) senza deriva                   |                        4,004 punti indice |
+
+Sul periodo di test, ARIMA ha ridotto l’errore medio di 0,600 punti indice, pari al 13,0% rispetto alla previsione di riferimento.
+
+Il risultato riguarda il periodo di test considerato e non garantisce che ARIMA ottenga lo stesso miglioramento in altri intervalli temporali.
+
+### Rappresentazione grafica delle previsioni
+
+Per facilitare la lettura della Figura 5, lo script esprime ciascun valore osservato o previsto come variazione percentuale rispetto a ottobre 2024.
+
+Il calcolo è:
+
+```text
+Variazione percentuale = 100 × (valore del mese / 178,744 − 1)
+```
+
+La linea sullo 0% rappresenta quindi la previsione a prezzi invariati.
+
+Il grafico permette di confrontare:
+
+- l’andamento effettivamente osservato nei 24 mesi di test;
+- la previsione ottenuta mediante ARIMA;
+- la previsione di riferimento a prezzi invariati.
+
+La trasformazione percentuale viene utilizzata per rendere intuitiva la lettura del grafico, mentre il MAE viene calcolato utilizzando i valori dell’indice nella scala originale.
