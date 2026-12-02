@@ -1607,6 +1607,355 @@ La forza e la direzione delle relazioni osservate
 verranno approfondite mediante i coefficienti
 di correlazione di Pearson e Spearman.
 
+### Analisi delle correlazioni
+
+Per completare l’analisi esplorativa abbiamo
+calcolato i coefficienti di correlazione
+di Pearson e Spearman tra le quattro
+principali variabili numeriche.
+
+Il coefficiente di Pearson misura la forza
+e la direzione della relazione lineare
+tra due variabili.
+
+Il coefficiente di Spearman misura invece
+la relazione monotona attraverso i ranghi
+delle osservazioni.
+
+Entrambi assumono valori compresi tra -1 e +1.
+
+Un coefficiente positivo indica una relazione
+positiva, mentre un coefficiente negativo
+indica una relazione negativa.
+
+Un coefficiente prossimo a zero non implica
+necessariamente l’indipendenza delle variabili.
+
+#### Selezione delle osservazioni
+
+Per garantire la confrontabilità dei risultati
+abbiamo utilizzato lo stesso insieme
+di osservazioni per entrambe le matrici.
+
+| Controllo                            | Risultato |
+| ------------------------------------ | --------: |
+| Vendite complessive                  |   558.799 |
+| Vendite complete                     |   546.976 |
+| Vendite incomplete                   |    11.823 |
+| Percentuale di osservazioni complete |    97,88% |
+
+Sono state considerate soltanto le vendite
+con anno del modello, percorrenza,
+stato di conservazione e prezzo disponibili.
+
+Non sono state effettuate imputazioni
+o operazioni di campionamento.
+
+#### Matrice di correlazione di Pearson
+
+![Matrice di correlazione di Pearson](risultati/correlazione_pearson.png)
+
+_Figura da numerare. Matrice di correlazione
+di Pearson calcolata sulle 546.976
+osservazioni complete._
+
+| Variabile   |    Anno | Percorrenza | Condizione |  Prezzo |
+| ----------- | ------: | ----------: | ---------: | ------: |
+| Anno        |  1,0000 |     -0,7723 |     0,5513 |  0,5799 |
+| Percorrenza | -0,7723 |      1,0000 |    -0,5389 | -0,5782 |
+| Condizione  |  0,5513 |     -0,5389 |     1,0000 |  0,5388 |
+| Prezzo      |  0,5799 |     -0,5782 |     0,5388 |  1,0000 |
+
+L’anno del modello e lo stato di conservazione
+presentano correlazioni positive con il prezzo.
+
+La percorrenza presenta invece una correlazione
+negativa con il prezzo di vendita.
+
+La relazione lineare più intensa tra le
+caratteristiche dei veicoli è quella tra
+anno del modello e percorrenza, con un
+coefficiente pari a -0,7723.
+
+Questo risultato è coerente con quanto
+osservato nei diagrammi a dispersione.
+
+#### Matrice di correlazione di Spearman
+
+![Matrice di correlazione di Spearman](risultati/correlazione_spearman.png)
+
+_Figura da numerare. Matrice di correlazione
+di Spearman calcolata sullo stesso insieme
+di osservazioni utilizzato per Pearson._
+
+| Variabile   |    Anno | Percorrenza | Condizione |  Prezzo |
+| ----------- | ------: | ----------: | ---------: | ------: |
+| Anno        |  1,0000 |     -0,8138 |     0,5454 |  0,6695 |
+| Percorrenza | -0,8138 |      1,0000 |    -0,5648 | -0,6988 |
+| Condizione  |  0,5454 |     -0,5648 |     1,0000 |  0,6167 |
+| Prezzo      |  0,6695 |     -0,6988 |     0,6167 |  1,0000 |
+
+Le correlazioni di Spearman confermano
+la direzione delle relazioni individuate
+mediante Pearson.
+
+La relazione monotona più intensa è quella
+tra anno del modello e percorrenza,
+con un coefficiente pari a -0,8138.
+
+#### Confronto delle correlazioni con il prezzo
+
+![Confronto delle correlazioni delle caratteristiche con il prezzo](risultati/correlazioni_con_prezzo.png)
+
+_Figura da numerare. Confronto dei coefficienti
+di Pearson e Spearman delle tre caratteristiche
+numeriche rispetto al prezzo di vendita._
+
+| Variabile   | Pearson | Spearman |
+| ----------- | ------: | -------: |
+| Anno        |  0,5799 |   0,6695 |
+| Percorrenza | -0,5782 |  -0,6988 |
+| Condizione  |  0,5388 |   0,6167 |
+
+Per tutte le caratteristiche considerate,
+Spearman restituisce coefficienti maggiori
+in valore assoluto rispetto a Pearson.
+
+Le differenze osservate sono compatibili
+con la presenza di relazioni monotone
+non perfettamente lineari e con una diversa
+sensibilità ai valori estremi.
+
+Questi risultati motivano la successiva
+valutazione di modelli predittivi non lineari,
+oltre alla regressione lineare.
+
+La correlazione relativamente elevata
+tra anno e percorrenza suggerisce inoltre
+la necessità di approfondire il problema
+della multicollinearità.
+
+La presenza di una correlazione elevata
+non comporta automaticamente l’eliminazione
+di una delle caratteristiche.
+
+La loro utilità verrà valutata attraverso
+le prestazioni dei modelli predittivi.
+
+#### Approfondimento delle letture estreme del contachilometri
+
+Durante le precedenti analisi abbiamo individuato
+due letture particolarmente sospette
+del contachilometri: 1 e 999.999.
+
+Abbiamo quindi approfondito le caratteristiche
+delle vendite associate a tali valori.
+
+| Caratteristica                      | Odometer = 1 | Odometer = 999.999 |
+| ----------------------------------- | -----------: | -----------------: |
+| Vendite                             |        1.315 |                 72 |
+| Quota sulle percorrenze disponibili |      0,2354% |            0,0129% |
+| Anno mediano                        |         2004 |               2006 |
+| Prezzo mediano (USD)                |        1.100 |              1.250 |
+| Condizioni disponibili              |        1.212 |                 71 |
+| Condizione mediana                  |         2,00 |               1,90 |
+
+Complessivamente sono presenti 1.387 vendite
+associate alle due letture estreme.
+
+Entrambi i gruppi presentano prezzi mediani
+particolarmente bassi e punteggi mediani
+di conservazione inferiori alla mediana
+complessiva della variabile.
+
+Abbiamo inoltre analizzato la distribuzione
+delle letture estreme per fascia dell’anno
+del modello.
+
+| Fascia di anno | Odometer = 1 | Odometer = 999.999 |
+| -------------- | -----------: | -----------------: |
+| Prima del 2000 |          201 |                  6 |
+| 2000-2004      |          558 |                 18 |
+| 2005-2009      |          383 |                 31 |
+| 2010-2012      |           91 |                  7 |
+| 2013-2015      |           82 |                 10 |
+| Totale         |        1.315 |                 72 |
+
+L’86,84% delle letture pari a 1 appartiene
+a veicoli precedenti al 2010.
+
+Questa concentrazione, insieme ai prezzi
+e ai punteggi di conservazione osservati,
+suggerisce la possibilità che tali letture
+rappresentino valori utilizzati per indicare
+informazioni non correttamente registrate.
+
+Non è tuttavia possibile confermare questa
+interpretazione senza ulteriori informazioni
+sul processo di raccolta dei dati.
+
+#### Verifica delle anomalie nelle percorrenze basse
+
+Nell’analisi multivariata avevamo osservato
+che, per le prime tre fasce dell’anno
+del modello, i veicoli con percorrenza
+inferiore a 25.000 presentavano prezzi
+mediani inferiori a quelli della fascia
+di percorrenza immediatamente successiva.
+
+Abbiamo quindi verificato se tale comportamento
+potesse essere associato alla presenza
+delle letture pari a 1.
+
+| Fascia di anno | Vendite sotto 25.000 | Odometer = 1 | Quota (%) |
+| -------------- | -------------------: | -----------: | --------: |
+| Prima del 2000 |                  232 |          201 |     86,64 |
+| 2000-2004      |                  688 |          558 |     81,10 |
+| 2005-2009      |                1.052 |          383 |     36,41 |
+| 2010-2012      |               22.431 |           91 |      0,41 |
+| 2013-2015      |               94.058 |           82 |      0,09 |
+
+Le letture pari a 1 rappresentano una quota
+particolarmente elevata delle percorrenze
+basse nei veicoli meno recenti.
+
+Per approfondire il fenomeno abbiamo
+ricalcolato i prezzi mediani escludendo
+temporaneamente tali letture.
+
+![Effetto delle letture pari a 1 sui prezzi mediani](risultati/verifica_percorrenze_basse.png)
+
+_Figura da numerare. Confronto dei prezzi mediani
+della prima fascia di percorrenza prima e dopo
+l’esclusione temporanea delle letture pari a 1,
+rispetto alla seconda fascia di percorrenza._
+
+| Fascia di anno | Mediana originale | Mediana senza 1 | Mediana 25.000-49.999 |
+| -------------- | ----------------: | --------------: | --------------------: |
+| Prima del 2000 |               425 |             600 |                 3.100 |
+| 2000-2004      |             1.000 |          10.150 |                 7.100 |
+| 2005-2009      |            10.350 |          17.800 |                13.000 |
+| 2010-2012      |            16.700 |          16.750 |                15.900 |
+| 2013-2015      |            19.000 |          19.000 |                15.375 |
+
+Tutti i prezzi sono espressi in USD.
+
+Per la fascia 2000-2004, l’esclusione
+temporanea delle letture pari a 1
+determina un aumento del prezzo mediano
+da 1.000 a 10.150 USD.
+
+Per la fascia 2005-2009, il prezzo mediano
+passa invece da 10.350 a 17.800 USD.
+
+In entrambe le fasce viene meno il comportamento
+anomalo osservato nella heatmap originale.
+
+Per i veicoli precedenti al 2000,
+l’anomalia permane anche dopo l’esclusione.
+
+In questo caso rimangono soltanto 31 vendite,
+un numero inferiore alla soglia minima
+di 100 osservazioni utilizzata nelle heatmap.
+
+Il confronto deve quindi essere interpretato
+con particolare cautela.
+
+L’analisi conferma che le letture pari a 1
+contribuiscono significativamente alle anomalie
+descrittive osservate in alcuni gruppi.
+
+Non dimostra tuttavia che tali letture
+siano necessariamente errate.
+
+#### Analisi di sensibilità delle correlazioni
+
+Per valutare quanto le correlazioni dipendano
+dalle letture estreme del contachilometri
+abbiamo ricalcolato entrambe le matrici
+escludendo temporaneamente i valori
+pari a 1 e 999.999.
+
+| Controllo                            | Risultato |
+| ------------------------------------ | --------: |
+| Osservazioni complete originali      |   546.976 |
+| Osservazioni temporaneamente escluse |     1.283 |
+| Osservazioni complete alternative    |   545.693 |
+
+![Sensibilità delle correlazioni della percorrenza alle letture estreme](risultati/sensibilita_correlazioni_odometer.png)
+
+_Figura da numerare. Confronto delle correlazioni
+della percorrenza con anno, condizione e prezzo
+prima e dopo l’esclusione temporanea
+delle letture estreme._
+
+| Coppia                 | Pearson originale | Pearson alternativo | Spearman originale | Spearman alternativo |
+| ---------------------- | ----------------: | ------------------: | -----------------: | -------------------: |
+| Percorrenza-Anno       |           -0,7723 |             -0,7955 |            -0,8138 |              -0,8228 |
+| Percorrenza-Condizione |           -0,5389 |             -0,5531 |            -0,5648 |              -0,5727 |
+| Percorrenza-Prezzo     |           -0,5782 |             -0,5929 |            -0,6988 |              -0,7084 |
+
+Dopo l’esclusione temporanea delle letture
+estreme, tutte le correlazioni della
+percorrenza aumentano in valore assoluto.
+
+Le variazioni risultano maggiori per
+Pearson rispetto a Spearman.
+
+Questo comportamento è coerente con
+la maggiore sensibilità di Pearson
+ai valori estremi osservata nel dataset.
+
+Le variazioni complessive rimangono comunque
+contenute e non modificano le conclusioni
+generali dell’analisi delle correlazioni.
+
+Nessuna vendita è stata eliminata
+definitivamente dal dataset.
+
+La strategia di trattamento delle letture
+sospette verrà valutata durante la fase
+di feature engineering e attraverso
+il confronto delle prestazioni predittive.
+
+### Considerazioni conclusive dell’analisi esplorativa
+
+L’analisi esplorativa ha permesso di approfondire
+la qualità, la distribuzione e le relazioni
+tra le principali caratteristiche dei veicoli.
+
+Sono state analizzate sia variabili numeriche
+sia variabili categoriche, utilizzando
+statistiche descrittive, diagrammi a barre,
+boxplot, scatter plot, mappe tematiche,
+heatmap e matrici di correlazione.
+
+I risultati evidenziano l’importanza
+dell’anno del modello, della percorrenza
+e dello stato di conservazione nella
+determinazione statistica del prezzo.
+
+Le analisi categoriche suggeriscono inoltre
+l’utilità di valutare marca, modello,
+carrozzeria, trasmissione e localizzazione
+geografica nei successivi modelli predittivi.
+
+Particolare attenzione è stata dedicata
+alla presenza dei valori mancanti e
+delle letture estreme del contachilometri.
+
+Le relazioni osservate non risultano
+sempre perfettamente lineari.
+
+Questa evidenza motiva il confronto
+tra differenti algoritmi di regressione
+e differenti strategie di preparazione
+delle caratteristiche.
+
+L’analisi esplorativa costituisce quindi
+la base per la successiva fase di
+feature engineering e machine learning.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN

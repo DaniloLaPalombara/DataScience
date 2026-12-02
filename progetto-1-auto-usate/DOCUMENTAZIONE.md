@@ -14,6 +14,7 @@ Per le prime due attività abbiamo utilizzato le singole vendite del dataset _Ve
 
 Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` della cartella `progetto-1-auto-usate`. Le librerie esterne utilizzate sono Matplotlib, NumPy, scikit-learn e statsmodels.
 | PyShp | 3.1.11 | Lettura dei confini geografici in formato Shapefile e supporto alla creazione delle mappe tematiche |
+| SciPy | 1.18.1 | Calcolo dei ranghi per la correlazione di Spearman |
 
 | File                                                  | Funzione                                                                                               |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -48,6 +49,12 @@ Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` 
 | `risultati/mappa_vendite_usa.png`                     | Mappa coropletica del numero di vendite per stato                                                      |
 | `risultati/mappa_prezzi_mediani_usa.png`              | Mappa coropletica dei prezzi mediani per stato                                                         |
 | `risultati/prezzo_mediano_per_stato.png`              | Confronto degli stati con prezzo mediano più elevato                                                   |
+| `analisi/analisi_correlazioni.py`                     | Calcolo delle correlazioni Pearson e Spearman e analisi delle percorrenze estreme                      |
+| `risultati/correlazione_pearson.png`                  | Matrice di correlazione di Pearson                                                                     |
+| `risultati/correlazione_spearman.png`                 | Matrice di correlazione di Spearman                                                                    |
+| `risultati/correlazioni_con_prezzo.png`               | Confronto delle correlazioni delle feature con il prezzo                                               |
+| `risultati/verifica_percorrenze_basse.png`            | Analisi dei prezzi mediani dopo l'esclusione temporanea delle letture pari a 1                         |
+| `risultati/sensibilita_correlazioni_odometer.png`     | Analisi di sensibilità delle correlazioni alle letture estreme                                         |
 | `risultati/boxplot_prezzi_per_stato.png`              | Boxplot dei prezzi nei dieci stati più rappresentati                                                   |
 | `risultati/serie_prezzi_fred.png`                     | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
 | `risultati/previsione_fred.png`                       | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
@@ -104,6 +111,9 @@ cd D:\DataScience\progetto-1-auto-usate
 
 # Analizza congiuntamente le caratteristiche numeriche.
 .\.venv\Scripts\python.exe .\analisi\analisi_multivariata.py
+
+# Calcola le correlazioni e analizza le percorrenze estreme.
+.\.venv\Scripts\python.exe .\analisi\analisi_correlazioni.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -2210,6 +2220,344 @@ mediante il calcolo delle matrici
 di correlazione Pearson e Spearman.
 
 Il dataset filtrato non viene modificato.
+
+## 5.8. Analisi delle correlazioni e delle percorrenze estreme
+
+Lo script `analisi/analisi_correlazioni.py`
+calcola le matrici di correlazione di Pearson
+e Spearman e approfondisce la presenza
+delle letture estreme del contachilometri.
+
+### Esecuzione dello script
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+.\.venv\Scripts\python.exe .\analisi\analisi_correlazioni.py
+```
+
+### Parametri dell’analisi
+
+| Parametro                     |  Valore | Funzione                              |
+| ----------------------------- | ------: | ------------------------------------- |
+| `PERCORRENZA_MINIMA_ANOMALA`  |       1 | Lettura minima sospetta               |
+| `PERCORRENZA_MASSIMA_ANOMALA` | 999.999 | Lettura massima sospetta              |
+| `LIMITE_PERCORRENZA_BASSA`    |  25.000 | Limite superiore della prima fascia   |
+| `LIMITE_SECONDA_FASCIA`       |  50.000 | Limite superiore della seconda fascia |
+
+Le fasce dell’anno del modello coincidono
+con quelle definite nell’analisi multivariata.
+
+### Librerie utilizzate
+
+Lo script utilizza:
+
+- `csv.DictReader` per leggere il dataset;
+- NumPy per costruire le matrici,
+  selezionare le osservazioni e calcolare
+  le correlazioni di Pearson;
+- `scipy.stats.rankdata()` per calcolare
+  i ranghi necessari alla correlazione
+  di Spearman;
+- Matplotlib per produrre i grafici.
+
+SciPy, nella versione 1.18.1, era già presente
+nell’ambiente virtuale come dipendenza
+di altre librerie.
+
+Poiché viene ora utilizzata direttamente
+dal codice, è stata aggiunta a `requirements.txt`.
+
+### Riutilizzo del codice
+
+Lo script importa le funzioni
+`numero_o_nan()` e `converti_condition()`
+dal modulo `analisi_multivariata`.
+
+Questo permette di mantenere coerente
+la preparazione delle variabili numeriche
+ed evita la duplicazione del codice.
+
+### Selezione delle osservazioni
+
+Le variabili vengono organizzate in una
+matrice NumPy mediante `np.column_stack()`.
+
+Ogni riga rappresenta una vendita,
+mentre le colonne rappresentano:
+
+1. anno del modello;
+2. percorrenza;
+3. punteggio di conservazione;
+4. prezzo di vendita.
+
+La selezione delle osservazioni complete
+avviene mediante una maschera booleana.
+
+```python
+# Individua le righe con tutte le variabili disponibili.
+maschera_complete = np.isfinite(dati).all(axis=1)
+
+# Seleziona le osservazioni complete.
+dati_completi = dati[maschera_complete]
+```
+
+| Controllo            | Risultato |
+| -------------------- | --------: |
+| Vendite complessive  |   558.799 |
+| Vendite complete     |   546.976 |
+| Vendite incomplete   |    11.823 |
+| Percentuale completa |    97,88% |
+
+Non viene effettuata alcuna imputazione.
+
+### Calcolo della matrice di Pearson
+
+La funzione `calcola_pearson()` utilizza
+`np.corrcoef()` con il parametro
+`rowvar=False`.
+
+Questo parametro specifica che le variabili
+sono rappresentate dalle colonne.
+
+| Variabile       |    year | odometer | condition_score | sellingprice |
+| --------------- | ------: | -------: | --------------: | -----------: |
+| year            |  1,0000 |  -0,7723 |          0,5513 |       0,5799 |
+| odometer        | -0,7723 |   1,0000 |         -0,5389 |      -0,5782 |
+| condition_score |  0,5513 |  -0,5389 |          1,0000 |       0,5388 |
+| sellingprice    |  0,5799 |  -0,5782 |          0,5388 |       1,0000 |
+
+### Calcolo della matrice di Spearman
+
+La funzione `calcola_spearman()` trasforma
+ciascuna variabile nei rispettivi ranghi
+mediante `scipy.stats.rankdata()`.
+
+Il parametro `method="average"` assegna
+il rango medio alle osservazioni
+che presentano lo stesso valore.
+
+La matrice di Spearman viene quindi
+ottenuta calcolando la correlazione
+di Pearson sui ranghi.
+
+| Variabile       |    year | odometer | condition_score | sellingprice |
+| --------------- | ------: | -------: | --------------: | -----------: |
+| year            |  1,0000 |  -0,8138 |          0,5454 |       0,6695 |
+| odometer        | -0,8138 |   1,0000 |         -0,5648 |      -0,6988 |
+| condition_score |  0,5454 |  -0,5648 |          1,0000 |       0,6167 |
+| sellingprice    |  0,6695 |  -0,6988 |          0,6167 |       1,0000 |
+
+### Controlli di coerenza delle matrici
+
+La funzione `verifica_matrice()` utilizza
+istruzioni `assert` per verificare:
+
+- dimensioni pari a 4 × 4;
+- disponibilità di tutti i coefficienti;
+- simmetria delle matrici;
+- valori unitari sulla diagonale principale;
+- coefficienti compresi tra -1 e +1,
+  considerando la tolleranza numerica.
+
+### Rappresentazione grafica delle correlazioni
+
+Le matrici vengono rappresentate mediante
+heatmap generate attraverso `ax.imshow()`.
+
+Entrambe utilizzano la scala cromatica
+divergente `RdBu_r` con limiti
+fissati a -1 e +1.
+
+Il blu rappresenta le correlazioni negative,
+il rosso quelle positive e il bianco
+i coefficienti prossimi a zero.
+
+I coefficienti vengono riportati nelle
+singole celle con tre cifre decimali.
+
+### Analisi delle percorrenze estreme
+
+La funzione `analizza_percorrenze_estreme()`
+utilizza l’intero dataset filtrato.
+
+Per ciascuna delle due letture estreme
+calcola la frequenza, l’anno mediano,
+il prezzo mediano e la condizione mediana.
+
+| Controllo                                 | Odometer = 1 | Odometer = 999.999 |
+| ----------------------------------------- | -----------: | -----------------: |
+| Vendite                                   |        1.315 |                 72 |
+| Percentuale sulle percorrenze disponibili |      0,2354% |            0,0129% |
+| Anno mediano                              |         2004 |               2006 |
+| Prezzo mediano (USD)                      |        1.100 |              1.250 |
+| Condizioni disponibili                    |        1.212 |                 71 |
+| Condizione mediana                        |         2,00 |               1,90 |
+
+### Distribuzione delle letture estreme per anno
+
+| Fascia di anno | Odometer = 1 | Odometer = 999.999 |
+| -------------- | -----------: | -----------------: |
+| Prima del 2000 |          201 |                  6 |
+| 2000-2004      |          558 |                 18 |
+| 2005-2009      |          383 |                 31 |
+| 2010-2012      |           91 |                  7 |
+| 2013-2015      |           82 |                 10 |
+| Totale         |        1.315 |                 72 |
+
+### Verifica delle percorrenze basse
+
+La funzione `analizza_percorrenze_basse()`
+costruisce tre gruppi di osservazioni
+per ciascuna fascia dell’anno del modello:
+
+- percorrenza inferiore a 25.000;
+- percorrenza inferiore a 25.000,
+  escludendo temporaneamente il valore 1;
+- percorrenza compresa tra 25.000 e 49.999.
+
+#### Numerosità dei gruppi
+
+| Fascia di anno | Prima fascia | Odometer = 1 | Senza valore 1 | Seconda fascia |
+| -------------- | -----------: | -----------: | -------------: | -------------: |
+| Prima del 2000 |          232 |          201 |             31 |            103 |
+| 2000-2004      |          688 |          558 |            130 |            610 |
+| 2005-2009      |        1.052 |          383 |            669 |          4.519 |
+| 2010-2012      |       22.431 |           91 |         22.340 |         77.650 |
+| 2013-2015      |       94.058 |           82 |         93.976 |         68.764 |
+
+#### Prezzi mediani dei gruppi
+
+| Fascia di anno | Mediana originale | Mediana senza 1 | Mediana seconda fascia |
+| -------------- | ----------------: | --------------: | ---------------------: |
+| Prima del 2000 |               425 |             600 |                  3.100 |
+| 2000-2004      |             1.000 |          10.150 |                  7.100 |
+| 2005-2009      |            10.350 |          17.800 |                 13.000 |
+| 2010-2012      |            16.700 |          16.750 |                 15.900 |
+| 2013-2015      |            19.000 |          19.000 |                 15.375 |
+
+I prezzi sono espressi in USD.
+
+La soglia minima di 100 osservazioni
+utilizzata nelle heatmap non viene applicata
+a questo approfondimento diagnostico.
+
+Per questo motivo il risultato relativo
+alle 31 vendite precedenti al 2000
+deve essere interpretato con cautela.
+
+### Analisi di sensibilità
+
+La funzione `analisi_sensibilita()` costruisce
+una matrice alternativa escludendo
+temporaneamente le osservazioni complete
+con percorrenza pari a 1 o 999.999.
+
+```python
+# Individua le osservazioni prive delle due letture estreme.
+maschera = (
+    (percorrenze != PERCORRENZA_MINIMA_ANOMALA)
+    & (percorrenze != PERCORRENZA_MASSIMA_ANOMALA)
+)
+
+# Crea un insieme alternativo senza modificare quello originale.
+dati_alternativi = dati_completi[maschera]
+```
+
+| Controllo                            | Risultato |
+| ------------------------------------ | --------: |
+| Osservazioni complete originali      |   546.976 |
+| Osservazioni escluse temporaneamente |     1.283 |
+| Osservazioni alternative             |   545.693 |
+
+Delle 1.387 vendite complessive associate
+alle due letture estreme, 104 non dispongono
+dello stato di conservazione.
+
+Per questo motivo vengono escluse
+temporaneamente soltanto 1.283 osservazioni
+dalla matrice dei casi completi.
+
+### Matrice Pearson alternativa
+
+| Variabile       |    year | odometer | condition_score | sellingprice |
+| --------------- | ------: | -------: | --------------: | -----------: |
+| year            |  1,0000 |  -0,7955 |          0,5497 |       0,5788 |
+| odometer        | -0,7955 |   1,0000 |         -0,5531 |      -0,5929 |
+| condition_score |  0,5497 |  -0,5531 |          1,0000 |       0,5372 |
+| sellingprice    |  0,5788 |  -0,5929 |          0,5372 |       1,0000 |
+
+### Matrice Spearman alternativa
+
+| Variabile       |    year | odometer | condition_score | sellingprice |
+| --------------- | ------: | -------: | --------------: | -----------: |
+| year            |  1,0000 |  -0,8228 |          0,5441 |       0,6681 |
+| odometer        | -0,8228 |   1,0000 |         -0,5727 |      -0,7084 |
+| condition_score |  0,5441 |  -0,5727 |          1,0000 |       0,6151 |
+| sellingprice    |  0,6681 |  -0,7084 |          0,6151 |       1,0000 |
+
+### Variazioni dei coefficienti
+
+La variazione viene calcolata sottraendo
+il coefficiente originale da quello alternativo.
+
+| Coppia di variabili    | Delta Pearson | Delta Spearman |
+| ---------------------- | ------------: | -------------: |
+| Anno-Percorrenza       |       -0,0232 |        -0,0090 |
+| Anno-Condizione        |       -0,0016 |        -0,0014 |
+| Anno-Prezzo            |       -0,0011 |        -0,0013 |
+| Percorrenza-Condizione |       -0,0142 |        -0,0079 |
+| Percorrenza-Prezzo     |       -0,0147 |        -0,0096 |
+| Condizione-Prezzo      |       -0,0016 |        -0,0017 |
+
+Le variazioni vengono calcolate prima
+dell’arrotondamento dei coefficienti.
+
+Per questo motivo alcune differenze
+possono non coincidere esattamente
+con la sottrazione dei valori arrotondati.
+
+### Grafici prodotti
+
+| File                                              | Contenuto                                           |
+| ------------------------------------------------- | --------------------------------------------------- |
+| `risultati/correlazione_pearson.png`              | Matrice di correlazione di Pearson                  |
+| `risultati/correlazione_spearman.png`             | Matrice di correlazione di Spearman                 |
+| `risultati/correlazioni_con_prezzo.png`           | Confronto delle correlazioni con il prezzo          |
+| `risultati/verifica_percorrenze_basse.png`        | Confronto delle mediane senza letture pari a 1      |
+| `risultati/sensibilita_correlazioni_odometer.png` | Sensibilità delle correlazioni alle letture estreme |
+
+Tutti i grafici vengono salvati
+con una risoluzione di 200 DPI.
+
+### Limiti e sviluppi successivi
+
+L’analisi delle correlazioni considera
+soltanto le osservazioni complete.
+
+Questa scelta garantisce la confrontabilità
+delle matrici, ma può introdurre
+una distorsione legata all’esclusione
+delle osservazioni incomplete.
+
+Le correlazioni non dimostrano relazioni causali
+e non costituiscono da sole un criterio
+sufficiente per la selezione delle feature.
+
+Le letture pari a 1 e 999.999 non sono
+state confermate come errori di registrazione.
+
+La loro esclusione avviene soltanto
+a scopo esplorativo.
+
+Durante il feature engineering verranno
+confrontate differenti strategie
+di trattamento dei valori sospetti.
+
+Il dataset filtrato non viene modificato.
+
+Con questo script si conclude la fase
+di analisi esplorativa dei dati delle vendite.
 
 ## 6. VIN ripetuti e suddivisione dei dati
 
