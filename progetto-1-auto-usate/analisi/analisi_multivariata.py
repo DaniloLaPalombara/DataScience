@@ -23,6 +23,11 @@ DIMENSIONE_CAMPIONE = 20000
 # il campionamento riproducibile.
 RANDOM_STATE = 42
 
+# Limite grafico della percorrenza negli scatter plot.
+# Serve a ingrandire la zona contenente la maggior parte
+# delle osservazioni, senza modificare il dataset.
+LIMITE_PERCORRENZA_GRAFICO = 300000
+
 # Numero minimo di osservazioni richiesto
 # per visualizzare il prezzo mediano nelle heatmap.
 MINIMO_VENDITE = 100
@@ -165,7 +170,8 @@ def crea_scatter(
     percorso,
     formatta_x=False,
     formatta_y=False,
-    limite_y=None
+    limite_y=None,
+    limite_x=None
 ):
     """Crea un diagramma a dispersione riproducibile."""
 
@@ -245,20 +251,65 @@ def crea_scatter(
             FuncFormatter(formato_migliaia)
         )
 
-    # Imposta eventuali limiti naturali della variabile.
+    # Imposta eventuali limiti grafici degli assi.
+    # Questi limiti modificano soltanto la rappresentazione
+    # e non comportano l'eliminazione delle osservazioni.
+    if limite_x is not None:
+
+        ax.set_xlim(*limite_x)
+
     if limite_y is not None:
 
         ax.set_ylim(*limite_y)
+
+    # Inizializza una maschera per contare le osservazioni
+    # del campione comprese nei limiti grafici.
+    maschera_visibili = np.ones(
+        numero_campione,
+        dtype=bool
+    )
+
+    # Verifica quali punti rientrano nei limiti
+    # dell'asse orizzontale.
+    if limite_x is not None:
+
+        maschera_visibili &= (
+            (x_campione >= limite_x[0])
+            & (x_campione <= limite_x[1])
+        )
+
+    # Verifica quali punti rientrano nei limiti
+    # dell'asse verticale.
+    if limite_y is not None:
+
+        maschera_visibili &= (
+            (y_campione >= limite_y[0])
+            & (y_campione <= limite_y[1])
+        )
+
+    # Calcola il numero di osservazioni visibili
+    # e di osservazioni esterne all'area rappresentata.
+    numero_visibili = int(maschera_visibili.sum())
+
+    numero_fuori_grafico = (
+        numero_campione - numero_visibili
+    )
+
+    # Mostra nel terminale i risultati del controllo.
+    print(f"\n{titolo}")
+    print(f"Punti del campione: {numero_campione}")
+    print(f"Punti visibili: {numero_visibili}")
+    print(f"Punti fuori dai limiti grafici: {numero_fuori_grafico}")
 
     # Inserisce una griglia leggera.
     ax.grid(alpha=0.20)
     ax.set_axisbelow(True)
 
-    # Specifica la dimensione del campione
-    # e il numero complessivo di osservazioni valide.
+    # Riporta la dimensione del campione
+    # e il numero di osservazioni effettivamente visibili.
     fig.text(
         0.5,
-        0.025,
+        0.045,
         f"Campione casuale di "
         f"{formato_migliaia(numero_campione)} vendite "
         f"su {formato_migliaia(numero_validi)} "
@@ -267,8 +318,22 @@ def crea_scatter(
         fontsize=10
     )
 
-    # Organizza gli elementi della figura.
-    fig.tight_layout(rect=[0, 0.07, 1, 1])
+    # Specifica che i limiti grafici non modificano
+    # le osservazioni contenute nel dataset.
+    fig.text(
+        0.5,
+        0.02,
+        f"Punti visibili: "
+        f"{formato_migliaia(numero_visibili)}. "
+        f"Fuori dai limiti grafici: "
+        f"{formato_migliaia(numero_fuori_grafico)}. "
+        "Nessuna vendita eliminata dal dataset.",
+        ha="center",
+        fontsize=10
+    )
+
+    # Lascia spazio per entrambe le note esplicative.
+    fig.tight_layout(rect=[0, 0.09, 1, 1])
 
     # Salva il diagramma a dispersione.
     fig.savefig(
@@ -914,6 +979,8 @@ def main():
         / "scatter_anno_percorrenza.png"
     )
 
+    # Rappresenta la relazione tra anno e percorrenza,
+    # limitando graficamente l'asse verticale a 300.000.
     validi, campione = crea_scatter(
         x=anni,
         y=percorrenze,
@@ -924,7 +991,8 @@ def main():
         etichetta_x="Anno del modello",
         etichetta_y="Lettura del contachilometri",
         percorso=file_anno_percorrenza,
-        formatta_y=True
+        formatta_y=True,
+        limite_y=(0, LIMITE_PERCORRENZA_GRAFICO)
     )
 
     print("\nSCATTER PLOT ANNO E PERCORRENZA")
@@ -957,6 +1025,9 @@ def main():
         / "scatter_percorrenza_condizione.png"
     )
 
+    # Rappresenta la relazione tra percorrenza e condizione,
+    # limitando graficamente l'asse orizzontale a 300.000
+    # e mantenendo visibile l'intera scala della condizione.
     validi, campione = crea_scatter(
         x=percorrenze,
         y=condizioni,
@@ -968,7 +1039,8 @@ def main():
         etichetta_y="Punteggio di conservazione",
         percorso=file_percorrenza_condizione,
         formatta_x=True,
-        limite_y=(0.8, 5.2)
+        limite_y=(0.8, 5.2),
+        limite_x=(0, LIMITE_PERCORRENZA_GRAFICO)
     )
 
     print("\nSCATTER PLOT PERCORRENZA E CONDIZIONE")

@@ -1868,11 +1868,12 @@ Dalla cartella principale del progetto, eseguire:
 
 ### Parametri dell’analisi
 
-| Parametro             | Valore | Funzione                                                |
-| --------------------- | -----: | ------------------------------------------------------- |
-| `DIMENSIONE_CAMPIONE` | 20.000 | Numero massimo di osservazioni negli scatter plot       |
-| `RANDOM_STATE`        |     42 | Seme casuale per la riproducibilità                     |
-| `MINIMO_VENDITE`      |    100 | Soglia minima di osservazioni nelle celle delle heatmap |
+| Parametro                    |  Valore | Funzione                                                           |
+| ---------------------------- | ------: | ------------------------------------------------------------------ |
+| `DIMENSIONE_CAMPIONE`        |  20.000 | Numero massimo di osservazioni negli scatter plot                  |
+| `RANDOM_STATE`               |      42 | Seme casuale per la riproducibilità                                |
+| `MINIMO_VENDITE`             |     100 | Soglia minima di osservazioni nelle celle delle heatmap            |
+| `LIMITE_PERCORRENZA_GRAFICO` | 300.000 | Limite esclusivamente grafico della percorrenza negli scatter plot |
 
 Il campionamento viene utilizzato esclusivamente
 per i diagrammi a dispersione.
@@ -2017,6 +2018,42 @@ limitare la sovrapposizione grafica.
 
 I valori estremi della percorrenza
 non vengono eliminati.
+
+La presenza di letture del contachilometri
+particolarmente elevate, fino a 999.999,
+riduce la leggibilità dei diagrammi a dispersione.
+
+Per migliorare la rappresentazione della
+distribuzione principale è stato introdotto
+un limite grafico della percorrenza pari
+a 300.000.
+
+Le osservazioni esterne ai limiti grafici
+vengono conteggiate e riportate nella didascalia.
+
+Il limite non comporta l'eliminazione delle
+osservazioni dal dataset e non modifica
+le statistiche descrittive.
+
+### Verifica della leggibilità degli scatter plot
+
+La limitazione grafica della percorrenza a 300.000
+ha permesso di migliorare la leggibilità dei
+diagrammi a dispersione.
+
+| Grafico                  | Campione | Punti visibili | Punti fuori dai limiti | Percentuale visibile |
+| ------------------------ | -------: | -------------: | ---------------------: | -------------------: |
+| Anno e percorrenza       |   20.000 |         19.981 |                     19 |              99,905% |
+| Percorrenza e condizione |   20.000 |         19.971 |                     29 |              99,855% |
+
+In entrambi i grafici rimane visibile oltre
+il 99,8% delle osservazioni del campione.
+
+La limitazione degli assi riguarda esclusivamente
+la rappresentazione grafica.
+
+Nessuna osservazione viene eliminata dal dataset
+o esclusa dal calcolo delle statistiche.
 
 ### Boxplot della condizione per anno
 

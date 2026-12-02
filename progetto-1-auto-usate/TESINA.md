@@ -1346,6 +1346,18 @@ _Figura da numerare. Diagramma a dispersione
 dell’anno del modello e della lettura del
 contachilometri._
 
+Per migliorare la leggibilità dei diagrammi
+a dispersione abbiamo limitato graficamente
+la rappresentazione della percorrenza a 300.000.
+
+Questa scelta permette di osservare più
+chiaramente la distribuzione principale
+dei veicoli, evitando che pochi valori
+estremi comprimano la rappresentazione.
+
+Nessuna osservazione è stata eliminata
+dal dataset.
+
 Delle 558.705 osservazioni con entrambe
 le variabili disponibili, abbiamo selezionato
 un campione casuale di 20.000 vendite
@@ -1573,6 +1585,27 @@ Prima di procedere con il potenziamento
 dei modelli di regressione verranno
 calcolati i coefficienti di correlazione
 di Pearson e Spearman.
+
+I diagrammi a dispersione evidenziano una relazione
+prevalentemente negativa tra anno del modello
+e percorrenza e tra percorrenza e stato
+di conservazione.
+
+Per migliorare la leggibilità delle rappresentazioni
+abbiamo limitato graficamente la percorrenza
+a 300.000.
+
+Questa scelta consente di mantenere visibile
+oltre il 99,8% delle osservazioni dei campioni
+utilizzati nei due grafici.
+
+La presenza di bande orizzontali nel diagramma
+relativo alla condizione è dovuta alla natura
+discreta del punteggio di conservazione.
+
+La forza e la direzione delle relazioni osservate
+verranno approfondite mediante i coefficienti
+di correlazione di Pearson e Spearman.
 
 ## Previsione del prezzo di vendita
 
