@@ -14,21 +14,26 @@ Per le prime due attività abbiamo utilizzato le singole vendite del dataset _Ve
 
 Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` della cartella `progetto-1-auto-usate`. Le librerie esterne utilizzate sono Matplotlib, NumPy, scikit-learn e statsmodels.
 
-| File                                    | Funzione                                                                                               |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `dati/archive.zip`                      | Archivio originale contenente `car_prices.csv`                                                         |
-| `dati/vendite_filtrate.csv`             | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
-| `dati/CUUR0000SETA02.csv`               | Serie mensile FRED utilizzata per l’analisi temporale                                                  |
-| `risultati/distribuzione_prezzi.png`    | Istogramma dei prezzi di vendita, Figura 1 della tesina                                                |
-| `risultati/errore_modelli.png`          | Confronto del MAE dei tre modelli sulle stesse vendite di test, Figura 2 della tesina                  |
-| `risultati/prezzi_cluster.png`          | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo, Figura 3 della tesina       |
-| `risultati/distribuzione_anni.png`      | Distribuzione delle vendite per anno del modello del veicolo                                           |
-| `risultati/prezzo_mediano_per_anno.png` | Prezzo mediano di vendita per anno del modello del veicolo                                             |
-| `risultati/serie_prezzi_fred.png`       | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
-| `risultati/previsione_fred.png`         | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
-| `requirements.txt`                      | Elenco delle dipendenze Python del progetto                                                            |
-| `TESINA.md`                             | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
-| `DOCUMENTAZIONE.md`                     | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
+| File                                     | Funzione                                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `dati/archive.zip`                       | Archivio originale contenente `car_prices.csv`                                                         |
+| `dati/vendite_filtrate.csv`              | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
+| `dati/CUUR0000SETA02.csv`                | Serie mensile FRED utilizzata per l’analisi temporale                                                  |
+| `risultati/distribuzione_prezzi.png`     | Istogramma dei prezzi di vendita, Figura 1 della tesina                                                |
+| `risultati/distribuzione_anni.png`       | Distribuzione delle vendite per anno del modello del veicolo                                           |
+| `risultati/prezzo_mediano_per_anno.png`  | Prezzo mediano di vendita per anno del modello del veicolo                                             |
+| `risultati/errore_modelli.png`           | Confronto del MAE dei tre modelli sulle stesse vendite di test, Figura 2 della tesina                  |
+| `risultati/prezzi_cluster.png`           | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo, Figura 3 della tesina       |
+| `risultati/distribuzione_anni.png`       | Distribuzione delle vendite per anno del modello del veicolo                                           |
+| `risultati/prezzo_mediano_per_anno.png`  | Prezzo mediano di vendita per anno del modello del veicolo                                             |
+| `risultati/marche_piu_vendute.png`       | Le 15 marche maggiormente rappresentate nel dataset                                                    |
+| `risultati/prezzo_mediano_per_marca.png` | Confronto delle marche con prezzo mediano più elevato e almeno 100 vendite                             |
+| `risultati/modelli_piu_venduti.png`      | Le 15 coppie marca-modello maggiormente rappresentate                                                  |
+| `risultati/serie_prezzi_fred.png`        | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
+| `risultati/previsione_fred.png`          | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
+| `requirements.txt`                       | Elenco delle dipendenze Python del progetto                                                            |
+| `TESINA.md`                              | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
+| `DOCUMENTAZIONE.md`                      | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
 
 ### Ordine di esecuzione
 
@@ -48,11 +53,22 @@ cd D:\DataScience\progetto-1-auto-usate
 .\.venv\Scripts\python.exe .\verifiche\verifica_dati.py
 .\.venv\Scripts\python.exe .\preparazione\prepara_vendite.py
 
-# 2. Analizza prezzi, percorrenza e stato di conservazione.
+# 2. Esegue l'analisi esplorativa delle vendite.
+
+# Analizza la distribuzione dei prezzi.
 .\.venv\Scripts\python.exe .\analisi\analisi_prezzi.py
+
+# Studia la relazione tra percorrenza e prezzo.
 .\.venv\Scripts\python.exe .\analisi\analisi_odometer.py
+
+# Analizza lo stato di conservazione e il prezzo.
 .\.venv\Scripts\python.exe .\analisi\analisi_condition.py
+
+# Analizza gli anni dei modelli e i rispettivi prezzi.
 .\.venv\Scripts\python.exe .\analisi\analisi_anno.py
+
+# Analizza le marche e i modelli dei veicoli.
+.\.venv\Scripts\python.exe .\analisi\analisi_marche.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -388,6 +404,269 @@ pagine PDF 2–5.
 
 Statistiche descrittive, visualizzazione dei dati
 e operazioni di raggruppamento (group-by).
+
+## 5.2. Analisi delle marche e dei modelli
+
+Lo script `analisi/analisi_marche.py` analizza
+le variabili categoriche `make` e `model`
+del dataset filtrato.
+
+L’analisi comprende la verifica dei valori mancanti,
+la normalizzazione delle denominazioni, il calcolo
+delle frequenze e il confronto dei prezzi mediani.
+
+### Esecuzione dello script
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+.\.venv\Scripts\python.exe .\analisi\analisi_marche.py
+```
+
+### Parametri dell’analisi
+
+| Parametro          | Valore | Funzione                                                                             |
+| ------------------ | -----: | ------------------------------------------------------------------------------------ |
+| `NUMERO_CATEGORIE` |     15 | Numero massimo di categorie rappresentate nei grafici                                |
+| `MINIMO_VENDITE`   |    100 | Numero minimo di vendite per includere una marca nella classifica dei prezzi mediani |
+
+Entrambi i parametri rappresentano scelte esplorative
+e possono essere modificati all’interno dello script.
+
+La soglia minima di 100 vendite viene utilizzata
+soltanto per il confronto delle marche con
+prezzo mediano più elevato.
+
+### Normalizzazione delle denominazioni
+
+La funzione `normalizza_nome()` uniforma
+le denominazioni utilizzando le operazioni
+`split()`, `join()` e `lower()`.
+
+La procedura comprende:
+
+- eliminazione degli spazi esterni;
+- eliminazione degli spazi interni ripetuti;
+- conversione delle lettere in minuscolo.
+
+Ad esempio:
+
+| Denominazione originale | Denominazione normalizzata |
+| ----------------------- | -------------------------- |
+| `Ford`                  | `ford`                     |
+| `BMW`                   | `bmw`                      |
+| `Land Rover`            | `land rover`               |
+| `Cruze`                 | `cruze`                    |
+| `A4`                    | `a4`                       |
+
+Le denominazioni originali vengono conservate
+in strutture di tipo `set` per individuare
+le categorie con differenti forme di scrittura.
+
+La normalizzazione viene effettuata durante
+l’esecuzione dello script e non modifica
+il dataset `vendite_filtrate.csv`.
+
+Non vengono effettuati accorpamenti automatici
+di denominazioni alternative o correzioni
+di eventuali errori di battitura.
+
+### Strutture dati utilizzate
+
+Lo script utilizza:
+
+- `csv.DictReader` per leggere il dataset;
+- `Counter` per calcolare le frequenze delle categorie;
+- `defaultdict(list)` per raggruppare i prezzi;
+- `defaultdict(set)` per conservare le denominazioni originali;
+- `statistics.median()` per calcolare i prezzi mediani;
+- Matplotlib per produrre i grafici.
+
+I modelli vengono identificati attraverso
+una tupla contenente la marca e il modello.
+
+Ad esempio:
+
+```python
+# Identifica un modello mediante la coppia marca-modello.
+coppia = (marca, modello)
+```
+
+Questa rappresentazione evita di confondere modelli
+con la stessa denominazione appartenenti
+a marche differenti.
+
+### Controllo dei valori mancanti
+
+| Controllo                         | Risultato |
+| --------------------------------- | --------: |
+| Vendite complessive               |   558.799 |
+| Marca disponibile                 |   548.498 |
+| Marca mancante                    |    10.301 |
+| Percentuale marca mancante        |     1,84% |
+| Modello disponibile               |   548.400 |
+| Modello mancante                  |    10.399 |
+| Percentuale modello mancante      |     1,86% |
+| Marca e modello entrambi mancanti |    10.301 |
+| Coppie marca-modello complete     |   548.400 |
+| Coppie marca-modello incomplete   |    10.399 |
+
+Il numero di coppie incomplete viene calcolato
+evitando il doppio conteggio delle vendite
+in cui mancano entrambe le informazioni.
+
+```text
+Coppie incomplete = marche mancanti
+                    + modelli mancanti
+                    - entrambi mancanti
+
+10301 + 10399 - 10301 = 10399
+```
+
+Lo script utilizza istruzioni `assert` per verificare
+la coerenza dei conteggi complessivi.
+
+```text
+548498 + 10301 = 558799
+
+548400 + 10399 = 558799
+```
+
+### Risultati della normalizzazione
+
+| Controllo                                   | Risultato |
+| ------------------------------------------- | --------: |
+| Marche originali distinte                   |        96 |
+| Marche normalizzate distinte                |        66 |
+| Marche con più forme di scrittura           |        30 |
+| Nomi originali dei modelli distinti         |       973 |
+| Nomi normalizzati dei modelli distinti      |       851 |
+| Nomi dei modelli con più forme di scrittura |       122 |
+| Coppie marca-modello distinte               |       893 |
+
+Le categorie normalizzate vengono utilizzate
+per tutti i raggruppamenti successivi.
+
+### Calcolo delle frequenze delle marche
+
+Il metodo `Counter.most_common()` permette
+di individuare le marche maggiormente rappresentate.
+
+Per ciascuna marca vengono calcolati il numero
+di vendite, la quota percentuale e il prezzo mediano.
+
+La quota percentuale è calcolata come:
+
+```text
+Quota marca = vendite della marca
+              / vendite con marca disponibile × 100
+```
+
+Il denominatore utilizzato è 548.498.
+
+| Risultato                        | Valore     |
+| -------------------------------- | ---------- |
+| Marca maggiormente rappresentata | Ford       |
+| Vendite Ford                     | 93.996     |
+| Quota Ford                       | 17,14%     |
+| Prezzo mediano Ford              | 13.500 USD |
+| Vendite delle prime 15 marche    | 457.547    |
+| Quota delle prime 15 marche      | 83,42%     |
+
+### Confronto dei prezzi mediani per marca
+
+Per ogni marca lo script verifica che il numero
+di vendite raggiunga la soglia `MINIMO_VENDITE`.
+
+Le marche che soddisfano il criterio vengono
+ordinate per prezzo mediano decrescente.
+
+| Controllo                    | Risultato |
+| ---------------------------- | --------: |
+| Marche complessive           |        66 |
+| Soglia minima di vendite     |       100 |
+| Marche ammesse al confronto  |        43 |
+| Marche escluse dal confronto |        23 |
+
+| Marca      | Vendite | Prezzo mediano (USD) |
+| ---------- | ------: | -------------------: |
+| Bentley    |     116 |               62.250 |
+| Maserati   |     136 |               44.550 |
+| Porsche    |   1.402 |               41.000 |
+| Land Rover |   1.864 |               32.000 |
+| RAM        |   4.574 |               24.400 |
+
+Le esclusioni non comportano la rimozione
+delle rispettive vendite dal dataset filtrato.
+
+### Analisi delle coppie marca-modello
+
+La frequenza di ciascuna coppia viene calcolata
+considerando soltanto le vendite con entrambe
+le informazioni disponibili.
+
+```text
+Quota modello = vendite della coppia marca-modello
+                / vendite con coppia completa × 100
+```
+
+Il denominatore utilizzato è 548.400.
+
+| Marca e modello | Vendite | Quota (%) | Prezzo mediano (USD) |
+| --------------- | ------: | --------: | -------------------: |
+| Nissan Altima   |  19.349 |      3,53 |               12.100 |
+| Ford F-150      |  14.479 |      2,64 |               19.000 |
+| Ford Fusion     |  12.945 |      2,36 |               12.700 |
+| Toyota Camry    |  12.549 |      2,29 |               12.700 |
+| Ford Escape     |  11.893 |      2,17 |               14.900 |
+
+Lo script riporta nel terminale i risultati
+relativi alle prime 15 coppie marca-modello.
+
+### Grafici prodotti
+
+| File                                     | Contenuto                                                        |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| `risultati/marche_piu_vendute.png`       | Le 15 marche maggiormente rappresentate                          |
+| `risultati/prezzo_mediano_per_marca.png` | Le 15 marche con prezzo mediano più elevato e almeno 100 vendite |
+| `risultati/modelli_piu_venduti.png`      | Le 15 coppie marca-modello maggiormente rappresentate            |
+
+Tutti i grafici vengono creati attraverso
+la funzione `crea_grafico()`.
+
+La funzione utilizza diagrammi a barre orizzontali
+per migliorare la leggibilità delle denominazioni.
+
+Le categorie sono ordinate per valore decrescente.
+La prima categoria viene evidenziata con un colore
+più scuro e ogni barra riporta il rispettivo
+valore numerico.
+
+I grafici vengono salvati con una risoluzione
+di 200 DPI.
+
+Non sono state introdotte nuove dipendenze esterne
+e il dataset filtrato non viene modificato.
+
+### Limiti e sviluppi successivi
+
+La normalizzazione adottata riduce le categorie
+ridondanti dovute a differenze di scrittura,
+ma non garantisce la completa uniformità semantica
+delle denominazioni.
+
+La presenza di 66 marche e 893 coppie marca-modello
+richiede una valutazione delle tecniche di codifica
+delle variabili categoriche prima del loro utilizzo
+nei modelli predittivi.
+
+Le eventuali operazioni di raggruppamento delle
+categorie rare e di codifica saranno definite
+durante la preparazione delle feature.
+
+Le trasformazioni che richiedono l’apprendimento
+delle categorie dovranno essere effettuate
+utilizzando soltanto i dati di addestramento.
 
 ## 6. VIN ripetuti e suddivisione dei dati
 

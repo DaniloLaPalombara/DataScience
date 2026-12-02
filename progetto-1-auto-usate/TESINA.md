@@ -209,6 +209,222 @@ poiché vengono confrontati veicoli differenti, che
 possono appartenere a marche, modelli e condizioni
 di conservazione diverse.
 
+### Analisi delle marche e dei modelli
+
+Abbiamo analizzato le variabili categoriche `make` e `model`,
+che identificano rispettivamente la marca e il modello
+del veicolo.
+
+Queste caratteristiche permettono di approfondire la
+composizione del dataset e individuare eventuali differenze
+nei prezzi di vendita associate alle diverse categorie
+di veicoli.
+
+#### Disponibilità e normalizzazione delle denominazioni
+
+Prima di effettuare i raggruppamenti abbiamo verificato
+la presenza di valori mancanti e uniformato le denominazioni
+delle marche e dei modelli.
+
+La normalizzazione consiste nella conversione dei nomi
+in minuscolo e nell’eliminazione degli spazi esterni
+e degli spazi interni ripetuti.
+
+Ad esempio, le denominazioni `Ford` e `ford` vengono
+ricondotte alla stessa categoria.
+
+| Controllo                         | Numero di vendite |
+| --------------------------------- | ----------------: |
+| Vendite complessive               |           558.799 |
+| Marca disponibile                 |           548.498 |
+| Marca mancante                    |            10.301 |
+| Modello disponibile               |           548.400 |
+| Modello mancante                  |            10.399 |
+| Marca e modello entrambi mancanti |            10.301 |
+| Coppie marca-modello complete     |           548.400 |
+| Coppie marca-modello incomplete   |            10.399 |
+
+La marca risulta mancante nell’1,84% delle vendite,
+mentre il modello risulta mancante nell’1,86%.
+
+| Variabile        | Categorie originali | Categorie normalizzate |
+| ---------------- | ------------------: | ---------------------: |
+| Marca            |                  96 |                     66 |
+| Nome del modello |                 973 |                    851 |
+
+La normalizzazione riduce il numero di categorie delle
+marche del 31,25% e quello dei nomi dei modelli
+di circa il 12,54%.
+
+Per identificare i singoli modelli abbiamo utilizzato
+la coppia marca-modello, evitando di confondere veicoli
+di marche differenti che potrebbero presentare
+la stessa denominazione.
+
+Dopo la normalizzazione risultano 893 coppie
+marca-modello distinte.
+
+Le denominazioni alternative che differiscono per
+caratteri diversi da maiuscole, minuscole e spazi
+non vengono automaticamente accorpate.
+
+#### Marche maggiormente rappresentate
+
+![Marche maggiormente rappresentate nelle vendite di auto usate](risultati/marche_piu_vendute.png)
+
+_Figura da numerare. Le 15 marche con il maggior numero
+di vendite nel dataset. La barra più scura evidenzia
+la marca maggiormente rappresentata._
+
+| Marca         | Vendite | Quota (%) | Prezzo mediano (USD) |
+| ------------- | ------: | --------: | -------------------: |
+| Ford          |  93.996 |     17,14 |               13.500 |
+| Chevrolet     |  60.587 |     11,05 |               10.500 |
+| Nissan        |  54.017 |      9,85 |               12.000 |
+| Toyota        |  39.966 |      7,29 |               12.100 |
+| Dodge         |  30.953 |      5,64 |               10.500 |
+| Honda         |  27.351 |      4,99 |               11.000 |
+| Hyundai       |  21.831 |      3,98 |               11.300 |
+| BMW           |  20.793 |      3,79 |               20.100 |
+| Kia           |  18.082 |      3,30 |               12.200 |
+| Chrysler      |  17.483 |      3,19 |               10.200 |
+| Mercedes-Benz |  17.141 |      3,13 |               21.000 |
+| Jeep          |  15.483 |      2,82 |               13.800 |
+| Infiniti      |  15.305 |      2,79 |               20.600 |
+| Volkswagen    |  12.579 |      2,29 |                9.750 |
+| Lexus         |  11.980 |      2,18 |               20.600 |
+
+Le quote percentuali sono calcolate rispetto alle
+548.498 vendite con marca disponibile.
+
+Ford è la marca maggiormente rappresentata, con
+93.996 vendite, pari al 17,14% delle osservazioni
+con marca disponibile.
+
+Le prime 15 marche raccolgono complessivamente
+457.547 vendite, corrispondenti all’83,42%
+delle osservazioni con marca disponibile.
+
+La distribuzione evidenzia quindi una forte
+concentrazione delle vendite in un numero limitato
+di categorie.
+
+Questo aspetto è rilevante per la successiva regressione,
+poiché i modelli potrebbero disporre di un numero
+di esempi molto differente per ciascuna marca.
+
+Le frequenze osservate descrivono la composizione
+del dataset e non rappresentano necessariamente
+le quote dell’intero mercato automobilistico.
+
+#### Confronto dei prezzi mediani per marca
+
+Per approfondire la relazione tra marca e prezzo
+abbiamo calcolato il prezzo mediano delle vendite
+associate a ciascuna marca.
+
+Per evitare confronti basati su pochissime osservazioni
+abbiamo considerato, nella classifica dei prezzi,
+soltanto le marche rappresentate da almeno 100 vendite.
+
+Delle 66 marche individuate, 43 soddisfano questo
+criterio, mentre le altre 23 sono escluse soltanto
+da questo specifico confronto.
+
+![Marche con il prezzo mediano di vendita più elevato](risultati/prezzo_mediano_per_marca.png)
+
+_Figura da numerare. Le 15 marche con il prezzo
+mediano di vendita più elevato tra quelle rappresentate
+da almeno 100 vendite._
+
+| Marca         | Numero di vendite | Prezzo mediano (USD) |
+| ------------- | ----------------: | -------------------: |
+| Bentley       |               116 |               62.250 |
+| Maserati      |               136 |               44.550 |
+| Porsche       |             1.402 |               41.000 |
+| Land Rover    |             1.864 |               32.000 |
+| RAM           |             4.574 |               24.400 |
+| Mercedes-Benz |            17.141 |               21.000 |
+| Lexus         |            11.980 |               20.600 |
+| Infiniti      |            15.305 |               20.600 |
+| BMW           |            20.793 |               20.100 |
+| Audi          |             5.877 |               18.500 |
+| Lincoln       |             5.786 |               17.100 |
+| GMC           |            10.638 |               16.500 |
+| Subaru        |             5.103 |               16.400 |
+| Jaguar        |             1.420 |               15.900 |
+| Acura         |             5.926 |               14.800 |
+
+Bentley presenta il prezzo mediano più elevato,
+pari a 62.250 USD, seguita da Maserati e Porsche.
+
+Il confronto evidenzia differenze considerevoli
+tra le marche presenti nel dataset.
+
+Tali differenze non possono tuttavia essere attribuite
+esclusivamente alla marca, poiché possono dipendere
+anche dalla composizione dei gruppi in termini
+di modello, anno, percorrenza e stato di conservazione.
+
+I risultati motivano la successiva introduzione
+della marca tra le caratteristiche utilizzate
+per la previsione del prezzo.
+
+#### Modelli maggiormente rappresentati
+
+Abbiamo ripetuto l’analisi delle frequenze utilizzando
+le coppie marca-modello.
+
+Il confronto considera le 548.400 vendite per le quali
+entrambe le informazioni sono disponibili.
+
+![Modelli di auto usate maggiormente rappresentati nelle vendite](risultati/modelli_piu_venduti.png)
+
+_Figura da numerare. Le 15 coppie marca-modello
+con il maggior numero di vendite nel dataset._
+
+| Marca e modello     | Vendite | Quota (%) | Prezzo mediano (USD) |
+| ------------------- | ------: | --------: | -------------------: |
+| Nissan Altima       |  19.349 |      3,53 |               12.100 |
+| Ford F-150          |  14.479 |      2,64 |               19.000 |
+| Ford Fusion         |  12.945 |      2,36 |               12.700 |
+| Toyota Camry        |  12.549 |      2,29 |               12.700 |
+| Ford Escape         |  11.893 |      2,17 |               14.900 |
+| Ford Focus          |  10.399 |      1,90 |               10.100 |
+| Honda Accord        |   9.155 |      1,67 |               10.800 |
+| BMW 3 Series        |   8.204 |      1,50 |               17.000 |
+| Chevrolet Impala    |   7.957 |      1,45 |                7.500 |
+| Dodge Grand Caravan |   7.941 |      1,45 |               11.400 |
+| Ford Explorer       |   7.779 |      1,42 |               22.100 |
+| Honda Civic         |   7.440 |      1,36 |                9.900 |
+| Infiniti G Sedan    |   7.417 |      1,35 |               20.000 |
+| Toyota Corolla      |   7.360 |      1,34 |                9.900 |
+| Chevrolet Malibu    |   7.146 |      1,30 |                9.500 |
+
+Il modello maggiormente rappresentato è la Nissan
+Altima, con 19.349 vendite, pari al 3,53%
+delle osservazioni con coppia marca-modello completa.
+
+Ford compare con cinque modelli tra i primi quindici.
+
+Anche all’interno della stessa marca si osservano
+differenze rilevanti nei prezzi mediani. Ad esempio,
+il prezzo mediano della Ford Explorer è pari a
+22.100 USD, mentre quello della Ford Focus
+è pari a 10.100 USD.
+
+La differenza tra questi due modelli è di 12.000 USD.
+
+Questi risultati suggeriscono che la sola conoscenza
+della marca potrebbe non essere sufficiente
+a rappresentare la variabilità dei prezzi.
+
+Nella successiva fase di regressione valuteremo
+quindi il contributo predittivo delle variabili
+categoriche relative alla marca e al modello,
+tenendo conto dell’elevato numero di categorie
+e della presenza di valori mancanti.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN
