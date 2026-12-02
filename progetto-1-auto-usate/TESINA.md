@@ -2877,6 +2877,394 @@ nelle precedenti fasi del progetto.
 Nessuna vendita è stata eliminata
 e il dataset filtrato non è stato modificato.
 
+### Analisi e riduzione della multicollinearità
+
+La costruzione di nuove caratteristiche numeriche e la codifica delle variabili categoriche hanno determinato un significativo miglioramento delle prestazioni predittive della regressione lineare.
+
+Tuttavia, l'introduzione di termini quadratici, interazioni e rappresentazioni gerarchiche delle categorie può generare dipendenze lineari tra le caratteristiche, dando origine al fenomeno della multicollinearità.
+
+La multicollinearità può rendere meno stabile la stima dei coefficienti della regressione, complicarne l'interpretazione e influenzare il condizionamento numerico del problema.
+
+L'obiettivo di questa fase consiste nell'individuare tali dipendenze e valutare rappresentazioni alternative delle caratteristiche, cercando di preservare la capacità predittiva del modello.
+
+#### Analisi della correlazione delle caratteristiche numeriche
+
+L'analisi è stata effettuata sulle 447.030 vendite del training set, utilizzando le otto caratteristiche numeriche della configurazione precedentemente selezionata.
+
+Le caratteristiche considerate sono:
+
+- Età del veicolo al momento della vendita.
+- Logaritmo della percorrenza.
+- Punteggio dello stato di conservazione.
+- Indicatore delle percorrenze sospette.
+- Indicatore dello stato di conservazione mancante.
+- Percorrenza annua.
+- Età quadratica.
+- Interazione tra età e stato di conservazione.
+
+La matrice di correlazione di Pearson evidenzia alcune associazioni particolarmente elevate.
+
+| Coppia di caratteristiche                   | Correlazione |
+| ------------------------------------------- | -----------: |
+| Età ed età quadratica                       |        0,944 |
+| Età e interazione età-condizione            |        0,874 |
+| Età quadratica e interazione età-condizione |        0,778 |
+| Età e logaritmo della percorrenza           |        0,710 |
+
+Le correlazioni più elevate coinvolgono l'età del veicolo e le caratteristiche costruite a partire da essa.
+
+![Matrice di correlazione delle caratteristiche numeriche](risultati/correlazione_feature_numeriche.png)
+
+_Figura da numerare – Matrice di correlazione di Pearson delle caratteristiche numeriche del modello._
+
+La presenza di correlazioni elevate non implica necessariamente che le caratteristiche siano inutili. I termini quadratici e le interazioni sono stati introdotti per rappresentare relazioni non lineari e hanno contribuito al miglioramento delle prestazioni predittive.
+
+#### Analisi mediante Variance Inflation Factor
+
+La correlazione tra coppie di variabili non consente di individuare tutte le possibili dipendenze lineari tra più caratteristiche.
+
+Per approfondire l'analisi è stato utilizzato il Variance Inflation Factor (VIF), definito come:
+
+$$
+VIF_j = \frac{1}{1-R_j^2}
+$$
+
+dove $R_j^2$ rappresenta il coefficiente di determinazione ottenuto mediante una regressione ausiliaria della caratteristica $j$ sulle altre caratteristiche numeriche.
+
+Un VIF elevato indica che una parte rilevante della variabilità della caratteristica può essere spiegata linearmente dalle altre variabili.
+
+Sono state considerate le seguenti soglie diagnostiche indicative:
+
+- VIF inferiore a 5: multicollinearità contenuta.
+- VIF compreso tra 5 e 10, escluso 10: multicollinearità elevata.
+- VIF maggiore o uguale a 10: multicollinearità particolarmente elevata.
+
+| Caratteristica              |     VIF |
+| --------------------------- | ------: |
+| Età del veicolo             | 62,5505 |
+| Età quadratica              | 19,7557 |
+| Interazione età-condizione  | 12,1210 |
+| Logaritmo della percorrenza |  7,3245 |
+| Stato di conservazione      |  3,7107 |
+| Percorrenza annua           |  3,2418 |
+| Condizione mancante         |  1,0784 |
+| Percorrenza sospetta        |  1,0165 |
+
+![Analisi del VIF delle caratteristiche numeriche](risultati/vif_feature_numeriche.png)
+
+_Figura da numerare – Analisi della multicollinearità mediante Variance Inflation Factor._
+
+L'età del veicolo presenta il VIF maggiore, pari a 62,5505. Valori particolarmente elevati sono stati riscontrati anche per il termine quadratico e per l'interazione età-condizione.
+
+Nonostante queste dipendenze, il blocco numerico standardizzato, comprendente l'intercetta, presenta rango pieno, pari a 9, e un numero di condizionamento pari a circa 17,94.
+
+Non sono quindi state individuate dipendenze lineari esatte nel blocco numerico.
+
+#### Analisi delle dipendenze categoriche
+
+La rappresentazione categorica è stata analizzata utilizzando il preprocessore addestrato sull'intero training set, mantenendo la frequenza minima delle categorie pari a 5.
+
+La rappresentazione comprendeva complessivamente 3.724 caratteristiche, di cui 8 numeriche e 3.716 categoriche.
+
+| Variabile                  | Colonne | Colonne attive | Colonne nulle |
+| -------------------------- | ------: | -------------: | ------------: |
+| Marca                      |      56 |             56 |             0 |
+| Marca-modello              |     726 |            726 |             0 |
+| Carrozzeria                |      44 |             44 |             0 |
+| Trasmissione               |       4 |              3 |             1 |
+| Area geografica            |      40 |             38 |             2 |
+| Marca-modello-allestimento |   2.846 |          2.846 |             0 |
+| Totale                     |   3.716 |          3.713 |             3 |
+
+Sono state individuate tre colonne completamente nulle.
+
+Inoltre, mantenendo tutte le categorie di ciascun blocco One-Hot e introducendo un'intercetta, si generano dipendenze lineari esatte, poiché la somma degli indicatori appartenenti a ciascun blocco è pari a uno per le osservazioni di addestramento.
+
+Considerando le tre colonne nulle e i sei blocchi categorici, sono state individuate almeno nove dipendenze lineari esatte nella matrice comprendente l'intercetta.
+
+Il rango esatto della matrice complessiva non è stato calcolato.
+
+Un ulteriore approfondimento ha riguardato le dipendenze gerarchiche tra marca, modello e allestimento.
+
+| Relazione                                  | Vendite con associazione univoca | Vendite con associazione ambigua |
+| ------------------------------------------ | -------------------------------: | -------------------------------: |
+| Marca-modello → Marca                      |                           98,08% |                            1,92% |
+| Marca-modello-allestimento → Marca-modello |                           97,58% |                            2,42% |
+| Marca-modello-allestimento → Marca         |                           97,58% |                            2,42% |
+
+![Dipendenze gerarchiche delle variabili categoriche](risultati/dipendenze_gerarchiche_categoriche.png)
+
+_Figura da numerare – Analisi delle dipendenze gerarchiche tra marca, modello e allestimento._
+
+La rappresentazione più dettagliata contiene generalmente anche le informazioni dei livelli gerarchici precedenti.
+
+Tuttavia, il raggruppamento delle categorie rare e la gestione delle informazioni mancanti impediscono di considerare tali relazioni completamente ridondanti.
+
+È stato quindi necessario verificare sperimentalmente gli effetti dell'eliminazione dei diversi blocchi categorici.
+
+#### Riduzione della multicollinearità numerica mediante centratura
+
+Per ridurre le dipendenze introdotte dalle trasformazioni numeriche è stata sperimentata la centratura delle caratteristiche prima della costruzione dei termini quadratici e delle interazioni.
+
+Indicando con $a$ l'età del veicolo e con $c$ il punteggio dello stato di conservazione, sono state definite le variabili centrate:
+
+$$
+a_c = a-\bar{a}
+$$
+
+$$
+c_c = c-\bar{c}
+$$
+
+Le nuove rappresentazioni del termine quadratico e dell'interazione sono:
+
+$$
+x_{quadratico}=a_c^2
+$$
+
+$$
+x_{interazione}=a_c c_c
+$$
+
+La centratura permette di modificare la rappresentazione delle caratteristiche senza eliminare informazioni.
+
+Infatti:
+
+$$
+(a-\bar{a})^2=a^2-2\bar{a}a+\bar{a}^2
+$$
+
+e:
+
+$$
+(a-\bar{a})(c-\bar{c})
+=ac-\bar{c}a-\bar{a}c+\bar{a}\bar{c}
+$$
+
+Mantenendo i termini principali e l'intercetta, le rappresentazioni sono teoricamente equivalenti dal punto di vista dello spazio delle funzioni rappresentabili dalla regressione lineare ordinaria.
+
+Sono state confrontate quattro configurazioni.
+
+| Strategia | Rappresentazione                                              |
+| --------- | ------------------------------------------------------------- |
+| W         | Configurazione numerica originale                             |
+| X         | Centratura dell'età prima del quadrato                        |
+| Y         | Centratura dell'età e della condizione prima dell'interazione |
+| Z         | Combinazione delle due trasformazioni                         |
+
+La codifica categorica è stata mantenuta invariata.
+
+Le medie utilizzate per la centratura sono state determinate esclusivamente sulle osservazioni di addestramento di ciascun fold.
+
+#### Risultati della centratura numerica
+
+| Caratteristica             |       W |       X |       Y |       Z |
+| -------------------------- | ------: | ------: | ------: | ------: |
+| Età del veicolo            | 62,5505 | 30,2090 | 34,7604 | 12,4665 |
+| Logaritmo percorrenza      |  7,3245 |  7,3245 |  7,3245 |  7,3245 |
+| Stato di conservazione     |  3,7107 |  3,7107 |  1,5193 |  1,5193 |
+| Percorrenza sospetta       |  1,0165 |  1,0165 |  1,0165 |  1,0165 |
+| Condizione mancante        |  1,0784 |  1,0784 |  1,0784 |  1,0784 |
+| Percorrenza annua          |  3,2418 |  3,2418 |  3,2418 |  3,2418 |
+| Età quadratica             | 19,7557 |  3,9913 | 19,7557 |  3,9913 |
+| Interazione età-condizione | 12,1210 | 12,1210 |  1,8512 |  1,8512 |
+
+![Confronto dei VIF dopo la centratura](risultati/confronto_vif_centratura.png)
+
+_Figura da numerare – Effetto della centratura delle caratteristiche sulla multicollinearità numerica._
+
+La strategia Z ha determinato una riduzione del VIF massimo da 62,5505 a 12,4665, corrispondente a circa l'80,07%.
+
+Il VIF del termine quadratico è diminuito da 19,7557 a 3,9913, mentre quello dell'interazione età-condizione è diminuito da 12,1210 a 1,8512.
+
+Anche il numero di condizionamento del blocco numerico ha evidenziato un miglioramento.
+
+| Strategia | VIF massimo | VIF ≥ 5 | VIF ≥ 10 | Condizionamento |
+| --------- | ----------: | ------: | -------: | --------------: |
+| W         |     62,5505 |       4 |        3 |         17,9428 |
+| X         |     30,2090 |       3 |        2 |         11,9297 |
+| Y         |     34,7604 |       3 |        2 |         13,6327 |
+| Z         |     12,4665 |       2 |        1 |          8,1271 |
+
+![Condizionamento delle caratteristiche centrate](risultati/condizionamento_feature_centrate.png)
+
+_Figura da numerare – Effetto della centratura sul condizionamento delle caratteristiche numeriche._
+
+La strategia Z ha ridotto il numero di condizionamento di circa il 54,71%, mantenendo il rango pieno del blocco numerico.
+
+Le prestazioni predittive sono state valutate mediante GroupKFold a cinque fold, utilizzando il VIN come variabile di raggruppamento.
+
+| Strategia | MAE OOF (USD) | RMSE OOF (USD) | R² OOF | Tempo (s) |
+| --------- | ------------: | -------------: | -----: | --------: |
+| W         |      1.891,51 |       3.036,52 | 0,9028 |    107,06 |
+| X         |      1.891,51 |       3.036,52 | 0,9028 |    110,35 |
+| Y         |      1.891,51 |       3.036,52 | 0,9028 |    111,32 |
+| Z         |      1.891,51 |       3.036,52 | 0,9028 |    109,96 |
+
+![Prestazioni predittive delle caratteristiche centrate](risultati/prestazioni_feature_centrate.png)
+
+_Figura da numerare – Prestazioni predittive dopo la riduzione della multicollinearità numerica._
+
+Le prestazioni sono rimaste sostanzialmente invariate, confermando sperimentalmente l'equivalenza predittiva attesa.
+
+![Tempi delle rappresentazioni numeriche alternative](risultati/tempi_feature_centrate.png)
+
+_Figura da numerare – Costo computazionale delle rappresentazioni numeriche alternative._
+
+Non è stata osservata una riduzione dei tempi di elaborazione. Il miglioramento del condizionamento del blocco numerico non implica necessariamente un'accelerazione dell'addestramento della matrice complessiva, che contiene anche migliaia di caratteristiche categoriche.
+
+Il riferimento W proviene da una precedente esecuzione; il confronto temporale deve quindi essere considerato indicativo.
+
+La strategia Z è stata selezionata come rappresentazione numerica per gli esperimenti successivi, poiché consente di ridurre significativamente la multicollinearità senza compromettere l'accuratezza del modello.
+
+#### Riduzione delle ridondanze categoriche
+
+Una volta selezionata la rappresentazione numerica Z, sono state valutate cinque configurazioni alternative delle caratteristiche categoriche.
+
+| Strategia | Descrizione                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| AA        | Configurazione completa di riferimento                                                               |
+| AB        | Eliminazione delle colonne nulle e di una categoria di riferimento per ciascun blocco                |
+| AC        | Eliminazione del blocco marca                                                                        |
+| AD        | Eliminazione dei blocchi marca e marca-modello                                                       |
+| AE        | Eliminazione dei blocchi marca e marca-modello, delle colonne nulle e delle categorie di riferimento |
+
+Nelle strategie AB e AE è stata scelta come categoria di riferimento quella maggiormente rappresentata nel training del singolo fold.
+
+La presenza dell'intercetta permette di rappresentare implicitamente la categoria eliminata, conservando la capacità espressiva del singolo blocco One-Hot sulle categorie osservate durante l'addestramento.
+
+Le colonne nulle e le categorie di riferimento sono state individuate esclusivamente sulle osservazioni di training.
+
+La configurazione numerica, la frequenza minima pari a 5 e la tolleranza numerica pari a $10^{-6}$ sono state mantenute invariate.
+
+#### Confronto delle prestazioni predittive
+
+| Strategia | MAE OOF (USD) | RMSE OOF (USD) | R² OOF |
+| --------- | ------------: | -------------: | -----: |
+| AA        |      1.891,51 |       3.036,52 | 0,9028 |
+| AB        |      1.891,52 |       3.036,56 | 0,9028 |
+| AC        |      1.911,55 |       3.117,62 | 0,8975 |
+| AD        |      1.949,22 |       3.276,86 | 0,8868 |
+| AE        |      1.949,16 |       3.276,72 | 0,8868 |
+
+![Prestazioni delle rappresentazioni categoriche alternative](risultati/prestazioni_riduzione_categoriche.png)
+
+_Figura da numerare – Prestazioni predittive dopo la riduzione delle ridondanze categoriche._
+
+La strategia AB conserva sostanzialmente le prestazioni della configurazione completa, con un incremento del MAE di circa 0,01 USD.
+
+L'eliminazione della marca determina invece un incremento del MAE dell'1,06%, mentre l'eliminazione congiunta di marca e modello produce un peggioramento di circa il 3,05%.
+
+Questi risultati evidenziano che le informazioni gerarchiche di marca e modello mantengono una propria utilità predittiva, nonostante la presenza della rappresentazione più dettagliata dell'allestimento.
+
+#### Analisi della dimensionalità
+
+| Strategia | Feature medie | Colonne eliminate | Riduzione (%) |
+| --------- | ------------: | ----------------: | ------------: |
+| AA        |       3.554,2 |                 0 |             0 |
+| AB        |       3.545,2 |                 9 |        0,2532 |
+| AC        |       3.498,2 |                56 |        1,5756 |
+| AD        |       2.795,6 |             758,6 |       21,3438 |
+| AE        |       2.788,6 |             765,6 |       21,5407 |
+
+![Dimensionalità delle rappresentazioni categoriche alternative](risultati/dimensionalita_riduzione_categoriche.png)
+
+_Figura da numerare – Riduzione della dimensionalità delle caratteristiche categoriche._
+
+La strategia AB elimina nove colonne in ciascun fold, corrispondenti a tre colonne nulle e sei categorie di riferimento.
+
+Le strategie AD e AE consentono una riduzione superiore al 21%, ma comportano una perdita di accuratezza.
+
+![Compromesso tra accuratezza e dimensionalità](risultati/compromesso_riduzione_categoriche.png)
+
+_Figura da numerare – Compromesso tra accuratezza predittiva e riduzione delle ridondanze categoriche._
+
+#### Analisi del costo computazionale
+
+| Strategia | Tempo per cinque fold (s) | Risparmio rispetto ad AA (%) |
+| --------- | ------------------------: | ---------------------------: |
+| AA        |                    109,96 |                            0 |
+| AB        |                    111,52 |                        -1,41 |
+| AC        |                     99,05 |                         9,92 |
+| AD        |                     54,11 |                        50,79 |
+| AE        |                     67,00 |                        39,07 |
+
+![Costo computazionale delle rappresentazioni categoriche](risultati/tempi_riduzione_categoriche.png)
+
+_Figura da numerare – Costo computazionale dopo la riduzione delle ridondanze categoriche._
+
+La strategia AD consente di ridurre di circa la metà il tempo di valutazione rispetto al riferimento, al costo di un incremento del MAE di circa il 3,05%.
+
+La strategia AB non produce invece una riduzione dei tempi, ma conserva pressoché integralmente l'accuratezza predittiva.
+
+I tempi devono essere interpretati come misure indicative, poiché dipendono dall'ambiente di esecuzione e il riferimento AA proviene dall'esperimento precedente.
+
+#### Analisi degli errori per supporto categorico
+
+Per approfondire il comportamento delle rappresentazioni alternative, le osservazioni di validazione sono state suddivise in funzione della frequenza della categoria codificata di marca-modello-allestimento nel training del rispettivo fold.
+
+| Supporto categorico     | Vendite |
+| ----------------------- | ------: |
+| Supporto nullo          |       0 |
+| Supporto da 1 a 20      |  14.550 |
+| Supporto superiore a 20 | 432.480 |
+| Totale                  | 447.030 |
+
+| Strategia | MAE supporto 1–20 (USD) | MAE supporto superiore a 20 (USD) |
+| --------- | ----------------------: | --------------------------------: |
+| AB        |                1.706,07 |                          1.897,76 |
+| AC        |                1.731,16 |                          1.917,62 |
+| AD        |                1.726,21 |                          1.956,72 |
+| AE        |                1.725,86 |                          1.956,67 |
+
+![Errori per supporto categorico](risultati/errore_supporto_categorico.png)
+
+_Figura da numerare – Errore di previsione in funzione del supporto delle categorie di allestimento._
+
+La strategia AB presenta il MAE più basso in entrambi i gruppi tra le quattro configurazioni valutate.
+
+La configurazione AA non è stata inclusa nel confronto per supporto, poiché non erano disponibili le relative previsioni out-of-fold individuali.
+
+Il supporto è stato calcolato dopo il raggruppamento delle categorie rare. L'assenza di categorie codificate con supporto nullo non implica quindi che tutte le denominazioni originali degli allestimenti fossero presenti nel training.
+
+Inoltre, il MAE inferiore delle categorie con minore supporto non implica necessariamente una maggiore capacità predittiva, poiché i gruppi possono presentare distribuzioni dei prezzi differenti.
+
+#### Selezione della rappresentazione dopo la riduzione della multicollinearità
+
+Per valutare il compromesso tra accuratezza e complessità è stata adottata una soglia progettuale di incremento massimo del MAE pari allo 0,5% rispetto alla configurazione AA.
+
+Tale soglia costituisce un criterio operativo di selezione e non un test di significatività statistica.
+
+La strategia AB è risultata la configurazione con minore dimensionalità tra quelle che rispettano il criterio.
+
+Sono pertanto state mantenute:
+
+- Le otto caratteristiche numeriche della strategia Z.
+- Tutte le sei rappresentazioni categoriche.
+- La codifica One-Hot con eliminazione delle colonne nulle e delle categorie di riferimento.
+- La frequenza minima delle categorie pari a 5.
+- La tolleranza numerica pari a $10^{-6}$.
+
+| Indicatore                         | Configurazione selezionata |
+| ---------------------------------- | -------------------------: |
+| MAE OOF                            |               1.891,52 USD |
+| RMSE OOF                           |               3.036,56 USD |
+| R² OOF                             |                     0,9028 |
+| Numero medio di caratteristiche    |                    3.545,2 |
+| Numero di condizionamento numerico |                     8,1271 |
+| VIF massimo numerico               |                    12,4665 |
+| Previsioni negative OOF            |                     11.157 |
+
+Rispetto alla configurazione numerica iniziale, caratterizzata da un MAE OOF pari a 4.999,91 USD, gli esperimenti di feature engineering hanno consentito una riduzione dell'errore pari a 3.108,39 USD, corrispondente a circa il 62,17%.
+
+La strategia AB rappresenta la configurazione di riferimento per i successivi esperimenti di selezione delle caratteristiche.
+
+La multicollinearità non è stata completamente eliminata: rimangono dipendenze tra alcune caratteristiche numeriche e possibili dipendenze gerarchiche tra le rappresentazioni categoriche.
+
+Inoltre, la presenza di previsioni negative evidenzia un limite della regressione lineare ordinaria che sarà approfondito nelle successive fasi di modellazione.
+
+Tutte le decisioni di questa fase sono state effettuate sul training set mediante analisi diagnostica e validazione incrociata, senza utilizzare il test set per la selezione delle configurazioni.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN

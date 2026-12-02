@@ -16,14 +16,14 @@ Gli script sono stati eseguiti con Python 3.12.10 nell’ambiente virtuale `.ven
 
 ### Librerie esterne
 
-| Libreria     | Versione | Funzione                                                  |
-| ------------ | -------- | --------------------------------------------------------- |
-| Matplotlib   | 3.11.2   | Visualizzazione e salvataggio dei grafici                 |
-| NumPy        | 2.5.5    | Elaborazione numerica e matrici                           |
-| PyShp        | 3.1.11   | Lettura degli Shapefile per le mappe tematiche            |
-| scikit-learn | 1.9.1    | Preparazione dei dati, regressione, clustering e metriche |
-| SciPy        | 1.18.1   | Calcolo dei ranghi per la correlazione di Spearman        |
-| statsmodels  | 0.15.0   | Modellazione e previsione della serie temporale           |
+| Libreria     | Versione | Funzione                                                                                              |
+| ------------ | -------- | ----------------------------------------------------------------------------------------------------- |
+| Matplotlib   | 3.11.2   | Visualizzazione e salvataggio dei grafici                                                             |
+| NumPy        | 2.5.5    | Elaborazione numerica e matrici                                                                       |
+| PyShp        | 3.1.11   | Lettura degli Shapefile per le mappe tematiche                                                        |
+| scikit-learn | 1.9.1    | Preparazione dei dati, regressione, clustering e metriche                                             |
+| SciPy        | 1.18.1   | Calcolo scientifico, ranghi per la correlazione di Spearman e gestione delle matrici sparse CSR e CSC |
+| statsmodels  | 0.15.0   | Modellazione e previsione della serie temporale                                                       |
 
 ### Inventario dei file
 
@@ -108,13 +108,30 @@ L’elenco comprende i dati, gli script e le 33 figure attualmente richiamate ne
 | `risultati/miglioramento_soglie_categoriche.png`      | Riduzione del MAE rispetto alla soglia di riferimento                                                  |
 | `risultati/compromesso_soglie_categoriche.png`        | Compromesso tra accuratezza predittiva e dimensionalità                                                |
 | `risultati/tempi_soglie_categoriche.png`              | Costo computazionale delle differenti frequenze minime                                                 |
-| `risultati/confronto_tolleranze_numeriche.png`        | Effetto della tolleranza numerica sulle prestazioni                                                    |
-| `risultati/tempi_tolleranze_numeriche.png`            | Confronto del costo computazionale delle tolleranze                                                    |
-| `risultati/serie_prezzi_fred.png`                     | Andamento percentuale dei prezzi rispetto a dicembre 1952 (Figura 32)                                  |
-| `risultati/previsione_fred.png`                       | Prezzi osservati e previsti rispetto a ottobre 2024 (Figura 33)                                        |
-| `requirements.txt`                                    | Elenco delle dipendenze Python del progetto                                                            |
-| `TESINA.md`                                           | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
-| `DOCUMENTAZIONE.md`                                   | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
+
+| `feature_engineering/analisi_multicollinearita.py` | Analisi delle correlazioni, del VIF, del condizionamento e delle dipendenze categoriche |
+| `feature_engineering/riduzione_multicollinearita_numerica.py` | Confronto delle rappresentazioni numeriche mediante centratura |
+| `feature_engineering/riduzione_multicollinearita_categorica.py` | Confronto delle rappresentazioni categoriche alternative |
+| `risultati/correlazione_feature_numeriche.png` | Matrice di correlazione delle otto caratteristiche numeriche |
+| `risultati/vif_feature_numeriche.png` | Analisi della multicollinearità mediante VIF |
+| `risultati/dipendenze_gerarchiche_categoriche.png` | Dipendenze gerarchiche tra marca, modello e allestimento |
+| `risultati/confronto_vif_centratura.png` | Confronto dei VIF prima e dopo la centratura |
+| `risultati/condizionamento_feature_centrate.png` | Confronto del condizionamento numerico |
+| `risultati/prestazioni_feature_centrate.png` | Prestazioni predittive delle rappresentazioni numeriche alternative |
+| `risultati/tempi_feature_centrate.png` | Costo computazionale delle rappresentazioni numeriche alternative |
+| `risultati/prestazioni_riduzione_categoriche.png` | Prestazioni predittive delle rappresentazioni categoriche alternative |
+| `risultati/dimensionalita_riduzione_categoriche.png` | Numero medio di caratteristiche dopo la riduzione categorica |
+| `risultati/compromesso_riduzione_categoriche.png` | Compromesso tra accuratezza e dimensionalità |
+| `risultati/tempi_riduzione_categoriche.png` | Costo computazionale delle rappresentazioni categoriche alternative |
+| `risultati/errore_supporto_categorico.png` | Errori di previsione per supporto delle categorie di allestimento |
+
+| `risultati/confronto_tolleranze_numeriche.png` | Effetto della tolleranza numerica sulle prestazioni |
+| `risultati/tempi_tolleranze_numeriche.png` | Confronto del costo computazionale delle tolleranze |
+| `risultati/serie_prezzi_fred.png` | Andamento percentuale dei prezzi rispetto a dicembre 1952 (Figura 32) |
+| `risultati/previsione_fred.png` | Prezzi osservati e previsti rispetto a ottobre 2024 (Figura 33) |
+| `requirements.txt` | Elenco delle dipendenze Python del progetto |
+| `TESINA.md` | Presentazione degli obiettivi, dei metodi e dei risultati |
+| `DOCUMENTAZIONE.md` | Procedura per riprodurre il lavoro e controllarne i risultati |
 
 ### Ordine di esecuzione
 
@@ -128,7 +145,10 @@ cd D:\DataScience\progetto-1-auto-usate
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
 # Verifica la disponibilità delle librerie utilizzate.
-.\.venv\Scripts\python.exe -c "import matplotlib, numpy, sklearn, statsmodels, scipy, shapefile; print('Dipendenze disponibili')"
+
+# Verifica la disponibilità delle librerie utilizzate.
+.\.venv\Scripts\python.exe -c "import matplotlib, numpy, sklearn, statsmodels, shapefile, scipy; print('Dipendenze disponibili')"
+
 
 # Controlla la compatibilità delle dipendenze.
 .\.venv\Scripts\python.exe -m pip check
@@ -197,6 +217,15 @@ cd D:\DataScience\progetto-1-auto-usate
 
 # Verifica la sensibilità alla tolleranza numerica.
 .\.venv\Scripts\python.exe -u .\feature_engineering\verifica_stabilita_numerica.py
+
+# Analizza la multicollinearità delle caratteristiche numeriche e categoriche.
+.\.venv\Scripts\python.exe .\feature_engineering\analisi_multicollinearita.py
+
+# Confronta le rappresentazioni numeriche mediante centratura.
+.\.venv\Scripts\python.exe -u .\feature_engineering\riduzione_multicollinearita_numerica.py
+
+# Confronta le rappresentazioni categoriche alternative.
+.\.venv\Scripts\python.exe -u .\feature_engineering\riduzione_multicollinearita_categorica.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -3932,6 +3961,400 @@ e categoriche saranno approfondite
 nella successiva analisi della multicollinearità.
 
 Il dataset filtrato non è stato modificato.
+
+### Analisi e riduzione della multicollinearità
+
+La fase di analisi e riduzione della multicollinearità comprende tre script:
+
+- `feature_engineering/analisi_multicollinearita.py`
+- `feature_engineering/riduzione_multicollinearita_numerica.py`
+- `feature_engineering/riduzione_multicollinearita_categorica.py`
+
+L'obiettivo consiste nell'individuare le dipendenze lineari tra le caratteristiche e valutare rappresentazioni alternative senza compromettere l'accuratezza predittiva.
+
+#### Configurazione sperimentale
+
+| Parametro                         | Valore                      |
+| --------------------------------- | --------------------------- |
+| Dataset                           | `dati/vendite_filtrate.csv` |
+| Vendite complessive               | 558.799                     |
+| Vendite training                  | 447.030                     |
+| Vendite test                      | 111.769                     |
+| VIN training                      | 440.227                     |
+| VIN test                          | 110.057                     |
+| VIN condivisi                     | 0                           |
+| Validazione                       | GroupKFold                  |
+| Numero di fold                    | 5                           |
+| Vendite di addestramento per fold | 357.624                     |
+| Vendite di validazione per fold   | 89.406                      |
+| Frequenza minima delle categorie  | 5                           |
+| Tolleranza numerica               | 1e-6                        |
+| Modello                           | LinearRegression            |
+| Metrica principale                | MAE OOF                     |
+
+Il test set non viene utilizzato per confrontare o selezionare le rappresentazioni alternative.
+
+#### Analisi della multicollinearità
+
+Script:
+
+`feature_engineering/analisi_multicollinearita.py`
+
+Comando di esecuzione:
+
+```powershell
+# Esegue l'analisi diagnostica della multicollinearità.
+.\.venv\Scripts\python.exe .\feature_engineering\analisi_multicollinearita.py
+```
+
+Il preprocessore della strategia V viene addestrato sull'intero training set per finalità diagnostiche.
+
+La matrice ottenuta comprende:
+
+| Indicatore                  |  Valore |
+| --------------------------- | ------: |
+| Osservazioni                | 447.030 |
+| Caratteristiche numeriche   |       8 |
+| Caratteristiche categoriche |   3.716 |
+| Caratteristiche complessive |   3.724 |
+| Densità della matrice       | 0,3759% |
+| Colonne categoriche nulle   |       3 |
+
+La matrice complessiva viene mantenuta in formato sparso.
+
+Soltanto il blocco delle otto caratteristiche numeriche viene rappresentato in formato denso per effettuare le analisi diagnostiche.
+
+Le operazioni comprendono:
+
+1. Calcolo della matrice di correlazione di Pearson.
+2. Individuazione delle coppie con correlazione assoluta almeno pari a 0,80.
+3. Calcolo del VIF mediante otto regressioni ausiliarie.
+4. Analisi dei valori singolari del blocco numerico.
+5. Calcolo del rango e del numero di condizionamento.
+6. Individuazione delle colonne categoriche completamente nulle.
+7. Verifica delle dipendenze dei blocchi One-Hot rispetto all'intercetta.
+8. Analisi delle dipendenze gerarchiche tra marca, modello e allestimento.
+
+Il numero di condizionamento del blocco numerico standardizzato, comprendente l'intercetta, viene calcolato come rapporto tra il valore singolare massimo e quello minimo.
+
+| Indicatore numerico        | Risultato |
+| -------------------------- | --------: |
+| Colonne inclusa intercetta |         9 |
+| Rango                      |         9 |
+| Numero di condizionamento  | 17,942772 |
+| VIF massimo                |   62,5505 |
+| VIF infiniti               |         0 |
+
+Sono state individuate almeno nove dipendenze lineari esatte nella matrice complessiva comprendente l'intercetta.
+
+Non viene calcolato il rango esatto della matrice complessiva.
+
+#### Riduzione della multicollinearità numerica
+
+Script:
+
+`feature_engineering/riduzione_multicollinearita_numerica.py`
+
+Comando di esecuzione:
+
+```powershell
+# Confronta le rappresentazioni numeriche alternative.
+.\.venv\Scripts\python.exe -u .\feature_engineering\riduzione_multicollinearita_numerica.py
+```
+
+Configurazioni confrontate:
+
+| Strategia | Trasformazione                            |
+| --------- | ----------------------------------------- |
+| W         | Rappresentazione numerica originale       |
+| X         | Quadrato dell'età centrata                |
+| Y         | Interazione tra età e condizione centrate |
+| Z         | Quadrato centrato e interazione centrata  |
+
+Il codice riutilizza le funzioni già implementate negli script di gestione delle percorrenze, preparazione del training, codifica categorica, generazione delle nuove caratteristiche e analisi della multicollinearità.
+
+Le caratteristiche numeriche originali vengono recuperate mediante la trasformazione inversa dello StandardScaler già addestrato.
+
+Prima della costruzione delle rappresentazioni alternative vengono verificati:
+
+- La presenza delle otto caratteristiche numeriche.
+- La validità dei valori recuperati.
+- La corrispondenza del termine quadratico con il quadrato dell'età.
+- La corrispondenza dell'interazione con il prodotto tra età e condizione.
+
+Per ciascun fold viene eseguito un unico preprocessing iniziale.
+
+Il blocco categorico viene mantenuto invariato e riutilizzato per tutte le rappresentazioni numeriche.
+
+La centratura utilizza esclusivamente le medie dell'insieme di addestramento del fold.
+
+La successiva standardizzazione viene appresa sul training e applicata alla validazione senza ricalcolare i parametri.
+
+I blocchi numerici e categorici vengono uniti mediante matrici sparse CSR.
+
+La strategia W recupera le metriche predittive dell'esperimento precedente, evitando un nuovo addestramento.
+
+Sono stati addestrati 15 nuovi modelli predittivi, corrispondenti alle strategie X, Y e Z nei cinque fold.
+
+Sono state inoltre effettuate 32 regressioni ausiliarie per il confronto dei VIF.
+
+#### Risultati diagnostici della centratura
+
+| Feature            |       W |       X |       Y |       Z |
+| ------------------ | ------: | ------: | ------: | ------: |
+| eta_veicolo        | 62,5505 | 30,2090 | 34,7604 | 12,4665 |
+| log_odometer       |  7,3245 |  7,3245 |  7,3245 |  7,3245 |
+| condition_score    |  3,7107 |  3,7107 |  1,5193 |  1,5193 |
+| odometer_sospetto  |  1,0165 |  1,0165 |  1,0165 |  1,0165 |
+| condition_mancante |  1,0784 |  1,0784 |  1,0784 |  1,0784 |
+| percorrenza_annua  |  3,2418 |  3,2418 |  3,2418 |  3,2418 |
+| eta_quadrato       | 19,7557 |  3,9913 | 19,7557 |  3,9913 |
+| eta_condizione     | 12,1210 | 12,1210 |  1,8512 |  1,8512 |
+
+| Strategia | VIF massimo | VIF ≥ 5 | VIF ≥ 10 | Condizionamento |
+| --------- | ----------: | ------: | -------: | --------------: |
+| W         |     62,5505 |       4 |        3 |         17,9428 |
+| X         |     30,2090 |       3 |        2 |         11,9297 |
+| Y         |     34,7604 |       3 |        2 |         13,6327 |
+| Z         |     12,4665 |       2 |        1 |          8,1271 |
+
+Il controllo di riproducibilità verifica che il VIF dell'età e il numero di condizionamento della configurazione W coincidano, entro la tolleranza prevista, con i risultati dell'analisi diagnostica precedente.
+
+#### Risultati predittivi della centratura
+
+| Strategia | Feature medie |  MAE OOF | RMSE OOF | R² OOF | Dev. MAE | Negative | Tempo (s) |
+| --------- | ------------: | -------: | -------: | -----: | -------: | -------: | --------: |
+| W         |       3.554,2 | 1.891,51 | 3.036,52 | 0,9028 |     4,27 |   11.156 |    107,06 |
+| X         |       3.554,2 | 1.891,51 | 3.036,52 | 0,9028 |     4,27 |   11.155 |    110,35 |
+| Y         |       3.554,2 | 1.891,51 | 3.036,52 | 0,9028 |     4,28 |   11.161 |    111,32 |
+| Z         |       3.554,2 | 1.891,51 | 3.036,52 | 0,9028 |     4,28 |   11.154 |    109,96 |
+
+MAE e RMSE sono espressi in USD.
+
+Il numero medio di caratteristiche coincide con quello della configurazione precedente.
+
+La strategia Z viene selezionata come rappresentazione numerica per gli esperimenti successivi.
+
+Le medie utilizzate per costruire le caratteristiche centrate non vengono memorizzate come costanti della pipeline, ma vengono apprese separatamente durante ogni addestramento.
+
+#### Riduzione della multicollinearità categorica
+
+Script:
+
+`feature_engineering/riduzione_multicollinearita_categorica.py`
+
+Comando di esecuzione:
+
+```powershell
+# Confronta le rappresentazioni categoriche alternative.
+.\.venv\Scripts\python.exe -u .\feature_engineering\riduzione_multicollinearita_categorica.py
+```
+
+Il codice mantiene la rappresentazione numerica Z e riutilizza il preprocessore categorico della strategia V.
+
+| Strategia | Blocchi eliminati     | Colonne nulle eliminate | Categorie di riferimento eliminate |
+| --------- | --------------------- | ----------------------- | ---------------------------------- |
+| AA        | Nessuno               | No                      | No                                 |
+| AB        | Nessuno               | Sì                      | Sì                                 |
+| AC        | Marca                 | No                      | No                                 |
+| AD        | Marca e marca-modello | No                      | No                                 |
+| AE        | Marca e marca-modello | Sì                      | Sì                                 |
+
+La selezione delle colonne viene effettuata direttamente sulla matrice sparsa.
+
+Il codice individua i blocchi categorici mediante le categorie dell'encoder addestrato.
+
+Per ciascun blocco:
+
+1. Calcola le frequenze delle categorie sul training.
+2. Individua le colonne completamente nulle.
+3. Verifica che ciascuna osservazione di training abbia una sola categoria attiva.
+4. Seleziona la categoria attiva più frequente come riferimento.
+5. Determina gli indici delle colonne da mantenere.
+
+Gli stessi indici vengono successivamente applicati alla matrice di validazione.
+
+Non vengono apprese informazioni dalle osservazioni di validazione.
+
+Le matrici categoriche vengono gestite in formato CSC per agevolare la selezione delle colonne. Le matrici finali utilizzate per addestrare la regressione vengono costruite in formato CSR.
+
+#### Categorie di riferimento
+
+Le categorie di riferimento sono risultate identiche nei cinque fold.
+
+| Blocco             | Categoria di riferimento |
+| ------------------ | ------------------------ |
+| make               | ford                     |
+| marca_modello      | nissan, altima           |
+| body               | sedan                    |
+| transmission       | automatic                |
+| state              | fl                       |
+| marca_modello_trim | nissan, altima, 2.5 s    |
+
+In ciascun fold sono state individuate tre colonne categoriche nulle:
+
+- Una nel blocco transmission.
+- Due nel blocco state.
+
+La strategia AB elimina complessivamente nove colonne in ogni fold.
+
+Le categorie di riferimento e le colonne nulle vengono determinate automaticamente dal codice e non sono impostate come costanti.
+
+#### Riutilizzo del preprocessing
+
+Per contenere il costo computazionale viene eseguito un solo preprocessing completo per ciascun fold.
+
+Il blocco numerico centrato e quello categorico vengono riutilizzati nelle quattro nuove configurazioni AB, AC, AD e AE.
+
+La strategia AA recupera le metriche aggregate della precedente strategia Z.
+
+Sono stati pertanto eseguiti:
+
+| Operazione                           | Numero |
+| ------------------------------------ | -----: |
+| Fold                                 |      5 |
+| Nuove strategie                      |      4 |
+| Nuovi addestramenti                  |     20 |
+| Operazioni complete di preprocessing |      5 |
+
+Il tempo effettivo complessivo delle nuove valutazioni è stato pari a 299,99 secondi.
+
+#### Risultati delle rappresentazioni categoriche
+
+| Strategia | Feature medie | Eliminate |  MAE OOF | RMSE OOF | R² OOF | Dev. MAE | Negative | Tempo (s) |
+| --------- | ------------: | --------: | -------: | -------: | -----: | -------: | -------: | --------: |
+| AA        |       3.554,2 |         0 | 1.891,51 | 3.036,52 | 0,9028 |     4,28 |   11.154 |    109,96 |
+| AB        |       3.545,2 |         9 | 1.891,52 | 3.036,56 | 0,9028 |     4,22 |   11.157 |    111,52 |
+| AC        |       3.498,2 |        56 | 1.911,55 | 3.117,62 | 0,8975 |     5,48 |   11.439 |     99,05 |
+| AD        |       2.795,6 |     758,6 | 1.949,22 | 3.276,86 | 0,8868 |     3,58 |   11.722 |     54,11 |
+| AE        |       2.788,6 |     765,6 | 1.949,16 | 3.276,72 | 0,8868 |     3,58 |   11.719 |     67,00 |
+
+MAE e RMSE sono espressi in USD.
+
+| Strategia | Aumento MAE (%) | Riduzione feature (%) | Risparmio tempo (%) |
+| --------- | --------------: | --------------------: | ------------------: |
+| AA        |               0 |                     0 |                   0 |
+| AB        |          0,0006 |                0,2532 |               -1,41 |
+| AC        |          1,0596 |                1,5756 |                9,92 |
+| AD        |          3,0508 |               21,3438 |               50,79 |
+| AE        |          3,0476 |               21,5407 |               39,07 |
+
+I tempi delle singole configurazioni rappresentano il costo equivalente di una valutazione autonoma, attribuendo a ciascuna strategia anche il preprocessing condiviso.
+
+La somma dei tempi delle configurazioni non coincide pertanto con il tempo effettivo complessivo dell'esperimento.
+
+#### Analisi degli errori per supporto categorico
+
+Il supporto di ciascuna osservazione viene determinato mediante la frequenza della categoria codificata di marca-modello-allestimento nell'insieme di addestramento del fold.
+
+La soglia diagnostica utilizzata è pari a 20.
+
+| Gruppo                  | Vendite |
+| ----------------------- | ------: |
+| Supporto nullo          |       0 |
+| Supporto da 1 a 20      |  14.550 |
+| Supporto superiore a 20 | 432.480 |
+| Totale                  | 447.030 |
+
+| Strategia | MAE supporto 1–20 | MAE supporto superiore a 20 |
+| --------- | ----------------: | --------------------------: |
+| AB        |          1.706,07 |                    1.897,76 |
+| AC        |          1.731,16 |                    1.917,62 |
+| AD        |          1.726,21 |                    1.956,72 |
+| AE        |          1.725,86 |                    1.956,67 |
+
+Il supporto riguarda la categoria codificata dopo il raggruppamento delle categorie rare e non necessariamente la frequenza della denominazione originale.
+
+AA non viene inclusa nell'analisi per supporto, poiché le sue previsioni OOF individuali non sono disponibili.
+
+#### Controlli di coerenza
+
+Durante gli esperimenti vengono verificati:
+
+- La separazione dei VIN tra addestramento e validazione.
+- La riproducibilità delle dimensioni della configurazione di riferimento.
+- La corretta associazione delle colonne ai blocchi categorici.
+- L'assenza di colonne duplicate nella selezione.
+- La corrispondenza tra colonne eliminate e dimensionalità risultante.
+- La coerenza delle matrici di training e validazione.
+- La presenza di valori finiti nelle matrici.
+- La presenza di previsioni finite.
+- La validazione di ciascuna osservazione esattamente una volta.
+- La completezza delle previsioni out-of-fold.
+- La corretta suddivisione delle osservazioni per supporto categorico.
+
+Il dataset filtrato non viene modificato.
+
+#### Grafici prodotti
+
+Tutti i grafici vengono salvati nella cartella `risultati/` a 200 DPI.
+
+| File                                       | Contenuto                                               |
+| ------------------------------------------ | ------------------------------------------------------- |
+| `correlazione_feature_numeriche.png`       | Correlazioni delle feature numeriche                    |
+| `vif_feature_numeriche.png`                | VIF delle feature numeriche                             |
+| `dipendenze_gerarchiche_categoriche.png`   | Dipendenze tra marca, modello e allestimento            |
+| `confronto_vif_centratura.png`             | Confronto dei VIF delle strategie W, X, Y e Z           |
+| `condizionamento_feature_centrate.png`     | Confronto del condizionamento numerico                  |
+| `prestazioni_feature_centrate.png`         | MAE e RMSE dopo la centratura                           |
+| `tempi_feature_centrate.png`               | Costo computazionale delle rappresentazioni numeriche   |
+| `prestazioni_riduzione_categoriche.png`    | MAE e RMSE delle strategie AA–AE                        |
+| `dimensionalita_riduzione_categoriche.png` | Numero medio di feature                                 |
+| `compromesso_riduzione_categoriche.png`    | Compromesso tra accuratezza e dimensionalità            |
+| `tempi_riduzione_categoriche.png`          | Costo computazionale delle rappresentazioni categoriche |
+| `errore_supporto_categorico.png`           | MAE per supporto delle categorie                        |
+
+#### Dipendenze Python
+
+Gli script utilizzano le librerie già presenti nell'ambiente virtuale del progetto.
+
+In particolare, SciPy viene utilizzata direttamente per la costruzione, la selezione e la concatenazione delle matrici sparse.
+
+La versione verificata nell'ambiente virtuale è:
+
+`scipy==1.18.1`
+
+Il controllo eseguito mediante `pip check` non ha evidenziato incompatibilità.
+
+Non è stata necessaria l'installazione di nuove librerie.
+
+#### Configurazione selezionata
+
+La strategia AB viene selezionata come configurazione di riferimento per la successiva selezione delle caratteristiche.
+
+La scelta utilizza una soglia progettuale di peggioramento massimo del MAE pari allo 0,5%, privilegiando l'accuratezza predittiva e la rimozione delle dipendenze lineari individuate all'interno dei blocchi One-Hot.
+
+| Parametro                             | Configurazione  |
+| ------------------------------------- | --------------- |
+| Strategia numerica                    | Z               |
+| Strategia categorica                  | AB              |
+| Feature numeriche                     | 8               |
+| Blocchi categorici                    | 6               |
+| Codifica                              | One-Hot ridotta |
+| Frequenza minima                      | 5               |
+| Eliminazione colonne nulle            | Sì              |
+| Eliminazione categorie di riferimento | Sì              |
+| Tolleranza                            | 1e-6            |
+| MAE OOF                               | 1.891,52 USD    |
+| RMSE OOF                              | 3.036,56 USD    |
+| R² OOF                                | 0,9028          |
+| Feature medie                         | 3.545,2         |
+
+#### Limiti e sviluppi successivi
+
+La centratura riduce significativamente la multicollinearità numerica, ma non elimina tutte le dipendenze tra le caratteristiche.
+
+La riduzione categorica elimina le colonne nulle e le dipendenze associate alla codifica completa dei singoli blocchi con intercetta, senza garantire il rango pieno della matrice complessiva.
+
+La rimozione di interi blocchi gerarchici determina un peggioramento dell'accuratezza predittiva e non viene adottata nella configurazione di riferimento.
+
+I confronti temporali sono indicativi e dipendono dall'ambiente di esecuzione.
+
+Le prestazioni OOF sono utilizzate per la selezione delle configurazioni e non rappresentano una valutazione finale indipendente sul test set.
+
+Rimane inoltre aperto il problema delle previsioni negative della regressione lineare.
+
+La configurazione AB sarà utilizzata come riferimento per gli esperimenti successivi di selezione delle caratteristiche.
 
 ## 6. VIN ripetuti e suddivisione dei dati
 
