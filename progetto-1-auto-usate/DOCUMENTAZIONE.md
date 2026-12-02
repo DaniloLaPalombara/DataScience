@@ -14,19 +14,21 @@ Per le prime due attività abbiamo utilizzato le singole vendite del dataset _Ve
 
 Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` della cartella `progetto-1-auto-usate`. Le librerie esterne utilizzate sono Matplotlib, NumPy, scikit-learn e statsmodels.
 
-| File                                 | Funzione                                                                                               |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `dati/archive.zip`                   | Archivio originale contenente `car_prices.csv`                                                         |
-| `dati/vendite_filtrate.csv`          | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
-| `dati/CUUR0000SETA02.csv`            | Serie mensile FRED utilizzata per l’analisi temporale                                                  |
-| `risultati/distribuzione_prezzi.png` | Istogramma dei prezzi di vendita, Figura 1 della tesina                                                |
-| `risultati/errore_modelli.png`       | Confronto del MAE dei tre modelli sulle stesse vendite di test, Figura 2 della tesina                  |
-| `risultati/prezzi_cluster.png`       | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo, Figura 3 della tesina       |
-| `risultati/serie_prezzi_fred.png`    | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
-| `risultati/previsione_fred.png`      | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
-| `requirements.txt`                   | Elenco delle dipendenze Python del progetto                                                            |
-| `TESINA.md`                          | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
-| `DOCUMENTAZIONE.md`                  | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
+| File                                    | Funzione                                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `dati/archive.zip`                      | Archivio originale contenente `car_prices.csv`                                                         |
+| `dati/vendite_filtrate.csv`             | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
+| `dati/CUUR0000SETA02.csv`               | Serie mensile FRED utilizzata per l’analisi temporale                                                  |
+| `risultati/distribuzione_prezzi.png`    | Istogramma dei prezzi di vendita, Figura 1 della tesina                                                |
+| `risultati/errore_modelli.png`          | Confronto del MAE dei tre modelli sulle stesse vendite di test, Figura 2 della tesina                  |
+| `risultati/prezzi_cluster.png`          | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo, Figura 3 della tesina       |
+| `risultati/distribuzione_anni.png`      | Distribuzione delle vendite per anno del modello del veicolo                                           |
+| `risultati/prezzo_mediano_per_anno.png` | Prezzo mediano di vendita per anno del modello del veicolo                                             |
+| `risultati/serie_prezzi_fred.png`       | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
+| `risultati/previsione_fred.png`         | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
+| `requirements.txt`                      | Elenco delle dipendenze Python del progetto                                                            |
+| `TESINA.md`                             | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
+| `DOCUMENTAZIONE.md`                     | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
 
 ### Ordine di esecuzione
 
@@ -155,6 +157,151 @@ Abbiamo adottato la seguente conversione:
 La conversione produce tutti i 41 livelli da 1,0 a 5,0, a passi di 0,1. La scala è una convenzione inferita dai codici osservati.
 
 Il CSV filtrato conserva `condition` originale. Gli script della regressione e del clustering ricavano il punteggio durante la lettura dei dati. Nella tesina questo punteggio è indicato come `condition_score`.
+
+### Analisi descrittiva dello stato di conservazione
+
+Lo script `analisi/analisi_condition.py` è stato ampliato
+per analizzare la distribuzione dei punteggi e la loro
+associazione con il prezzo di vendita.
+
+Sono stati conservati tutti i controlli precedenti relativi
+alla conversione dei codici originali e alla completezza
+della scala da 1,0 a 5,0.
+
+#### Esecuzione
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+.\.venv\Scripts\python.exe .\analisi\analisi_condition.py
+```
+
+#### Procedura di elaborazione
+
+Lo script utilizza:
+
+- `csv.DictReader` per leggere il dataset filtrato;
+- `Counter` per contare i codici originali e i punteggi;
+- `defaultdict(list)` per raggruppare i prezzi per punteggio;
+- `statistics.median()` per calcolare le mediane;
+- Matplotlib per produrre i grafici.
+
+Per ciascuno dei 41 livelli vengono calcolati il numero
+di vendite, la quota percentuale rispetto ai punteggi
+disponibili e il prezzo mediano.
+
+Il punteggio medio viene ottenuto ponderando ciascun
+livello per il rispettivo numero di vendite.
+
+La moda corrisponde al punteggio con il maggior numero
+di osservazioni.
+
+#### Risultati delle statistiche descrittive
+
+| Statistica                          | Risultato |
+| ----------------------------------- | --------: |
+| Vendite complessive                 |   558.799 |
+| Punteggi disponibili                |   547.005 |
+| Punteggi mancanti                   |    11.794 |
+| Percentuale di valori mancanti      |     2,11% |
+| Livelli distinti                    |        41 |
+| Punteggio minimo                    |       1,0 |
+| Punteggio massimo                   |       5,0 |
+| Punteggio medio                     |      3,42 |
+| Punteggio mediano                   |      3,60 |
+| Punteggio più frequente             |      1,90 |
+| Vendite del punteggio più frequente |    42.276 |
+| Quota del punteggio più frequente   |     7,73% |
+
+Le percentuali associate ai singoli punteggi vengono
+calcolate utilizzando come denominatore le 547.005
+vendite con condizione disponibile.
+
+#### Confronto tra i punteggi interi
+
+| Punteggio | Vendite | Prezzo mediano (USD) |
+| --------: | ------: | -------------------: |
+|       1,0 |   7.364 |                1.700 |
+|       2,0 |  20.790 |                3.700 |
+|       3,0 |  10.802 |               11.700 |
+|       4,0 |  19.922 |               16.500 |
+|       5,0 |  11.222 |               22.100 |
+
+Lo script riporta nel terminale i risultati completi
+relativi a tutti i 41 livelli e un riepilogo separato
+dei cinque punteggi interi.
+
+#### Analisi dei valori mancanti
+
+Durante la lettura del CSV, i prezzi vengono conservati
+in due liste distinte in base alla disponibilità
+del punteggio di conservazione.
+
+| Gruppo                   | Vendite | Prezzo mediano (USD) |
+| ------------------------ | ------: | -------------------: |
+| Condizione disponibile   | 547.005 |               12.300 |
+| Condizione mancante      |  11.794 |                4.300 |
+| Differenza delle mediane |         |                8.000 |
+
+La differenza percentuale rispetto al prezzo mediano
+delle vendite con condizione disponibile è:
+
+```text
+(12300 - 4300) / 12300 × 100 = 65,04%
+```
+
+L'analisi viene effettuata sui valori originali,
+senza imputare i punteggi mancanti.
+
+#### Controlli di coerenza
+
+Lo script utilizza istruzioni `assert` per verificare:
+
+- la corrispondenza tra il totale delle vendite e la somma
+  delle vendite con condizione disponibile e mancante;
+- la corrispondenza tra la frequenza di ciascun punteggio
+  e il numero di prezzi associati al relativo gruppo.
+
+Il controllo complessivo restituisce:
+
+```text
+547005 + 11794 = 558799
+```
+
+#### Grafici prodotti
+
+| File                                         | Contenuto                                                   |
+| -------------------------------------------- | ----------------------------------------------------------- |
+| `risultati/distribuzione_condition.png`      | Distribuzione delle vendite nei 41 livelli di conservazione |
+| `risultati/prezzo_mediano_per_condition.png` | Prezzo mediano di vendita per punteggio di conservazione    |
+
+Entrambi i grafici sono salvati con una risoluzione di 200 DPI.
+
+Nel primo grafico viene utilizzato un diagramma a barre,
+con evidenziazione del punteggio maggiormente rappresentato.
+
+Nel secondo grafico viene utilizzato un diagramma a dispersione.
+La dimensione di ciascun punto viene calcolata come:
+
+```text
+Dimensione = 20 + 150 × frequenza del punteggio / frequenza massima
+```
+
+La dimensione del punto rappresenta quindi, in modo crescente,
+la numerosità delle vendite associate al punteggio.
+
+Non sono state introdotte nuove dipendenze esterne
+e il dataset filtrato non viene modificato.
+
+#### Riferimenti didattici
+
+Parte III – Serie Temporali – Exploratory Data Analysis,
+pagine PDF 2–5: statistiche descrittive, visualizzazione
+e operazioni di raggruppamento dei dati.
+
+Parte VI – Serie Temporali – Generazione e selezione delle
+feature, pagine PDF 2–4: riferimento per il successivo
+approfondimento sulla rappresentazione dei valori mancanti.
 
 ## 5.1. Analisi dell’anno del modello
 

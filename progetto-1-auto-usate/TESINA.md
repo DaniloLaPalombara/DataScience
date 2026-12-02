@@ -35,6 +35,108 @@ Per rappresentare lo stato di conservazione del veicolo abbiamo ricavato il punt
 
 Questa ricodifica è una convenzione inferita dalla distribuzione dei codici. La verifica sulle 547.005 vendite con `condition` disponibile ha restituito tutti i 41 livelli da 1,0 a 5,0, con incrementi di 0,1. Nel dataset filtrato abbiamo conservato le 11.794 celle vuote come valori mancanti.
 
+#### Distribuzione dei punteggi di conservazione
+
+Per approfondire le caratteristiche dello stato di conservazione
+abbiamo analizzato la distribuzione dei 547.005 punteggi disponibili.
+Le 11.794 vendite prive di questa informazione rappresentano
+il 2,11% del dataset filtrato.
+
+| Statistica | Punteggio |
+| ---------- | --------: |
+| Minimo     |       1,0 |
+| Massimo    |       5,0 |
+| Media      |      3,42 |
+| Mediana    |      3,60 |
+| Moda       |      1,90 |
+
+![Distribuzione dello stato di conservazione dei veicoli usati](risultati/distribuzione_condition.png)
+
+_Figura da numerare. Distribuzione delle vendite nei 41 livelli
+dello stato di conservazione. La barra più scura evidenzia
+il punteggio maggiormente rappresentato._
+
+Il punteggio medio è pari a 3,42, mentre la mediana è 3,60.
+Il punteggio più frequente è 1,9, con 42.276 vendite,
+corrispondenti al 7,73% delle osservazioni con condizione disponibile.
+
+La distribuzione presenta un incremento particolarmente evidente
+in corrispondenza del punteggio 1,9, mentre i livelli compresi
+tra 1,1 e 1,8 sono scarsamente rappresentati. Non disponiamo
+di informazioni sufficienti sulle modalità di assegnazione
+dei punteggi per spiegare questa differenza. Abbiamo quindi
+mantenuto tutti i valori osservati.
+
+#### Relazione tra stato di conservazione e prezzo di vendita
+
+Abbiamo raggruppato le vendite per punteggio di conservazione
+e calcolato il prezzo mediano di ciascun gruppo, utilizzando
+tutti i 41 livelli disponibili.
+
+![Prezzo mediano di vendita delle auto usate in base allo stato di conservazione](risultati/prezzo_mediano_per_condition.png)
+
+_Figura da numerare. Prezzo mediano di vendita associato
+a ciascun punteggio di conservazione. La dimensione dei punti
+aumenta con il numero di vendite appartenenti al gruppo._
+
+La seguente tabella riporta i risultati relativi ai cinque
+punteggi interi della scala.
+
+| Punteggio | Numero di vendite | Prezzo mediano (USD) |
+| --------: | ----------------: | -------------------: |
+|       1,0 |             7.364 |                1.700 |
+|       2,0 |            20.790 |                3.700 |
+|       3,0 |            10.802 |               11.700 |
+|       4,0 |            19.922 |               16.500 |
+|       5,0 |            11.222 |               22.100 |
+
+La tabella considera esclusivamente le vendite con punteggio
+esattamente uguale ai livelli interi indicati, senza includere
+i punteggi decimali adiacenti.
+
+Il confronto evidenzia un’associazione generalmente positiva
+tra stato di conservazione e prezzo mediano di vendita.
+Il prezzo mediano passa da 1.700 USD per il punteggio 1,0
+a 22.100 USD per il punteggio 5,0, con una differenza
+complessiva di 20.400 USD.
+
+La relazione non è perfettamente crescente in tutti i livelli
+intermedi. Inoltre, le differenze osservate possono dipendere
+anche da altre caratteristiche dei veicoli, come anno,
+percorrenza, marca e modello.
+
+I risultati sostengono comunque la scelta di includere
+lo stato di conservazione tra le variabili utilizzate
+per la previsione del prezzo.
+
+#### Analisi delle vendite con stato di conservazione mancante
+
+Abbiamo confrontato i prezzi delle vendite con punteggio
+disponibile e quelli delle vendite prive di tale informazione.
+
+| Disponibilità della condizione | Vendite | Prezzo mediano (USD) |
+| ------------------------------ | ------: | -------------------: |
+| Disponibile                    | 547.005 |               12.300 |
+| Mancante                       |  11.794 |                4.300 |
+
+Le vendite con stato di conservazione mancante presentano
+un prezzo mediano inferiore di 8.000 USD, pari a circa
+il 65,04% in meno rispetto alle vendite con punteggio
+disponibile.
+
+Questa differenza suggerisce che la disponibilità stessa
+dell'informazione potrebbe essere associata al valore
+del veicolo.
+
+Il risultato motiva una successiva valutazione di una
+caratteristica binaria che distingua i punteggi osservati
+da quelli mancanti, oltre alla sostituzione dei valori
+mancanti mediante la mediana.
+
+Non è tuttavia possibile determinare, sulla base di questo
+solo confronto, il meccanismo che ha generato i valori
+mancanti.
+
 ### Distribuzione dei veicoli per anno del modello
 
 Abbiamo analizzato la variabile `year`, che identifica
