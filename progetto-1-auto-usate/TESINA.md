@@ -1,5 +1,13 @@
 # Used Car Market Analysis
 
+*Progetto 1 – Data Science | Analisi del mercato delle auto usate*
+
+## Introduzione e obiettivi
+
+Il progetto studia il mercato delle auto usate attraverso tre attività complementari: la stima del prezzo delle singole vendite mediante regressione, l’individuazione di gruppi di veicoli mediante clustering e l’analisi dell’andamento temporale dei prezzi tramite l’indice mensile FRED `CUUR0000SETA02`. Le prime due attività utilizzano il dataset *Vehicle Sales Data*; la terza utilizza una serie aggregata dei prezzi al consumo di auto e camion usati negli Stati Uniti. I due dataset descrivono fenomeni a livelli di aggregazione diversi e non vengono uniti.
+
+L’analisi esplorativa delle vendite è completata; i modelli di regressione, clustering e previsione temporale qui presentati rappresentano le versioni iniziali da approfondire.
+
 ## Analisi preliminare dei dati di vendita
 
 Per studiare il prezzo di vendita dei veicoli usati abbiamo utilizzato il dataset _Vehicle Sales Data_, che contiene 558.837 record e 16 colonne. Ogni riga rappresenta una vendita. La variabile che vogliamo stimare mediante regressione è `sellingprice`, il prezzo di vendita espresso in dollari statunitensi (USD).
@@ -37,10 +45,7 @@ Questa ricodifica è una convenzione inferita dalla distribuzione dei codici. La
 
 #### Distribuzione dei punteggi di conservazione
 
-Per approfondire le caratteristiche dello stato di conservazione
-abbiamo analizzato la distribuzione dei 547.005 punteggi disponibili.
-Le 11.794 vendite prive di questa informazione rappresentano
-il 2,11% del dataset filtrato.
+Per approfondire le caratteristiche dello stato di conservazione abbiamo analizzato la distribuzione dei 547.005 punteggi disponibili. Le 11.794 vendite prive di questa informazione rappresentano il 2,11% del dataset filtrato.
 
 | Statistica | Punteggio |
 | ---------- | --------: |
@@ -52,35 +57,21 @@ il 2,11% del dataset filtrato.
 
 ![Distribuzione dello stato di conservazione dei veicoli usati](risultati/distribuzione_condition.png)
 
-_Figura da numerare. Distribuzione delle vendite nei 41 livelli
-dello stato di conservazione. La barra più scura evidenzia
-il punteggio maggiormente rappresentato._
+_Figura 2. Distribuzione delle vendite nei 41 livelli dello stato di conservazione. La barra più scura evidenzia il punteggio maggiormente rappresentato._
 
-Il punteggio medio è pari a 3,42, mentre la mediana è 3,60.
-Il punteggio più frequente è 1,9, con 42.276 vendite,
-corrispondenti al 7,73% delle osservazioni con condizione disponibile.
+Il punteggio medio è pari a 3,42, mentre la mediana è 3,60. Il punteggio più frequente è 1,9, con 42.276 vendite, corrispondenti al 7,73% delle osservazioni con condizione disponibile.
 
-La distribuzione presenta un incremento particolarmente evidente
-in corrispondenza del punteggio 1,9, mentre i livelli compresi
-tra 1,1 e 1,8 sono scarsamente rappresentati. Non disponiamo
-di informazioni sufficienti sulle modalità di assegnazione
-dei punteggi per spiegare questa differenza. Abbiamo quindi
-mantenuto tutti i valori osservati.
+La distribuzione presenta un incremento particolarmente evidente in corrispondenza del punteggio 1,9, mentre i livelli compresi tra 1,1 e 1,8 sono scarsamente rappresentati. Non disponiamo di informazioni sufficienti sulle modalità di assegnazione dei punteggi per spiegare questa differenza. Abbiamo quindi mantenuto tutti i valori osservati.
 
 #### Relazione tra stato di conservazione e prezzo di vendita
 
-Abbiamo raggruppato le vendite per punteggio di conservazione
-e calcolato il prezzo mediano di ciascun gruppo, utilizzando
-tutti i 41 livelli disponibili.
+Abbiamo raggruppato le vendite per punteggio di conservazione e calcolato il prezzo mediano di ciascun gruppo, utilizzando tutti i 41 livelli disponibili.
 
 ![Prezzo mediano di vendita delle auto usate in base allo stato di conservazione](risultati/prezzo_mediano_per_condition.png)
 
-_Figura da numerare. Prezzo mediano di vendita associato
-a ciascun punteggio di conservazione. La dimensione dei punti
-aumenta con il numero di vendite appartenenti al gruppo._
+_Figura 3. Prezzo mediano di vendita associato a ciascun punteggio di conservazione. La dimensione dei punti aumenta con il numero di vendite appartenenti al gruppo._
 
-La seguente tabella riporta i risultati relativi ai cinque
-punteggi interi della scala.
+La seguente tabella riporta i risultati relativi ai cinque punteggi interi della scala.
 
 | Punteggio | Numero di vendite | Prezzo mediano (USD) |
 | --------: | ----------------: | -------------------: |
@@ -90,94 +81,52 @@ punteggi interi della scala.
 |       4,0 |            19.922 |               16.500 |
 |       5,0 |            11.222 |               22.100 |
 
-La tabella considera esclusivamente le vendite con punteggio
-esattamente uguale ai livelli interi indicati, senza includere
-i punteggi decimali adiacenti.
+La tabella considera esclusivamente le vendite con punteggio esattamente uguale ai livelli interi indicati, senza includere i punteggi decimali adiacenti.
 
-Il confronto evidenzia un’associazione generalmente positiva
-tra stato di conservazione e prezzo mediano di vendita.
-Il prezzo mediano passa da 1.700 USD per il punteggio 1,0
-a 22.100 USD per il punteggio 5,0, con una differenza
-complessiva di 20.400 USD.
+Il confronto evidenzia un’associazione generalmente positiva tra stato di conservazione e prezzo mediano di vendita. Il prezzo mediano passa da 1.700 USD per il punteggio 1,0 a 22.100 USD per il punteggio 5,0, con una differenza complessiva di 20.400 USD.
 
-La relazione non è perfettamente crescente in tutti i livelli
-intermedi. Inoltre, le differenze osservate possono dipendere
-anche da altre caratteristiche dei veicoli, come anno,
-percorrenza, marca e modello.
+La relazione non è perfettamente crescente in tutti i livelli intermedi. Inoltre, le differenze osservate possono dipendere anche da altre caratteristiche dei veicoli, come anno, percorrenza, marca e modello.
 
-I risultati sostengono comunque la scelta di includere
-lo stato di conservazione tra le variabili utilizzate
-per la previsione del prezzo.
+I risultati sostengono comunque la scelta di includere lo stato di conservazione tra le variabili utilizzate per la previsione del prezzo.
 
 #### Analisi delle vendite con stato di conservazione mancante
 
-Abbiamo confrontato i prezzi delle vendite con punteggio
-disponibile e quelli delle vendite prive di tale informazione.
+Abbiamo confrontato i prezzi delle vendite con punteggio disponibile e quelli delle vendite prive di tale informazione.
 
 | Disponibilità della condizione | Vendite | Prezzo mediano (USD) |
 | ------------------------------ | ------: | -------------------: |
 | Disponibile                    | 547.005 |               12.300 |
 | Mancante                       |  11.794 |                4.300 |
 
-Le vendite con stato di conservazione mancante presentano
-un prezzo mediano inferiore di 8.000 USD, pari a circa
-il 65,04% in meno rispetto alle vendite con punteggio
-disponibile.
+Le vendite con stato di conservazione mancante presentano un prezzo mediano inferiore di 8.000 USD, pari a circa il 65,04% in meno rispetto alle vendite con punteggio disponibile.
 
-Questa differenza suggerisce che la disponibilità stessa
-dell'informazione potrebbe essere associata al valore
-del veicolo.
+Questa differenza suggerisce che la disponibilità stessa dell'informazione potrebbe essere associata al valore del veicolo.
 
-Il risultato motiva una successiva valutazione di una
-caratteristica binaria che distingua i punteggi osservati
-da quelli mancanti, oltre alla sostituzione dei valori
-mancanti mediante la mediana.
+Il risultato motiva una successiva valutazione di una caratteristica binaria che distingua i punteggi osservati da quelli mancanti, oltre alla sostituzione dei valori mancanti mediante la mediana.
 
-Non è tuttavia possibile determinare, sulla base di questo
-solo confronto, il meccanismo che ha generato i valori
-mancanti.
+Non è tuttavia possibile determinare, sulla base di questo solo confronto, il meccanismo che ha generato i valori mancanti.
 
 ### Distribuzione dei veicoli per anno del modello
 
-Abbiamo analizzato la variabile `year`, che identifica
-l’anno del modello del veicolo. Tutte le 558.799 vendite
-presentano un anno numerico, intero e positivo. Gli anni
-osservati sono 34 e comprendono il periodo dal 1982 al 2015.
+Abbiamo analizzato la variabile `year`, che identifica l’anno del modello del veicolo. Tutte le 558.799 vendite presentano un anno numerico, intero e positivo. Gli anni osservati sono 34 e comprendono il periodo dal 1982 al 2015.
 
 ![Distribuzione delle vendite di auto usate per anno del modello](risultati/distribuzione_anni.png)
 
-_Figura da numerare. Distribuzione delle vendite per anno
-del modello del veicolo. La barra più scura evidenzia
-l’anno maggiormente rappresentato nel dataset._
+_Figura 4. Distribuzione delle vendite per anno del modello del veicolo. La barra più scura evidenzia l’anno maggiormente rappresentato nel dataset._
 
-L’anno più rappresentato è il 2012, con 102.313 vendite,
-pari al 18,31% del totale. Complessivamente, i veicoli
-con anno del modello compreso tra il 2012 e il 2014
-rappresentano 281.541 vendite, corrispondenti al 50,38%
-del dataset.
+L’anno più rappresentato è il 2012, con 102.313 vendite, pari al 18,31% del totale. Complessivamente, i veicoli con anno del modello compreso tra il 2012 e il 2014 rappresentano 281.541 vendite, corrispondenti al 50,38% del dataset.
 
-La distribuzione mostra quindi una forte concentrazione
-delle osservazioni negli anni più recenti tra quelli
-disponibili. Questo aspetto è rilevante per la successiva
-regressione, poiché i modelli dispongono di un numero
-differente di esempi per ciascun anno.
+La distribuzione mostra quindi una forte concentrazione delle osservazioni negli anni più recenti tra quelli disponibili. Questo aspetto è rilevante per la successiva regressione, poiché i modelli dispongono di un numero differente di esempi per ciascun anno.
 
 ### Relazione tra anno del modello e prezzo di vendita
 
-Per studiare l’associazione tra anno del modello e prezzo
-abbiamo raggruppato le vendite per anno e calcolato
-il prezzo mediano di ciascun gruppo.
+Per studiare l’associazione tra anno del modello e prezzo abbiamo raggruppato le vendite per anno e calcolato il prezzo mediano di ciascun gruppo.
 
-Abbiamo utilizzato la mediana per limitare l’influenza
-dei prezzi estremi e mantenere la coerenza con le
-precedenti analisi descrittive.
+Abbiamo utilizzato la mediana per limitare l’influenza dei prezzi estremi e mantenere la coerenza con le precedenti analisi descrittive.
 
 ![Prezzo mediano di vendita delle auto usate per anno del modello](risultati/prezzo_mediano_per_anno.png)
 
-_Figura da numerare. Prezzo mediano di vendita in USD
-per ciascun anno del modello. Ogni punto rappresenta
-la mediana dei prezzi delle vendite appartenenti
-allo stesso anno._
+_Figura 5. Prezzo mediano di vendita in USD per ciascun anno del modello. Ogni punto rappresenta la mediana dei prezzi delle vendite appartenenti allo stesso anno._
 
 | Anno del modello | Numero di vendite | Prezzo mediano (USD) |
 | ---------------: | ----------------: | -------------------: |
@@ -188,50 +137,27 @@ allo stesso anno._
 |             2010 |            26.485 |               10.500 |
 |             2015 |             9.411 |               21.500 |
 
-Il confronto evidenzia un’associazione generalmente
-positiva tra l’anno del modello e il prezzo mediano
-di vendita. I veicoli più recenti tendono a presentare
-prezzi mediani superiori rispetto a quelli più datati.
+Il confronto evidenzia un’associazione generalmente positiva tra l’anno del modello e il prezzo mediano di vendita. I veicoli più recenti tendono a presentare prezzi mediani superiori rispetto a quelli più datati.
 
-La relazione osservata non appare perfettamente lineare.
-Questo risultato motiva il successivo confronto tra
-la regressione lineare e algoritmi capaci di rappresentare
-relazioni non lineari.
+La relazione osservata non appare perfettamente lineare. Questo risultato motiva il successivo confronto tra la regressione lineare e algoritmi capaci di rappresentare relazioni non lineari.
 
-Per gli anni meno rappresentati è necessario interpretare
-con cautela il prezzo mediano. Ad esempio, il 1982 presenta
-un prezzo mediano di 12.750 USD, calcolato però su
-solamente due vendite.
+Per gli anni meno rappresentati è necessario interpretare con cautela il prezzo mediano. Ad esempio, il 1982 presenta un prezzo mediano di 12.750 USD, calcolato però su solamente due vendite.
 
-L’associazione osservata non misura direttamente
-il deprezzamento nel tempo dello stesso veicolo,
-poiché vengono confrontati veicoli differenti, che
-possono appartenere a marche, modelli e condizioni
-di conservazione diverse.
+L’associazione osservata non misura direttamente il deprezzamento nel tempo dello stesso veicolo, poiché vengono confrontati veicoli differenti, che possono appartenere a marche, modelli e condizioni di conservazione diverse.
 
 ### Analisi delle marche e dei modelli
 
-Abbiamo analizzato le variabili categoriche `make` e `model`,
-che identificano rispettivamente la marca e il modello
-del veicolo.
+Abbiamo analizzato le variabili categoriche `make` e `model`, che identificano rispettivamente la marca e il modello del veicolo.
 
-Queste caratteristiche permettono di approfondire la
-composizione del dataset e individuare eventuali differenze
-nei prezzi di vendita associate alle diverse categorie
-di veicoli.
+Queste caratteristiche permettono di approfondire la composizione del dataset e individuare eventuali differenze nei prezzi di vendita associate alle diverse categorie di veicoli.
 
 #### Disponibilità e normalizzazione delle denominazioni
 
-Prima di effettuare i raggruppamenti abbiamo verificato
-la presenza di valori mancanti e uniformato le denominazioni
-delle marche e dei modelli.
+Prima di effettuare i raggruppamenti abbiamo verificato la presenza di valori mancanti e uniformato le denominazioni delle marche e dei modelli.
 
-La normalizzazione consiste nella conversione dei nomi
-in minuscolo e nell’eliminazione degli spazi esterni
-e degli spazi interni ripetuti.
+La normalizzazione consiste nella conversione dei nomi in minuscolo e nell’eliminazione degli spazi esterni e degli spazi interni ripetuti.
 
-Ad esempio, le denominazioni `Ford` e `ford` vengono
-ricondotte alla stessa categoria.
+Ad esempio, le denominazioni `Ford` e `ford` vengono ricondotte alla stessa categoria.
 
 | Controllo                         | Numero di vendite |
 | --------------------------------- | ----------------: |
@@ -244,37 +170,26 @@ ricondotte alla stessa categoria.
 | Coppie marca-modello complete     |           548.400 |
 | Coppie marca-modello incomplete   |            10.399 |
 
-La marca risulta mancante nell’1,84% delle vendite,
-mentre il modello risulta mancante nell’1,86%.
+La marca risulta mancante nell’1,84% delle vendite, mentre il modello risulta mancante nell’1,86%.
 
 | Variabile        | Categorie originali | Categorie normalizzate |
 | ---------------- | ------------------: | ---------------------: |
 | Marca            |                  96 |                     66 |
 | Nome del modello |                 973 |                    851 |
 
-La normalizzazione riduce il numero di categorie delle
-marche del 31,25% e quello dei nomi dei modelli
-di circa il 12,54%.
+La normalizzazione riduce il numero di categorie delle marche del 31,25% e quello dei nomi dei modelli di circa il 12,54%.
 
-Per identificare i singoli modelli abbiamo utilizzato
-la coppia marca-modello, evitando di confondere veicoli
-di marche differenti che potrebbero presentare
-la stessa denominazione.
+Per identificare i singoli modelli abbiamo utilizzato la coppia marca-modello, evitando di confondere veicoli di marche differenti che potrebbero presentare la stessa denominazione.
 
-Dopo la normalizzazione risultano 893 coppie
-marca-modello distinte.
+Dopo la normalizzazione risultano 893 coppie marca-modello distinte.
 
-Le denominazioni alternative che differiscono per
-caratteri diversi da maiuscole, minuscole e spazi
-non vengono automaticamente accorpate.
+Le denominazioni alternative che differiscono per caratteri diversi da maiuscole, minuscole e spazi non vengono automaticamente accorpate.
 
 #### Marche maggiormente rappresentate
 
 ![Marche maggiormente rappresentate nelle vendite di auto usate](risultati/marche_piu_vendute.png)
 
-_Figura da numerare. Le 15 marche con il maggior numero
-di vendite nel dataset. La barra più scura evidenzia
-la marca maggiormente rappresentata._
+_Figura 6. Le 15 marche con il maggior numero di vendite nel dataset. La barra più scura evidenzia la marca maggiormente rappresentata._
 
 | Marca         | Vendite | Quota (%) | Prezzo mediano (USD) |
 | ------------- | ------: | --------: | -------------------: |
@@ -294,48 +209,29 @@ la marca maggiormente rappresentata._
 | Volkswagen    |  12.579 |      2,29 |                9.750 |
 | Lexus         |  11.980 |      2,18 |               20.600 |
 
-Le quote percentuali sono calcolate rispetto alle
-548.498 vendite con marca disponibile.
+Le quote percentuali sono calcolate rispetto alle 548.498 vendite con marca disponibile.
 
-Ford è la marca maggiormente rappresentata, con
-93.996 vendite, pari al 17,14% delle osservazioni
-con marca disponibile.
+Ford è la marca maggiormente rappresentata, con 93.996 vendite, pari al 17,14% delle osservazioni con marca disponibile.
 
-Le prime 15 marche raccolgono complessivamente
-457.547 vendite, corrispondenti all’83,42%
-delle osservazioni con marca disponibile.
+Le prime 15 marche raccolgono complessivamente 457.547 vendite, corrispondenti all’83,42% delle osservazioni con marca disponibile.
 
-La distribuzione evidenzia quindi una forte
-concentrazione delle vendite in un numero limitato
-di categorie.
+La distribuzione evidenzia quindi una forte concentrazione delle vendite in un numero limitato di categorie.
 
-Questo aspetto è rilevante per la successiva regressione,
-poiché i modelli potrebbero disporre di un numero
-di esempi molto differente per ciascuna marca.
+Questo aspetto è rilevante per la successiva regressione, poiché i modelli potrebbero disporre di un numero di esempi molto differente per ciascuna marca.
 
-Le frequenze osservate descrivono la composizione
-del dataset e non rappresentano necessariamente
-le quote dell’intero mercato automobilistico.
+Le frequenze osservate descrivono la composizione del dataset e non rappresentano necessariamente le quote dell’intero mercato automobilistico.
 
 #### Confronto dei prezzi mediani per marca
 
-Per approfondire la relazione tra marca e prezzo
-abbiamo calcolato il prezzo mediano delle vendite
-associate a ciascuna marca.
+Per approfondire la relazione tra marca e prezzo abbiamo calcolato il prezzo mediano delle vendite associate a ciascuna marca.
 
-Per evitare confronti basati su pochissime osservazioni
-abbiamo considerato, nella classifica dei prezzi,
-soltanto le marche rappresentate da almeno 100 vendite.
+Per evitare confronti basati su pochissime osservazioni abbiamo considerato, nella classifica dei prezzi, soltanto le marche rappresentate da almeno 100 vendite.
 
-Delle 66 marche individuate, 43 soddisfano questo
-criterio, mentre le altre 23 sono escluse soltanto
-da questo specifico confronto.
+Delle 66 marche individuate, 43 soddisfano questo criterio, mentre le altre 23 sono escluse soltanto da questo specifico confronto.
 
 ![Marche con il prezzo mediano di vendita più elevato](risultati/prezzo_mediano_per_marca.png)
 
-_Figura da numerare. Le 15 marche con il prezzo
-mediano di vendita più elevato tra quelle rappresentate
-da almeno 100 vendite._
+_Figura 7. Le 15 marche con il prezzo mediano di vendita più elevato tra quelle rappresentate da almeno 100 vendite._
 
 | Marca         | Numero di vendite | Prezzo mediano (USD) |
 | ------------- | ----------------: | -------------------: |
@@ -355,33 +251,23 @@ da almeno 100 vendite._
 | Jaguar        |             1.420 |               15.900 |
 | Acura         |             5.926 |               14.800 |
 
-Bentley presenta il prezzo mediano più elevato,
-pari a 62.250 USD, seguita da Maserati e Porsche.
+Bentley presenta il prezzo mediano più elevato, pari a 62.250 USD, seguita da Maserati e Porsche.
 
-Il confronto evidenzia differenze considerevoli
-tra le marche presenti nel dataset.
+Il confronto evidenzia differenze considerevoli tra le marche presenti nel dataset.
 
-Tali differenze non possono tuttavia essere attribuite
-esclusivamente alla marca, poiché possono dipendere
-anche dalla composizione dei gruppi in termini
-di modello, anno, percorrenza e stato di conservazione.
+Tali differenze non possono tuttavia essere attribuite esclusivamente alla marca, poiché possono dipendere anche dalla composizione dei gruppi in termini di modello, anno, percorrenza e stato di conservazione.
 
-I risultati motivano la successiva introduzione
-della marca tra le caratteristiche utilizzate
-per la previsione del prezzo.
+I risultati motivano la successiva introduzione della marca tra le caratteristiche utilizzate per la previsione del prezzo.
 
 #### Modelli maggiormente rappresentati
 
-Abbiamo ripetuto l’analisi delle frequenze utilizzando
-le coppie marca-modello.
+Abbiamo ripetuto l’analisi delle frequenze utilizzando le coppie marca-modello.
 
-Il confronto considera le 548.400 vendite per le quali
-entrambe le informazioni sono disponibili.
+Il confronto considera le 548.400 vendite per le quali entrambe le informazioni sono disponibili.
 
 ![Modelli di auto usate maggiormente rappresentati nelle vendite](risultati/modelli_piu_venduti.png)
 
-_Figura da numerare. Le 15 coppie marca-modello
-con il maggior numero di vendite nel dataset._
+_Figura 8. Le 15 coppie marca-modello con il maggior numero di vendite nel dataset._
 
 | Marca e modello     | Vendite | Quota (%) | Prezzo mediano (USD) |
 | ------------------- | ------: | --------: | -------------------: |
@@ -401,45 +287,27 @@ con il maggior numero di vendite nel dataset._
 | Toyota Corolla      |   7.360 |      1,34 |                9.900 |
 | Chevrolet Malibu    |   7.146 |      1,30 |                9.500 |
 
-Il modello maggiormente rappresentato è la Nissan
-Altima, con 19.349 vendite, pari al 3,53%
-delle osservazioni con coppia marca-modello completa.
+Il modello maggiormente rappresentato è la Nissan Altima, con 19.349 vendite, pari al 3,53% delle osservazioni con coppia marca-modello completa.
 
 Ford compare con cinque modelli tra i primi quindici.
 
-Anche all’interno della stessa marca si osservano
-differenze rilevanti nei prezzi mediani. Ad esempio,
-il prezzo mediano della Ford Explorer è pari a
-22.100 USD, mentre quello della Ford Focus
-è pari a 10.100 USD.
+Anche all’interno della stessa marca si osservano differenze rilevanti nei prezzi mediani. Ad esempio, il prezzo mediano della Ford Explorer è pari a 22.100 USD, mentre quello della Ford Focus è pari a 10.100 USD.
 
 La differenza tra questi due modelli è di 12.000 USD.
 
-Questi risultati suggeriscono che la sola conoscenza
-della marca potrebbe non essere sufficiente
-a rappresentare la variabilità dei prezzi.
+Questi risultati suggeriscono che la sola conoscenza della marca potrebbe non essere sufficiente a rappresentare la variabilità dei prezzi.
 
-Nella successiva fase di regressione valuteremo
-quindi il contributo predittivo delle variabili
-categoriche relative alla marca e al modello,
-tenendo conto dell’elevato numero di categorie
-e della presenza di valori mancanti.
+Nella successiva fase di regressione valuteremo quindi il contributo predittivo delle variabili categoriche relative alla marca e al modello, tenendo conto dell’elevato numero di categorie e della presenza di valori mancanti.
 
 ### Analisi delle tipologie di carrozzeria
 
-Abbiamo analizzato la variabile categorica `body`, che
-descrive la tipologia di carrozzeria del veicolo.
+Abbiamo analizzato la variabile categorica `body`, che descrive la tipologia di carrozzeria del veicolo.
 
-L’obiettivo è studiare la composizione del dataset
-e confrontare le distribuzioni dei prezzi di vendita
-associate alle differenti categorie.
+L’obiettivo è studiare la composizione del dataset e confrontare le distribuzioni dei prezzi di vendita associate alle differenti categorie.
 
 #### Disponibilità e normalizzazione delle categorie
 
-Come per le variabili relative a marca e modello,
-abbiamo uniformato le denominazioni delle carrozzerie
-convertendole in minuscolo ed eliminando gli spazi
-esterni e quelli interni ripetuti.
+Come per le variabili relative a marca e modello, abbiamo uniformato le denominazioni delle carrozzerie convertendole in minuscolo ed eliminando gli spazi esterni e quelli interni ripetuti.
 
 | Controllo                       | Risultato |
 | ------------------------------- | --------: |
@@ -450,35 +318,21 @@ esterni e quelli interni ripetuti.
 | Categorie originali distinte    |        86 |
 | Categorie normalizzate distinte |        45 |
 
-La normalizzazione riduce il numero di categorie
-del 47,67%, senza eliminare alcuna vendita.
+La normalizzazione riduce il numero di categorie del 47,67%, senza eliminare alcuna vendita.
 
-L’analisi delle denominazioni evidenzia differenti
-livelli di dettaglio nella classificazione delle
-carrozzerie.
+L’analisi delle denominazioni evidenzia differenti livelli di dettaglio nella classificazione delle carrozzerie.
 
-Ad esempio, oltre alla categoria generica `sedan`,
-sono presenti denominazioni specifiche come `g sedan`.
-Analogamente, sono presenti diverse denominazioni
-relative alle configurazioni della cabina dei pick-up,
-come `crew cab`, `double cab` e `supercrew`.
+Ad esempio, oltre alla categoria generica `sedan`, sono presenti denominazioni specifiche come `g sedan`. Analogamente, sono presenti diverse denominazioni relative alle configurazioni della cabina dei pick-up, come `crew cab`, `double cab` e `supercrew`.
 
-Per questa fase esplorativa abbiamo mantenuto
-separate le categorie normalizzate.
+Per questa fase esplorativa abbiamo mantenuto separate le categorie normalizzate.
 
-La presenza di denominazioni con significato simile
-motiva una successiva valutazione della possibilità
-di costruire macro-categorie omogenee durante
-la preparazione delle caratteristiche predittive.
+La presenza di denominazioni con significato simile motiva una successiva valutazione della possibilità di costruire macro-categorie omogenee durante la preparazione delle caratteristiche predittive.
 
 #### Distribuzione delle vendite per carrozzeria
 
 ![Tipologie di carrozzeria maggiormente rappresentate](risultati/carrozzerie_piu_vendute.png)
 
-_Figura da numerare. Le 15 categorie di carrozzeria
-con il maggior numero di vendite nel dataset.
-La barra più scura evidenzia la categoria
-maggiormente rappresentata._
+_Figura 9. Le 15 categorie di carrozzeria con il maggior numero di vendite nel dataset. La barra più scura evidenzia la categoria maggiormente rappresentata._
 
 | Carrozzeria  | Vendite | Quota (%) |
 | ------------ | ------: | --------: |
@@ -498,38 +352,25 @@ maggiormente rappresentata._
 | Extended Cab |   4.507 |      0,83 |
 | Quad Cab     |   4.095 |      0,75 |
 
-Le percentuali sono calcolate rispetto alle
-545.604 vendite con carrozzeria disponibile.
+Le percentuali sono calcolate rispetto alle 545.604 vendite con carrozzeria disponibile.
 
-Le categorie `sedan` e `suv` rappresentano
-complessivamente 385.176 vendite, pari a circa
-il 70,60% delle osservazioni con carrozzeria disponibile.
+Le categorie `sedan` e `suv` rappresentano complessivamente 385.176 vendite, pari a circa il 70,60% delle osservazioni con carrozzeria disponibile.
 
-Le prime 15 categorie raccolgono invece 537.433
-vendite, corrispondenti al 98,50%.
+Le prime 15 categorie raccolgono invece 537.433 vendite, corrispondenti al 98,50%.
 
-La distribuzione mostra quindi una forte
-concentrazione delle osservazioni in un numero
-limitato di categorie.
+La distribuzione mostra quindi una forte concentrazione delle osservazioni in un numero limitato di categorie.
 
 #### Confronto dei prezzi mediani
 
-Per confrontare i prezzi delle diverse carrozzerie
-abbiamo calcolato il prezzo mediano di vendita
-di ciascuna categoria.
+Per confrontare i prezzi delle diverse carrozzerie abbiamo calcolato il prezzo mediano di vendita di ciascuna categoria.
 
-Come nell’analisi delle marche, abbiamo limitato
-la classifica dei prezzi mediani alle categorie
-con almeno 100 vendite.
+Come nell’analisi delle marche, abbiamo limitato la classifica dei prezzi mediani alle categorie con almeno 100 vendite.
 
-Delle 45 categorie normalizzate, 28 soddisfano
-questo criterio.
+Delle 45 categorie normalizzate, 28 soddisfano questo criterio.
 
 ![Carrozzerie con il prezzo mediano di vendita più elevato](risultati/prezzo_mediano_per_carrozzeria.png)
 
-_Figura da numerare. Le 15 categorie con il prezzo
-mediano di vendita più elevato tra quelle
-rappresentate da almeno 100 vendite._
+_Figura 10. Le 15 categorie con il prezzo mediano di vendita più elevato tra quelle rappresentate da almeno 100 vendite._
 
 | Carrozzeria   | Vendite | Prezzo mediano (USD) |
 | ------------- | ------: | -------------------: |
@@ -549,49 +390,31 @@ rappresentate da almeno 100 vendite._
 | Quad Cab      |   4.095 |               14.000 |
 | Convertible   |  10.476 |               13.900 |
 
-La categoria `mega cab` presenta il prezzo
-mediano più elevato, pari a 28.600 USD.
+La categoria `mega cab` presenta il prezzo mediano più elevato, pari a 28.600 USD.
 
-Questo risultato deve essere interpretato
-considerando la numerosità relativamente ridotta
-del gruppo, costituito da 111 vendite.
+Questo risultato deve essere interpretato considerando la numerosità relativamente ridotta del gruppo, costituito da 111 vendite.
 
-Le differenze osservate tra le categorie possono
-dipendere anche da altre caratteristiche dei veicoli,
-come marca, modello, anno, percorrenza e stato
-di conservazione.
+Le differenze osservate tra le categorie possono dipendere anche da altre caratteristiche dei veicoli, come marca, modello, anno, percorrenza e stato di conservazione.
 
 #### Analisi della distribuzione dei prezzi mediante boxplot
 
-Per approfondire il confronto tra le carrozzerie
-non ci siamo limitati al prezzo mediano, ma abbiamo
-analizzato anche la dispersione dei prezzi.
+Per approfondire il confronto tra le carrozzerie non ci siamo limitati al prezzo mediano, ma abbiamo analizzato anche la dispersione dei prezzi.
 
-Abbiamo utilizzato il boxplot, una rappresentazione
-grafica che permette di confrontare la posizione
-e la dispersione di più distribuzioni.
+Abbiamo utilizzato il boxplot, una rappresentazione grafica che permette di confrontare la posizione e la dispersione di più distribuzioni.
 
-La scatola del boxplot è delimitata dal primo
-quartile (Q1) e dal terzo quartile (Q3) e contiene
-il 50% centrale delle osservazioni.
+La scatola del boxplot è delimitata dal primo quartile (Q1) e dal terzo quartile (Q3) e contiene il 50% centrale delle osservazioni.
 
 La linea interna rappresenta la mediana.
 
-La differenza tra il terzo e il primo quartile
-definisce lo scarto interquartile:
+La differenza tra il terzo e il primo quartile definisce lo scarto interquartile:
 
 IQR = Q3 - Q1
 
-Un valore più elevato dell’IQR indica una maggiore
-dispersione della parte centrale della distribuzione.
+Un valore più elevato dell’IQR indica una maggiore dispersione della parte centrale della distribuzione.
 
 ![Distribuzione dei prezzi di vendita nelle carrozzerie più rappresentate](risultati/boxplot_prezzi_carrozzerie.png)
 
-_Figura da numerare. Boxplot dei prezzi di vendita
-nelle dieci categorie di carrozzeria più frequenti,
-ordinate per prezzo mediano decrescente.
-Gli outlier non sono visualizzati per migliorare
-la leggibilità, ma rimangono inclusi nelle statistiche._
+_Figura 11. Boxplot dei prezzi di vendita nelle dieci categorie di carrozzeria più frequenti, ordinate per prezzo mediano decrescente. Gli outlier non sono visualizzati per migliorare la leggibilità, ma rimangono inclusi nelle statistiche._
 
 | Carrozzeria | Q1 (USD) | Mediana (USD) | Q3 (USD) | IQR (USD) |
 | ----------- | -------: | ------------: | -------: | --------: |
@@ -606,35 +429,21 @@ la leggibilità, ma rimangono inclusi nelle statistiche._
 | Hatchback   |    6.700 |         9.900 |   12.600 |     5.900 |
 | Wagon       |    3.700 |         8.800 |   14.300 |    10.600 |
 
-Tra le dieci categorie analizzate, `convertible`
-presenta lo scarto interquartile maggiore,
-pari a 17.150 USD.
+Tra le dieci categorie analizzate, `convertible` presenta lo scarto interquartile maggiore, pari a 17.150 USD.
 
-La categoria `g sedan` presenta invece lo scarto
-interquartile minore, pari a 3.700 USD.
+La categoria `g sedan` presenta invece lo scarto interquartile minore, pari a 3.700 USD.
 
-Una possibile interpretazione è che le categorie
-più specifiche possano comprendere veicoli
-maggiormente omogenei rispetto alle categorie
-generiche, che includono marche e modelli differenti.
+Una possibile interpretazione è che le categorie più specifiche possano comprendere veicoli maggiormente omogenei rispetto alle categorie generiche, che includono marche e modelli differenti.
 
-Il confronto tra `sedan` e `suv` evidenzia
-una differenza sia nel prezzo mediano sia
-nella dispersione dei prezzi.
+Il confronto tra `sedan` e `suv` evidenzia una differenza sia nel prezzo mediano sia nella dispersione dei prezzi.
 
-I SUV presentano un prezzo mediano di 15.100 USD
-e uno scarto interquartile di 13.900 USD, mentre
-le berline presentano un prezzo mediano di
-11.000 USD e uno scarto interquartile di 8.000 USD.
+I SUV presentano un prezzo mediano di 15.100 USD e uno scarto interquartile di 13.900 USD, mentre le berline presentano un prezzo mediano di 11.000 USD e uno scarto interquartile di 8.000 USD.
 
 #### Individuazione degli outlier
 
-Per individuare i prezzi anomali rispetto alla
-distribuzione di ciascuna categoria abbiamo
-utilizzato la regola di Tukey.
+Per individuare i prezzi anomali rispetto alla distribuzione di ciascuna categoria abbiamo utilizzato la regola di Tukey.
 
-Sono considerati outlier statistici i valori
-esterni all’intervallo delimitato da:
+Sono considerati outlier statistici i valori esterni all’intervallo delimitato da:
 
 - limite inferiore: Q1 - 1,5 × IQR;
 - limite superiore: Q3 + 1,5 × IQR.
@@ -652,58 +461,38 @@ esterni all’intervallo delimitato da:
 | Hatchback   |  26.237 |     686 |      2,61 |
 | Wagon       |  16.128 |     182 |      1,13 |
 
-La categoria `convertible` presenta la percentuale
-più elevata di outlier, pari al 4,66%.
+La categoria `convertible` presenta la percentuale più elevata di outlier, pari al 4,66%.
 
-Abbiamo mantenuto tutte le osservazioni, poiché
-la presenza di un valore estremo non rappresenta
-necessariamente un errore di registrazione.
+Abbiamo mantenuto tutte le osservazioni, poiché la presenza di un valore estremo non rappresenta necessariamente un errore di registrazione.
 
 #### Analisi delle carrozzerie mancanti
 
-Abbiamo confrontato i prezzi delle vendite
-con carrozzeria disponibile e mancante.
+Abbiamo confrontato i prezzi delle vendite con carrozzeria disponibile e mancante.
 
 | Disponibilità della carrozzeria | Vendite | Prezzo mediano (USD) |
 | ------------------------------- | ------: | -------------------: |
 | Disponibile                     | 545.604 |               12.250 |
 | Mancante                        |  13.195 |                5.500 |
 
-Le vendite con carrozzeria mancante presentano
-un prezzo mediano inferiore di 6.750 USD,
-corrispondente a circa il 55,10% in meno.
+Le vendite con carrozzeria mancante presentano un prezzo mediano inferiore di 6.750 USD, corrispondente a circa il 55,10% in meno.
 
-Analogamente a quanto osservato per lo stato
-di conservazione, anche la disponibilità della
-carrozzeria sembra essere associata al valore
-dei veicoli.
+Analogamente a quanto osservato per lo stato di conservazione, anche la disponibilità della carrozzeria sembra essere associata al valore dei veicoli.
 
-Questo risultato motiva il mantenimento
-dell’informazione relativa ai valori mancanti
-durante la preparazione delle variabili predittive.
+Questo risultato motiva il mantenimento dell’informazione relativa ai valori mancanti durante la preparazione delle variabili predittive.
 
-Il confronto non consente tuttavia di stabilire
-il meccanismo che ha generato i dati mancanti.
+Il confronto non consente tuttavia di stabilire il meccanismo che ha generato i dati mancanti.
 
 ### Analisi del tipo di trasmissione
 
-Abbiamo analizzato la variabile categorica `transmission`,
-che identifica il tipo di cambio del veicolo.
+Abbiamo analizzato la variabile categorica `transmission`, che identifica il tipo di cambio del veicolo.
 
-L’obiettivo è studiare la distribuzione delle trasmissioni,
-confrontare i prezzi delle auto automatiche e manuali
-e verificare se le differenze osservate persistono
-considerando separatamente gli anni dei modelli.
+L’obiettivo è studiare la distribuzione delle trasmissioni, confrontare i prezzi delle auto automatiche e manuali e verificare se le differenze osservate persistono considerando separatamente gli anni dei modelli.
 
 #### Disponibilità e qualità dei dati
 
-Come per le precedenti variabili categoriche, abbiamo
-uniformato le denominazioni convertendole in minuscolo
-ed eliminando gli spazi esterni e quelli interni ripetuti.
+Come per le precedenti variabili categoriche, abbiamo uniformato le denominazioni convertendole in minuscolo ed eliminando gli spazi esterni e quelli interni ripetuti.
 
-A differenza delle marche e delle carrozzerie, la variabile
-`transmission` presenta soltanto due categorie, denominate
-`automatic` e `manual`, già uniformi nel dataset originale.
+A differenza delle marche e delle carrozzerie, la variabile `transmission` presenta soltanto due categorie, denominate `automatic` e `manual`, già uniformi nel dataset originale.
 
 | Controllo                      | Risultato |
 | ------------------------------ | --------: |
@@ -719,9 +508,7 @@ A differenza delle marche e delle carrozzerie, la variabile
 
 ![Distribuzione delle vendite di auto usate per tipo di trasmissione](risultati/distribuzione_trasmissione.png)
 
-_Figura da numerare. Distribuzione delle vendite per
-tipo di trasmissione, comprendendo separatamente
-le osservazioni con informazione mancante._
+_Figura 12. Distribuzione delle vendite per tipo di trasmissione, comprendendo separatamente le osservazioni con informazione mancante._
 
 | Trasmissione | Vendite | Quota sul totale (%) |
 | ------------ | ------: | -------------------: |
@@ -730,23 +517,15 @@ le osservazioni con informazione mancante._
 | Mancante     |  65.351 |                11,69 |
 | Totale       | 558.799 |               100,00 |
 
-Considerando soltanto le 493.448 vendite con trasmissione
-disponibile, il cambio automatico rappresenta il 96,44%
-delle osservazioni, mentre il cambio manuale rappresenta
-il restante 3,56%.
+Considerando soltanto le 493.448 vendite con trasmissione disponibile, il cambio automatico rappresenta il 96,44% delle osservazioni, mentre il cambio manuale rappresenta il restante 3,56%.
 
-La distribuzione evidenzia un forte squilibrio nella
-numerosità delle due categorie.
+La distribuzione evidenzia un forte squilibrio nella numerosità delle due categorie.
 
-Questo aspetto è rilevante per la successiva regressione,
-poiché i modelli disporranno di molti più esempi relativi
-ai veicoli automatici rispetto a quelli manuali.
+Questo aspetto è rilevante per la successiva regressione, poiché i modelli disporranno di molti più esempi relativi ai veicoli automatici rispetto a quelli manuali.
 
 #### Confronto delle distribuzioni dei prezzi
 
-Per confrontare i prezzi associati alle differenti
-trasmissioni abbiamo calcolato media, mediana,
-quartili e scarto interquartile.
+Per confrontare i prezzi associati alle differenti trasmissioni abbiamo calcolato media, mediana, quartili e scarto interquartile.
 
 | Trasmissione | Media (USD) | Mediana (USD) | Q1 (USD) | Q3 (USD) | IQR (USD) |
 | ------------ | ----------: | ------------: | -------: | -------: | --------: |
@@ -756,50 +535,29 @@ quartili e scarto interquartile.
 
 ![Distribuzione dei prezzi di vendita per tipo di trasmissione](risultati/boxplot_prezzi_trasmissione.png)
 
-_Figura da numerare. Boxplot dei prezzi di vendita
-per tipo di trasmissione. Le categorie sono ordinate
-per prezzo mediano decrescente. Gli outlier non
-sono visualizzati, ma rimangono inclusi nelle
-statistiche descrittive._
+_Figura 13. Boxplot dei prezzi di vendita per tipo di trasmissione. Le categorie sono ordinate per prezzo mediano decrescente. Gli outlier non sono visualizzati, ma rimangono inclusi nelle statistiche descrittive._
 
-Il prezzo mediano delle auto automatiche è pari
-a 12.100 USD, mentre quello delle auto manuali
-è pari a 8.600 USD.
+Il prezzo mediano delle auto automatiche è pari a 12.100 USD, mentre quello delle auto manuali è pari a 8.600 USD.
 
-La differenza tra le mediane è di 3.500 USD,
-corrispondente a un prezzo mediano superiore
-del 40,70% rispetto alle auto manuali.
+La differenza tra le mediane è di 3.500 USD, corrispondente a un prezzo mediano superiore del 40,70% rispetto alle auto manuali.
 
-Gli scarti interquartili risultano invece
-relativamente simili tra le tre categorie,
-indicando una dispersione comparabile della
-parte centrale delle distribuzioni.
+Gli scarti interquartili risultano invece relativamente simili tra le tre categorie, indicando una dispersione comparabile della parte centrale delle distribuzioni.
 
 #### Confronto tra automatico e manuale per anno del modello
 
-Le differenze osservate nel confronto complessivo
-potrebbero dipendere non soltanto dalla trasmissione,
-ma anche da altre caratteristiche dei veicoli.
+Le differenze osservate nel confronto complessivo potrebbero dipendere non soltanto dalla trasmissione, ma anche da altre caratteristiche dei veicoli.
 
-Per approfondire questo aspetto abbiamo confrontato
-i prezzi mediani dei veicoli automatici e manuali
-appartenenti allo stesso anno del modello.
+Per approfondire questo aspetto abbiamo confrontato i prezzi mediani dei veicoli automatici e manuali appartenenti allo stesso anno del modello.
 
-Abbiamo incluso soltanto gli anni rappresentati
-da almeno 100 vendite per ciascun tipo di cambio.
+Abbiamo incluso soltanto gli anni rappresentati da almeno 100 vendite per ciascun tipo di cambio.
 
-Questa scelta permette di limitare i confronti
-basati su gruppi scarsamente rappresentati.
+Questa scelta permette di limitare i confronti basati su gruppi scarsamente rappresentati.
 
-Dei 34 anni presenti nel dataset, 19 soddisfano
-il criterio adottato.
+Dei 34 anni presenti nel dataset, 19 soddisfano il criterio adottato.
 
 ![Confronto dei prezzi mediani tra cambio automatico e manuale per anno del modello](risultati/prezzo_trasmissione_per_anno.png)
 
-_Figura da numerare. Confronto dei prezzi mediani
-delle auto automatiche e manuali per anno del
-modello, considerando soltanto gli anni con almeno
-100 vendite per ciascun tipo di trasmissione._
+_Figura 14. Confronto dei prezzi mediani delle auto automatiche e manuali per anno del modello, considerando soltanto gli anni con almeno 100 vendite per ciascun tipo di trasmissione._
 
 | Anno | Vendite automatico | Vendite manuale | Mediana automatico (USD) | Mediana manuale (USD) | Differenza (USD) |
 | ---: | -----------------: | --------------: | -----------------------: | --------------------: | ---------------: |
@@ -823,9 +581,7 @@ modello, considerando soltanto gli anni con almeno
 | 2014 |             69.040 |           1.369 |                   17.355 |                18.000 |             -645 |
 | 2015 |              8.108 |             141 |                   21.600 |                26.900 |           -5.300 |
 
-La differenza riportata nella tabella è ottenuta
-sottraendo il prezzo mediano delle auto manuali
-da quello delle auto automatiche.
+La differenza riportata nella tabella è ottenuta sottraendo il prezzo mediano delle auto manuali da quello delle auto automatiche.
 
 | Risultato del confronto      | Numero di anni |
 | ---------------------------- | -------------: |
@@ -834,81 +590,46 @@ da quello delle auto automatiche.
 | Mediane uguali               |              2 |
 | Totale anni confrontabili    |             19 |
 
-Il confronto per anno evidenzia un risultato
-differente rispetto all’analisi complessiva.
+Il confronto per anno evidenzia un risultato differente rispetto all’analisi complessiva.
 
-Nonostante le auto automatiche presentino
-un prezzo mediano complessivo superiore,
-le auto manuali risultano associate a prezzi
-mediani più elevati in 11 dei 19 anni confrontabili.
+Nonostante le auto automatiche presentino un prezzo mediano complessivo superiore, le auto manuali risultano associate a prezzi mediani più elevati in 11 dei 19 anni confrontabili.
 
-Questo risultato mostra come l’aggregazione
-delle osservazioni possa influenzare
-l’interpretazione della relazione tra
-trasmissione e prezzo.
+Questo risultato mostra come l’aggregazione delle osservazioni possa influenzare l’interpretazione della relazione tra trasmissione e prezzo.
 
-L’anno del modello rappresenta quindi una
-caratteristica da considerare congiuntamente
-al tipo di trasmissione.
+L’anno del modello rappresenta quindi una caratteristica da considerare congiuntamente al tipo di trasmissione.
 
-Il confronto non permette comunque di isolare
-l’effetto della trasmissione sul prezzo, poiché
-all’interno dello stesso anno possono essere
-presenti differenze di marca, modello, percorrenza
-e stato di conservazione.
+Il confronto non permette comunque di isolare l’effetto della trasmissione sul prezzo, poiché all’interno dello stesso anno possono essere presenti differenze di marca, modello, percorrenza e stato di conservazione.
 
 #### Analisi delle trasmissioni mancanti
 
-Abbiamo confrontato i prezzi delle vendite
-con trasmissione disponibile e quelli delle
-vendite prive di tale informazione.
+Abbiamo confrontato i prezzi delle vendite con trasmissione disponibile e quelli delle vendite prive di tale informazione.
 
 | Disponibilità della trasmissione | Vendite | Prezzo mediano (USD) |
 | -------------------------------- | ------: | -------------------: |
 | Disponibile                      | 493.448 |               12.000 |
 | Mancante                         |  65.351 |               13.500 |
 
-Le vendite con trasmissione mancante presentano
-un prezzo mediano superiore di 1.500 USD,
-pari al 12,50% rispetto alle vendite
-con trasmissione disponibile.
+Le vendite con trasmissione mancante presentano un prezzo mediano superiore di 1.500 USD, pari al 12,50% rispetto alle vendite con trasmissione disponibile.
 
-Questo risultato è differente rispetto a quanto
-osservato per lo stato di conservazione e la
-carrozzeria, per i quali l’assenza del dato
-era associata a prezzi mediani inferiori.
+Questo risultato è differente rispetto a quanto osservato per lo stato di conservazione e la carrozzeria, per i quali l’assenza del dato era associata a prezzi mediani inferiori.
 
-L’analisi suggerisce quindi l’importanza di
-valutare separatamente i valori mancanti
-delle diverse caratteristiche.
+L’analisi suggerisce quindi l’importanza di valutare separatamente i valori mancanti delle diverse caratteristiche.
 
-Durante la preparazione delle feature verrà
-valutato il mantenimento di una categoria
-specifica per le trasmissioni mancanti,
-anziché attribuire automaticamente a tali
-vendite il tipo di cambio più frequente.
+Durante la preparazione delle feature verrà valutato il mantenimento di una categoria specifica per le trasmissioni mancanti, anziché attribuire automaticamente a tali vendite il tipo di cambio più frequente.
 
-Non è possibile determinare il meccanismo
-che ha generato i dati mancanti sulla base
-del solo confronto dei prezzi.
+Non è possibile determinare il meccanismo che ha generato i dati mancanti sulla base del solo confronto dei prezzi.
 
 ### Analisi geografica delle vendite
 
-Abbiamo analizzato la variabile categorica `state`, che
-identifica il codice geografico associato alla vendita
-del veicolo.
+Abbiamo analizzato la variabile categorica `state`, che identifica il codice geografico associato alla vendita del veicolo.
 
-L’obiettivo è studiare la distribuzione geografica
-delle osservazioni e confrontare i prezzi e le
-caratteristiche dei veicoli nelle differenti aree.
+L’obiettivo è studiare la distribuzione geografica delle osservazioni e confrontare i prezzi e le caratteristiche dei veicoli nelle differenti aree.
 
 #### Disponibilità e identificazione dei codici geografici
 
-Tutte le 558.799 vendite presentano un codice geografico
-disponibile.
+Tutte le 558.799 vendite presentano un codice geografico disponibile.
 
-Abbiamo uniformato la scrittura dei codici convertendoli
-in minuscolo ed eliminando eventuali spazi superflui.
+Abbiamo uniformato la scrittura dei codici convertendoli in minuscolo ed eliminando eventuali spazi superflui.
 
 | Controllo                     | Risultato |
 | ----------------------------- | --------: |
@@ -919,13 +640,9 @@ in minuscolo ed eliminando eventuali spazi superflui.
 | Codici normalizzati distinti  |        38 |
 | Varianti di scrittura         |         0 |
 
-Il confronto con un dizionario contenente i codici
-dei 50 stati americani e del Distretto di Columbia
-ha permesso di riconoscere 33 codici.
+Il confronto con un dizionario contenente i codici dei 50 stati americani e del Distretto di Columbia ha permesso di riconoscere 33 codici.
 
-I cinque codici rimanenti corrispondono alle
-denominazioni standard di quattro province
-canadesi e di Porto Rico.
+I cinque codici rimanenti corrispondono alle denominazioni standard di quattro province canadesi e di Porto Rico.
 
 | Codice | Area geografica | Vendite |
 | ------ | --------------- | ------: |
@@ -936,8 +653,7 @@ canadesi e di Porto Rico.
 | NS     | Nuova Scozia    |      61 |
 | Totale |                 |   8.401 |
 
-La presenza di questi codici indica che il dataset
-non è limitato ai soli stati americani.
+La presenza di questi codici indica che il dataset non è limitato ai soli stati americani.
 
 | Area geografica   | Vendite |
 | ----------------- | ------: |
@@ -946,22 +662,15 @@ non è limitato ai soli stati americani.
 | Porto Rico        |   2.725 |
 | Totale            | 558.799 |
 
-Non abbiamo eliminato le vendite associate
-ai codici esterni al dizionario iniziale.
+Non abbiamo eliminato le vendite associate ai codici esterni al dizionario iniziale.
 
-Per garantire l’omogeneità del confronto tra stati
-americani, i grafici successivi considerano soltanto
-le vendite associate ai codici riconosciuti
-dal dizionario statunitense.
+Per garantire l’omogeneità del confronto tra stati americani, i grafici successivi considerano soltanto le vendite associate ai codici riconosciuti dal dizionario statunitense.
 
 #### Distribuzione delle vendite per stato
 
 ![Stati americani con il maggior numero di vendite](risultati/vendite_per_stato.png)
 
-_Figura da numerare. I 15 stati americani con il
-maggior numero di vendite nel dataset. La barra
-più scura evidenzia lo stato maggiormente
-rappresentato._
+_Figura 15. I 15 stati americani con il maggior numero di vendite nel dataset. La barra più scura evidenzia lo stato maggiormente rappresentato._
 
 | Stato          | Numero di vendite |
 | -------------- | ----------------: |
@@ -981,39 +690,25 @@ rappresentato._
 | Virginia       |            12.025 |
 | Maryland       |            11.157 |
 
-La Florida è lo stato maggiormente rappresentato,
-con 82.945 vendite, seguita dalla California
-con 73.148 vendite.
+La Florida è lo stato maggiormente rappresentato, con 82.945 vendite, seguita dalla California con 73.148 vendite.
 
-I primi 15 stati raccolgono complessivamente
-473.631 vendite, pari all’86,05% delle osservazioni
-associate ai codici degli stati USA.
+I primi 15 stati raccolgono complessivamente 473.631 vendite, pari all’86,05% delle osservazioni associate ai codici degli stati USA.
 
-La distribuzione evidenzia quindi una forte
-concentrazione geografica delle osservazioni.
+La distribuzione evidenzia quindi una forte concentrazione geografica delle osservazioni.
 
-Le frequenze ottenute descrivono la composizione
-del dataset e non rappresentano necessariamente
-le quote effettive del mercato automobilistico.
+Le frequenze ottenute descrivono la composizione del dataset e non rappresentano necessariamente le quote effettive del mercato automobilistico.
 
 #### Confronto dei prezzi mediani per stato
 
-Per approfondire le differenze geografiche
-abbiamo calcolato il prezzo mediano delle vendite
-associate a ciascuno stato.
+Per approfondire le differenze geografiche abbiamo calcolato il prezzo mediano delle vendite associate a ciascuno stato.
 
-Abbiamo limitato il confronto agli stati
-rappresentati da almeno 100 vendite.
+Abbiamo limitato il confronto agli stati rappresentati da almeno 100 vendite.
 
-Dei 33 stati riconosciuti, 31 soddisfano questo
-criterio. Oklahoma e Alabama risultano esclusi
-soltanto da questo specifico confronto.
+Dei 33 stati riconosciuti, 31 soddisfano questo criterio. Oklahoma e Alabama risultano esclusi soltanto da questo specifico confronto.
 
 ![Stati americani con il prezzo mediano di vendita più elevato](risultati/prezzo_mediano_per_stato.png)
 
-_Figura da numerare. I 15 stati americani con
-il prezzo mediano più elevato tra quelli
-rappresentati da almeno 100 vendite._
+_Figura 16. I 15 stati americani con il prezzo mediano più elevato tra quelli rappresentati da almeno 100 vendite._
 
 | Stato        | Vendite | Prezzo mediano (USD) |
 | ------------ | ------: | -------------------: |
@@ -1033,11 +728,9 @@ rappresentati da almeno 100 vendite._
 | New Jersey   |  27.784 |               12.200 |
 | Hawaii       |   1.237 |               11.750 |
 
-Il Tennessee presenta il prezzo mediano più elevato,
-pari a 16.000 USD.
+Il Tennessee presenta il prezzo mediano più elevato, pari a 16.000 USD.
 
-Gli stati con prezzo mediano inferiore sono
-riportati nella seguente tabella.
+Gli stati con prezzo mediano inferiore sono riportati nella seguente tabella.
 
 | Stato          | Vendite | Prezzo mediano (USD) |
 | -------------- | ------: | -------------------: |
@@ -1047,25 +740,17 @@ riportati nella seguente tabella.
 | Virginia       |  12.025 |                6.800 |
 | North Carolina |  21.845 |                7.300 |
 
-La differenza tra il prezzo mediano del Tennessee
-e quello del New Mexico è pari a 12.900 USD.
+La differenza tra il prezzo mediano del Tennessee e quello del New Mexico è pari a 12.900 USD.
 
-Questo confronto deve essere interpretato
-considerando anche le differenti numerosità
-e caratteristiche dei veicoli presenti nei gruppi.
+Questo confronto deve essere interpretato considerando anche le differenti numerosità e caratteristiche dei veicoli presenti nei gruppi.
 
 #### Distribuzione dei prezzi mediante boxplot
 
-Abbiamo utilizzato i boxplot per confrontare
-le distribuzioni dei prezzi nei dieci stati
-con il maggior numero di vendite.
+Abbiamo utilizzato i boxplot per confrontare le distribuzioni dei prezzi nei dieci stati con il maggior numero di vendite.
 
 ![Distribuzione dei prezzi negli stati americani maggiormente rappresentati](risultati/boxplot_prezzi_per_stato.png)
 
-_Figura da numerare. Boxplot dei prezzi nei dieci
-stati maggiormente rappresentati, ordinati per
-prezzo mediano decrescente. Gli outlier non sono
-visualizzati, ma rimangono inclusi nelle statistiche._
+_Figura 17. Boxplot dei prezzi nei dieci stati maggiormente rappresentati, ordinati per prezzo mediano decrescente. Gli outlier non sono visualizzati, ma rimangono inclusi nelle statistiche._
 
 | Stato          | Q1 (USD) | Mediana (USD) | Q3 (USD) | IQR (USD) |
 | -------------- | -------: | ------------: | -------: | --------: |
@@ -1080,21 +765,15 @@ visualizzati, ma rimangono inclusi nelle statistiche._
 | Georgia        |    6.200 |        11.400 |   17.100 |    10.900 |
 | North Carolina |    3.500 |         7.300 |   12.100 |     8.600 |
 
-Tra i dieci stati analizzati, la California
-presenta lo scarto interquartile maggiore,
-pari a 12.350 USD.
+Tra i dieci stati analizzati, la California presenta lo scarto interquartile maggiore, pari a 12.350 USD.
 
-Il North Carolina presenta invece lo scarto
-interquartile minore, pari a 8.600 USD.
+Il North Carolina presenta invece lo scarto interquartile minore, pari a 8.600 USD.
 
-Il confronto evidenzia differenze sia nella
-posizione sia nella dispersione delle distribuzioni.
+Il confronto evidenzia differenze sia nella posizione sia nella dispersione delle distribuzioni.
 
 #### Confronto delle caratteristiche dei veicoli per stato
 
-Per approfondire l’interpretazione delle differenze
-geografiche abbiamo confrontato anche l’anno mediano
-del modello e la lettura mediana del contachilometri.
+Per approfondire l’interpretazione delle differenze geografiche abbiamo confrontato anche l’anno mediano del modello e la lettura mediana del contachilometri.
 
 | Stato          | Anno mediano | Odometer mediano | Prezzo mediano (USD) |
 | -------------- | -----------: | ---------------: | -------------------: |
@@ -1114,58 +793,29 @@ del modello e la lettura mediana del contachilometri.
 | Virginia       |         2008 |           96.996 |                6.800 |
 | Maryland       |         2007 |           98.416 |                5.900 |
 
-La mediana della percorrenza viene calcolata
-utilizzando soltanto le letture disponibili,
-senza effettuare imputazioni.
+La mediana della percorrenza viene calcolata utilizzando soltanto le letture disponibili, senza effettuare imputazioni.
 
-Gli stati caratterizzati da prezzi mediani
-inferiori, come Maryland, Virginia e North
-Carolina, presentano anche anni mediani
-del modello meno recenti e letture mediane
-del contachilometri più elevate.
+Gli stati caratterizzati da prezzi mediani inferiori, come Maryland, Virginia e North Carolina, presentano anche anni mediani del modello meno recenti e letture mediane del contachilometri più elevate.
 
-Il Tennessee, che presenta il prezzo mediano
-maggiore tra gli stati ammessi al confronto,
-è caratterizzato da un anno mediano pari
-al 2012 e da una lettura mediana del
-contachilometri pari a 37.754.
+Il Tennessee, che presenta il prezzo mediano maggiore tra gli stati ammessi al confronto, è caratterizzato da un anno mediano pari al 2012 e da una lettura mediana del contachilometri pari a 37.754.
 
-Questi risultati suggeriscono che le differenze
-geografiche dei prezzi possano essere associate
-anche alla diversa composizione dei veicoli
-presenti nei singoli stati.
+Questi risultati suggeriscono che le differenze geografiche dei prezzi possano essere associate anche alla diversa composizione dei veicoli presenti nei singoli stati.
 
-Non è quindi possibile attribuire direttamente
-alla localizzazione le differenze osservate.
+Non è quindi possibile attribuire direttamente alla localizzazione le differenze osservate.
 
-Durante la successiva regressione verrà valutato
-il contributo predittivo della variabile `state`
-congiuntamente alle altre caratteristiche
-dei veicoli.
+Durante la successiva regressione verrà valutato il contributo predittivo della variabile `state` congiuntamente alle altre caratteristiche dei veicoli.
 
 #### Rappresentazione geografica mediante mappe tematiche
 
-Per approfondire la distribuzione geografica delle vendite
-abbiamo realizzato due mappe tematiche degli Stati Uniti,
-denominate mappe coropletiche.
+Per approfondire la distribuzione geografica delle vendite abbiamo realizzato due mappe tematiche degli Stati Uniti, denominate mappe coropletiche.
 
-Questa tecnica di visualizzazione permette di associare
-a ciascuna area geografica un colore la cui intensità
-dipende dal valore della variabile rappresentata.
+Questa tecnica di visualizzazione permette di associare a ciascuna area geografica un colore la cui intensità dipende dal valore della variabile rappresentata.
 
-Per ottenere i confini geografici degli stati abbiamo
-utilizzato i Cartographic Boundary Files del 2024,
-in scala 1:20.000.000, messi a disposizione
-dallo United States Census Bureau.
+Per ottenere i confini geografici degli stati abbiamo utilizzato i Cartographic Boundary Files del 2024, in scala 1:20.000.000, messi a disposizione dallo United States Census Bureau.
 
-I confini geografici vengono utilizzati esclusivamente
-come supporto cartografico. Le informazioni relative
-alle vendite e ai prezzi provengono invece
-dal dataset Vehicle Sales Data.
+I confini geografici vengono utilizzati esclusivamente come supporto cartografico. Le informazioni relative alle vendite e ai prezzi provengono invece dal dataset Vehicle Sales Data.
 
-Il collegamento tra i dati delle vendite e le geometrie
-geografiche viene effettuato attraverso i codici
-identificativi degli stati.
+Il collegamento tra i dati delle vendite e le geometrie geografiche viene effettuato attraverso i codici identificativi degli stati.
 
 ##### Copertura geografica
 
@@ -1181,118 +831,70 @@ identificativi degli stati.
 | Stati con almeno 100 vendite                              |        31 |
 | Stati con meno di 100 vendite                             |         2 |
 
-Le mappe rappresentano esclusivamente i 50 stati
-americani e il Distretto di Columbia.
+Le mappe rappresentano esclusivamente i 50 stati americani e il Distretto di Columbia.
 
-Le vendite associate alle province canadesi e
-a Porto Rico non vengono rappresentate, ma
-rimangono incluse nel dataset filtrato.
+Le vendite associate alle province canadesi e a Porto Rico non vengono rappresentate, ma rimangono incluse nel dataset filtrato.
 
 ##### Mappa geografica delle frequenze di vendita
 
 ![Distribuzione geografica delle vendite di auto usate negli Stati Uniti](risultati/mappa_vendite_usa.png)
 
-_Figura da numerare. Mappa tematica del numero
-di vendite di auto usate per stato americano.
-L’intensità della colorazione blu aumenta
-all’aumentare del numero di osservazioni._
+_Figura 18. Mappa tematica del numero di vendite di auto usate per stato americano. L’intensità della colorazione blu aumenta all’aumentare del numero di osservazioni._
 
-La mappa utilizza una scala cromatica lineare
-che associa i colori più intensi agli stati
-con il maggior numero di vendite.
+La mappa utilizza una scala cromatica lineare che associa i colori più intensi agli stati con il maggior numero di vendite.
 
-Gli stati privi di osservazioni sono rappresentati
-in grigio, distinguendoli dagli stati con
-un numero ridotto di vendite.
+Gli stati privi di osservazioni sono rappresentati in grigio, distinguendoli dagli stati con un numero ridotto di vendite.
 
-La Florida, con 82.945 vendite, rappresenta
-lo stato maggiormente presente nel dataset,
-seguita dalla California con 73.148 vendite.
+La Florida, con 82.945 vendite, rappresenta lo stato maggiormente presente nel dataset, seguita dalla California con 73.148 vendite.
 
-La rappresentazione geografica permette di
-individuare la concentrazione delle osservazioni
-in specifiche aree degli Stati Uniti.
+La rappresentazione geografica permette di individuare la concentrazione delle osservazioni in specifiche aree degli Stati Uniti.
 
-Tale concentrazione descrive la composizione
-del dataset e non necessariamente la distribuzione
-effettiva dell’intero mercato americano delle
-auto usate.
+Tale concentrazione descrive la composizione del dataset e non necessariamente la distribuzione effettiva dell’intero mercato americano delle auto usate.
 
 ##### Mappa geografica dei prezzi mediani
 
 ![Distribuzione geografica dei prezzi mediani delle auto usate negli Stati Uniti](risultati/mappa_prezzi_mediani_usa.png)
 
-_Figura da numerare. Mappa tematica dei prezzi
-mediani di vendita per stato americano.
-L’intensità della colorazione verde aumenta
-all’aumentare del prezzo mediano._
+_Figura 19. Mappa tematica dei prezzi mediani di vendita per stato americano. L’intensità della colorazione verde aumenta all’aumentare del prezzo mediano._
 
-La seconda mappa rappresenta il prezzo mediano
-delle vendite associate a ciascuno stato.
+La seconda mappa rappresenta il prezzo mediano delle vendite associate a ciascuno stato.
 
-Coerentemente con l’analisi geografica precedente,
-sono rappresentati mediante la scala cromatica
-soltanto gli stati con almeno 100 vendite.
+Coerentemente con l’analisi geografica precedente, sono rappresentati mediante la scala cromatica soltanto gli stati con almeno 100 vendite.
 
-Gli stati con un numero di osservazioni inferiore
-alla soglia adottata vengono rappresentati
-con un colore separato.
+Gli stati con un numero di osservazioni inferiore alla soglia adottata vengono rappresentati con un colore separato.
 
 | Stato    | Numero di vendite |
 | -------- | ----------------: |
 | Alabama  |                26 |
 | Oklahoma |                72 |
 
-Gli stati privi di osservazioni vengono invece
-rappresentati in grigio.
+Gli stati privi di osservazioni vengono invece rappresentati in grigio.
 
-Tra i 31 stati ammessi al confronto, il Tennessee
-presenta il prezzo mediano più elevato,
-pari a 16.000 USD.
+Tra i 31 stati ammessi al confronto, il Tennessee presenta il prezzo mediano più elevato, pari a 16.000 USD.
 
-Il New Mexico presenta invece il prezzo mediano
-più basso, pari a 3.100 USD.
+Il New Mexico presenta invece il prezzo mediano più basso, pari a 3.100 USD.
 
-La rappresentazione cartografica integra
-i diagrammi a barre e i boxplot precedentemente
-realizzati, fornendo una visione spaziale
-delle differenze osservate.
+La rappresentazione cartografica integra i diagrammi a barre e i boxplot precedentemente realizzati, fornendo una visione spaziale delle differenze osservate.
 
-Tali differenze possono dipendere anche dalla
-diversa composizione dei veicoli venduti
-nei singoli stati.
+Tali differenze possono dipendere anche dalla diversa composizione dei veicoli venduti nei singoli stati.
 
-Non è quindi possibile attribuire direttamente
-alla posizione geografica le differenze
-nei prezzi mediani.
+Non è quindi possibile attribuire direttamente alla posizione geografica le differenze nei prezzi mediani.
 
 ##### Limiti della rappresentazione cartografica
 
-Le mappe utilizzano coordinate geografiche
-con una correzione approssimata delle proporzioni
-tra longitudine e latitudine.
+Le mappe utilizzano coordinate geografiche con una correzione approssimata delle proporzioni tra longitudine e latitudine.
 
-Alaska e Hawaii sono rappresentate in riquadri
-separati, con scale differenti rispetto
-agli stati contigui.
+Alaska e Hawaii sono rappresentate in riquadri separati, con scale differenti rispetto agli stati contigui.
 
-La rappresentazione è finalizzata esclusivamente
-all’analisi descrittiva e non è destinata
-alla misurazione di distanze o superfici.
+La rappresentazione è finalizzata esclusivamente all’analisi descrittiva e non è destinata alla misurazione di distanze o superfici.
 
-I confini geografici del 2024 costituiscono
-un supporto grafico e non rappresentano
-il periodo temporale delle vendite analizzate.
+I confini geografici del 2024 costituiscono un supporto grafico e non rappresentano il periodo temporale delle vendite analizzate.
 
 ### Analisi multivariata delle caratteristiche dei veicoli
 
-Dopo aver analizzato individualmente le principali
-caratteristiche dei veicoli, abbiamo approfondito
-le relazioni tra più variabili contemporaneamente.
+Dopo aver analizzato individualmente le principali caratteristiche dei veicoli, abbiamo approfondito le relazioni tra più variabili contemporaneamente.
 
-L’analisi multivariata costituisce un collegamento
-tra l’analisi esplorativa dei dati e la successiva
-costruzione dei modelli predittivi.
+L’analisi multivariata costituisce un collegamento tra l’analisi esplorativa dei dati e la successiva costruzione dei modelli predittivi.
 
 Le variabili considerate sono:
 
@@ -1301,9 +903,7 @@ Le variabili considerate sono:
 - `condition_score`: punteggio di conservazione normalizzato;
 - `sellingprice`: prezzo effettivo di vendita.
 
-La variabile `mmr` non viene considerata in questa
-fase, poiché il contributo predittivo della stima
-di mercato verrà valutato separatamente.
+La variabile `mmr` non viene considerata in questa fase, poiché il contributo predittivo della stima di mercato verrà valutato separatamente.
 
 #### Disponibilità delle variabili numeriche
 
@@ -1314,82 +914,47 @@ di mercato verrà valutato separatamente.
 | `condition_score` |            547.005 |          11.794 |
 | `sellingprice`    |            558.799 |               0 |
 
-Delle 558.799 vendite complessive, 546.976
-presentano tutte e quattro le variabili disponibili,
-mentre 11.823 presentano almeno un valore mancante.
+Delle 558.799 vendite complessive, 546.976 presentano tutte e quattro le variabili disponibili, mentre 11.823 presentano almeno un valore mancante.
 
-In particolare, 65 vendite presentano
-contemporaneamente la percorrenza e lo stato
-di conservazione mancanti.
+In particolare, 65 vendite presentano contemporaneamente la percorrenza e lo stato di conservazione mancanti.
 
-Durante questa fase non abbiamo effettuato
-imputazioni dei valori mancanti.
+Durante questa fase non abbiamo effettuato imputazioni dei valori mancanti.
 
-Per ciascuna analisi sono state utilizzate
-le osservazioni che presentano tutte le
-variabili richieste dal relativo confronto.
+Per ciascuna analisi sono state utilizzate le osservazioni che presentano tutte le variabili richieste dal relativo confronto.
 
 #### Relazione tra anno del modello e percorrenza
 
-Per studiare la relazione tra anno del modello
-e percorrenza abbiamo utilizzato un diagramma
-a dispersione, denominato scatter plot.
+Per studiare la relazione tra anno del modello e percorrenza abbiamo utilizzato un diagramma a dispersione, denominato scatter plot.
 
-Questa rappresentazione permette di osservare
-la distribuzione congiunta di due variabili
-numeriche e individuare eventuali relazioni,
-concentrazioni di osservazioni e valori estremi.
+Questa rappresentazione permette di osservare la distribuzione congiunta di due variabili numeriche e individuare eventuali relazioni, concentrazioni di osservazioni e valori estremi.
 
 ![Relazione tra anno del modello e percorrenza](risultati/scatter_anno_percorrenza.png)
 
-_Figura da numerare. Diagramma a dispersione
-dell’anno del modello e della lettura del
-contachilometri._
+_Figura 20. Diagramma a dispersione dell’anno del modello e della lettura del contachilometri._
 
-Per migliorare la leggibilità dei diagrammi
-a dispersione abbiamo limitato graficamente
-la rappresentazione della percorrenza a 300.000.
+Per migliorare la leggibilità dei diagrammi a dispersione abbiamo limitato graficamente la rappresentazione della percorrenza a 300.000.
 
-Questa scelta permette di osservare più
-chiaramente la distribuzione principale
-dei veicoli, evitando che pochi valori
-estremi comprimano la rappresentazione.
+Questa scelta permette di osservare più chiaramente la distribuzione principale dei veicoli, evitando che pochi valori estremi comprimano la rappresentazione.
 
-Nessuna osservazione è stata eliminata
-dal dataset.
+Nessuna osservazione è stata eliminata dal dataset.
 
-Delle 558.705 osservazioni con entrambe
-le variabili disponibili, abbiamo selezionato
-un campione casuale di 20.000 vendite
-senza reinserimento.
+Delle 558.705 osservazioni con entrambe le variabili disponibili, abbiamo selezionato un campione casuale di 20.000 vendite senza reinserimento.
 
-Il campionamento è stato effettuato utilizzando
-un seme casuale fisso, pari a 42, per garantire
-la riproducibilità della rappresentazione.
+Il campionamento è stato effettuato utilizzando un seme casuale fisso, pari a 42, per garantire la riproducibilità della rappresentazione.
 
-La selezione del campione riguarda esclusivamente
-la visualizzazione grafica e non comporta
-modifiche al dataset.
+La selezione del campione riguarda esclusivamente la visualizzazione grafica e non comporta modifiche al dataset.
 
-La relazione tra le due variabili verrà
-quantificata attraverso la successiva
-analisi delle correlazioni.
+La relazione negativa osservata viene quantificata nella successiva sezione dedicata alle correlazioni.
 
 #### Relazione tra anno e stato di conservazione
 
-Per approfondire la relazione tra anno del modello
-e stato di conservazione abbiamo suddiviso
-i veicoli in cinque fasce temporali.
+Per approfondire la relazione tra anno del modello e stato di conservazione abbiamo suddiviso i veicoli in cinque fasce temporali.
 
-Per ciascuna fascia sono stati calcolati
-i quartili e la mediana dei punteggi
-di conservazione disponibili.
+Per ciascuna fascia sono stati calcolati i quartili e la mediana dei punteggi di conservazione disponibili.
 
 ![Distribuzione dello stato di conservazione per anno del modello](risultati/boxplot_condizione_per_anno.png)
 
-_Figura da numerare. Boxplot dei punteggi
-di conservazione nelle cinque fasce
-dell’anno del modello._
+_Figura 21. Boxplot dei punteggi di conservazione nelle cinque fasce dell’anno del modello._
 
 | Fascia di anno | Vendite |   Q1 | Mediana |   Q3 |  IQR |
 | -------------- | ------: | ---: | ------: | ---: | ---: |
@@ -1399,82 +964,49 @@ dell’anno del modello._
 | 2010-2012      | 175.917 | 3,00 |    3,70 | 4,20 | 1,20 |
 | 2013-2015      | 187.884 | 3,50 |    4,10 | 4,50 | 1,00 |
 
-Il punteggio mediano di conservazione aumenta
-progressivamente passando dalle fasce degli
-anni meno recenti a quelle più recenti.
+Il punteggio mediano di conservazione aumenta progressivamente passando dalle fasce degli anni meno recenti a quelle più recenti.
 
-In particolare, i veicoli precedenti al 2000
-presentano un punteggio mediano pari a 2,00,
-mentre i veicoli appartenenti alla fascia
-2013-2015 presentano una mediana pari a 4,10.
+In particolare, i veicoli precedenti al 2000 presentano un punteggio mediano pari a 2,00, mentre i veicoli appartenenti alla fascia 2013-2015 presentano una mediana pari a 4,10.
 
-Il risultato suggerisce una relazione positiva
-tra anno del modello e stato di conservazione.
+Il risultato suggerisce una relazione positiva tra anno del modello e stato di conservazione.
 
-La fascia 2005-2009 presenta lo scarto
-interquartile maggiore, pari a 1,40.
+La fascia 2005-2009 presenta lo scarto interquartile maggiore, pari a 1,40.
 
-La relazione tra le due variabili dovrà
-essere considerata durante la costruzione
-dei modelli di regressione, valutando anche
-eventuali problemi di multicollinearità.
+La relazione tra le due variabili dovrà essere considerata durante la costruzione dei modelli di regressione, valutando anche eventuali problemi di multicollinearità.
 
 #### Relazione tra percorrenza e stato di conservazione
 
-Abbiamo utilizzato un secondo diagramma
-a dispersione per approfondire la relazione
-tra lettura del contachilometri e punteggio
-di conservazione.
+Abbiamo utilizzato un secondo diagramma a dispersione per approfondire la relazione tra lettura del contachilometri e punteggio di conservazione.
 
 ![Relazione tra percorrenza e stato di conservazione](risultati/scatter_percorrenza_condizione.png)
 
-_Figura da numerare. Diagramma a dispersione
-della lettura del contachilometri e del
-punteggio di conservazione._
+_Figura 22. Diagramma a dispersione della lettura del contachilometri e del punteggio di conservazione._
 
-Le osservazioni con entrambe le variabili
-disponibili sono 546.976.
+Le osservazioni con entrambe le variabili disponibili sono 546.976.
 
-Anche in questo caso abbiamo utilizzato
-un campione casuale riproducibile di
-20.000 vendite per limitare la sovrapposizione
-dei punti nella rappresentazione grafica.
+Anche in questo caso abbiamo utilizzato un campione casuale riproducibile di 20.000 vendite per limitare la sovrapposizione dei punti nella rappresentazione grafica.
 
-La relazione verrà approfondita attraverso
-il calcolo dei coefficienti di correlazione.
+Le bande orizzontali riflettono i livelli discreti del punteggio. La relazione negativa viene quantificata nella successiva analisi delle correlazioni.
 
 #### Analisi congiunta del prezzo, dell’anno e della percorrenza
 
-Per studiare simultaneamente tre variabili
-abbiamo utilizzato una heatmap.
+Per studiare simultaneamente tre variabili abbiamo utilizzato una heatmap.
 
-La heatmap rappresenta una matrice nella quale
-l’intensità del colore di ciascuna cella
-dipende dal valore numerico associato.
+La heatmap rappresenta una matrice nella quale l’intensità del colore di ciascuna cella dipende dal valore numerico associato.
 
-In questo caso, le righe rappresentano
-le fasce dell’anno del modello, le colonne
-rappresentano le fasce di percorrenza
-e il colore rappresenta il prezzo mediano
-delle vendite appartenenti alla combinazione
-delle due categorie.
+In questo caso, le righe rappresentano le fasce dell’anno del modello, le colonne rappresentano le fasce di percorrenza e il colore rappresenta il prezzo mediano delle vendite appartenenti alla combinazione delle due categorie.
 
-Ciascuna cella riporta anche il numero
-di osservazioni utilizzate.
+Ciascuna cella riporta anche il numero di osservazioni utilizzate.
 
-Per limitare i confronti basati su gruppi
-scarsamente rappresentati abbiamo adottato
-una soglia minima di 100 vendite per cella.
+Per limitare i confronti basati su gruppi scarsamente rappresentati abbiamo adottato una soglia minima di 100 vendite per cella.
 
 ![Prezzo mediano per anno del modello e percorrenza](risultati/heatmap_prezzo_anno_percorrenza.png)
 
-_Figura da numerare. Heatmap dei prezzi mediani
-per fascia dell’anno del modello e percorrenza._
+_Figura 23. Heatmap dei prezzi mediani per fascia dell’anno del modello e percorrenza._
 
 L’analisi utilizza 558.705 osservazioni valide.
 
-Tutte le 20 combinazioni delle fasce
-raggiungono la soglia minima stabilita.
+Tutte le 20 combinazioni delle fasce raggiungono la soglia minima stabilita.
 
 | Anno del modello | 0-24.999 | 25.000-49.999 | 50.000-99.999 | 100.000 e oltre |
 | ---------------- | -------: | ------------: | ------------: | --------------: |
@@ -1484,54 +1016,33 @@ raggiungono la soglia minima stabilita.
 | 2010-2012        |   16.700 |        15.900 |        11.400 |           8.300 |
 | 2013-2015        |   19.000 |        15.375 |        12.100 |          10.600 |
 
-I valori riportati nella tabella rappresentano
-i prezzi mediani di vendita espressi in USD.
+I valori riportati nella tabella rappresentano i prezzi mediani di vendita espressi in USD.
 
-All’interno di ciascuna fascia di percorrenza
-il prezzo mediano aumenta passando dalle fasce
-degli anni meno recenti a quelle più recenti.
+All’interno di ciascuna fascia di percorrenza il prezzo mediano aumenta passando dalle fasce degli anni meno recenti a quelle più recenti.
 
-Per le fasce 2010-2012 e 2013-2015 si osserva
-inoltre una riduzione progressiva del prezzo
-mediano all’aumentare della percorrenza.
+Per le fasce 2010-2012 e 2013-2015 si osserva inoltre una riduzione progressiva del prezzo mediano all’aumentare della percorrenza.
 
-Per le prime tre fasce di anno emerge invece
-un comportamento differente.
+Per le prime tre fasce di anno emerge invece un comportamento differente.
 
-I veicoli con una lettura del contachilometri
-inferiore a 25.000 presentano un prezzo
-mediano inferiore rispetto ai veicoli
-appartenenti alla fascia immediatamente
-successiva.
+I veicoli con una lettura del contachilometri inferiore a 25.000 presentano un prezzo mediano inferiore rispetto ai veicoli appartenenti alla fascia immediatamente successiva.
 
-Una possibile spiegazione riguarda la presenza
-di letture anomale del contachilometri,
-già individuate durante le precedenti analisi.
+Una possibile spiegazione riguarda la presenza di letture anomale del contachilometri, già individuate durante le precedenti analisi.
 
-Tale ipotesi richiede tuttavia una verifica
-specifica e non può essere confermata
-sulla base della sola heatmap.
+Tale ipotesi richiede tuttavia una verifica specifica e non può essere confermata sulla base della sola heatmap.
 
-#### Analisi congiunta del prezzo, della percorrenza
+#### Analisi congiunta del prezzo, della percorrenza e dello stato di conservazione
 
-e dello stato di conservazione
+Abbiamo realizzato una seconda heatmap per studiare il prezzo mediano in funzione della percorrenza e dello stato di conservazione.
 
-Abbiamo realizzato una seconda heatmap
-per studiare il prezzo mediano in funzione
-della percorrenza e dello stato di conservazione.
-
-I punteggi di conservazione sono stati
-suddivisi in quattro fasce.
+I punteggi di conservazione sono stati suddivisi in quattro fasce.
 
 ![Prezzo mediano per condizione e percorrenza](risultati/heatmap_prezzo_condizione_percorrenza.png)
 
-_Figura da numerare. Heatmap dei prezzi mediani
-per fascia di conservazione e percorrenza._
+_Figura 24. Heatmap dei prezzi mediani per fascia di conservazione e percorrenza._
 
 L’analisi considera 546.976 osservazioni valide.
 
-Tutte le 16 combinazioni delle fasce raggiungono
-la soglia minima di 100 vendite.
+Tutte le 16 combinazioni delle fasce raggiungono la soglia minima di 100 vendite.
 
 | Condizione | 0-24.999 | 25.000-49.999 | 50.000-99.999 | 100.000 e oltre |
 | ---------- | -------: | ------------: | ------------: | --------------: |
@@ -1540,102 +1051,53 @@ la soglia minima di 100 vendite.
 | 3,0-3,9    |   17.100 |        14.600 |        11.000 |           6.000 |
 | 4,0-5,0    |   19.700 |        17.600 |        13.500 |           8.500 |
 
-I valori rappresentano i prezzi mediani
-di vendita espressi in USD.
+I valori rappresentano i prezzi mediani di vendita espressi in USD.
 
-In tutte le fasce di percorrenza, il prezzo
-mediano aumenta progressivamente al migliorare
-dello stato di conservazione.
+In tutte le fasce di percorrenza, il prezzo mediano aumenta progressivamente al migliorare dello stato di conservazione.
 
-Ad esempio, nella fascia di percorrenza
-pari o superiore a 100.000, il prezzo mediano
-passa da 2.200 USD per la fascia di condizione
-peggiore a 8.500 USD per quella migliore.
+Ad esempio, nella fascia di percorrenza pari o superiore a 100.000, il prezzo mediano passa da 2.200 USD per la fascia di condizione peggiore a 8.500 USD per quella migliore.
 
 La differenza è pari a 6.300 USD.
 
-Questo risultato suggerisce che lo stato
-di conservazione possa fornire informazioni
-utili alla previsione del prezzo anche
-quando viene considerata la percorrenza.
+Questo risultato suggerisce che lo stato di conservazione possa fornire informazioni utili alla previsione del prezzo anche quando viene considerata la percorrenza.
 
-L’analisi non consente tuttavia di isolare
-l’effetto causale delle singole caratteristiche,
-poiché possono essere presenti ulteriori
-differenze tra i veicoli appartenenti
-alle diverse combinazioni.
+L’analisi non consente tuttavia di isolare l’effetto causale delle singole caratteristiche, poiché possono essere presenti ulteriori differenze tra i veicoli appartenenti alle diverse combinazioni.
 
 #### Considerazioni conclusive dell’analisi multivariata
 
-L’analisi congiunta evidenzia l’importanza
-di considerare simultaneamente anno del modello,
-percorrenza e stato di conservazione.
+L’analisi congiunta evidenzia l’importanza di considerare simultaneamente anno del modello, percorrenza e stato di conservazione.
 
-Le rappresentazioni grafiche mostrano
-relazioni non sempre uniformi tra le
-caratteristiche dei veicoli e i prezzi
-di vendita.
+Le rappresentazioni grafiche mostrano relazioni non sempre uniformi tra le caratteristiche dei veicoli e i prezzi di vendita.
 
-Questi risultati motivano la successiva
-valutazione di modelli predittivi in grado
-di rappresentare anche relazioni non lineari
-e interazioni tra le variabili.
+Questi risultati motivano la successiva valutazione di modelli predittivi in grado di rappresentare anche relazioni non lineari e interazioni tra le variabili.
 
-Prima di procedere con il potenziamento
-dei modelli di regressione verranno
-calcolati i coefficienti di correlazione
-di Pearson e Spearman.
+I diagrammi a dispersione evidenziano una relazione prevalentemente negativa tra anno del modello e percorrenza e tra percorrenza e stato di conservazione.
 
-I diagrammi a dispersione evidenziano una relazione
-prevalentemente negativa tra anno del modello
-e percorrenza e tra percorrenza e stato
-di conservazione.
+Per migliorare la leggibilità delle rappresentazioni abbiamo limitato graficamente la percorrenza a 300.000.
 
-Per migliorare la leggibilità delle rappresentazioni
-abbiamo limitato graficamente la percorrenza
-a 300.000.
+Questa scelta consente di mantenere visibile oltre il 99,8% delle osservazioni dei campioni utilizzati nei due grafici.
 
-Questa scelta consente di mantenere visibile
-oltre il 99,8% delle osservazioni dei campioni
-utilizzati nei due grafici.
+La presenza di bande orizzontali nel diagramma relativo alla condizione è dovuta alla natura discreta del punteggio di conservazione.
 
-La presenza di bande orizzontali nel diagramma
-relativo alla condizione è dovuta alla natura
-discreta del punteggio di conservazione.
-
-La forza e la direzione delle relazioni osservate
-verranno approfondite mediante i coefficienti
-di correlazione di Pearson e Spearman.
+La sezione successiva quantifica la forza e la direzione di queste relazioni mediante i coefficienti di Pearson e Spearman.
 
 ### Analisi delle correlazioni
 
-Per completare l’analisi esplorativa abbiamo
-calcolato i coefficienti di correlazione
-di Pearson e Spearman tra le quattro
-principali variabili numeriche.
+Per completare l’analisi esplorativa abbiamo calcolato i coefficienti di correlazione di Pearson e Spearman tra le quattro principali variabili numeriche.
 
-Il coefficiente di Pearson misura la forza
-e la direzione della relazione lineare
-tra due variabili.
+Il coefficiente di Pearson misura la forza e la direzione della relazione lineare tra due variabili.
 
-Il coefficiente di Spearman misura invece
-la relazione monotona attraverso i ranghi
-delle osservazioni.
+Il coefficiente di Spearman misura invece la relazione monotona attraverso i ranghi delle osservazioni.
 
 Entrambi assumono valori compresi tra -1 e +1.
 
-Un coefficiente positivo indica una relazione
-positiva, mentre un coefficiente negativo
-indica una relazione negativa.
+Un coefficiente positivo indica una relazione positiva, mentre un coefficiente negativo indica una relazione negativa.
 
-Un coefficiente prossimo a zero non implica
-necessariamente l’indipendenza delle variabili.
+Un coefficiente prossimo a zero non implica necessariamente l’indipendenza delle variabili.
 
 #### Selezione delle osservazioni
 
-Per garantire la confrontabilità dei risultati
-abbiamo utilizzato lo stesso insieme
-di osservazioni per entrambe le matrici.
+Per garantire la confrontabilità dei risultati abbiamo utilizzato lo stesso insieme di osservazioni per entrambe le matrici.
 
 | Controllo                            | Risultato |
 | ------------------------------------ | --------: |
@@ -1644,20 +1106,15 @@ di osservazioni per entrambe le matrici.
 | Vendite incomplete                   |    11.823 |
 | Percentuale di osservazioni complete |    97,88% |
 
-Sono state considerate soltanto le vendite
-con anno del modello, percorrenza,
-stato di conservazione e prezzo disponibili.
+Sono state considerate soltanto le vendite con anno del modello, percorrenza, stato di conservazione e prezzo disponibili.
 
-Non sono state effettuate imputazioni
-o operazioni di campionamento.
+Non sono state effettuate imputazioni o operazioni di campionamento.
 
 #### Matrice di correlazione di Pearson
 
 ![Matrice di correlazione di Pearson](risultati/correlazione_pearson.png)
 
-_Figura da numerare. Matrice di correlazione
-di Pearson calcolata sulle 546.976
-osservazioni complete._
+_Figura 25. Matrice di correlazione di Pearson calcolata sulle 546.976 osservazioni complete._
 
 | Variabile   |    Anno | Percorrenza | Condizione |  Prezzo |
 | ----------- | ------: | ----------: | ---------: | ------: |
@@ -1666,27 +1123,19 @@ osservazioni complete._
 | Condizione  |  0,5513 |     -0,5389 |     1,0000 |  0,5388 |
 | Prezzo      |  0,5799 |     -0,5782 |     0,5388 |  1,0000 |
 
-L’anno del modello e lo stato di conservazione
-presentano correlazioni positive con il prezzo.
+L’anno del modello e lo stato di conservazione presentano correlazioni positive con il prezzo.
 
-La percorrenza presenta invece una correlazione
-negativa con il prezzo di vendita.
+La percorrenza presenta invece una correlazione negativa con il prezzo di vendita.
 
-La relazione lineare più intensa tra le
-caratteristiche dei veicoli è quella tra
-anno del modello e percorrenza, con un
-coefficiente pari a -0,7723.
+La relazione lineare più intensa tra le caratteristiche dei veicoli è quella tra anno del modello e percorrenza, con un coefficiente pari a -0,7723.
 
-Questo risultato è coerente con quanto
-osservato nei diagrammi a dispersione.
+Questo risultato è coerente con quanto osservato nei diagrammi a dispersione.
 
 #### Matrice di correlazione di Spearman
 
 ![Matrice di correlazione di Spearman](risultati/correlazione_spearman.png)
 
-_Figura da numerare. Matrice di correlazione
-di Spearman calcolata sullo stesso insieme
-di osservazioni utilizzato per Pearson._
+_Figura 26. Matrice di correlazione di Spearman calcolata sullo stesso insieme di osservazioni utilizzato per Pearson._
 
 | Variabile   |    Anno | Percorrenza | Condizione |  Prezzo |
 | ----------- | ------: | ----------: | ---------: | ------: |
@@ -1695,21 +1144,15 @@ di osservazioni utilizzato per Pearson._
 | Condizione  |  0,5454 |     -0,5648 |     1,0000 |  0,6167 |
 | Prezzo      |  0,6695 |     -0,6988 |     0,6167 |  1,0000 |
 
-Le correlazioni di Spearman confermano
-la direzione delle relazioni individuate
-mediante Pearson.
+Le correlazioni di Spearman confermano la direzione delle relazioni individuate mediante Pearson.
 
-La relazione monotona più intensa è quella
-tra anno del modello e percorrenza,
-con un coefficiente pari a -0,8138.
+La relazione monotona più intensa è quella tra anno del modello e percorrenza, con un coefficiente pari a -0,8138.
 
 #### Confronto delle correlazioni con il prezzo
 
 ![Confronto delle correlazioni delle caratteristiche con il prezzo](risultati/correlazioni_con_prezzo.png)
 
-_Figura da numerare. Confronto dei coefficienti
-di Pearson e Spearman delle tre caratteristiche
-numeriche rispetto al prezzo di vendita._
+_Figura 27. Confronto dei coefficienti di Pearson e Spearman delle tre caratteristiche numeriche rispetto al prezzo di vendita._
 
 | Variabile   | Pearson | Spearman |
 | ----------- | ------: | -------: |
@@ -1717,39 +1160,23 @@ numeriche rispetto al prezzo di vendita._
 | Percorrenza | -0,5782 |  -0,6988 |
 | Condizione  |  0,5388 |   0,6167 |
 
-Per tutte le caratteristiche considerate,
-Spearman restituisce coefficienti maggiori
-in valore assoluto rispetto a Pearson.
+Per tutte le caratteristiche considerate, Spearman restituisce coefficienti maggiori in valore assoluto rispetto a Pearson.
 
-Le differenze osservate sono compatibili
-con la presenza di relazioni monotone
-non perfettamente lineari e con una diversa
-sensibilità ai valori estremi.
+Le differenze osservate sono compatibili con la presenza di relazioni monotone non perfettamente lineari e con una diversa sensibilità ai valori estremi.
 
-Questi risultati motivano la successiva
-valutazione di modelli predittivi non lineari,
-oltre alla regressione lineare.
+Questi risultati motivano la successiva valutazione di modelli predittivi non lineari, oltre alla regressione lineare.
 
-La correlazione relativamente elevata
-tra anno e percorrenza suggerisce inoltre
-la necessità di approfondire il problema
-della multicollinearità.
+La correlazione relativamente elevata tra anno e percorrenza suggerisce inoltre la necessità di approfondire il problema della multicollinearità.
 
-La presenza di una correlazione elevata
-non comporta automaticamente l’eliminazione
-di una delle caratteristiche.
+La presenza di una correlazione elevata non comporta automaticamente l’eliminazione di una delle caratteristiche.
 
-La loro utilità verrà valutata attraverso
-le prestazioni dei modelli predittivi.
+La loro utilità verrà valutata attraverso le prestazioni dei modelli predittivi.
 
 #### Approfondimento delle letture estreme del contachilometri
 
-Durante le precedenti analisi abbiamo individuato
-due letture particolarmente sospette
-del contachilometri: 1 e 999.999.
+Durante le precedenti analisi abbiamo individuato due letture particolarmente sospette del contachilometri: 1 e 999.999.
 
-Abbiamo quindi approfondito le caratteristiche
-delle vendite associate a tali valori.
+Abbiamo quindi approfondito le caratteristiche delle vendite associate a tali valori.
 
 | Caratteristica                      | Odometer = 1 | Odometer = 999.999 |
 | ----------------------------------- | -----------: | -----------------: |
@@ -1760,17 +1187,11 @@ delle vendite associate a tali valori.
 | Condizioni disponibili              |        1.212 |                 71 |
 | Condizione mediana                  |         2,00 |               1,90 |
 
-Complessivamente sono presenti 1.387 vendite
-associate alle due letture estreme.
+Complessivamente sono presenti 1.387 vendite associate alle due letture estreme.
 
-Entrambi i gruppi presentano prezzi mediani
-particolarmente bassi e punteggi mediani
-di conservazione inferiori alla mediana
-complessiva della variabile.
+Entrambi i gruppi presentano prezzi mediani particolarmente bassi e punteggi mediani di conservazione inferiori alla mediana complessiva della variabile.
 
-Abbiamo inoltre analizzato la distribuzione
-delle letture estreme per fascia dell’anno
-del modello.
+Abbiamo inoltre analizzato la distribuzione delle letture estreme per fascia dell’anno del modello.
 
 | Fascia di anno | Odometer = 1 | Odometer = 999.999 |
 | -------------- | -----------: | -----------------: |
@@ -1781,31 +1202,17 @@ del modello.
 | 2013-2015      |           82 |                 10 |
 | Totale         |        1.315 |                 72 |
 
-L’86,84% delle letture pari a 1 appartiene
-a veicoli precedenti al 2010.
+L’86,84% delle letture pari a 1 appartiene a veicoli precedenti al 2010.
 
-Questa concentrazione, insieme ai prezzi
-e ai punteggi di conservazione osservati,
-suggerisce la possibilità che tali letture
-rappresentino valori utilizzati per indicare
-informazioni non correttamente registrate.
+Questa concentrazione, insieme ai prezzi e ai punteggi di conservazione osservati, suggerisce la possibilità che tali letture rappresentino valori utilizzati per indicare informazioni non correttamente registrate.
 
-Non è tuttavia possibile confermare questa
-interpretazione senza ulteriori informazioni
-sul processo di raccolta dei dati.
+Non è tuttavia possibile confermare questa interpretazione senza ulteriori informazioni sul processo di raccolta dei dati.
 
 #### Verifica delle anomalie nelle percorrenze basse
 
-Nell’analisi multivariata avevamo osservato
-che, per le prime tre fasce dell’anno
-del modello, i veicoli con percorrenza
-inferiore a 25.000 presentavano prezzi
-mediani inferiori a quelli della fascia
-di percorrenza immediatamente successiva.
+Nell’analisi multivariata avevamo osservato che, per le prime tre fasce dell’anno del modello, i veicoli con percorrenza inferiore a 25.000 presentavano prezzi mediani inferiori a quelli della fascia di percorrenza immediatamente successiva.
 
-Abbiamo quindi verificato se tale comportamento
-potesse essere associato alla presenza
-delle letture pari a 1.
+Abbiamo quindi verificato se tale comportamento potesse essere associato alla presenza delle letture pari a 1.
 
 | Fascia di anno | Vendite sotto 25.000 | Odometer = 1 | Quota (%) |
 | -------------- | -------------------: | -----------: | --------: |
@@ -1815,20 +1222,13 @@ delle letture pari a 1.
 | 2010-2012      |               22.431 |           91 |      0,41 |
 | 2013-2015      |               94.058 |           82 |      0,09 |
 
-Le letture pari a 1 rappresentano una quota
-particolarmente elevata delle percorrenze
-basse nei veicoli meno recenti.
+Le letture pari a 1 rappresentano una quota particolarmente elevata delle percorrenze basse nei veicoli meno recenti.
 
-Per approfondire il fenomeno abbiamo
-ricalcolato i prezzi mediani escludendo
-temporaneamente tali letture.
+Per approfondire il fenomeno abbiamo ricalcolato i prezzi mediani escludendo temporaneamente tali letture.
 
 ![Effetto delle letture pari a 1 sui prezzi mediani](risultati/verifica_percorrenze_basse.png)
 
-_Figura da numerare. Confronto dei prezzi mediani
-della prima fascia di percorrenza prima e dopo
-l’esclusione temporanea delle letture pari a 1,
-rispetto alla seconda fascia di percorrenza._
+_Figura 28. Confronto dei prezzi mediani della prima fascia di percorrenza prima e dopo l’esclusione temporanea delle letture pari a 1, rispetto alla seconda fascia di percorrenza._
 
 | Fascia di anno | Mediana originale | Mediana senza 1 | Mediana 25.000-49.999 |
 | -------------- | ----------------: | --------------: | --------------------: |
@@ -1840,41 +1240,25 @@ rispetto alla seconda fascia di percorrenza._
 
 Tutti i prezzi sono espressi in USD.
 
-Per la fascia 2000-2004, l’esclusione
-temporanea delle letture pari a 1
-determina un aumento del prezzo mediano
-da 1.000 a 10.150 USD.
+Per la fascia 2000-2004, l’esclusione temporanea delle letture pari a 1 determina un aumento del prezzo mediano da 1.000 a 10.150 USD.
 
-Per la fascia 2005-2009, il prezzo mediano
-passa invece da 10.350 a 17.800 USD.
+Per la fascia 2005-2009, il prezzo mediano passa invece da 10.350 a 17.800 USD.
 
-In entrambe le fasce viene meno il comportamento
-anomalo osservato nella heatmap originale.
+In entrambe le fasce viene meno il comportamento anomalo osservato nella heatmap originale.
 
-Per i veicoli precedenti al 2000,
-l’anomalia permane anche dopo l’esclusione.
+Per i veicoli precedenti al 2000, l’anomalia permane anche dopo l’esclusione.
 
-In questo caso rimangono soltanto 31 vendite,
-un numero inferiore alla soglia minima
-di 100 osservazioni utilizzata nelle heatmap.
+In questo caso rimangono soltanto 31 vendite, un numero inferiore alla soglia minima di 100 osservazioni utilizzata nelle heatmap.
 
-Il confronto deve quindi essere interpretato
-con particolare cautela.
+Il confronto deve quindi essere interpretato con particolare cautela.
 
-L’analisi conferma che le letture pari a 1
-contribuiscono significativamente alle anomalie
-descrittive osservate in alcuni gruppi.
+L’analisi conferma che le letture pari a 1 contribuiscono in misura rilevante alle anomalie descrittive osservate in alcuni gruppi.
 
-Non dimostra tuttavia che tali letture
-siano necessariamente errate.
+Non dimostra tuttavia che tali letture siano necessariamente errate.
 
 #### Analisi di sensibilità delle correlazioni
 
-Per valutare quanto le correlazioni dipendano
-dalle letture estreme del contachilometri
-abbiamo ricalcolato entrambe le matrici
-escludendo temporaneamente i valori
-pari a 1 e 999.999.
+Per valutare quanto le correlazioni dipendano dalle letture estreme del contachilometri abbiamo ricalcolato entrambe le matrici escludendo temporaneamente i valori pari a 1 e 999.999.
 
 | Controllo                            | Risultato |
 | ------------------------------------ | --------: |
@@ -1884,10 +1268,7 @@ pari a 1 e 999.999.
 
 ![Sensibilità delle correlazioni della percorrenza alle letture estreme](risultati/sensibilita_correlazioni_odometer.png)
 
-_Figura da numerare. Confronto delle correlazioni
-della percorrenza con anno, condizione e prezzo
-prima e dopo l’esclusione temporanea
-delle letture estreme._
+_Figura 29. Confronto delle correlazioni della percorrenza con anno, condizione e prezzo prima e dopo l’esclusione temporanea delle letture estreme._
 
 | Coppia                 | Pearson originale | Pearson alternativo | Spearman originale | Spearman alternativo |
 | ---------------------- | ----------------: | ------------------: | -----------------: | -------------------: |
@@ -1895,66 +1276,35 @@ delle letture estreme._
 | Percorrenza-Condizione |           -0,5389 |             -0,5531 |            -0,5648 |              -0,5727 |
 | Percorrenza-Prezzo     |           -0,5782 |             -0,5929 |            -0,6988 |              -0,7084 |
 
-Dopo l’esclusione temporanea delle letture
-estreme, tutte le correlazioni della
-percorrenza aumentano in valore assoluto.
+Dopo l’esclusione temporanea delle letture estreme, tutte le correlazioni della percorrenza aumentano in valore assoluto.
 
-Le variazioni risultano maggiori per
-Pearson rispetto a Spearman.
+Le variazioni risultano maggiori per Pearson rispetto a Spearman.
 
-Questo comportamento è coerente con
-la maggiore sensibilità di Pearson
-ai valori estremi osservata nel dataset.
+Questo comportamento è coerente con la maggiore sensibilità di Pearson ai valori estremi osservata nel dataset.
 
-Le variazioni complessive rimangono comunque
-contenute e non modificano le conclusioni
-generali dell’analisi delle correlazioni.
+Le variazioni complessive rimangono comunque contenute e non modificano le conclusioni generali dell’analisi delle correlazioni.
 
-Nessuna vendita è stata eliminata
-definitivamente dal dataset.
+Nessuna vendita è stata eliminata definitivamente dal dataset.
 
-La strategia di trattamento delle letture
-sospette verrà valutata durante la fase
-di feature engineering e attraverso
-il confronto delle prestazioni predittive.
+La strategia di trattamento delle letture sospette verrà valutata durante la fase di feature engineering e attraverso il confronto delle prestazioni predittive.
 
 ### Considerazioni conclusive dell’analisi esplorativa
 
-L’analisi esplorativa ha permesso di approfondire
-la qualità, la distribuzione e le relazioni
-tra le principali caratteristiche dei veicoli.
+L’analisi esplorativa ha permesso di approfondire la qualità, la distribuzione e le relazioni tra le principali caratteristiche dei veicoli.
 
-Sono state analizzate sia variabili numeriche
-sia variabili categoriche, utilizzando
-statistiche descrittive, diagrammi a barre,
-boxplot, scatter plot, mappe tematiche,
-heatmap e matrici di correlazione.
+Sono state analizzate sia variabili numeriche sia variabili categoriche, utilizzando statistiche descrittive, diagrammi a barre, boxplot, scatter plot, mappe tematiche, heatmap e matrici di correlazione.
 
-I risultati evidenziano l’importanza
-dell’anno del modello, della percorrenza
-e dello stato di conservazione nella
-determinazione statistica del prezzo.
+I risultati evidenziano l’importanza dell’anno del modello, della percorrenza e dello stato di conservazione nella spiegazione della variabilità osservata dei prezzi.
 
-Le analisi categoriche suggeriscono inoltre
-l’utilità di valutare marca, modello,
-carrozzeria, trasmissione e localizzazione
-geografica nei successivi modelli predittivi.
+Le analisi categoriche suggeriscono inoltre l’utilità di valutare marca, modello, carrozzeria, trasmissione e localizzazione geografica nei successivi modelli predittivi.
 
-Particolare attenzione è stata dedicata
-alla presenza dei valori mancanti e
-delle letture estreme del contachilometri.
+Particolare attenzione è stata dedicata alla presenza dei valori mancanti e delle letture estreme del contachilometri.
 
-Le relazioni osservate non risultano
-sempre perfettamente lineari.
+Le relazioni osservate non risultano sempre perfettamente lineari.
 
-Questa evidenza motiva il confronto
-tra differenti algoritmi di regressione
-e differenti strategie di preparazione
-delle caratteristiche.
+Questa evidenza motiva il confronto tra differenti algoritmi di regressione e differenti strategie di preparazione delle caratteristiche.
 
-L’analisi esplorativa costituisce quindi
-la base per la successiva fase di
-feature engineering e machine learning.
+L’analisi esplorativa costituisce quindi la base per la successiva fase di feature engineering e machine learning.
 
 ## Previsione del prezzo di vendita
 
@@ -1990,23 +1340,15 @@ Per mantenere tutte le vendite nel confronto, abbiamo sostituito i valori mancan
 
 ![Errore assoluto medio della baseline e delle due regressioni sulle stesse vendite di test](risultati/errore_modelli.png)
 
-_Figura 2. Errore assoluto medio (MAE) in dollari per vendita sulle stesse 111.769 vendite di test. Le barre più corte indicano stime più vicine al prezzo effettivo. Gli importi nel grafico sono arrotondati al dollaro._
+_Figura 30. Errore assoluto medio (MAE) in dollari per vendita sulle stesse 111.769 vendite di test. Le barre più corte indicano stime più vicine al prezzo effettivo. Gli importi nel grafico sono arrotondati al dollaro._
 
 La riduzione maggiore dell’errore si osserva quando si passa dal prezzo mediano a una previsione che tiene conto dell’anno e della percorrenza del veicolo. Il MAE scende di 1.726,96 USD per vendita. Aggiungendo lo stato di conservazione, l’errore diminuisce di altri 277,42 USD, con un miglioramento del **5,23% rispetto alla regressione con due variabili**. Rispetto alla baseline, la riduzione complessiva è di **2.004,38 USD per vendita**.
 
 ### Confronto delle regressioni per fascia di percorrenza
 
-Per approfondire il confronto tra le due regressioni lineari,
-abbiamo suddiviso le 111.769 vendite di test nelle stesse quattro
-fasce di percorrenza utilizzate durante l’analisi esplorativa.
-Abbiamo inoltre considerato separatamente le vendite per le quali
-la lettura del contachilometri non è disponibile.
+Per approfondire il confronto tra le due regressioni lineari, abbiamo suddiviso le 111.769 vendite di test nelle stesse quattro fasce di percorrenza utilizzate durante l’analisi esplorativa. Abbiamo inoltre considerato separatamente le vendite per le quali la lettura del contachilometri non è disponibile.
 
-Per ciascuna fascia abbiamo calcolato il MAE dei due modelli,
-mantenendo le previsioni ottenute dalle regressioni già addestrate.
-In questo modo possiamo verificare se l’aggiunta dello stato di
-conservazione riduce l’errore in misura diversa a seconda della
-percorrenza del veicolo.
+Per ciascuna fascia abbiamo calcolato il MAE dei due modelli, mantenendo le previsioni ottenute dalle regressioni già addestrate. In questo modo possiamo verificare se l’aggiunta dello stato di conservazione riduce l’errore in misura diversa a seconda della percorrenza del veicolo.
 
 | Fascia di percorrenza       | Vendite | MAE senza condizione (USD) | MAE con condizione (USD) | Riduzione (USD) |
 | --------------------------- | ------: | -------------------------: | -----------------------: | --------------: |
@@ -2017,33 +1359,19 @@ percorrenza del veicolo.
 | Contachilometri mancante    |      19 |                   7.244,04 |                 7.387,61 |         -143,56 |
 | Totale                      | 111.769 |                   5.299,68 |                 5.022,26 |          277,42 |
 
-L’aggiunta dello stato di conservazione riduce il MAE in tutte
-e quattro le fasce di percorrenza. Il miglioramento maggiore
-si osserva nella fascia da 50.000 a meno di 100.000, nella quale
-l’errore diminuisce di **390,19 USD per vendita**, pari al 7,88%
-rispetto alla regressione con anno e percorrenza.
+L’aggiunta dello stato di conservazione riduce il MAE in tutte e quattro le fasce di percorrenza. Il miglioramento maggiore si osserva nella fascia da 50.000 a meno di 100.000, nella quale l’errore diminuisce di **390,19 USD per vendita**, pari al 7,88% rispetto alla regressione con anno e percorrenza.
 
-Una possibile interpretazione è che, nelle fasce di percorrenza
-intermedie, veicoli con letture simili del contachilometri possano
-presentare stati di conservazione differenti. La conoscenza di
-questa caratteristica contribuisce quindi a migliorare la stima
-del prezzo di vendita.
+Una possibile interpretazione è che, nelle fasce di percorrenza intermedie, veicoli con letture simili del contachilometri possano presentare stati di conservazione differenti. La conoscenza di questa caratteristica contribuisce quindi a migliorare la stima del prezzo di vendita.
 
-Osserviamo inoltre che il MAE diminuisce all’aumentare della
-fascia di percorrenza in entrambi i modelli. Questo risultato
-deve essere interpretato tenendo conto dei prezzi mediani
-individuati durante l’analisi esplorativa, che passano da
-18.400 USD nella prima fascia a 3.900 USD nell’ultima.
-Un errore assoluto inferiore non implica necessariamente
-una maggiore precisione rispetto al valore del veicolo.
+Osserviamo inoltre che il MAE diminuisce all’aumentare della fascia di percorrenza in entrambi i modelli. Questo risultato deve essere interpretato tenendo conto dei prezzi mediani individuati durante l’analisi esplorativa, che passano da 18.400 USD nella prima fascia a 3.900 USD nell’ultima. Un errore assoluto inferiore non implica necessariamente una maggiore precisione rispetto al valore del veicolo.
 
-Nelle 19 vendite con contachilometri mancante, l’aggiunta
-dello stato di conservazione aumenta invece il MAE di
-143,56 USD. Il numero ridotto di osservazioni non consente
-di generalizzare questo risultato.
+Nelle 19 vendite con contachilometri mancante, l’aggiunta dello stato di conservazione aumenta invece il MAE di 143,56 USD. Il numero ridotto di osservazioni non consente di generalizzare questo risultato.
 
-Le riduzioni riportate nella tabella sono state calcolate
-prima dell’arrotondamento dei singoli MAE.
+Le riduzioni riportate nella tabella sono state calcolate prima dell’arrotondamento dei singoli MAE.
+
+### Limiti della valutazione e sviluppi successivi
+
+Le regressioni presentate costituiscono un confronto preliminare. L’analisi esplorativa è stata condotta sull’intero dataset e il test per VIN è già stato utilizzato per valutare i modelli iniziali. Non è quindi opportuno considerare tale test come un insieme finale completamente indipendente dalle scelte esplorative. Nelle fasi successive, le trasformazioni apprese dai dati e la selezione degli iperparametri dovranno essere effettuate esclusivamente sui dati di addestramento, mediante validazione per gruppi di VIN. I risultati sul test già consultato dovranno essere interpretati tenendo conto di questo limite.
 
 ## Clustering dei veicoli per caratteristiche
 
@@ -2079,7 +1407,7 @@ La tabella descrive i gruppi attraverso le mediane dei valori originali osservat
 
 ![Distribuzione dei prezzi di vendita nei due gruppi di veicoli individuati da K-means](risultati/prezzi_cluster.png)
 
-_Figura 3. Percentuale delle vendite di ciascun gruppo nelle cinque fasce di prezzo. Le barre dello stesso colore sommano al 100%, salvo arrotondamenti. Le due barre affiancate permettono di confrontare auto più datate e auto più recenti all’interno della stessa fascia._
+_Figura 31. Percentuale delle vendite di ciascun gruppo nelle cinque fasce di prezzo. Le barre dello stesso colore sommano al 100%, salvo arrotondamenti. Le due barre affiancate permettono di confrontare auto più datate e auto più recenti all’interno della stessa fascia._
 
 Il primo gruppo comprende auto tipicamente più datate e con maggiore percorrenza. Il secondo raccoglie circa due vendite su tre e presenta un anno mediano del modello più recente di sette anni, una lettura mediana del contachilometri inferiore e un punteggio mediano di conservazione più elevato.
 
@@ -2097,7 +1425,7 @@ Per rendere intuitiva la lettura del grafico abbiamo preso dicembre 1952 come pu
 
 ![Variazione percentuale dei prezzi di auto e camion usati negli Stati Uniti rispetto a dicembre 1952](risultati/serie_prezzi_fred.png)
 
-_Figura 4. Variazione dei prezzi di auto e camion usati negli Stati Uniti rispetto a dicembre 1952. La linea tratteggiata indica il livello di partenza (0%). Le interruzioni nel 1968 corrispondono ai mesi per cui manca il valore dell’indice. Fonte: FRED, serie `CUUR0000SETA02`._
+_Figura 32. Variazione dei prezzi di auto e camion usati negli Stati Uniti rispetto a dicembre 1952. La linea tratteggiata indica il livello di partenza (0%). Le interruzioni nel 1968 corrispondono ai mesi per cui manca il valore dell’indice. Fonte: FRED, serie `CUUR0000SETA02`._
 
 A ottobre 2026 l’indice è circa **6,4 volte quello di dicembre 1952**, con un aumento complessivo del **537%**. L’aumento non è stato uniforme. Il grafico mostra una forte crescita nei primi anni 2020, seguita da una diminuzione rispetto al picco.
 
@@ -2109,22 +1437,10 @@ L’aumento più forte si è verificato tra **giugno 2020 e giugno 2021**, quand
 
 ### Previsione dei prezzi nei 24 mesi successivi
 
-Abbiamo utilizzato i dati disponibili fino a ottobre 2024 per prevedere
-l’andamento dei prezzi di auto e camion usati negli Stati Uniti nei 24 mesi
-successivi. Abbiamo confrontato due previsioni. La prima mantiene i prezzi
-al livello di ottobre 2024 per tutto il periodo. La seconda usa un modello
-ARIMA(1,1,0) senza deriva, che tiene conto di come la variazione dei prezzi
-in un mese è legata a quella del mese precedente.
+Abbiamo utilizzato i dati disponibili fino a ottobre 2024 per prevedere l’andamento dei prezzi di auto e camion usati negli Stati Uniti nei 24 mesi successivi. Abbiamo confrontato due previsioni. La prima mantiene i prezzi al livello di ottobre 2024 per tutto il periodo. La seconda usa un modello ARIMA(1,1,0) senza deriva, che tiene conto di come la variazione dei prezzi in un mese è legata a quella del mese precedente.
 
 ![Prezzi osservati e previsti rispetto a ottobre 2024](risultati/previsione_fred.png)
 
-_Figura 5. Variazione dei prezzi rispetto a ottobre 2024. La linea blu
-mostra l’andamento osservato, la linea arancione tratteggiata la previsione
-ARIMA e la linea grigia la previsione a prezzi invariati. Un valore di +1%
-indica prezzi più alti dell’1% rispetto a ottobre 2024._
+_Figura 33. Variazione dei prezzi rispetto a ottobre 2024. La linea blu mostra l’andamento osservato, la linea arancione tratteggiata la previsione ARIMA e la linea grigia la previsione a prezzi invariati. Un valore di +1% indica prezzi più alti dell’1% rispetto a ottobre 2024._
 
-Per valutare le due previsioni abbiamo misurato, mese per mese, la distanza
-tra il valore previsto dell’indice e quello osservato. Da novembre 2024
-a ottobre 2026, l’errore assoluto medio è stato di 4,604 punti indice
-per la previsione a prezzi invariati e di 4,004 per ARIMA. Su questi
-24 mesi, ARIMA ha quindi ridotto l’errore medio del 13,0%.
+Per valutare le due previsioni abbiamo misurato, mese per mese, la distanza tra il valore previsto dell’indice e quello osservato. Da novembre 2024 a ottobre 2026, l’errore assoluto medio è stato di 4,604 punti indice per la previsione a prezzi invariati e di 4,004 per ARIMA. Su questi 24 mesi, ARIMA ha quindi ridotto l’errore medio del 13,0%.

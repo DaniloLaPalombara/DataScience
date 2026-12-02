@@ -12,59 +12,88 @@ Per le prime due attività abbiamo utilizzato le singole vendite del dataset _Ve
 
 ## 1. Ambiente e file del progetto
 
-Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` della cartella `progetto-1-auto-usate`. Le librerie esterne utilizzate sono Matplotlib, NumPy, scikit-learn e statsmodels.
-| PyShp | 3.1.11 | Lettura dei confini geografici in formato Shapefile e supporto alla creazione delle mappe tematiche |
-| SciPy | 1.18.1 | Calcolo dei ranghi per la correlazione di Spearman |
+Gli script sono stati eseguiti con Python 3.12.10 nell’ambiente virtuale `.venv` della cartella `progetto-1-auto-usate`. Le dipendenze dirette, nelle versioni rilevate nell’ambiente di lavoro, sono elencate in `requirements.txt`.
 
-| File                                                  | Funzione                                                                                               |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `dati/archive.zip`                                    | Archivio originale contenente `car_prices.csv`                                                         |
-| `dati/vendite_filtrate.csv`                           | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
-| `dati/CUUR0000SETA02.csv`                             | Serie mensile FRED utilizzata per l’analisi temporale                                                  |
-| `risultati/distribuzione_prezzi.png`                  | Istogramma dei prezzi di vendita, Figura 1 della tesina                                                |
-| `risultati/distribuzione_anni.png`                    | Distribuzione delle vendite per anno del modello del veicolo                                           |
-| `risultati/prezzo_mediano_per_anno.png`               | Prezzo mediano di vendita per anno del modello del veicolo                                             |
-| `risultati/errore_modelli.png`                        | Confronto del MAE dei tre modelli sulle stesse vendite di test, Figura 2 della tesina                  |
-| `risultati/prezzi_cluster.png`                        | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo, Figura 3 della tesina       |
-| `risultati/distribuzione_anni.png`                    | Distribuzione delle vendite per anno del modello del veicolo                                           |
-| `risultati/prezzo_mediano_per_anno.png`               | Prezzo mediano di vendita per anno del modello del veicolo                                             |
-| `risultati/marche_piu_vendute.png`                    | Le 15 marche maggiormente rappresentate nel dataset                                                    |
-| `risultati/prezzo_mediano_per_marca.png`              | Confronto delle marche con prezzo mediano più elevato e almeno 100 vendite                             |
-| `risultati/modelli_piu_venduti.png`                   | Le 15 coppie marca-modello maggiormente rappresentate                                                  |
-| `risultati/distribuzione_trasmissione.png`            | Distribuzione delle vendite per tipo di trasmissione                                                   |
-| `risultati/boxplot_prezzi_trasmissione.png`           | Boxplot dei prezzi per tipo di trasmissione                                                            |
-| `risultati/prezzo_trasmissione_per_anno.png`          | Confronto dei prezzi mediani di automatico e manuale per anno del modello                              |
-| `risultati/carrozzerie_piu_vendute.png`               | Le 15 tipologie di carrozzeria maggiormente rappresentate                                              |
-| `analisi/analisi_multivariata.py`                     | Analisi congiunta delle caratteristiche numeriche dei veicoli                                          |
-| `risultati/scatter_anno_percorrenza.png`              | Diagramma a dispersione di anno e percorrenza                                                          |
-| `risultati/boxplot_condizione_per_anno.png`           | Boxplot dello stato di conservazione per fascia di anno                                                |
-| `risultati/scatter_percorrenza_condizione.png`        | Diagramma a dispersione di percorrenza e condizione                                                    |
-| `risultati/heatmap_prezzo_anno_percorrenza.png`       | Heatmap dei prezzi mediani per anno e percorrenza                                                      |
-| `risultati/heatmap_prezzo_condizione_percorrenza.png` | Heatmap dei prezzi mediani per condizione e percorrenza                                                |
-| `risultati/prezzo_mediano_per_carrozzeria.png`        | Confronto dei prezzi mediani delle carrozzerie con almeno 100 vendite                                  |
-| `risultati/boxplot_prezzi_carrozzerie.png`            | Boxplot dei prezzi nelle dieci categorie di carrozzeria più frequenti                                  |
-| `risultati/vendite_per_stato.png`                     | Distribuzione delle vendite nei 15 stati americani maggiormente rappresentati                          |
-| `analisi/mappe_geografiche.py`                        | Generazione delle mappe tematiche delle vendite e dei prezzi mediani                                   |
-| `dati/geografia/`                                     | Confini geografici ufficiali degli stati americani                                                     |
-| `risultati/mappa_vendite_usa.png`                     | Mappa coropletica del numero di vendite per stato                                                      |
-| `risultati/mappa_prezzi_mediani_usa.png`              | Mappa coropletica dei prezzi mediani per stato                                                         |
-| `risultati/prezzo_mediano_per_stato.png`              | Confronto degli stati con prezzo mediano più elevato                                                   |
-| `analisi/analisi_correlazioni.py`                     | Calcolo delle correlazioni Pearson e Spearman e analisi delle percorrenze estreme                      |
-| `risultati/correlazione_pearson.png`                  | Matrice di correlazione di Pearson                                                                     |
-| `risultati/correlazione_spearman.png`                 | Matrice di correlazione di Spearman                                                                    |
-| `risultati/correlazioni_con_prezzo.png`               | Confronto delle correlazioni delle feature con il prezzo                                               |
-| `risultati/verifica_percorrenze_basse.png`            | Analisi dei prezzi mediani dopo l'esclusione temporanea delle letture pari a 1                         |
-| `risultati/sensibilita_correlazioni_odometer.png`     | Analisi di sensibilità delle correlazioni alle letture estreme                                         |
-| `risultati/boxplot_prezzi_per_stato.png`              | Boxplot dei prezzi nei dieci stati più rappresentati                                                   |
-| `risultati/serie_prezzi_fred.png`                     | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
-| `risultati/previsione_fred.png`                       | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
-| `requirements.txt`                                    | Elenco delle dipendenze Python del progetto                                                            |
-| `TESINA.md`                                           | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
-| `DOCUMENTAZIONE.md`                                   | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
+### Librerie esterne
+
+| Libreria | Versione | Funzione |
+| --- | --- | --- |
+| Matplotlib | 3.11.2 | Visualizzazione e salvataggio dei grafici |
+| NumPy | 2.5.5 | Elaborazione numerica e matrici |
+| PyShp | 3.1.11 | Lettura degli Shapefile per le mappe tematiche |
+| scikit-learn | 1.9.1 | Preparazione dei dati, regressione, clustering e metriche |
+| SciPy | 1.18.1 | Calcolo dei ranghi per la correlazione di Spearman |
+| statsmodels | 0.15.0 | Modellazione e previsione della serie temporale |
+
+### Inventario dei file
+
+L’elenco comprende i dati, gli script e le 33 figure attualmente richiamate nella tesina. I numeri delle figure seguono l’ordine di apparizione nel documento.
+
+| File | Funzione |
+| --- | --- |
+| `dati/archive.zip` | Archivio originale contenente `car_prices.csv` |
+| `dati/vendite_filtrate.csv` | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
+| `dati/CUUR0000SETA02.csv` | Serie mensile FRED utilizzata per l’analisi temporale |
+| `dati/geografia/` | Confini geografici ufficiali degli stati americani |
+| `verifiche/verifica_dati.py` | Verifica dell’archivio originale |
+| `preparazione/prepara_vendite.py` | Generazione del CSV filtrato |
+| `analisi/analisi_prezzi.py` | Statistiche descrittive dei prezzi |
+| `analisi/analisi_odometer.py` | Analisi della percorrenza e dei prezzi |
+| `analisi/analisi_condition.py` | Normalizzazione e analisi della condizione |
+| `analisi/analisi_anno.py` | Distribuzione degli anni dei modelli e prezzi |
+| `analisi/analisi_marche.py` | Analisi delle marche e dei modelli |
+| `analisi/analisi_carrozzerie.py` | Analisi delle carrozzerie |
+| `analisi/analisi_trasmissione.py` | Analisi delle trasmissioni |
+| `analisi/analisi_geografica.py` | Analisi geografica delle vendite |
+| `analisi/mappe_geografiche.py` | Generazione delle mappe tematiche |
+| `analisi/analisi_multivariata.py` | Analisi multivariata delle caratteristiche |
+| `analisi/analisi_correlazioni.py` | Correlazioni e approfondimento delle letture estreme |
+| `verifiche/verifica_vin.py` | Verifica dei VIN ripetuti |
+| `modelli/divisione_vin.py` | Suddivisione riproducibile per VIN |
+| `modelli/regressione_lineare.py` | Baseline e regressioni lineari |
+| `modelli/clustering_auto.py` | Clustering K-means |
+| `serie_temporale/analisi_fred.py` | Analisi descrittiva della serie FRED |
+| `serie_temporale/previsione_fred.py` | Previsione ARIMA della serie FRED |
+| `risultati/distribuzione_prezzi.png` | Istogramma dei prezzi di vendita (Figura 1) |
+| `risultati/distribuzione_condition.png` | Distribuzione dei punteggi di conservazione (Figura 2) |
+| `risultati/prezzo_mediano_per_condition.png` | Prezzo mediano per punteggio di conservazione (Figura 3) |
+| `risultati/distribuzione_anni.png` | Distribuzione delle vendite per anno del modello del veicolo (Figura 4) |
+| `risultati/prezzo_mediano_per_anno.png` | Prezzo mediano di vendita per anno del modello del veicolo (Figura 5) |
+| `risultati/marche_piu_vendute.png` | Le 15 marche maggiormente rappresentate nel dataset (Figura 6) |
+| `risultati/prezzo_mediano_per_marca.png` | Confronto delle marche con prezzo mediano più elevato e almeno 100 vendite (Figura 7) |
+| `risultati/modelli_piu_venduti.png` | Le 15 coppie marca-modello maggiormente rappresentate (Figura 8) |
+| `risultati/carrozzerie_piu_vendute.png` | Le 15 tipologie di carrozzeria maggiormente rappresentate (Figura 9) |
+| `risultati/prezzo_mediano_per_carrozzeria.png` | Confronto dei prezzi mediani delle carrozzerie con almeno 100 vendite (Figura 10) |
+| `risultati/boxplot_prezzi_carrozzerie.png` | Boxplot dei prezzi nelle dieci categorie di carrozzeria più frequenti (Figura 11) |
+| `risultati/distribuzione_trasmissione.png` | Distribuzione delle vendite per tipo di trasmissione (Figura 12) |
+| `risultati/boxplot_prezzi_trasmissione.png` | Boxplot dei prezzi per tipo di trasmissione (Figura 13) |
+| `risultati/prezzo_trasmissione_per_anno.png` | Confronto dei prezzi mediani di automatico e manuale per anno del modello (Figura 14) |
+| `risultati/vendite_per_stato.png` | Distribuzione delle vendite nei 15 stati americani maggiormente rappresentati (Figura 15) |
+| `risultati/prezzo_mediano_per_stato.png` | Confronto degli stati con prezzo mediano più elevato (Figura 16) |
+| `risultati/boxplot_prezzi_per_stato.png` | Boxplot dei prezzi nei dieci stati più rappresentati (Figura 17) |
+| `risultati/mappa_vendite_usa.png` | Mappa coropletica del numero di vendite per stato (Figura 18) |
+| `risultati/mappa_prezzi_mediani_usa.png` | Mappa coropletica dei prezzi mediani per stato (Figura 19) |
+| `risultati/scatter_anno_percorrenza.png` | Diagramma a dispersione di anno e percorrenza (Figura 20) |
+| `risultati/boxplot_condizione_per_anno.png` | Boxplot dello stato di conservazione per fascia di anno (Figura 21) |
+| `risultati/scatter_percorrenza_condizione.png` | Diagramma a dispersione di percorrenza e condizione (Figura 22) |
+| `risultati/heatmap_prezzo_anno_percorrenza.png` | Heatmap dei prezzi mediani per anno e percorrenza (Figura 23) |
+| `risultati/heatmap_prezzo_condizione_percorrenza.png` | Heatmap dei prezzi mediani per condizione e percorrenza (Figura 24) |
+| `risultati/correlazione_pearson.png` | Matrice di correlazione di Pearson (Figura 25) |
+| `risultati/correlazione_spearman.png` | Matrice di correlazione di Spearman (Figura 26) |
+| `risultati/correlazioni_con_prezzo.png` | Confronto delle correlazioni delle feature con il prezzo (Figura 27) |
+| `risultati/verifica_percorrenze_basse.png` | Analisi dei prezzi mediani dopo l'esclusione temporanea delle letture pari a 1 (Figura 28) |
+| `risultati/sensibilita_correlazioni_odometer.png` | Analisi di sensibilità delle correlazioni alle letture estreme (Figura 29) |
+| `risultati/errore_modelli.png` | Confronto del MAE dei tre modelli sulle stesse vendite di test (Figura 30) |
+| `risultati/prezzi_cluster.png` | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo (Figura 31) |
+| `risultati/serie_prezzi_fred.png` | Andamento percentuale dei prezzi rispetto a dicembre 1952 (Figura 32) |
+| `risultati/previsione_fred.png` | Prezzi osservati e previsti rispetto a ottobre 2024 (Figura 33) |
+| `requirements.txt` | Elenco delle dipendenze Python del progetto |
+| `TESINA.md` | Presentazione degli obiettivi, dei metodi e dei risultati |
+| `DOCUMENTAZIONE.md` | Procedura per riprodurre il lavoro e controllarne i risultati |
 
 ### Ordine di esecuzione
 
-Eseguire i comandi da PowerShell, nella cartella `progetto-1-auto-usate`, con `.venv` già creato e i due file originali presenti in `dati/`.
+Eseguire i comandi da PowerShell, nella cartella `progetto-1-auto-usate`, con `.venv` già creato e i due file originali presenti in `dati/`. Per le mappe sono necessari anche gli Shapefile descritti nella sezione 5.6.
 
 ```powershell
 # Accede alla cartella del progetto.
@@ -74,7 +103,10 @@ cd D:\DataScience\progetto-1-auto-usate
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
 # Verifica la disponibilità delle librerie utilizzate.
-.\.venv\Scripts\python.exe -c "import matplotlib, numpy, sklearn, statsmodels; print('Dipendenze disponibili')"
+.\.venv\Scripts\python.exe -c "import matplotlib, numpy, sklearn, statsmodels, scipy, shapefile; print('Dipendenze disponibili')"
+
+# Controlla la compatibilità delle dipendenze.
+.\.venv\Scripts\python.exe -m pip check
 
 # 1. Verifica l'archivio originale e genera il CSV filtrato.
 .\.venv\Scripts\python.exe .\verifiche\verifica_dati.py
@@ -106,7 +138,7 @@ cd D:\DataScience\progetto-1-auto-usate
 # Analizza la distribuzione geografica delle vendite e dei prezzi.
 .\.venv\Scripts\python.exe .\analisi\analisi_geografica.py
 
-# Genera le mappe tematiche delle vendite e dei prezzi.
+# Genera le mappe tematiche (dati geografici da predisporre come in 5.6).
 .\.venv\Scripts\python.exe .\analisi\mappe_geografiche.py
 
 # Analizza congiuntamente le caratteristiche numeriche.
@@ -221,13 +253,9 @@ Il CSV filtrato conserva `condition` originale. Gli script della regressione e d
 
 ### Analisi descrittiva dello stato di conservazione
 
-Lo script `analisi/analisi_condition.py` è stato ampliato
-per analizzare la distribuzione dei punteggi e la loro
-associazione con il prezzo di vendita.
+Lo script `analisi/analisi_condition.py` è stato ampliato per analizzare la distribuzione dei punteggi e la loro associazione con il prezzo di vendita.
 
-Sono stati conservati tutti i controlli precedenti relativi
-alla conversione dei codici originali e alla completezza
-della scala da 1,0 a 5,0.
+Sono stati conservati tutti i controlli precedenti relativi alla conversione dei codici originali e alla completezza della scala da 1,0 a 5,0.
 
 #### Esecuzione
 
@@ -247,15 +275,11 @@ Lo script utilizza:
 - `statistics.median()` per calcolare le mediane;
 - Matplotlib per produrre i grafici.
 
-Per ciascuno dei 41 livelli vengono calcolati il numero
-di vendite, la quota percentuale rispetto ai punteggi
-disponibili e il prezzo mediano.
+Per ciascuno dei 41 livelli vengono calcolati il numero di vendite, la quota percentuale rispetto ai punteggi disponibili e il prezzo mediano.
 
-Il punteggio medio viene ottenuto ponderando ciascun
-livello per il rispettivo numero di vendite.
+Il punteggio medio viene ottenuto ponderando ciascun livello per il rispettivo numero di vendite.
 
-La moda corrisponde al punteggio con il maggior numero
-di osservazioni.
+La moda corrisponde al punteggio con il maggior numero di osservazioni.
 
 #### Risultati delle statistiche descrittive
 
@@ -274,9 +298,7 @@ di osservazioni.
 | Vendite del punteggio più frequente |    42.276 |
 | Quota del punteggio più frequente   |     7,73% |
 
-Le percentuali associate ai singoli punteggi vengono
-calcolate utilizzando come denominatore le 547.005
-vendite con condizione disponibile.
+Le percentuali associate ai singoli punteggi vengono calcolate utilizzando come denominatore le 547.005 vendite con condizione disponibile.
 
 #### Confronto tra i punteggi interi
 
@@ -288,15 +310,11 @@ vendite con condizione disponibile.
 |       4,0 |  19.922 |               16.500 |
 |       5,0 |  11.222 |               22.100 |
 
-Lo script riporta nel terminale i risultati completi
-relativi a tutti i 41 livelli e un riepilogo separato
-dei cinque punteggi interi.
+Lo script riporta nel terminale i risultati completi relativi a tutti i 41 livelli e un riepilogo separato dei cinque punteggi interi.
 
 #### Analisi dei valori mancanti
 
-Durante la lettura del CSV, i prezzi vengono conservati
-in due liste distinte in base alla disponibilità
-del punteggio di conservazione.
+Durante la lettura del CSV, i prezzi vengono conservati in due liste distinte in base alla disponibilità del punteggio di conservazione.
 
 | Gruppo                   | Vendite | Prezzo mediano (USD) |
 | ------------------------ | ------: | -------------------: |
@@ -304,15 +322,13 @@ del punteggio di conservazione.
 | Condizione mancante      |  11.794 |                4.300 |
 | Differenza delle mediane |         |                8.000 |
 
-La differenza percentuale rispetto al prezzo mediano
-delle vendite con condizione disponibile è:
+La differenza percentuale rispetto al prezzo mediano delle vendite con condizione disponibile è:
 
 ```text
 (12300 - 4300) / 12300 × 100 = 65,04%
 ```
 
-L'analisi viene effettuata sui valori originali,
-senza imputare i punteggi mancanti.
+L'analisi viene effettuata sui valori originali, senza imputare i punteggi mancanti.
 
 #### Controlli di coerenza
 
@@ -338,38 +354,27 @@ Il controllo complessivo restituisce:
 
 Entrambi i grafici sono salvati con una risoluzione di 200 DPI.
 
-Nel primo grafico viene utilizzato un diagramma a barre,
-con evidenziazione del punteggio maggiormente rappresentato.
+Nel primo grafico viene utilizzato un diagramma a barre, con evidenziazione del punteggio maggiormente rappresentato.
 
-Nel secondo grafico viene utilizzato un diagramma a dispersione.
-La dimensione di ciascun punto viene calcolata come:
+Nel secondo grafico viene utilizzato un diagramma a dispersione. La dimensione di ciascun punto viene calcolata come:
 
 ```text
 Dimensione = 20 + 150 × frequenza del punteggio / frequenza massima
 ```
 
-La dimensione del punto rappresenta quindi, in modo crescente,
-la numerosità delle vendite associate al punteggio.
+La dimensione del punto rappresenta quindi, in modo crescente, la numerosità delle vendite associate al punteggio.
 
-Non sono state introdotte nuove dipendenze esterne
-e il dataset filtrato non viene modificato.
+Non sono state introdotte nuove dipendenze esterne e il dataset filtrato non viene modificato.
 
 #### Riferimenti didattici
 
-Parte III – Serie Temporali – Exploratory Data Analysis,
-pagine PDF 2–5: statistiche descrittive, visualizzazione
-e operazioni di raggruppamento dei dati.
+Parte III – Serie Temporali – Exploratory Data Analysis, pagine PDF 2–5: statistiche descrittive, visualizzazione e operazioni di raggruppamento dei dati.
 
-Parte VI – Serie Temporali – Generazione e selezione delle
-feature, pagine PDF 2–4: riferimento per il successivo
-approfondimento sulla rappresentazione dei valori mancanti.
+Parte VI – Serie Temporali – Generazione e selezione delle feature, pagine PDF 2–4: riferimento per il successivo approfondimento sulla rappresentazione dei valori mancanti.
 
 ## 5.1. Analisi dell’anno del modello
 
-Lo script `analisi/analisi_anno.py` legge il dataset
-`dati/vendite_filtrate.csv` e analizza la distribuzione
-della variabile `year` e la sua associazione con
-il prezzo di vendita.
+Lo script `analisi/analisi_anno.py` legge il dataset `dati/vendite_filtrate.csv` e analizza la distribuzione della variabile `year` e la sua associazione con il prezzo di vendita.
 
 ### Esecuzione dello script
 
@@ -381,14 +386,9 @@ Dalla cartella principale del progetto, eseguire:
 
 ### Procedura di analisi
 
-Lo script utilizza `csv.DictReader` per leggere il dataset
-e `defaultdict(list)` per raggruppare i prezzi di vendita
-in base all’anno del modello.
+Lo script utilizza `csv.DictReader` per leggere il dataset e `defaultdict(list)` per raggruppare i prezzi di vendita in base all’anno del modello.
 
-Per ciascuna vendita verifica che l’anno sia presente,
-intero e positivo. Gli eventuali valori mancanti o non
-validi secondo questi criteri vengono conteggiati
-separatamente.
+Per ciascuna vendita verifica che l’anno sia presente, intero e positivo. Gli eventuali valori mancanti o non validi secondo questi criteri vengono conteggiati separatamente.
 
 Per ciascun anno vengono calcolati:
 
@@ -396,8 +396,7 @@ Per ciascun anno vengono calcolati:
 - percentuale sul totale delle vendite con anno valido;
 - prezzo mediano di vendita.
 
-Il prezzo mediano viene calcolato mediante la funzione
-`statistics.median()`.
+Il prezzo mediano viene calcolato mediante la funzione `statistics.median()`.
 
 ### Risultati dei controlli
 
@@ -414,11 +413,9 @@ Il prezzo mediano viene calcolato mediante la funzione
 | Vendite dell’anno più frequente |   102.313 |
 | Quota dell’anno più frequente   |    18,31% |
 
-La somma delle vendite raggruppate per anno coincide
-con il numero complessivo di vendite del dataset filtrato.
+La somma delle vendite raggruppate per anno coincide con il numero complessivo di vendite del dataset filtrato.
 
-Lo script verifica questa corrispondenza mediante
-un’istruzione `assert`.
+Lo script verifica questa corrispondenza mediante un’istruzione `assert`.
 
 ### Grafici prodotti
 
@@ -427,38 +424,25 @@ un’istruzione `assert`.
 | `risultati/distribuzione_anni.png`      | Numero di vendite per anno del modello         |
 | `risultati/prezzo_mediano_per_anno.png` | Prezzo mediano di vendita per anno del modello |
 
-Entrambi i grafici vengono salvati mediante Matplotlib
-con una risoluzione di 200 DPI.
+Entrambi i grafici vengono salvati mediante Matplotlib con una risoluzione di 200 DPI.
 
-Nel primo grafico viene utilizzato un diagramma a barre
-che evidenzia con un colore più scuro l’anno maggiormente
-rappresentato.
+Nel primo grafico viene utilizzato un diagramma a barre che evidenzia con un colore più scuro l’anno maggiormente rappresentato.
 
-Nel secondo viene utilizzato un diagramma a dispersione.
-I punti non vengono collegati da una linea, per distinguere
-il confronto tra anni dei modelli dall’analisi di una
-serie temporale delle vendite.
+Nel secondo viene utilizzato un diagramma a dispersione. I punti non vengono collegati da una linea, per distinguere il confronto tra anni dei modelli dall’analisi di una serie temporale delle vendite.
 
-Non sono state introdotte nuove dipendenze esterne
-e il dataset filtrato non viene modificato.
+Non sono state introdotte nuove dipendenze esterne e il dataset filtrato non viene modificato.
 
 ### Riferimenti didattici
 
-Parte III – Serie Temporali – Exploratory Data Analysis,
-pagine PDF 2–5.
+Parte III – Serie Temporali – Exploratory Data Analysis, pagine PDF 2–5.
 
-Statistiche descrittive, visualizzazione dei dati
-e operazioni di raggruppamento (group-by).
+Statistiche descrittive, visualizzazione dei dati e operazioni di raggruppamento (group-by).
 
 ## 5.2. Analisi delle marche e dei modelli
 
-Lo script `analisi/analisi_marche.py` analizza
-le variabili categoriche `make` e `model`
-del dataset filtrato.
+Lo script `analisi/analisi_marche.py` analizza le variabili categoriche `make` e `model` del dataset filtrato.
 
-L’analisi comprende la verifica dei valori mancanti,
-la normalizzazione delle denominazioni, il calcolo
-delle frequenze e il confronto dei prezzi mediani.
+L’analisi comprende la verifica dei valori mancanti, la normalizzazione delle denominazioni, il calcolo delle frequenze e il confronto dei prezzi mediani.
 
 ### Esecuzione dello script
 
@@ -475,18 +459,13 @@ Dalla cartella principale del progetto, eseguire:
 | `NUMERO_CATEGORIE` |     15 | Numero massimo di categorie rappresentate nei grafici                                |
 | `MINIMO_VENDITE`   |    100 | Numero minimo di vendite per includere una marca nella classifica dei prezzi mediani |
 
-Entrambi i parametri rappresentano scelte esplorative
-e possono essere modificati all’interno dello script.
+Entrambi i parametri rappresentano scelte esplorative e possono essere modificati all’interno dello script.
 
-La soglia minima di 100 vendite viene utilizzata
-soltanto per il confronto delle marche con
-prezzo mediano più elevato.
+La soglia minima di 100 vendite viene utilizzata soltanto per il confronto delle marche con prezzo mediano più elevato.
 
 ### Normalizzazione delle denominazioni
 
-La funzione `normalizza_nome()` uniforma
-le denominazioni utilizzando le operazioni
-`split()`, `join()` e `lower()`.
+La funzione `normalizza_nome()` uniforma le denominazioni utilizzando le operazioni `split()`, `join()` e `lower()`.
 
 La procedura comprende:
 
@@ -504,17 +483,11 @@ Ad esempio:
 | `Cruze`                 | `cruze`                    |
 | `A4`                    | `a4`                       |
 
-Le denominazioni originali vengono conservate
-in strutture di tipo `set` per individuare
-le categorie con differenti forme di scrittura.
+Le denominazioni originali vengono conservate in strutture di tipo `set` per individuare le categorie con differenti forme di scrittura.
 
-La normalizzazione viene effettuata durante
-l’esecuzione dello script e non modifica
-il dataset `vendite_filtrate.csv`.
+La normalizzazione viene effettuata durante l’esecuzione dello script e non modifica il dataset `vendite_filtrate.csv`.
 
-Non vengono effettuati accorpamenti automatici
-di denominazioni alternative o correzioni
-di eventuali errori di battitura.
+Non vengono effettuati accorpamenti automatici di denominazioni alternative o correzioni di eventuali errori di battitura.
 
 ### Strutture dati utilizzate
 
@@ -527,8 +500,7 @@ Lo script utilizza:
 - `statistics.median()` per calcolare i prezzi mediani;
 - Matplotlib per produrre i grafici.
 
-I modelli vengono identificati attraverso
-una tupla contenente la marca e il modello.
+I modelli vengono identificati attraverso una tupla contenente la marca e il modello.
 
 Ad esempio:
 
@@ -537,9 +509,7 @@ Ad esempio:
 coppia = (marca, modello)
 ```
 
-Questa rappresentazione evita di confondere modelli
-con la stessa denominazione appartenenti
-a marche differenti.
+Questa rappresentazione evita di confondere modelli con la stessa denominazione appartenenti a marche differenti.
 
 ### Controllo dei valori mancanti
 
@@ -556,9 +526,7 @@ a marche differenti.
 | Coppie marca-modello complete     |   548.400 |
 | Coppie marca-modello incomplete   |    10.399 |
 
-Il numero di coppie incomplete viene calcolato
-evitando il doppio conteggio delle vendite
-in cui mancano entrambe le informazioni.
+Il numero di coppie incomplete viene calcolato evitando il doppio conteggio delle vendite in cui mancano entrambe le informazioni.
 
 ```text
 Coppie incomplete = marche mancanti
@@ -568,8 +536,7 @@ Coppie incomplete = marche mancanti
 10301 + 10399 - 10301 = 10399
 ```
 
-Lo script utilizza istruzioni `assert` per verificare
-la coerenza dei conteggi complessivi.
+Lo script utilizza istruzioni `assert` per verificare la coerenza dei conteggi complessivi.
 
 ```text
 548498 + 10301 = 558799
@@ -589,16 +556,13 @@ la coerenza dei conteggi complessivi.
 | Nomi dei modelli con più forme di scrittura |       122 |
 | Coppie marca-modello distinte               |       893 |
 
-Le categorie normalizzate vengono utilizzate
-per tutti i raggruppamenti successivi.
+Le categorie normalizzate vengono utilizzate per tutti i raggruppamenti successivi.
 
 ### Calcolo delle frequenze delle marche
 
-Il metodo `Counter.most_common()` permette
-di individuare le marche maggiormente rappresentate.
+Il metodo `Counter.most_common()` permette di individuare le marche maggiormente rappresentate.
 
-Per ciascuna marca vengono calcolati il numero
-di vendite, la quota percentuale e il prezzo mediano.
+Per ciascuna marca vengono calcolati il numero di vendite, la quota percentuale e il prezzo mediano.
 
 La quota percentuale è calcolata come:
 
@@ -620,11 +584,9 @@ Il denominatore utilizzato è 548.498.
 
 ### Confronto dei prezzi mediani per marca
 
-Per ogni marca lo script verifica che il numero
-di vendite raggiunga la soglia `MINIMO_VENDITE`.
+Per ogni marca lo script verifica che il numero di vendite raggiunga la soglia `MINIMO_VENDITE`.
 
-Le marche che soddisfano il criterio vengono
-ordinate per prezzo mediano decrescente.
+Le marche che soddisfano il criterio vengono ordinate per prezzo mediano decrescente.
 
 | Controllo                    | Risultato |
 | ---------------------------- | --------: |
@@ -641,14 +603,11 @@ ordinate per prezzo mediano decrescente.
 | Land Rover |   1.864 |               32.000 |
 | RAM        |   4.574 |               24.400 |
 
-Le esclusioni non comportano la rimozione
-delle rispettive vendite dal dataset filtrato.
+Le esclusioni non comportano la rimozione delle rispettive vendite dal dataset filtrato.
 
 ### Analisi delle coppie marca-modello
 
-La frequenza di ciascuna coppia viene calcolata
-considerando soltanto le vendite con entrambe
-le informazioni disponibili.
+La frequenza di ciascuna coppia viene calcolata considerando soltanto le vendite con entrambe le informazioni disponibili.
 
 ```text
 Quota modello = vendite della coppia marca-modello
@@ -665,8 +624,7 @@ Il denominatore utilizzato è 548.400.
 | Toyota Camry    |  12.549 |      2,29 |               12.700 |
 | Ford Escape     |  11.893 |      2,17 |               14.900 |
 
-Lo script riporta nel terminale i risultati
-relativi alle prime 15 coppie marca-modello.
+Lo script riporta nel terminale i risultati relativi alle prime 15 coppie marca-modello.
 
 ### Grafici prodotti
 
@@ -676,53 +634,31 @@ relativi alle prime 15 coppie marca-modello.
 | `risultati/prezzo_mediano_per_marca.png` | Le 15 marche con prezzo mediano più elevato e almeno 100 vendite |
 | `risultati/modelli_piu_venduti.png`      | Le 15 coppie marca-modello maggiormente rappresentate            |
 
-Tutti i grafici vengono creati attraverso
-la funzione `crea_grafico()`.
+Tutti i grafici vengono creati attraverso la funzione `crea_grafico()`.
 
-La funzione utilizza diagrammi a barre orizzontali
-per migliorare la leggibilità delle denominazioni.
+La funzione utilizza diagrammi a barre orizzontali per migliorare la leggibilità delle denominazioni.
 
-Le categorie sono ordinate per valore decrescente.
-La prima categoria viene evidenziata con un colore
-più scuro e ogni barra riporta il rispettivo
-valore numerico.
+Le categorie sono ordinate per valore decrescente. La prima categoria viene evidenziata con un colore più scuro e ogni barra riporta il rispettivo valore numerico.
 
-I grafici vengono salvati con una risoluzione
-di 200 DPI.
+I grafici vengono salvati con una risoluzione di 200 DPI.
 
-Non sono state introdotte nuove dipendenze esterne
-e il dataset filtrato non viene modificato.
+Non sono state introdotte nuove dipendenze esterne e il dataset filtrato non viene modificato.
 
 ### Limiti e sviluppi successivi
 
-La normalizzazione adottata riduce le categorie
-ridondanti dovute a differenze di scrittura,
-ma non garantisce la completa uniformità semantica
-delle denominazioni.
+La normalizzazione adottata riduce le categorie ridondanti dovute a differenze di scrittura, ma non garantisce la completa uniformità semantica delle denominazioni.
 
-La presenza di 66 marche e 893 coppie marca-modello
-richiede una valutazione delle tecniche di codifica
-delle variabili categoriche prima del loro utilizzo
-nei modelli predittivi.
+La presenza di 66 marche e 893 coppie marca-modello richiede una valutazione delle tecniche di codifica delle variabili categoriche prima del loro utilizzo nei modelli predittivi.
 
-Le eventuali operazioni di raggruppamento delle
-categorie rare e di codifica saranno definite
-durante la preparazione delle feature.
+Le eventuali operazioni di raggruppamento delle categorie rare e di codifica saranno definite durante la preparazione delle feature.
 
-Le trasformazioni che richiedono l’apprendimento
-delle categorie dovranno essere effettuate
-utilizzando soltanto i dati di addestramento.
+Le trasformazioni che richiedono l’apprendimento delle categorie dovranno essere effettuate utilizzando soltanto i dati di addestramento.
 
 ## 5.3. Analisi delle tipologie di carrozzeria
 
-Lo script `analisi/analisi_carrozzerie.py` analizza
-la variabile categorica `body` del dataset filtrato.
+Lo script `analisi/analisi_carrozzerie.py` analizza la variabile categorica `body` del dataset filtrato.
 
-L’analisi comprende la normalizzazione delle
-denominazioni, il controllo dei valori mancanti,
-il calcolo delle statistiche descrittive,
-la rappresentazione delle distribuzioni mediante
-boxplot e l’individuazione degli outlier.
+L’analisi comprende la normalizzazione delle denominazioni, il controllo dei valori mancanti, il calcolo delle statistiche descrittive, la rappresentazione delle distribuzioni mediante boxplot e l’individuazione degli outlier.
 
 ### Esecuzione dello script
 
@@ -740,22 +676,17 @@ Dalla cartella principale del progetto, eseguire:
 | `NUMERO_CATEGORIE_BOXPLOT` |     10 | Numero massimo di categorie rappresentate nel boxplot           |
 | `MINIMO_VENDITE`           |    100 | Soglia minima per il confronto dei prezzi mediani               |
 
-Questi parametri rappresentano scelte esplorative
-finalizzate a mantenere leggibili i grafici
-e limitare i confronti basati su gruppi
-scarsamente rappresentati.
+Questi parametri rappresentano scelte esplorative finalizzate a mantenere leggibili i grafici e limitare i confronti basati su gruppi scarsamente rappresentati.
 
 ### Normalizzazione delle denominazioni
 
-La funzione `normalizza_nome()` uniforma
-le categorie attraverso:
+La funzione `normalizza_nome()` uniforma le categorie attraverso:
 
 - eliminazione degli spazi esterni;
 - eliminazione degli spazi interni ripetuti;
 - conversione delle lettere in minuscolo.
 
-Ad esempio, `SUV` e `suv` vengono ricondotti
-alla categoria `suv`.
+Ad esempio, `SUV` e `suv` vengono ricondotti alla categoria `suv`.
 
 | Controllo                            | Risultato |
 | ------------------------------------ | --------: |
@@ -764,19 +695,13 @@ alla categoria `suv`.
 | Categorie con più forme di scrittura |        41 |
 | Riduzione delle categorie            |    47,67% |
 
-La normalizzazione non comprende accorpamenti
-semantici delle categorie.
+La normalizzazione non comprende accorpamenti semantici delle categorie.
 
-Ad esempio, `regular cab` e `regular-cab`
-rimangono categorie distinte.
+Ad esempio, `regular cab` e `regular-cab` rimangono categorie distinte.
 
-Anche le denominazioni specifiche come
-`g sedan`, `g coupe` e `cts wagon`
-rimangono separate dalle categorie generiche.
+Anche le denominazioni specifiche come `g sedan`, `g coupe` e `cts wagon` rimangono separate dalle categorie generiche.
 
-Lo script stampa l’elenco completo delle
-45 categorie normalizzate per consentire
-la verifica delle denominazioni.
+Lo script stampa l’elenco completo delle 45 categorie normalizzate per consentire la verifica delle denominazioni.
 
 ### Strutture dati utilizzate
 
@@ -800,21 +725,17 @@ Lo script utilizza:
 | Carrozzeria mancante           |    13.195 |
 | Percentuale di valori mancanti |     2,36% |
 
-Lo script utilizza istruzioni `assert` per verificare
-la completezza dei conteggi.
+Lo script utilizza istruzioni `assert` per verificare la completezza dei conteggi.
 
 ```text
 545604 + 13195 = 558799
 ```
 
-Viene inoltre verificata la corrispondenza
-tra la frequenza di ciascuna categoria
-e il numero di prezzi associati al gruppo.
+Viene inoltre verificata la corrispondenza tra la frequenza di ciascuna categoria e il numero di prezzi associati al gruppo.
 
 ### Calcolo delle statistiche descrittive
 
-La funzione `calcola_statistiche()` restituisce
-per ciascuna categoria:
+La funzione `calcola_statistiche()` restituisce per ciascuna categoria:
 
 - numero di vendite;
 - prezzo minimo;
@@ -836,12 +757,9 @@ q1, q2, q3 = quantiles(
 )
 ```
 
-Il metodo è coerente con quello utilizzato
-durante l’analisi generale dei prezzi.
+Il metodo è coerente con quello utilizzato durante l’analisi generale dei prezzi.
 
-Per le categorie con una sola osservazione,
-tutti i quartili coincidono con il prezzo
-dell’unica vendita.
+Per le categorie con una sola osservazione, tutti i quartili coincidono con il prezzo dell’unica vendita.
 
 Lo scarto interquartile viene calcolato come:
 
@@ -860,8 +778,7 @@ IQR = Q3 - Q1
 | Vendite delle prime 15 categorie | 537.433 |
 | Quota delle prime 15 categorie   |  98,50% |
 
-Le percentuali sono calcolate rispetto
-alle 545.604 vendite con carrozzeria disponibile.
+Le percentuali sono calcolate rispetto alle 545.604 vendite con carrozzeria disponibile.
 
 ### Confronto dei prezzi mediani
 
@@ -872,8 +789,7 @@ alle 545.604 vendite con carrozzeria disponibile.
 | Categorie ammesse al confronto  |        28 |
 | Categorie escluse dal confronto |        17 |
 
-Le categorie ammesse vengono ordinate
-per prezzo mediano decrescente.
+Le categorie ammesse vengono ordinate per prezzo mediano decrescente.
 
 Le prime cinque categorie sono:
 
@@ -885,21 +801,15 @@ Le prime cinque categorie sono:
 | Double Cab    |   1.601 |               24.100 |
 | SuperCrew     |   9.033 |               23.300 |
 
-La soglia minima non modifica il dataset
-e non comporta l’eliminazione delle vendite.
+La soglia minima non modifica il dataset e non comporta l’eliminazione delle vendite.
 
 ### Preparazione del boxplot
 
-Per costruire il boxplot vengono selezionate
-le dieci categorie con il maggior numero
-di osservazioni.
+Per costruire il boxplot vengono selezionate le dieci categorie con il maggior numero di osservazioni.
 
-Le categorie selezionate vengono successivamente
-ordinate per prezzo mediano decrescente.
+Le categorie selezionate vengono successivamente ordinate per prezzo mediano decrescente.
 
-Per ciascuna categoria viene utilizzato
-l’intero insieme dei prezzi osservati,
-senza effettuare campionamenti.
+Per ciascuna categoria viene utilizzato l’intero insieme dei prezzi osservati, senza effettuare campionamenti.
 
 | Carrozzeria | Media (USD) | Mediana (USD) | Q1 (USD) | Q3 (USD) | IQR (USD) |
 | ----------- | ----------: | ------------: | -------: | -------: | --------: |
@@ -914,14 +824,11 @@ senza effettuare campionamenti.
 | Hatchback   |   10.045,73 |         9.900 |    6.700 |   12.600 |     5.900 |
 | Wagon       |   10.124,68 |         8.800 |    3.700 |   14.300 |    10.600 |
 
-Le etichette del grafico riportano anche
-il numero di osservazioni di ciascuna categoria.
+Le etichette del grafico riportano anche il numero di osservazioni di ciascuna categoria.
 
 ### Individuazione degli outlier
 
-Gli outlier vengono individuati separatamente
-per ciascuna delle dieci categorie selezionate
-per il boxplot.
+Gli outlier vengono individuati separatamente per ciascuna delle dieci categorie selezionate per il boxplot.
 
 Lo script applica la regola di Tukey:
 
@@ -931,9 +838,7 @@ Limite inferiore = Q1 - 1,5 × IQR
 Limite superiore = Q3 + 1,5 × IQR
 ```
 
-Vengono conteggiati tutti i prezzi inferiori
-al limite inferiore oppure superiori
-al limite superiore.
+Vengono conteggiati tutti i prezzi inferiori al limite inferiore oppure superiori al limite superiore.
 
 | Carrozzeria | Vendite | Outlier | Quota (%) |
 | ----------- | ------: | ------: | --------: |
@@ -948,8 +853,7 @@ al limite superiore.
 | Hatchback   |  26.237 |     686 |      2,61 |
 | Wagon       |  16.128 |     182 |      1,13 |
 
-Il boxplot viene generato utilizzando
-`ax.boxplot()` con i seguenti parametri:
+Il boxplot viene generato utilizzando `ax.boxplot()` con i seguenti parametri:
 
 | Parametro      | Valore         | Funzione                                     |
 | -------------- | -------------- | -------------------------------------------- |
@@ -958,18 +862,13 @@ Il boxplot viene generato utilizzando
 | `showfliers`   | `False`        | Nasconde gli outlier nel grafico             |
 | `whis`         | `1.5`          | Definisce i baffi secondo la regola di Tukey |
 
-Gli outlier vengono nascosti esclusivamente
-nella rappresentazione grafica per migliorare
-la leggibilità delle distribuzioni.
+Gli outlier vengono nascosti esclusivamente nella rappresentazione grafica per migliorare la leggibilità delle distribuzioni.
 
-Tutte le osservazioni rimangono incluse
-nel calcolo delle statistiche.
+Tutte le osservazioni rimangono incluse nel calcolo delle statistiche.
 
 ### Analisi dei valori mancanti
 
-Durante la lettura del dataset, i prezzi vengono
-conservati separatamente in base alla disponibilità
-della carrozzeria.
+Durante la lettura del dataset, i prezzi vengono conservati separatamente in base alla disponibilità della carrozzeria.
 
 | Gruppo                   | Vendite | Prezzo mediano (USD) |
 | ------------------------ | ------: | -------------------: |
@@ -977,16 +876,13 @@ della carrozzeria.
 | Carrozzeria mancante     |  13.195 |                5.500 |
 | Differenza delle mediane |         |                6.750 |
 
-La differenza percentuale rispetto al prezzo
-mediano delle vendite con carrozzeria disponibile
-è calcolata come:
+La differenza percentuale rispetto al prezzo mediano delle vendite con carrozzeria disponibile è calcolata come:
 
 ```text
 (12250 - 5500) / 12250 × 100 = 55,10%
 ```
 
-L’analisi viene effettuata senza imputare
-i valori mancanti della carrozzeria.
+L’analisi viene effettuata senza imputare i valori mancanti della carrozzeria.
 
 ### Grafici prodotti
 
@@ -996,44 +892,27 @@ i valori mancanti della carrozzeria.
 | `risultati/prezzo_mediano_per_carrozzeria.png` | Le 15 categorie con prezzo mediano più elevato e almeno 100 vendite |
 | `risultati/boxplot_prezzi_carrozzerie.png`     | Distribuzione dei prezzi nelle dieci categorie più frequenti        |
 
-I primi due grafici vengono generati mediante
-la funzione `crea_grafico_barre()`.
+I primi due grafici vengono generati mediante la funzione `crea_grafico_barre()`.
 
-Tutti i grafici vengono salvati con una
-risoluzione di 200 DPI.
+Tutti i grafici vengono salvati con una risoluzione di 200 DPI.
 
-Non sono state introdotte nuove dipendenze
-esterne e il dataset filtrato non viene modificato.
+Non sono state introdotte nuove dipendenze esterne e il dataset filtrato non viene modificato.
 
 ### Limiti e sviluppi successivi
 
-La normalizzazione testuale non garantisce
-che tutte le categorie rappresentino tipologie
-di carrozzeria reciprocamente distinte.
+La normalizzazione testuale non garantisce che tutte le categorie rappresentino tipologie di carrozzeria reciprocamente distinte.
 
-Durante la preparazione delle feature verrà
-valutata la possibilità di costruire una variabile
-aggiuntiva denominata `body_group`, che raggruppi
-le denominazioni semanticamente simili.
+Durante la preparazione delle feature verrà valutata la possibilità di costruire una variabile aggiuntiva denominata `body_group`, che raggruppi le denominazioni semanticamente simili.
 
-Gli eventuali accorpamenti dovranno essere
-definiti e documentati prima dell’addestramento
-dei modelli predittivi.
+Gli eventuali accorpamenti dovranno essere definiti e documentati prima dell’addestramento dei modelli predittivi.
 
-Verrà inoltre valutata l’utilità predittiva
-dell’informazione relativa alla presenza
-o all’assenza della carrozzeria.
+Verrà inoltre valutata l’utilità predittiva dell’informazione relativa alla presenza o all’assenza della carrozzeria.
 
 ## 5.4. Analisi del tipo di trasmissione
 
-Lo script `analisi/analisi_trasmissione.py` analizza
-la variabile categorica `transmission` del dataset
-filtrato.
+Lo script `analisi/analisi_trasmissione.py` analizza la variabile categorica `transmission` del dataset filtrato.
 
-L’analisi comprende la normalizzazione delle
-denominazioni, il controllo dei valori mancanti,
-il calcolo delle statistiche descrittive dei prezzi
-e il confronto dei tipi di cambio per anno del modello.
+L’analisi comprende la normalizzazione delle denominazioni, il controllo dei valori mancanti, il calcolo delle statistiche descrittive dei prezzi e il confronto dei tipi di cambio per anno del modello.
 
 ### Esecuzione dello script
 
@@ -1049,19 +928,13 @@ Dalla cartella principale del progetto, eseguire:
 | --------------------- | -----: | ------------------------------------------------------------------------------------ |
 | `MINIMO_VENDITE_ANNO` |    100 | Numero minimo di vendite richiesto per ciascun tipo di cambio nel confronto per anno |
 
-La soglia rappresenta una scelta esplorativa
-adottata per limitare i confronti basati
-su gruppi scarsamente rappresentati.
+La soglia rappresenta una scelta esplorativa adottata per limitare i confronti basati su gruppi scarsamente rappresentati.
 
-Non comporta l’eliminazione di vendite
-dal dataset filtrato.
+Non comporta l’eliminazione di vendite dal dataset filtrato.
 
 ### Normalizzazione delle denominazioni
 
-La funzione `normalizza_nome()` uniforma
-le denominazioni attraverso la rimozione
-degli spazi esterni e interni ripetuti
-e la conversione in minuscolo.
+La funzione `normalizza_nome()` uniforma le denominazioni attraverso la rimozione degli spazi esterni e interni ripetuti e la conversione in minuscolo.
 
 | Controllo              | Risultato |
 | ---------------------- | --------: |
@@ -1069,12 +942,9 @@ e la conversione in minuscolo.
 | Categorie normalizzate |         2 |
 | Categorie inattese     |         0 |
 
-Le uniche denominazioni disponibili sono
-`automatic` e `manual`.
+Le uniche denominazioni disponibili sono `automatic` e `manual`.
 
-Le celle vuote vengono rappresentate internamente
-mediante la categoria `mancante`, senza modificare
-il CSV originale.
+Le celle vuote vengono rappresentate internamente mediante la categoria `mancante`, senza modificare il CSV originale.
 
 ### Strutture dati utilizzate
 
@@ -1121,8 +991,7 @@ Il controllo complessivo restituisce:
 | Manuale      |  17.544 |                 3,14 |
 | Mancante     |  65.351 |                11,69 |
 
-Lo script calcola anche le percentuali rispetto
-alle sole vendite con trasmissione disponibile.
+Lo script calcola anche le percentuali rispetto alle sole vendite con trasmissione disponibile.
 
 ```text
 Quota automatico = 475904 / 493448 × 100 = 96,44%
@@ -1132,14 +1001,9 @@ Quota manuale = 17544 / 493448 × 100 = 3,56%
 
 ### Statistiche descrittive dei prezzi
 
-La funzione `calcola_statistiche()` restituisce
-per ciascuna categoria il numero di vendite,
-la media, la mediana, il minimo, il massimo,
-il primo quartile, il terzo quartile
-e lo scarto interquartile.
+La funzione `calcola_statistiche()` restituisce per ciascuna categoria il numero di vendite, la media, la mediana, il minimo, il massimo, il primo quartile, il terzo quartile e lo scarto interquartile.
 
-I quartili vengono calcolati mediante
-`statistics.quantiles()` con il metodo inclusivo.
+I quartili vengono calcolati mediante `statistics.quantiles()` con il metodo inclusivo.
 
 | Trasmissione | Media (USD) | Mediana (USD) | Q1 (USD) | Q3 (USD) | IQR (USD) |
 | ------------ | ----------: | ------------: | -------: | -------: | --------: |
@@ -1147,8 +1011,7 @@ I quartili vengono calcolati mediante
 | Manuale      |   11.211,45 |         8.600 |    3.800 |   15.500 |    11.700 |
 | Mancante     |   14.772,30 |        13.500 |    8.000 |   19.800 |    11.800 |
 
-La differenza tra le mediane delle trasmissioni
-automatiche e manuali è calcolata come:
+La differenza tra le mediane delle trasmissioni automatiche e manuali è calcolata come:
 
 ```text
 Differenza = 12100 - 8600 = 3500 USD
@@ -1158,10 +1021,7 @@ Differenza percentuale = 3500 / 8600 × 100 = 40,70%
 
 ### Confronto per anno del modello
 
-Durante la lettura del dataset, i prezzi delle
-vendite con cambio automatico e manuale vengono
-raggruppati mediante una tupla contenente
-l’anno del modello e il tipo di trasmissione.
+Durante la lettura del dataset, i prezzi delle vendite con cambio automatico e manuale vengono raggruppati mediante una tupla contenente l’anno del modello e il tipo di trasmissione.
 
 ```python
 # Identifica il gruppo attraverso anno e trasmissione.
@@ -1171,12 +1031,9 @@ coppia = (anno, trasmissione)
 prezzi_per_anno[coppia].append(prezzo)
 ```
 
-Per ciascun anno vengono recuperate separatamente
-le liste dei prezzi delle auto automatiche
-e manuali.
+Per ciascun anno vengono recuperate separatamente le liste dei prezzi delle auto automatiche e manuali.
 
-Gli anni vengono inclusi soltanto se entrambi
-i gruppi contengono almeno 100 vendite.
+Gli anni vengono inclusi soltanto se entrambi i gruppi contengono almeno 100 vendite.
 
 Per ogni anno confrontabile vengono calcolati:
 
@@ -1192,10 +1049,7 @@ La differenza è definita come:
 Differenza = mediana automatico - mediana manuale
 ```
 
-Un valore positivo indica un prezzo mediano
-superiore per le auto automatiche, mentre
-un valore negativo indica un prezzo mediano
-superiore per le auto manuali.
+Un valore positivo indica un prezzo mediano superiore per le auto automatiche, mentre un valore negativo indica un prezzo mediano superiore per le auto manuali.
 
 | Controllo                             | Risultato |
 | ------------------------------------- | --------: |
@@ -1208,26 +1062,20 @@ superiore per le auto manuali.
 | Anni con mediana manuale superiore    |        11 |
 | Anni con mediane uguali               |         2 |
 
-Lo script riporta nel terminale i risultati
-completi relativi ai 19 anni confrontabili.
+Lo script riporta nel terminale i risultati completi relativi ai 19 anni confrontabili.
 
-La tesina presenta la tabella completa
-e l’interpretazione delle differenze osservate.
+La tesina presenta la tabella completa e l’interpretazione delle differenze osservate.
 
 ### Analisi dei valori mancanti
 
-Durante la lettura del CSV, i prezzi vengono
-conservati in due liste distinte in base
-alla disponibilità della trasmissione.
+Durante la lettura del CSV, i prezzi vengono conservati in due liste distinte in base alla disponibilità della trasmissione.
 
 | Gruppo                   | Vendite | Prezzo mediano (USD) |
 | ------------------------ | ------: | -------------------: |
 | Trasmissione disponibile | 493.448 |               12.000 |
 | Trasmissione mancante    |  65.351 |               13.500 |
 
-Il prezzo mediano delle vendite con trasmissione
-mancante supera di 1.500 USD quello delle vendite
-con trasmissione disponibile.
+Il prezzo mediano delle vendite con trasmissione mancante supera di 1.500 USD quello delle vendite con trasmissione disponibile.
 
 ```text
 Variazione percentuale = (13500 - 12000)
@@ -1236,20 +1084,11 @@ Variazione percentuale = (13500 - 12000)
 Variazione percentuale = +12,50%
 ```
 
-Nel terminale lo script esprime la differenza
-utilizzando l’ordine opposto, sottraendo la
-mediana delle vendite con dato mancante
-da quella delle vendite con dato disponibile.
+Nel terminale lo script esprime la differenza utilizzando l’ordine opposto, sottraendo la mediana delle vendite con dato mancante da quella delle vendite con dato disponibile.
 
-Per questo motivo restituisce una differenza
-di -1.500 USD e una riduzione del -12,50%.
+Per questo motivo restituisce una differenza di -1.500 USD e una variazione del -12,50%, mantenendo come denominatore 12.000 USD. Invertendo il segno del confronto con lo stesso denominatore, il gruppo con dato mancante presenta una mediana superiore del 12,50%.
 
-I due risultati sono equivalenti: il gruppo
-con dato mancante presenta una mediana
-superiore del 12,50%.
-
-L’analisi viene effettuata senza imputare
-i valori mancanti.
+L’analisi viene effettuata senza imputare i valori mancanti.
 
 ### Grafici prodotti
 
@@ -1259,63 +1098,37 @@ i valori mancanti.
 | `risultati/boxplot_prezzi_trasmissione.png`  | Confronto delle distribuzioni dei prezzi per trasmissione                 |
 | `risultati/prezzo_trasmissione_per_anno.png` | Confronto dei prezzi mediani di automatico e manuale per anno del modello |
 
-Il primo grafico utilizza un diagramma a barre
-e riporta il numero di vendite e la quota
-percentuale di ciascuna categoria.
+Il primo grafico utilizza un diagramma a barre e riporta il numero di vendite e la quota percentuale di ciascuna categoria.
 
-Il secondo grafico utilizza boxplot orizzontali,
-ordinati per prezzo mediano decrescente.
+Il secondo grafico utilizza boxplot orizzontali, ordinati per prezzo mediano decrescente.
 
-I boxplot vengono generati con `whis=1.5`
-e `showfliers=False`.
+I boxplot vengono generati con `whis=1.5` e `showfliers=False`.
 
-Gli outlier non vengono visualizzati per
-migliorare la leggibilità, ma rimangono
-inclusi nel calcolo delle statistiche.
+Gli outlier non vengono visualizzati per migliorare la leggibilità, ma rimangono inclusi nel calcolo delle statistiche.
 
-Il terzo grafico utilizza un diagramma
-a dispersione con colori e simboli differenti
-per i due tipi di cambio.
+Il terzo grafico utilizza un diagramma a dispersione con colori e simboli differenti per i due tipi di cambio.
 
-I punti non vengono collegati da linee,
-poiché rappresentano anni dei modelli
-e non date di vendita.
+I punti non vengono collegati da linee, poiché rappresentano anni dei modelli e non date di vendita.
 
-Tutti i grafici vengono salvati con una
-risoluzione di 200 DPI.
+Tutti i grafici vengono salvati con una risoluzione di 200 DPI.
 
-Non sono state introdotte nuove dipendenze
-esterne e il dataset filtrato non viene modificato.
+Non sono state introdotte nuove dipendenze esterne e il dataset filtrato non viene modificato.
 
 ### Limiti e sviluppi successivi
 
-La distribuzione delle trasmissioni presenta
-un forte squilibrio tra cambio automatico
-e manuale.
+La distribuzione delle trasmissioni presenta un forte squilibrio tra cambio automatico e manuale.
 
-Durante la regressione verrà valutata
-l’utilità predittiva della trasmissione
-e la qualità delle previsioni nelle
-differenti categorie.
+Durante la regressione verrà valutata l’utilità predittiva della trasmissione e la qualità delle previsioni nelle differenti categorie.
 
-Verrà inoltre considerata una categoria
-specifica per i valori mancanti.
+Verrà inoltre considerata una categoria specifica per i valori mancanti.
 
-Il confronto per anno del modello rappresenta
-un approfondimento descrittivo, ma non
-consente di isolare l’effetto causale della
-trasmissione sul prezzo di vendita.
+Il confronto per anno del modello rappresenta un approfondimento descrittivo, ma non consente di isolare l’effetto causale della trasmissione sul prezzo di vendita.
 
 ## 5.5. Analisi geografica delle vendite
 
-Lo script `analisi/analisi_geografica.py` analizza
-la variabile categorica `state` del dataset filtrato.
+Lo script `analisi/analisi_geografica.py` analizza la variabile categorica `state` del dataset filtrato.
 
-L’analisi comprende il controllo dei codici
-geografici, il calcolo delle frequenze,
-il confronto delle distribuzioni dei prezzi
-e l’analisi delle caratteristiche dei veicoli
-nelle diverse aree geografiche.
+L’analisi comprende il controllo dei codici geografici, il calcolo delle frequenze, il confronto delle distribuzioni dei prezzi e l’analisi delle caratteristiche dei veicoli nelle diverse aree geografiche.
 
 ### Esecuzione dello script
 
@@ -1333,23 +1146,17 @@ Dalla cartella principale del progetto, eseguire:
 | `NUMERO_STATI_BOXPLOT` |     10 | Numero massimo di stati rappresentati nel boxplot           |
 | `MINIMO_VENDITE`       |    100 | Soglia minima per il confronto dei prezzi mediani           |
 
-Questi parametri rappresentano scelte esplorative
-coerenti con le precedenti analisi categoriche.
+Questi parametri rappresentano scelte esplorative coerenti con le precedenti analisi categoriche.
 
 ### Normalizzazione dei codici geografici
 
-La funzione `normalizza_stato()` elimina gli
-spazi superflui e converte i codici in minuscolo.
+La funzione `normalizza_stato()` elimina gli spazi superflui e converte i codici in minuscolo.
 
-Il dizionario `NOMI_STATI` associa i codici
-postali dei 50 stati americani e del Distretto
-di Columbia ai rispettivi nomi estesi.
+Il dizionario `NOMI_STATI` associa i codici postali dei 50 stati americani e del Distretto di Columbia ai rispettivi nomi estesi.
 
-La funzione `nome_stato()` restituisce il nome
-esteso quando il codice appartiene al dizionario.
+La funzione `nome_stato()` restituisce il nome esteso quando il codice appartiene al dizionario.
 
-Per i codici non riconosciuti restituisce
-invece il codice stesso in maiuscolo.
+Per i codici non riconosciuti restituisce invece il codice stesso in maiuscolo.
 
 ### Strutture dati utilizzate
 
@@ -1379,10 +1186,7 @@ Lo script utilizza:
 | Vendite con codice non riconosciuto    |     8.401 |
 | Codici con più forme di scrittura      |         0 |
 
-Lo script utilizza istruzioni `assert` per
-verificare la completezza dei conteggi
-e la corrispondenza tra le frequenze
-e i prezzi associati ai gruppi.
+Lo script utilizza istruzioni `assert` per verificare la completezza dei conteggi e la corrispondenza tra le frequenze e i prezzi associati ai gruppi.
 
 ```text
 550398 + 8401 = 558799
@@ -1398,21 +1202,15 @@ e i prezzi associati ai gruppi.
 | `ab`   | Alberta                  |     928 |
 | `ns`   | Nuova Scozia             |      61 |
 
-I codici non riconosciuti dal dizionario
-iniziale sono compatibili con le denominazioni
-standard di province canadesi e di Porto Rico.
+I codici non riconosciuti dal dizionario iniziale sono compatibili con le denominazioni standard di province canadesi e di Porto Rico.
 
 Non vengono eliminati dal dataset.
 
-Lo script comprende questi codici nelle
-statistiche generali riportate nel terminale,
-mentre i grafici considerano soltanto
-gli stati riconosciuti dal dizionario.
+Lo script comprende questi codici nelle statistiche generali riportate nel terminale, mentre i grafici considerano soltanto gli stati riconosciuti dal dizionario.
 
 ### Statistiche descrittive per area geografica
 
-Per ciascun codice geografico disponibile
-la funzione `calcola_statistiche()` restituisce:
+Per ciascun codice geografico disponibile la funzione `calcola_statistiche()` restituisce:
 
 - numero di vendite;
 - prezzo minimo e massimo;
@@ -1422,20 +1220,15 @@ la funzione `calcola_statistiche()` restituisce:
 - terzo quartile;
 - scarto interquartile.
 
-I quartili vengono calcolati mediante
-`statistics.quantiles()` utilizzando
-il metodo inclusivo.
+I quartili vengono calcolati mediante `statistics.quantiles()` utilizzando il metodo inclusivo.
 
-Le quote riportate nella tabella generale
-sono calcolate rispetto a tutte le vendite
-con codice geografico disponibile.
+Le quote riportate nella tabella generale sono calcolate rispetto a tutte le vendite con codice geografico disponibile.
 
 Il denominatore è pari a 558.799.
 
 ### Distribuzione delle vendite negli stati USA
 
-Gli stati riconosciuti vengono ordinati
-per numero di vendite decrescente.
+Gli stati riconosciuti vengono ordinati per numero di vendite decrescente.
 
 | Risultato                        |  Valore |
 | -------------------------------- | ------: |
@@ -1447,9 +1240,7 @@ per numero di vendite decrescente.
 | Vendite dei primi 15 stati       | 473.631 |
 | Quota dei primi 15 stati         |  86,05% |
 
-La quota dei primi 15 stati è calcolata
-rispetto alle sole vendite associate
-ai codici riconosciuti dal dizionario.
+La quota dei primi 15 stati è calcolata rispetto alle sole vendite associate ai codici riconosciuti dal dizionario.
 
 ```text
 473631 / 550398 × 100 = 86,05%
@@ -1457,8 +1248,7 @@ ai codici riconosciuti dal dizionario.
 
 ### Confronto dei prezzi mediani
 
-Per essere incluso nel confronto,
-uno stato deve presentare almeno 100 vendite.
+Per essere incluso nel confronto, uno stato deve presentare almeno 100 vendite.
 
 | Controllo              |   Risultato |
 | ---------------------- | ----------: |
@@ -1467,11 +1257,9 @@ uno stato deve presentare almeno 100 vendite.
 | Stati esclusi          |           2 |
 | Soglia minima          | 100 vendite |
 
-Gli stati esclusi sono Oklahoma, con 72 vendite,
-e Alabama, con 26 vendite.
+Gli stati esclusi sono Oklahoma, con 72 vendite, e Alabama, con 26 vendite.
 
-Le esclusioni non comportano la rimozione
-delle rispettive vendite dal dataset.
+Le esclusioni non comportano la rimozione delle rispettive vendite dal dataset.
 
 | Stato        | Vendite | Prezzo mediano (USD) |
 | ------------ | ------: | -------------------: |
@@ -1481,19 +1269,13 @@ delle rispettive vendite dal dataset.
 | Michigan     |  15.511 |               13.900 |
 | Illinois     |  23.478 |               13.900 |
 
-Lo script riporta anche i cinque stati
-con prezzo mediano inferiore tra quelli
-che soddisfano la soglia.
+Lo script riporta anche i cinque stati con prezzo mediano inferiore tra quelli che soddisfano la soglia.
 
 ### Confronto delle caratteristiche dei veicoli
 
-Durante la lettura del dataset vengono
-raggruppati separatamente i prezzi,
-gli anni dei modelli e le letture
-del contachilometri per ciascun codice.
+Durante la lettura del dataset vengono raggruppati separatamente i prezzi, gli anni dei modelli e le letture del contachilometri per ciascun codice.
 
-Per i 15 stati maggiormente rappresentati
-vengono calcolati:
+Per i 15 stati maggiormente rappresentati vengono calcolati:
 
 - numero complessivo di vendite;
 - anno mediano del modello;
@@ -1501,12 +1283,9 @@ vengono calcolati:
 - lettura mediana del contachilometri;
 - prezzo mediano di vendita.
 
-La funzione `mediana_o_mancante()` restituisce
-la mediana quando sono presenti osservazioni,
-oppure `None` quando il gruppo è vuoto.
+La funzione `mediana_o_mancante()` restituisce la mediana quando sono presenti osservazioni, oppure `None` quando il gruppo è vuoto.
 
-Le letture mancanti del contachilometri
-non vengono sostituite mediante imputazione.
+Le letture mancanti del contachilometri non vengono sostituite mediante imputazione.
 
 | Stato          | Vendite | Odometer disponibili | Anno mediano | Odometer mediano | Prezzo mediano (USD) |
 | -------------- | ------: | -------------------: | -----------: | ---------------: | -------------------: |
@@ -1528,17 +1307,13 @@ non vengono sostituite mediante imputazione.
 
 ### Preparazione del boxplot geografico
 
-Per costruire il boxplot vengono selezionati
-i dieci stati con il maggior numero di vendite.
+Per costruire il boxplot vengono selezionati i dieci stati con il maggior numero di vendite.
 
-Gli stati selezionati vengono successivamente
-ordinati per prezzo mediano decrescente.
+Gli stati selezionati vengono successivamente ordinati per prezzo mediano decrescente.
 
-Per ciascuno stato vengono utilizzati
-tutti i prezzi osservati, senza campionamento.
+Per ciascuno stato vengono utilizzati tutti i prezzi osservati, senza campionamento.
 
-Il boxplot viene generato utilizzando
-`ax.boxplot()` con i seguenti parametri:
+Il boxplot viene generato utilizzando `ax.boxplot()` con i seguenti parametri:
 
 | Parametro      | Valore         | Funzione                                     |
 | -------------- | -------------- | -------------------------------------------- |
@@ -1547,9 +1322,7 @@ Il boxplot viene generato utilizzando
 | `showfliers`   | `False`        | Nasconde gli outlier nel grafico             |
 | `whis`         | `1.5`          | Definisce i baffi secondo la regola di Tukey |
 
-Gli outlier non vengono visualizzati per
-migliorare la leggibilità del grafico,
-ma rimangono inclusi nelle statistiche.
+Gli outlier non vengono visualizzati per migliorare la leggibilità del grafico, ma rimangono inclusi nelle statistiche.
 
 ### Grafici prodotti
 
@@ -1559,48 +1332,31 @@ ma rimangono inclusi nelle statistiche.
 | `risultati/prezzo_mediano_per_stato.png` | Stati con prezzo mediano più elevato e almeno 100 vendite  |
 | `risultati/boxplot_prezzi_per_stato.png` | Distribuzione dei prezzi nei dieci stati più rappresentati |
 
-I primi due grafici vengono realizzati mediante
-la funzione `crea_grafico_barre()`.
+I primi due grafici vengono realizzati mediante la funzione `crea_grafico_barre()`.
 
-Tutti i grafici vengono salvati con una
-risoluzione di 200 DPI.
+Tutti i grafici vengono salvati con una risoluzione di 200 DPI.
 
-Non sono state introdotte nuove dipendenze
-esterne e il dataset filtrato non viene modificato.
+Non sono state introdotte nuove dipendenze esterne e il dataset filtrato non viene modificato.
 
 ### Limiti e sviluppi successivi
 
-Il dataset comprende anche codici geografici
-riconducibili al Canada e a Porto Rico.
+Il dataset comprende anche codici geografici riconducibili al Canada e a Porto Rico.
 
-Il dizionario iniziale è limitato ai 50 stati
-americani e al Distretto di Columbia.
+Il dizionario iniziale è limitato ai 50 stati americani e al Distretto di Columbia.
 
-Una rappresentazione geografica completa
-richiederà quindi l’estensione delle
-denominazioni e una fonte cartografica adeguata.
+Una rappresentazione geografica completa richiederà quindi l’estensione delle denominazioni e una fonte cartografica adeguata.
 
-Le differenze nei prezzi tra stati possono
-dipendere anche dalla composizione dei
-gruppi in termini di anno, percorrenza,
-marca, modello e stato di conservazione.
+Le differenze nei prezzi tra stati possono dipendere anche dalla composizione dei gruppi in termini di anno, percorrenza, marca, modello e stato di conservazione.
 
-Durante la regressione verrà valutato
-il contributo predittivo della localizzazione
-congiuntamente alle altre caratteristiche.
+Durante la regressione verrà valutato il contributo predittivo della localizzazione congiuntamente alle altre caratteristiche.
 
 ## 5.6. Rappresentazione mediante mappe tematiche
 
-Lo script `analisi/mappe_geografiche.py` realizza
-due mappe coropletiche relative alla distribuzione
-geografica delle vendite e dei prezzi mediani
-delle auto usate negli Stati Uniti.
+Lo script `analisi/mappe_geografiche.py` realizza due mappe coropletiche relative alla distribuzione geografica delle vendite e dei prezzi mediani delle auto usate negli Stati Uniti.
 
 ### Fonte cartografica
 
-I confini geografici provengono dai Cartographic
-Boundary Files del 2024 dello United States
-Census Bureau.
+I confini geografici provengono dai Cartographic Boundary Files del 2024 dello United States Census Bureau.
 
 | Caratteristica       | Valore                      |
 | -------------------- | --------------------------- |
@@ -1615,20 +1371,16 @@ Indirizzo per il download:
 
 https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip
 
-I dati geografici vengono conservati nella
-cartella `dati/geografia/`.
+I dati geografici vengono conservati nella cartella `dati/geografia/`.
 
 ### Installazione della dipendenza cartografica
 
-Per leggere i file in formato Shapefile viene
-utilizzata la libreria PyShp, importata in Python
-attraverso il modulo `shapefile`.
+Per leggere i file in formato Shapefile viene utilizzata la libreria PyShp, importata in Python attraverso il modulo `shapefile`.
 
-L’installazione viene effettuata nell’ambiente
-virtuale del progetto.
+La dipendenza è inclusa in `requirements.txt` e viene installata nell’ambiente virtuale insieme alle altre librerie.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install pyshp
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ### Scaricamento dei dati geografici
@@ -1677,30 +1429,17 @@ Lo script utilizza:
 
 ### Lettura delle geometrie geografiche
 
-La funzione `leggi_geometrie()` legge i record
-contenuti nello Shapefile.
+La funzione `leggi_geometrie()` legge i record contenuti nello Shapefile.
 
-Il campo `STUSPS` identifica il codice postale
-dello stato e permette di effettuare
-il collegamento con la variabile `state`
-del dataset delle vendite.
+Il campo `STUSPS` identifica il codice postale dello stato e permette di effettuare il collegamento con la variabile `state` del dataset delle vendite.
 
-Ogni geometria può essere costituita
-da più parti, ad esempio in presenza
-di isole o territori separati.
+Ogni geometria può essere costituita da più parti, ad esempio in presenza di isole o territori separati.
 
-Le parti vengono individuate utilizzando
-gli indici disponibili nell’attributo
-`shape.parts`.
+Le parti vengono individuate utilizzando gli indici disponibili nell’attributo `shape.parts`.
 
-I rispettivi punti geografici vengono
-conservati in un dizionario associato
-ai codici degli stati.
+I rispettivi punti geografici vengono conservati in un dizionario associato ai codici degli stati.
 
-La funzione `disegna_stati()` costruisce
-i poligoni mediante Matplotlib e assegna
-a ciascuno il colore corrispondente
-al valore da rappresentare.
+La funzione `disegna_stati()` costruisce i poligoni mediante Matplotlib e assegna a ciascuno il colore corrispondente al valore da rappresentare.
 
 ### Elaborazione dei dati delle vendite
 
@@ -1753,8 +1492,7 @@ Lo script verifica inoltre che:
 | NS     | Nuova Scozia    |      61 |
 | Totale |                 |   8.401 |
 
-Queste vendite rimangono nel dataset, ma
-non vengono rappresentate nelle mappe.
+Queste vendite rimangono nel dataset, ma non vengono rappresentate nelle mappe.
 
 ### Aree senza osservazioni
 
@@ -1769,55 +1507,39 @@ Tali aree vengono rappresentate in grigio.
 
 ### Stati con numerosità insufficiente
 
-Nella mappa dei prezzi mediani gli stati
-con meno di 100 vendite vengono rappresentati
-mediante un colore separato.
+Nella mappa dei prezzi mediani gli stati con meno di 100 vendite vengono rappresentati mediante un colore separato.
 
 | Stato    | Numero di vendite |
 | -------- | ----------------: |
 | Alabama  |                26 |
 | Oklahoma |                72 |
 
-La soglia viene applicata soltanto alla
-rappresentazione del prezzo mediano.
+La soglia viene applicata soltanto alla rappresentazione del prezzo mediano.
 
-Entrambi gli stati rimangono rappresentati
-mediante la scala cromatica nella mappa
-delle frequenze.
+Entrambi gli stati rimangono rappresentati mediante la scala cromatica nella mappa delle frequenze.
 
 ### Costruzione delle scale cromatiche
 
-La funzione `crea_mappa()` utilizza due
-differenti scale cromatiche.
+La funzione `crea_mappa()` utilizza due differenti scale cromatiche.
 
 | Mappa             | Scala                  | Minimo della scala | Massimo della scala |
 | ----------------- | ---------------------- | -----------------: | ------------------: |
 | Numero di vendite | `Blues_personalizzata` |                  0 |              82.945 |
 | Prezzi mediani    | `Greens`               |              0 USD |          16.000 USD |
 
-Per la mappa delle frequenze viene utilizzata
-una versione personalizzata della scala `Blues`,
-ottenuta escludendo le tonalità più vicine al bianco.
+Per la mappa delle frequenze viene utilizzata una versione personalizzata della scala `Blues`, ottenuta escludendo le tonalità più vicine al bianco.
 
-Questa scelta permette di distinguere gli stati
-con poche osservazioni dallo sfondo e dalle
-aree prive di dati, mantenendo una normalizzazione
-lineare dei valori.
+Questa scelta permette di distinguere gli stati con poche osservazioni dallo sfondo e dalle aree prive di dati, mantenendo una normalizzazione lineare dei valori.
 
-La normalizzazione dei valori viene
-effettuata mediante `Normalize()`.
+La normalizzazione dei valori viene effettuata mediante `Normalize()`.
 
-La corrispondenza tra colori e valori
-viene mostrata attraverso una barra
-cromatica orizzontale.
+La corrispondenza tra colori e valori viene mostrata attraverso una barra cromatica orizzontale.
 
 ### Organizzazione delle mappe
 
-Gli stati contigui vengono rappresentati
-nell’area principale della figura.
+Gli stati contigui vengono rappresentati nell’area principale della figura.
 
-Alaska e Hawaii vengono rappresentate
-in due riquadri separati.
+Alaska e Hawaii vengono rappresentate in due riquadri separati.
 
 Le mappe comprendono:
 
@@ -1836,37 +1558,25 @@ Le mappe comprendono:
 | `risultati/mappa_vendite_usa.png`        | Distribuzione geografica del numero di vendite |
 | `risultati/mappa_prezzi_mediani_usa.png` | Distribuzione geografica dei prezzi mediani    |
 
-Entrambe le mappe vengono salvate con
-una risoluzione di 200 DPI.
+Entrambe le mappe vengono salvate con una risoluzione di 200 DPI.
 
 ### Limiti della rappresentazione
 
-La rappresentazione utilizza coordinate
-geografiche con una correzione approssimata
-delle proporzioni longitudinali e latitudinali.
+La rappresentazione utilizza coordinate geografiche con una correzione approssimata delle proporzioni longitudinali e latitudinali.
 
-Non viene utilizzata una proiezione cartografica
-equivalente.
+Non viene utilizzata una proiezione cartografica equivalente.
 
-I riquadri di Alaska e Hawaii non sono
-rappresentati alla stessa scala della
-mappa principale.
+I riquadri di Alaska e Hawaii non sono rappresentati alla stessa scala della mappa principale.
 
-Alcune porzioni periferiche delle isole
-possono risultare escluse dai limiti
-grafici adottati.
+Alcune porzioni periferiche delle isole possono risultare escluse dai limiti grafici adottati.
 
-La rappresentazione è destinata esclusivamente
-all’analisi esplorativa dei dati.
+La rappresentazione è destinata esclusivamente all’analisi esplorativa dei dati.
 
 ## 5.7. Analisi multivariata delle caratteristiche
 
-Lo script `analisi/analisi_multivariata.py` analizza
-congiuntamente le variabili numeriche `year`,
-`odometer`, `condition_score` e `sellingprice`.
+Lo script `analisi/analisi_multivariata.py` analizza congiuntamente le variabili numeriche `year`, `odometer`, `condition_score` e `sellingprice`.
 
-L’analisi utilizza diagrammi a dispersione,
-boxplot e heatmap dei prezzi mediani.
+L’analisi utilizza diagrammi a dispersione, boxplot e heatmap dei prezzi mediani.
 
 ### Esecuzione dello script
 
@@ -1885,11 +1595,9 @@ Dalla cartella principale del progetto, eseguire:
 | `MINIMO_VENDITE`             |     100 | Soglia minima di osservazioni nelle celle delle heatmap            |
 | `LIMITE_PERCORRENZA_GRAFICO` | 300.000 | Limite esclusivamente grafico della percorrenza negli scatter plot |
 
-Il campionamento viene utilizzato esclusivamente
-per i diagrammi a dispersione.
+Il campionamento viene utilizzato esclusivamente per i diagrammi a dispersione.
 
-Le statistiche descrittive, i boxplot e le heatmap
-utilizzano tutte le osservazioni valide.
+Le statistiche descrittive, i boxplot e le heatmap utilizzano tutte le osservazioni valide.
 
 ### Librerie e strutture dati utilizzate
 
@@ -1908,18 +1616,13 @@ Non sono state introdotte nuove dipendenze esterne.
 
 ### Preparazione delle variabili
 
-La funzione `numero_o_nan()` converte
-i campi numerici in valori di tipo `float`.
+La funzione `numero_o_nan()` converte i campi numerici in valori di tipo `float`.
 
-Le celle vuote vengono rappresentate mediante
-`np.nan`.
+Le celle vuote vengono rappresentate mediante `np.nan`.
 
-La funzione `converti_condition()` applica
-la convenzione di normalizzazione già verificata
-durante l’analisi dello stato di conservazione.
+La funzione `converti_condition()` applica la convenzione di normalizzazione già verificata durante l’analisi dello stato di conservazione.
 
-Le quattro variabili vengono successivamente
-convertite in array NumPy.
+Le quattro variabili vengono successivamente convertite in array NumPy.
 
 Lo script verifica attraverso istruzioni `assert`:
 
@@ -1945,23 +1648,17 @@ Lo script verifica attraverso istruzioni `assert`:
 | Vendite con almeno un valore mancante      |    11.823 |
 | Percentuale di osservazioni complete       |    97,88% |
 
-La selezione delle osservazioni valide viene
-effettuata mediante maschere booleane costruite
-utilizzando `np.isfinite()`.
+La selezione delle osservazioni valide viene effettuata mediante maschere booleane costruite utilizzando `np.isfinite()`.
 
-Per ciascuna rappresentazione vengono selezionate
-soltanto le osservazioni che dispongono
-delle variabili richieste.
+Per ciascuna rappresentazione vengono selezionate soltanto le osservazioni che dispongono delle variabili richieste.
 
 Non vengono effettuate imputazioni.
 
 ### Definizione delle fasce
 
-Gli intervalli sono chiusi a sinistra
-e aperti a destra.
+Gli intervalli sono chiusi a sinistra e aperti a destra.
 
-La funzione `individua_fascia()` determina
-l’intervallo al quale appartiene ciascun valore.
+La funzione `individua_fascia()` determina l’intervallo al quale appartiene ciascun valore.
 
 #### Fasce di percorrenza
 
@@ -1991,19 +1688,13 @@ l’intervallo al quale appartiene ciascun valore.
 | 3,0-3,9 |                        3 |                        4 |
 | 4,0-5,0 |                        4 |                      5,1 |
 
-Il limite superiore dell’ultima fascia
-è pari a 5,1 per comprendere anche
-il punteggio massimo pari a 5,0.
+Il limite superiore dell’ultima fascia è pari a 5,1 per comprendere anche il punteggio massimo pari a 5,0.
 
 ### Diagrammi a dispersione
 
-La funzione `crea_scatter()` seleziona
-le osservazioni con entrambe le variabili
-disponibili.
+La funzione `crea_scatter()` seleziona le osservazioni con entrambe le variabili disponibili.
 
-Il campionamento viene effettuato mediante
-`np.random.default_rng()` e il metodo
-`choice()` senza reinserimento.
+Il campionamento viene effettuato mediante `np.random.default_rng()` e il metodo `choice()` senza reinserimento.
 
 ```python
 # Inizializza il generatore casuale riproducibile.
@@ -2022,57 +1713,38 @@ indici = generatore.choice(
 | Anno e percorrenza       |             558.705 |                     20.000 |
 | Percorrenza e condizione |             546.976 |                     20.000 |
 
-I punti sono rappresentati con dimensione
-ridotta e trasparenza pari a 0,15 per
-limitare la sovrapposizione grafica.
+I punti sono rappresentati con dimensione ridotta e trasparenza pari a 0,15 per limitare la sovrapposizione grafica.
 
-I valori estremi della percorrenza
-non vengono eliminati.
+I valori estremi della percorrenza non vengono eliminati.
 
-La presenza di letture del contachilometri
-particolarmente elevate, fino a 999.999,
-riduce la leggibilità dei diagrammi a dispersione.
+La presenza di letture del contachilometri particolarmente elevate, fino a 999.999, riduce la leggibilità dei diagrammi a dispersione.
 
-Per migliorare la rappresentazione della
-distribuzione principale è stato introdotto
-un limite grafico della percorrenza pari
-a 300.000.
+Per migliorare la rappresentazione della distribuzione principale è stato introdotto un limite grafico della percorrenza pari a 300.000.
 
-Le osservazioni esterne ai limiti grafici
-vengono conteggiate e riportate nella didascalia.
+Le osservazioni esterne ai limiti grafici vengono conteggiate e riportate nella didascalia.
 
-Il limite non comporta l'eliminazione delle
-osservazioni dal dataset e non modifica
-le statistiche descrittive.
+Il limite non comporta l'eliminazione delle osservazioni dal dataset e non modifica le statistiche descrittive.
 
 ### Verifica della leggibilità degli scatter plot
 
-La limitazione grafica della percorrenza a 300.000
-ha permesso di migliorare la leggibilità dei
-diagrammi a dispersione.
+La limitazione grafica della percorrenza a 300.000 ha permesso di migliorare la leggibilità dei diagrammi a dispersione.
 
 | Grafico                  | Campione | Punti visibili | Punti fuori dai limiti | Percentuale visibile |
 | ------------------------ | -------: | -------------: | ---------------------: | -------------------: |
 | Anno e percorrenza       |   20.000 |         19.981 |                     19 |              99,905% |
 | Percorrenza e condizione |   20.000 |         19.971 |                     29 |              99,855% |
 
-In entrambi i grafici rimane visibile oltre
-il 99,8% delle osservazioni del campione.
+In entrambi i grafici rimane visibile oltre il 99,8% delle osservazioni del campione.
 
-La limitazione degli assi riguarda esclusivamente
-la rappresentazione grafica.
+La limitazione degli assi riguarda esclusivamente la rappresentazione grafica.
 
-Nessuna osservazione viene eliminata dal dataset
-o esclusa dal calcolo delle statistiche.
+Nessuna osservazione viene eliminata dal dataset o esclusa dal calcolo delle statistiche.
 
 ### Boxplot della condizione per anno
 
-La funzione `crea_boxplot_condizione()`
-raggruppa i punteggi di conservazione
-nelle cinque fasce dell’anno del modello.
+La funzione `crea_boxplot_condizione()` raggruppa i punteggi di conservazione nelle cinque fasce dell’anno del modello.
 
-Vengono utilizzate tutte le 547.005
-osservazioni con anno e condizione disponibili.
+Vengono utilizzate tutte le 547.005 osservazioni con anno e condizione disponibili.
 
 | Fascia di anno | Vendite |   Q1 | Mediana |   Q3 |
 | -------------- | ------: | ---: | ------: | ---: |
@@ -2082,36 +1754,24 @@ osservazioni con anno e condizione disponibili.
 | 2010-2012      | 175.917 | 3,00 |    3,70 | 4,20 |
 | 2013-2015      | 187.884 | 3,50 |    4,10 | 4,50 |
 
-I quartili vengono calcolati mediante
-`np.percentile()`.
+I quartili vengono calcolati mediante `np.percentile()`.
 
-A differenza dei boxplot dei prezzi,
-in questo caso viene utilizzato
-`showfliers=True`, poiché la variabile
-è limitata all’intervallo da 1 a 5.
+A differenza dei boxplot dei prezzi, in questo caso viene utilizzato `showfliers=True`, poiché la variabile è limitata all’intervallo da 1 a 5.
 
 ### Costruzione delle heatmap
 
-La funzione `crea_heatmap()` raggruppa
-le osservazioni secondo una combinazione
-di due fasce.
+La funzione `crea_heatmap()` raggruppa le osservazioni secondo una combinazione di due fasce.
 
-Per ciascuna combinazione vengono calcolati
-il numero di vendite e, se viene raggiunta
-la soglia minima, il prezzo mediano.
+Per ciascuna combinazione vengono calcolati il numero di vendite e, se viene raggiunta la soglia minima, il prezzo mediano.
 
 Vengono costruite due matrici NumPy:
 
 - `matrice_conteggi`, contenente le frequenze;
 - `matrice_mediane`, contenente i prezzi mediani.
 
-Le celle prive di osservazioni o con
-numerosità insufficiente vengono rappresentate
-mediante `np.nan` nella matrice delle mediane.
+Le celle prive di osservazioni o con numerosità insufficiente vengono rappresentate mediante `np.nan` nella matrice delle mediane.
 
-Lo script verifica che la somma delle frequenze
-delle celle coincida con il numero complessivo
-di osservazioni valide.
+Lo script verifica che la somma delle frequenze delle celle coincida con il numero complessivo di osservazioni valide.
 
 ```python
 # Verifica la completezza del raggruppamento.
@@ -2120,12 +1780,9 @@ assert (
 ), "Errore nel raggruppamento della heatmap."
 ```
 
-La rappresentazione grafica viene realizzata
-mediante `ax.imshow()` e la scala cromatica
-`Blues`.
+La rappresentazione grafica viene realizzata mediante `ax.imshow()` e la scala cromatica `Blues`.
 
-Ogni cella riporta il prezzo mediano
-e il numero di osservazioni utilizzate.
+Ogni cella riporta il prezzo mediano e il numero di osservazioni utilizzate.
 
 ### Heatmap prezzo, anno e percorrenza
 
@@ -2195,38 +1852,25 @@ e il numero di osservazioni utilizzate.
 | `risultati/heatmap_prezzo_anno_percorrenza.png`       | Prezzo mediano per anno e percorrenza             |
 | `risultati/heatmap_prezzo_condizione_percorrenza.png` | Prezzo mediano per condizione e percorrenza       |
 
-Tutti i grafici vengono salvati con una
-risoluzione di 200 DPI.
+Tutti i grafici vengono salvati con una risoluzione di 200 DPI.
 
 ### Limiti e sviluppi successivi
 
-La suddivisione in fasce rappresenta
-una scelta metodologica esplorativa.
+La suddivisione in fasce rappresenta una scelta metodologica esplorativa.
 
-Gruppi differenti possono presentare
-caratteristiche non direttamente confrontabili.
+Gruppi differenti possono presentare caratteristiche non direttamente confrontabili.
 
-Nelle fasce degli anni meno recenti sono
-state osservate mediane particolarmente
-basse per i veicoli con percorrenza
-inferiore a 25.000.
+Nelle fasce degli anni meno recenti sono state osservate mediane particolarmente basse per i veicoli con percorrenza inferiore a 25.000.
 
-Una possibile spiegazione riguarda
-le letture anomale del contachilometri,
-ma tale ipotesi richiede ulteriori verifiche.
+Una possibile spiegazione riguarda le letture anomale del contachilometri, ma tale ipotesi richiede ulteriori verifiche.
 
-L’analisi multivariata verrà completata
-mediante il calcolo delle matrici
-di correlazione Pearson e Spearman.
+L’analisi multivariata è completata dal calcolo delle matrici di correlazione Pearson e Spearman, descritto nella sezione 5.8.
 
 Il dataset filtrato non viene modificato.
 
 ## 5.8. Analisi delle correlazioni e delle percorrenze estreme
 
-Lo script `analisi/analisi_correlazioni.py`
-calcola le matrici di correlazione di Pearson
-e Spearman e approfondisce la presenza
-delle letture estreme del contachilometri.
+Lo script `analisi/analisi_correlazioni.py` calcola le matrici di correlazione di Pearson e Spearman e approfondisce la presenza delle letture estreme del contachilometri.
 
 ### Esecuzione dello script
 
@@ -2245,8 +1889,7 @@ Dalla cartella principale del progetto, eseguire:
 | `LIMITE_PERCORRENZA_BASSA`    |  25.000 | Limite superiore della prima fascia   |
 | `LIMITE_SECONDA_FASCIA`       |  50.000 | Limite superiore della seconda fascia |
 
-Le fasce dell’anno del modello coincidono
-con quelle definite nell’analisi multivariata.
+Le fasce dell’anno del modello coincidono con quelle definite nell’analisi multivariata.
 
 ### Librerie utilizzate
 
@@ -2261,38 +1904,28 @@ Lo script utilizza:
   di Spearman;
 - Matplotlib per produrre i grafici.
 
-SciPy, nella versione 1.18.1, era già presente
-nell’ambiente virtuale come dipendenza
-di altre librerie.
+SciPy, nella versione 1.18.1, era già presente nell’ambiente virtuale come dipendenza di altre librerie.
 
-Poiché viene ora utilizzata direttamente
-dal codice, è stata aggiunta a `requirements.txt`.
+Poiché viene ora utilizzata direttamente dal codice, è stata aggiunta a `requirements.txt`.
 
 ### Riutilizzo del codice
 
-Lo script importa le funzioni
-`numero_o_nan()` e `converti_condition()`
-dal modulo `analisi_multivariata`.
+Lo script importa le funzioni `numero_o_nan()` e `converti_condition()` dal modulo `analisi_multivariata`.
 
-Questo permette di mantenere coerente
-la preparazione delle variabili numeriche
-ed evita la duplicazione del codice.
+Questo permette di mantenere coerente la preparazione delle variabili numeriche ed evita la duplicazione del codice.
 
 ### Selezione delle osservazioni
 
-Le variabili vengono organizzate in una
-matrice NumPy mediante `np.column_stack()`.
+Le variabili vengono organizzate in una matrice NumPy mediante `np.column_stack()`.
 
-Ogni riga rappresenta una vendita,
-mentre le colonne rappresentano:
+Ogni riga rappresenta una vendita, mentre le colonne rappresentano:
 
 1. anno del modello;
 2. percorrenza;
 3. punteggio di conservazione;
 4. prezzo di vendita.
 
-La selezione delle osservazioni complete
-avviene mediante una maschera booleana.
+La selezione delle osservazioni complete avviene mediante una maschera booleana.
 
 ```python
 # Individua le righe con tutte le variabili disponibili.
@@ -2313,12 +1946,9 @@ Non viene effettuata alcuna imputazione.
 
 ### Calcolo della matrice di Pearson
 
-La funzione `calcola_pearson()` utilizza
-`np.corrcoef()` con il parametro
-`rowvar=False`.
+La funzione `calcola_pearson()` utilizza `np.corrcoef()` con il parametro `rowvar=False`.
 
-Questo parametro specifica che le variabili
-sono rappresentate dalle colonne.
+Questo parametro specifica che le variabili sono rappresentate dalle colonne.
 
 | Variabile       |    year | odometer | condition_score | sellingprice |
 | --------------- | ------: | -------: | --------------: | -----------: |
@@ -2329,17 +1959,11 @@ sono rappresentate dalle colonne.
 
 ### Calcolo della matrice di Spearman
 
-La funzione `calcola_spearman()` trasforma
-ciascuna variabile nei rispettivi ranghi
-mediante `scipy.stats.rankdata()`.
+La funzione `calcola_spearman()` trasforma ciascuna variabile nei rispettivi ranghi mediante `scipy.stats.rankdata()`.
 
-Il parametro `method="average"` assegna
-il rango medio alle osservazioni
-che presentano lo stesso valore.
+Il parametro `method="average"` assegna il rango medio alle osservazioni che presentano lo stesso valore.
 
-La matrice di Spearman viene quindi
-ottenuta calcolando la correlazione
-di Pearson sui ranghi.
+La matrice di Spearman viene quindi ottenuta calcolando la correlazione di Pearson sui ranghi.
 
 | Variabile       |    year | odometer | condition_score | sellingprice |
 | --------------- | ------: | -------: | --------------: | -----------: |
@@ -2350,8 +1974,7 @@ di Pearson sui ranghi.
 
 ### Controlli di coerenza delle matrici
 
-La funzione `verifica_matrice()` utilizza
-istruzioni `assert` per verificare:
+La funzione `verifica_matrice()` utilizza istruzioni `assert` per verificare:
 
 - dimensioni pari a 4 × 4;
 - disponibilità di tutti i coefficienti;
@@ -2362,28 +1985,19 @@ istruzioni `assert` per verificare:
 
 ### Rappresentazione grafica delle correlazioni
 
-Le matrici vengono rappresentate mediante
-heatmap generate attraverso `ax.imshow()`.
+Le matrici vengono rappresentate mediante heatmap generate attraverso `ax.imshow()`.
 
-Entrambe utilizzano la scala cromatica
-divergente `RdBu_r` con limiti
-fissati a -1 e +1.
+Entrambe utilizzano la scala cromatica divergente `RdBu_r` con limiti fissati a -1 e +1.
 
-Il blu rappresenta le correlazioni negative,
-il rosso quelle positive e il bianco
-i coefficienti prossimi a zero.
+Il blu rappresenta le correlazioni negative, il rosso quelle positive e il bianco i coefficienti prossimi a zero.
 
-I coefficienti vengono riportati nelle
-singole celle con tre cifre decimali.
+I coefficienti vengono riportati nelle singole celle con tre cifre decimali.
 
 ### Analisi delle percorrenze estreme
 
-La funzione `analizza_percorrenze_estreme()`
-utilizza l’intero dataset filtrato.
+La funzione `analizza_percorrenze_estreme()` utilizza l’intero dataset filtrato.
 
-Per ciascuna delle due letture estreme
-calcola la frequenza, l’anno mediano,
-il prezzo mediano e la condizione mediana.
+Per ciascuna delle due letture estreme calcola la frequenza, l’anno mediano, il prezzo mediano e la condizione mediana.
 
 | Controllo                                 | Odometer = 1 | Odometer = 999.999 |
 | ----------------------------------------- | -----------: | -----------------: |
@@ -2407,9 +2021,7 @@ il prezzo mediano e la condizione mediana.
 
 ### Verifica delle percorrenze basse
 
-La funzione `analizza_percorrenze_basse()`
-costruisce tre gruppi di osservazioni
-per ciascuna fascia dell’anno del modello:
+La funzione `analizza_percorrenze_basse()` costruisce tre gruppi di osservazioni per ciascuna fascia dell’anno del modello:
 
 - percorrenza inferiore a 25.000;
 - percorrenza inferiore a 25.000,
@@ -2438,20 +2050,13 @@ per ciascuna fascia dell’anno del modello:
 
 I prezzi sono espressi in USD.
 
-La soglia minima di 100 osservazioni
-utilizzata nelle heatmap non viene applicata
-a questo approfondimento diagnostico.
+La soglia minima di 100 osservazioni utilizzata nelle heatmap non viene applicata a questo approfondimento diagnostico.
 
-Per questo motivo il risultato relativo
-alle 31 vendite precedenti al 2000
-deve essere interpretato con cautela.
+Per questo motivo il risultato relativo alle 31 vendite precedenti al 2000 deve essere interpretato con cautela.
 
 ### Analisi di sensibilità
 
-La funzione `analisi_sensibilita()` costruisce
-una matrice alternativa escludendo
-temporaneamente le osservazioni complete
-con percorrenza pari a 1 o 999.999.
+La funzione `analisi_sensibilita()` costruisce una matrice alternativa escludendo temporaneamente le osservazioni complete con percorrenza pari a 1 o 999.999.
 
 ```python
 # Individua le osservazioni prive delle due letture estreme.
@@ -2470,13 +2075,9 @@ dati_alternativi = dati_completi[maschera]
 | Osservazioni escluse temporaneamente |     1.283 |
 | Osservazioni alternative             |   545.693 |
 
-Delle 1.387 vendite complessive associate
-alle due letture estreme, 104 non dispongono
-dello stato di conservazione.
+Delle 1.387 vendite complessive associate alle due letture estreme, 104 non dispongono dello stato di conservazione.
 
-Per questo motivo vengono escluse
-temporaneamente soltanto 1.283 osservazioni
-dalla matrice dei casi completi.
+Per questo motivo vengono escluse temporaneamente soltanto 1.283 osservazioni dalla matrice dei casi completi.
 
 ### Matrice Pearson alternativa
 
@@ -2498,8 +2099,7 @@ dalla matrice dei casi completi.
 
 ### Variazioni dei coefficienti
 
-La variazione viene calcolata sottraendo
-il coefficiente originale da quello alternativo.
+La variazione viene calcolata sottraendo il coefficiente originale da quello alternativo.
 
 | Coppia di variabili    | Delta Pearson | Delta Spearman |
 | ---------------------- | ------------: | -------------: |
@@ -2510,12 +2110,9 @@ il coefficiente originale da quello alternativo.
 | Percorrenza-Prezzo     |       -0,0147 |        -0,0096 |
 | Condizione-Prezzo      |       -0,0016 |        -0,0017 |
 
-Le variazioni vengono calcolate prima
-dell’arrotondamento dei coefficienti.
+Le variazioni vengono calcolate prima dell’arrotondamento dei coefficienti.
 
-Per questo motivo alcune differenze
-possono non coincidere esattamente
-con la sottrazione dei valori arrotondati.
+Per questo motivo alcune differenze possono non coincidere esattamente con la sottrazione dei valori arrotondati.
 
 ### Grafici prodotti
 
@@ -2527,37 +2124,25 @@ con la sottrazione dei valori arrotondati.
 | `risultati/verifica_percorrenze_basse.png`        | Confronto delle mediane senza letture pari a 1      |
 | `risultati/sensibilita_correlazioni_odometer.png` | Sensibilità delle correlazioni alle letture estreme |
 
-Tutti i grafici vengono salvati
-con una risoluzione di 200 DPI.
+Tutti i grafici vengono salvati con una risoluzione di 200 DPI.
 
 ### Limiti e sviluppi successivi
 
-L’analisi delle correlazioni considera
-soltanto le osservazioni complete.
+L’analisi delle correlazioni considera soltanto le osservazioni complete.
 
-Questa scelta garantisce la confrontabilità
-delle matrici, ma può introdurre
-una distorsione legata all’esclusione
-delle osservazioni incomplete.
+Questa scelta garantisce la confrontabilità delle matrici, ma può introdurre una distorsione legata all’esclusione delle osservazioni incomplete.
 
-Le correlazioni non dimostrano relazioni causali
-e non costituiscono da sole un criterio
-sufficiente per la selezione delle feature.
+Le correlazioni non dimostrano relazioni causali e non costituiscono da sole un criterio sufficiente per la selezione delle feature.
 
-Le letture pari a 1 e 999.999 non sono
-state confermate come errori di registrazione.
+Le letture pari a 1 e 999.999 non sono state confermate come errori di registrazione.
 
-La loro esclusione avviene soltanto
-a scopo esplorativo.
+La loro esclusione avviene soltanto a scopo esplorativo.
 
-Durante il feature engineering verranno
-confrontate differenti strategie
-di trattamento dei valori sospetti.
+Durante il feature engineering verranno confrontate differenti strategie di trattamento dei valori sospetti.
 
 Il dataset filtrato non viene modificato.
 
-Con questo script si conclude la fase
-di analisi esplorativa dei dati delle vendite.
+Con questo script si conclude la fase di analisi esplorativa dei dati delle vendite.
 
 ## 6. VIN ripetuti e suddivisione dei dati
 
@@ -2636,7 +2221,7 @@ Riduzione percentuale = (Riduzione assoluta / MAE baseline) × 100
 
 L’aggiunta dello stato di conservazione riduce il MAE di **277,42 USD** rispetto alla regressione con due variabili, pari al **5,23%**. Questa percentuale usa come riferimento 5.299,68 USD, il MAE del modello precedente.
 
-Lo script salva il grafico del confronto complessivo in `risultati/errore_modelli.png`, corrispondente alla Figura 2 della tesina.
+Lo script salva il grafico del confronto complessivo in `risultati/errore_modelli.png`, corrispondente alla Figura 30 della tesina.
 
 ### Confronto del MAE per fascia di percorrenza
 
@@ -2721,6 +2306,10 @@ Tuttavia, durante l’analisi esplorativa abbiamo osservato che anche il prezzo 
 
 Il confronto effettuato in questa fase misura l’errore in dollari per vendita, senza normalizzarlo rispetto al livello dei prezzi delle singole fasce.
 
+### Limiti della validazione e sviluppi successivi
+
+Il confronto delle regressioni è preliminare: l’EDA ha utilizzato l’intero dataset e il test per VIN è già stato consultato. Le successive strategie di trattamento dei dati, selezione delle feature e ottimizzazione dei modelli dovranno essere confrontate mediante validazione per gruppi di VIN sui dati di addestramento. L’imputazione, la codifica e le altre trasformazioni apprese dai dati devono essere stimate esclusivamente sulle porzioni di addestramento dei rispettivi fold. Il test già consultato non costituisce un insieme finale completamente indipendente dalle scelte esplorative.
+
 ## 8. Clustering dei veicoli
 
 `clustering_auto.py` usa una riga per vendita e tre caratteristiche: anno del modello, lettura del contachilometri e punteggio di conservazione. Il prezzo viene conservato separatamente e utilizzato per descrivere i gruppi dopo la loro formazione.
@@ -2759,7 +2348,7 @@ Lo script descrive ciascun gruppo usando le mediane dei valori originali osserva
 
 Il secondo gruppo presenta un anno mediano più recente, una percorrenza mediana più bassa e una condizione mediana migliore. Il prezzo mediano supera di 10.900 USD quello del primo gruppo ed è circa 3,4 volte il suo valore.
 
-Lo script salva il grafico della distribuzione dei prezzi nei due gruppi in `risultati/prezzi_cluster.png`, corrispondente alla Figura 3 della tesina.
+Lo script salva il grafico della distribuzione dei prezzi nei due gruppi in `risultati/prezzi_cluster.png`, corrispondente alla Figura 31 della tesina.
 
 ## 9. Serie temporale FRED
 
@@ -2782,7 +2371,7 @@ Abbiamo conservato tutte le date per rispettare le distanze temporali. Ad esempi
 
 ### Variazione rispetto a dicembre 1952
 
-Per la Figura 4 lo script calcola, per ogni mese con indice disponibile:
+Per la Figura 32 lo script calcola, per ogni mese con indice disponibile:
 
 ```text
 Variazione percentuale = (indice del mese / indice di dicembre 1952 - 1) × 100
@@ -2809,9 +2398,9 @@ Dagli 887 mesi si ottengono 875 confronti potenziali. I sei valori mancanti impe
 | Aumento annuo massimo | Giugno 2020 – giugno 2021 |    +45,24% |
 | Calo annuo massimo    | Aprile 1953 – aprile 1954 |    −18,77% |
 
-La Figura 4 e la variazione annua rispondono a due domande diverse. La figura mostra quanto sono cambiati i prezzi rispetto a un mese di partenza comune. Il confronto annuale individua i periodi in cui i prezzi sono cresciuti o diminuiti più rapidamente nell’arco di dodici mesi.
+La Figura 32 e la variazione annua rispondono a due domande diverse. La figura mostra quanto sono cambiati i prezzi rispetto a un mese di partenza comune. Il confronto annuale individua i periodi in cui i prezzi sono cresciuti o diminuiti più rapidamente nell’arco di dodici mesi.
 
-### Previsione della serie FRED e riproduzione della Figura 5
+### Previsione della serie FRED e riproduzione della Figura 33
 
 Dalla cartella del progetto, eseguire in PowerShell:
 
@@ -2819,7 +2408,7 @@ Dalla cartella del progetto, eseguire in PowerShell:
 .\.venv\Scripts\python.exe .\serie_temporale\previsione_fred.py
 ```
 
-Lo script legge `dati/CUUR0000SETA02.csv` e salva la Figura 5 in `risultati/previsione_fred.png`. Per stimare il modello ARIMA utilizza la libreria Python `statsmodels`.
+Lo script legge `dati/CUUR0000SETA02.csv` e salva la Figura 33 in `risultati/previsione_fred.png`. Per stimare il modello ARIMA utilizza la libreria Python `statsmodels`.
 
 ### Suddivisione cronologica della serie
 
@@ -2872,7 +2461,7 @@ Il risultato riguarda il periodo di test considerato e non garantisce che ARIMA 
 
 ### Rappresentazione grafica delle previsioni
 
-Per facilitare la lettura della Figura 5, lo script esprime ciascun valore osservato o previsto come variazione percentuale rispetto a ottobre 2024.
+Per facilitare la lettura della Figura 33, lo script esprime ciascun valore osservato o previsto come variazione percentuale rispetto a ottobre 2024.
 
 Il calcolo è:
 
