@@ -14,26 +14,29 @@ Per le prime due attività abbiamo utilizzato le singole vendite del dataset _Ve
 
 Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` della cartella `progetto-1-auto-usate`. Le librerie esterne utilizzate sono Matplotlib, NumPy, scikit-learn e statsmodels.
 
-| File                                     | Funzione                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `dati/archive.zip`                       | Archivio originale contenente `car_prices.csv`                                                         |
-| `dati/vendite_filtrate.csv`              | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
-| `dati/CUUR0000SETA02.csv`                | Serie mensile FRED utilizzata per l’analisi temporale                                                  |
-| `risultati/distribuzione_prezzi.png`     | Istogramma dei prezzi di vendita, Figura 1 della tesina                                                |
-| `risultati/distribuzione_anni.png`       | Distribuzione delle vendite per anno del modello del veicolo                                           |
-| `risultati/prezzo_mediano_per_anno.png`  | Prezzo mediano di vendita per anno del modello del veicolo                                             |
-| `risultati/errore_modelli.png`           | Confronto del MAE dei tre modelli sulle stesse vendite di test, Figura 2 della tesina                  |
-| `risultati/prezzi_cluster.png`           | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo, Figura 3 della tesina       |
-| `risultati/distribuzione_anni.png`       | Distribuzione delle vendite per anno del modello del veicolo                                           |
-| `risultati/prezzo_mediano_per_anno.png`  | Prezzo mediano di vendita per anno del modello del veicolo                                             |
-| `risultati/marche_piu_vendute.png`       | Le 15 marche maggiormente rappresentate nel dataset                                                    |
-| `risultati/prezzo_mediano_per_marca.png` | Confronto delle marche con prezzo mediano più elevato e almeno 100 vendite                             |
-| `risultati/modelli_piu_venduti.png`      | Le 15 coppie marca-modello maggiormente rappresentate                                                  |
-| `risultati/serie_prezzi_fred.png`        | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
-| `risultati/previsione_fred.png`          | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
-| `requirements.txt`                       | Elenco delle dipendenze Python del progetto                                                            |
-| `TESINA.md`                              | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
-| `DOCUMENTAZIONE.md`                      | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
+| File                                           | Funzione                                                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `dati/archive.zip`                             | Archivio originale contenente `car_prices.csv`                                                         |
+| `dati/vendite_filtrate.csv`                    | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
+| `dati/CUUR0000SETA02.csv`                      | Serie mensile FRED utilizzata per l’analisi temporale                                                  |
+| `risultati/distribuzione_prezzi.png`           | Istogramma dei prezzi di vendita, Figura 1 della tesina                                                |
+| `risultati/distribuzione_anni.png`             | Distribuzione delle vendite per anno del modello del veicolo                                           |
+| `risultati/prezzo_mediano_per_anno.png`        | Prezzo mediano di vendita per anno del modello del veicolo                                             |
+| `risultati/errore_modelli.png`                 | Confronto del MAE dei tre modelli sulle stesse vendite di test, Figura 2 della tesina                  |
+| `risultati/prezzi_cluster.png`                 | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo, Figura 3 della tesina       |
+| `risultati/distribuzione_anni.png`             | Distribuzione delle vendite per anno del modello del veicolo                                           |
+| `risultati/prezzo_mediano_per_anno.png`        | Prezzo mediano di vendita per anno del modello del veicolo                                             |
+| `risultati/marche_piu_vendute.png`             | Le 15 marche maggiormente rappresentate nel dataset                                                    |
+| `risultati/prezzo_mediano_per_marca.png`       | Confronto delle marche con prezzo mediano più elevato e almeno 100 vendite                             |
+| `risultati/modelli_piu_venduti.png`            | Le 15 coppie marca-modello maggiormente rappresentate                                                  |
+| `risultati/carrozzerie_piu_vendute.png`        | Le 15 tipologie di carrozzeria maggiormente rappresentate                                              |
+| `risultati/prezzo_mediano_per_carrozzeria.png` | Confronto dei prezzi mediani delle carrozzerie con almeno 100 vendite                                  |
+| `risultati/boxplot_prezzi_carrozzerie.png`     | Boxplot dei prezzi nelle dieci categorie di carrozzeria più frequenti                                  |
+| `risultati/serie_prezzi_fred.png`              | Andamento percentuale dei prezzi rispetto a dicembre 1952, Figura 4 della tesina                       |
+| `risultati/previsione_fred.png`                | Prezzi osservati e previsti rispetto a ottobre 2024, Figura 5 della tesina                             |
+| `requirements.txt`                             | Elenco delle dipendenze Python del progetto                                                            |
+| `TESINA.md`                                    | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
+| `DOCUMENTAZIONE.md`                            | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
 
 ### Ordine di esecuzione
 
@@ -69,6 +72,9 @@ cd D:\DataScience\progetto-1-auto-usate
 
 # Analizza le marche e i modelli dei veicoli.
 .\.venv\Scripts\python.exe .\analisi\analisi_marche.py
+
+# Analizza le carrozzerie e le distribuzioni dei prezzi.
+.\.venv\Scripts\python.exe .\analisi\analisi_carrozzerie.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -667,6 +673,317 @@ durante la preparazione delle feature.
 Le trasformazioni che richiedono l’apprendimento
 delle categorie dovranno essere effettuate
 utilizzando soltanto i dati di addestramento.
+
+## 5.3. Analisi delle tipologie di carrozzeria
+
+Lo script `analisi/analisi_carrozzerie.py` analizza
+la variabile categorica `body` del dataset filtrato.
+
+L’analisi comprende la normalizzazione delle
+denominazioni, il controllo dei valori mancanti,
+il calcolo delle statistiche descrittive,
+la rappresentazione delle distribuzioni mediante
+boxplot e l’individuazione degli outlier.
+
+### Esecuzione dello script
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+.\.venv\Scripts\python.exe .\analisi\analisi_carrozzerie.py
+```
+
+### Parametri dell’analisi
+
+| Parametro                  | Valore | Funzione                                                        |
+| -------------------------- | -----: | --------------------------------------------------------------- |
+| `NUMERO_CATEGORIE`         |     15 | Numero massimo di categorie rappresentate nei diagrammi a barre |
+| `NUMERO_CATEGORIE_BOXPLOT` |     10 | Numero massimo di categorie rappresentate nel boxplot           |
+| `MINIMO_VENDITE`           |    100 | Soglia minima per il confronto dei prezzi mediani               |
+
+Questi parametri rappresentano scelte esplorative
+finalizzate a mantenere leggibili i grafici
+e limitare i confronti basati su gruppi
+scarsamente rappresentati.
+
+### Normalizzazione delle denominazioni
+
+La funzione `normalizza_nome()` uniforma
+le categorie attraverso:
+
+- eliminazione degli spazi esterni;
+- eliminazione degli spazi interni ripetuti;
+- conversione delle lettere in minuscolo.
+
+Ad esempio, `SUV` e `suv` vengono ricondotti
+alla categoria `suv`.
+
+| Controllo                            | Risultato |
+| ------------------------------------ | --------: |
+| Categorie originali                  |        86 |
+| Categorie normalizzate               |        45 |
+| Categorie con più forme di scrittura |        41 |
+| Riduzione delle categorie            |    47,67% |
+
+La normalizzazione non comprende accorpamenti
+semantici delle categorie.
+
+Ad esempio, `regular cab` e `regular-cab`
+rimangono categorie distinte.
+
+Anche le denominazioni specifiche come
+`g sedan`, `g coupe` e `cts wagon`
+rimangono separate dalle categorie generiche.
+
+Lo script stampa l’elenco completo delle
+45 categorie normalizzate per consentire
+la verifica delle denominazioni.
+
+### Strutture dati utilizzate
+
+Lo script utilizza:
+
+- `csv.DictReader` per leggere il dataset;
+- `Counter` per calcolare le frequenze;
+- `defaultdict(list)` per raggruppare i prezzi;
+- `defaultdict(set)` per conservare le denominazioni originali;
+- `statistics.mean()` per calcolare la media;
+- `statistics.median()` per calcolare la mediana;
+- `statistics.quantiles()` per calcolare i quartili;
+- Matplotlib per produrre i grafici.
+
+### Controllo dei valori mancanti
+
+| Controllo                      | Risultato |
+| ------------------------------ | --------: |
+| Vendite complessive            |   558.799 |
+| Carrozzeria disponibile        |   545.604 |
+| Carrozzeria mancante           |    13.195 |
+| Percentuale di valori mancanti |     2,36% |
+
+Lo script utilizza istruzioni `assert` per verificare
+la completezza dei conteggi.
+
+```text
+545604 + 13195 = 558799
+```
+
+Viene inoltre verificata la corrispondenza
+tra la frequenza di ciascuna categoria
+e il numero di prezzi associati al gruppo.
+
+### Calcolo delle statistiche descrittive
+
+La funzione `calcola_statistiche()` restituisce
+per ciascuna categoria:
+
+- numero di vendite;
+- prezzo minimo;
+- prezzo massimo;
+- prezzo medio;
+- prezzo mediano;
+- primo quartile;
+- terzo quartile;
+- scarto interquartile.
+
+I quartili vengono calcolati mediante:
+
+```python
+# Calcola i quartili con il metodo inclusivo.
+q1, q2, q3 = quantiles(
+    prezzi,
+    n=4,
+    method="inclusive"
+)
+```
+
+Il metodo è coerente con quello utilizzato
+durante l’analisi generale dei prezzi.
+
+Per le categorie con una sola osservazione,
+tutti i quartili coincidono con il prezzo
+dell’unica vendita.
+
+Lo scarto interquartile viene calcolato come:
+
+```text
+IQR = Q3 - Q1
+```
+
+### Risultati delle frequenze
+
+| Risultato                        |  Valore |
+| -------------------------------- | ------: |
+| Vendite della categoria Sedan    | 241.332 |
+| Vendite della categoria SUV      | 143.844 |
+| Vendite complessive Sedan e SUV  | 385.176 |
+| Quota complessiva Sedan e SUV    |  70,60% |
+| Vendite delle prime 15 categorie | 537.433 |
+| Quota delle prime 15 categorie   |  98,50% |
+
+Le percentuali sono calcolate rispetto
+alle 545.604 vendite con carrozzeria disponibile.
+
+### Confronto dei prezzi mediani
+
+| Controllo                       | Risultato |
+| ------------------------------- | --------: |
+| Categorie normalizzate          |        45 |
+| Soglia minima di vendite        |       100 |
+| Categorie ammesse al confronto  |        28 |
+| Categorie escluse dal confronto |        17 |
+
+Le categorie ammesse vengono ordinate
+per prezzo mediano decrescente.
+
+Le prime cinque categorie sono:
+
+| Carrozzeria   | Vendite | Prezzo mediano (USD) |
+| ------------- | ------: | -------------------: |
+| Mega Cab      |     111 |               28.600 |
+| CrewMax Cab   |     565 |               26.400 |
+| G Convertible |     323 |               25.800 |
+| Double Cab    |   1.601 |               24.100 |
+| SuperCrew     |   9.033 |               23.300 |
+
+La soglia minima non modifica il dataset
+e non comporta l’eliminazione delle vendite.
+
+### Preparazione del boxplot
+
+Per costruire il boxplot vengono selezionate
+le dieci categorie con il maggior numero
+di osservazioni.
+
+Le categorie selezionate vengono successivamente
+ordinate per prezzo mediano decrescente.
+
+Per ciascuna categoria viene utilizzato
+l’intero insieme dei prezzi osservati,
+senza effettuare campionamenti.
+
+| Carrozzeria | Media (USD) | Mediana (USD) | Q1 (USD) | Q3 (USD) | IQR (USD) |
+| ----------- | ----------: | ------------: | -------: | -------: | --------: |
+| SuperCrew   |   22.098,39 |        23.300 |   15.700 |   27.900 |    12.200 |
+| Crew Cab    |   21.649,05 |        21.200 |   13.400 |   28.300 |    14.900 |
+| G Sedan     |   19.943,21 |        20.000 |   18.100 |   21.800 |     3.700 |
+| SUV         |   16.115,92 |        15.100 |    8.100 |   22.000 |    13.900 |
+| Convertible |   17.840,46 |        13.900 |    6.600 |   23.750 |    17.150 |
+| Coupe       |   15.927,82 |        13.700 |    5.400 |   21.400 |    16.000 |
+| Minivan     |   11.568,81 |        11.400 |    5.200 |   17.500 |    12.300 |
+| Sedan       |   11.716,56 |        11.000 |    6.600 |   14.600 |     8.000 |
+| Hatchback   |   10.045,73 |         9.900 |    6.700 |   12.600 |     5.900 |
+| Wagon       |   10.124,68 |         8.800 |    3.700 |   14.300 |    10.600 |
+
+Le etichette del grafico riportano anche
+il numero di osservazioni di ciascuna categoria.
+
+### Individuazione degli outlier
+
+Gli outlier vengono individuati separatamente
+per ciascuna delle dieci categorie selezionate
+per il boxplot.
+
+Lo script applica la regola di Tukey:
+
+```text
+Limite inferiore = Q1 - 1,5 × IQR
+
+Limite superiore = Q3 + 1,5 × IQR
+```
+
+Vengono conteggiati tutti i prezzi inferiori
+al limite inferiore oppure superiori
+al limite superiore.
+
+| Carrozzeria | Vendite | Outlier | Quota (%) |
+| ----------- | ------: | ------: | --------: |
+| SuperCrew   |   9.033 |      76 |      0,84 |
+| Crew Cab    |  16.394 |      53 |      0,32 |
+| G Sedan     |   7.417 |      22 |      0,30 |
+| SUV         | 143.844 |   2.319 |      1,61 |
+| Convertible |  10.476 |     488 |      4,66 |
+| Coupe       |  17.752 |     715 |      4,03 |
+| Minivan     |  25.529 |       5 |      0,02 |
+| Sedan       | 241.332 |  10.769 |      4,46 |
+| Hatchback   |  26.237 |     686 |      2,61 |
+| Wagon       |  16.128 |     182 |      1,13 |
+
+Il boxplot viene generato utilizzando
+`ax.boxplot()` con i seguenti parametri:
+
+| Parametro      | Valore         | Funzione                                     |
+| -------------- | -------------- | -------------------------------------------- |
+| `orientation`  | `"horizontal"` | Rappresentazione orizzontale                 |
+| `patch_artist` | `True`         | Colorazione delle scatole                    |
+| `showfliers`   | `False`        | Nasconde gli outlier nel grafico             |
+| `whis`         | `1.5`          | Definisce i baffi secondo la regola di Tukey |
+
+Gli outlier vengono nascosti esclusivamente
+nella rappresentazione grafica per migliorare
+la leggibilità delle distribuzioni.
+
+Tutte le osservazioni rimangono incluse
+nel calcolo delle statistiche.
+
+### Analisi dei valori mancanti
+
+Durante la lettura del dataset, i prezzi vengono
+conservati separatamente in base alla disponibilità
+della carrozzeria.
+
+| Gruppo                   | Vendite | Prezzo mediano (USD) |
+| ------------------------ | ------: | -------------------: |
+| Carrozzeria disponibile  | 545.604 |               12.250 |
+| Carrozzeria mancante     |  13.195 |                5.500 |
+| Differenza delle mediane |         |                6.750 |
+
+La differenza percentuale rispetto al prezzo
+mediano delle vendite con carrozzeria disponibile
+è calcolata come:
+
+```text
+(12250 - 5500) / 12250 × 100 = 55,10%
+```
+
+L’analisi viene effettuata senza imputare
+i valori mancanti della carrozzeria.
+
+### Grafici prodotti
+
+| File                                           | Contenuto                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `risultati/carrozzerie_piu_vendute.png`        | Le 15 categorie di carrozzeria più frequenti                        |
+| `risultati/prezzo_mediano_per_carrozzeria.png` | Le 15 categorie con prezzo mediano più elevato e almeno 100 vendite |
+| `risultati/boxplot_prezzi_carrozzerie.png`     | Distribuzione dei prezzi nelle dieci categorie più frequenti        |
+
+I primi due grafici vengono generati mediante
+la funzione `crea_grafico_barre()`.
+
+Tutti i grafici vengono salvati con una
+risoluzione di 200 DPI.
+
+Non sono state introdotte nuove dipendenze
+esterne e il dataset filtrato non viene modificato.
+
+### Limiti e sviluppi successivi
+
+La normalizzazione testuale non garantisce
+che tutte le categorie rappresentino tipologie
+di carrozzeria reciprocamente distinte.
+
+Durante la preparazione delle feature verrà
+valutata la possibilità di costruire una variabile
+aggiuntiva denominata `body_group`, che raggruppi
+le denominazioni semanticamente simili.
+
+Gli eventuali accorpamenti dovranno essere
+definiti e documentati prima dell’addestramento
+dei modelli predittivi.
+
+Verrà inoltre valutata l’utilità predittiva
+dell’informazione relativa alla presenza
+o all’assenza della carrozzeria.
 
 ## 6. VIN ripetuti e suddivisione dei dati
 

@@ -425,6 +425,266 @@ categoriche relative alla marca e al modello,
 tenendo conto dell’elevato numero di categorie
 e della presenza di valori mancanti.
 
+### Analisi delle tipologie di carrozzeria
+
+Abbiamo analizzato la variabile categorica `body`, che
+descrive la tipologia di carrozzeria del veicolo.
+
+L’obiettivo è studiare la composizione del dataset
+e confrontare le distribuzioni dei prezzi di vendita
+associate alle differenti categorie.
+
+#### Disponibilità e normalizzazione delle categorie
+
+Come per le variabili relative a marca e modello,
+abbiamo uniformato le denominazioni delle carrozzerie
+convertendole in minuscolo ed eliminando gli spazi
+esterni e quelli interni ripetuti.
+
+| Controllo                       | Risultato |
+| ------------------------------- | --------: |
+| Vendite complessive             |   558.799 |
+| Carrozzeria disponibile         |   545.604 |
+| Carrozzeria mancante            |    13.195 |
+| Percentuale di valori mancanti  |     2,36% |
+| Categorie originali distinte    |        86 |
+| Categorie normalizzate distinte |        45 |
+
+La normalizzazione riduce il numero di categorie
+del 47,67%, senza eliminare alcuna vendita.
+
+L’analisi delle denominazioni evidenzia differenti
+livelli di dettaglio nella classificazione delle
+carrozzerie.
+
+Ad esempio, oltre alla categoria generica `sedan`,
+sono presenti denominazioni specifiche come `g sedan`.
+Analogamente, sono presenti diverse denominazioni
+relative alle configurazioni della cabina dei pick-up,
+come `crew cab`, `double cab` e `supercrew`.
+
+Per questa fase esplorativa abbiamo mantenuto
+separate le categorie normalizzate.
+
+La presenza di denominazioni con significato simile
+motiva una successiva valutazione della possibilità
+di costruire macro-categorie omogenee durante
+la preparazione delle caratteristiche predittive.
+
+#### Distribuzione delle vendite per carrozzeria
+
+![Tipologie di carrozzeria maggiormente rappresentate](risultati/carrozzerie_piu_vendute.png)
+
+_Figura da numerare. Le 15 categorie di carrozzeria
+con il maggior numero di vendite nel dataset.
+La barra più scura evidenzia la categoria
+maggiormente rappresentata._
+
+| Carrozzeria  | Vendite | Quota (%) |
+| ------------ | ------: | --------: |
+| Sedan        | 241.332 |     44,23 |
+| SUV          | 143.844 |     26,36 |
+| Hatchback    |  26.237 |      4,81 |
+| Minivan      |  25.529 |      4,68 |
+| Coupe        |  17.752 |      3,25 |
+| Crew Cab     |  16.394 |      3,00 |
+| Wagon        |  16.128 |      2,96 |
+| Convertible  |  10.476 |      1,92 |
+| SuperCrew    |   9.033 |      1,66 |
+| G Sedan      |   7.417 |      1,36 |
+| SuperCab     |   5.311 |      0,97 |
+| Regular Cab  |   4.850 |      0,89 |
+| Van          |   4.528 |      0,83 |
+| Extended Cab |   4.507 |      0,83 |
+| Quad Cab     |   4.095 |      0,75 |
+
+Le percentuali sono calcolate rispetto alle
+545.604 vendite con carrozzeria disponibile.
+
+Le categorie `sedan` e `suv` rappresentano
+complessivamente 385.176 vendite, pari a circa
+il 70,60% delle osservazioni con carrozzeria disponibile.
+
+Le prime 15 categorie raccolgono invece 537.433
+vendite, corrispondenti al 98,50%.
+
+La distribuzione mostra quindi una forte
+concentrazione delle osservazioni in un numero
+limitato di categorie.
+
+#### Confronto dei prezzi mediani
+
+Per confrontare i prezzi delle diverse carrozzerie
+abbiamo calcolato il prezzo mediano di vendita
+di ciascuna categoria.
+
+Come nell’analisi delle marche, abbiamo limitato
+la classifica dei prezzi mediani alle categorie
+con almeno 100 vendite.
+
+Delle 45 categorie normalizzate, 28 soddisfano
+questo criterio.
+
+![Carrozzerie con il prezzo mediano di vendita più elevato](risultati/prezzo_mediano_per_carrozzeria.png)
+
+_Figura da numerare. Le 15 categorie con il prezzo
+mediano di vendita più elevato tra quelle
+rappresentate da almeno 100 vendite._
+
+| Carrozzeria   | Vendite | Prezzo mediano (USD) |
+| ------------- | ------: | -------------------: |
+| Mega Cab      |     111 |               28.600 |
+| CrewMax Cab   |     565 |               26.400 |
+| G Convertible |     323 |               25.800 |
+| Double Cab    |   1.601 |               24.100 |
+| SuperCrew     |   9.033 |               23.300 |
+| CTS Coupe     |     158 |               22.550 |
+| G Coupe       |   1.593 |               22.400 |
+| Crew Cab      |  16.394 |               21.200 |
+| G Sedan       |   7.417 |               20.000 |
+| E-Series Van  |   1.823 |               20.000 |
+| Van           |   4.528 |               16.200 |
+| Genesis Coupe |     294 |               15.400 |
+| SUV           | 143.844 |               15.100 |
+| Quad Cab      |   4.095 |               14.000 |
+| Convertible   |  10.476 |               13.900 |
+
+La categoria `mega cab` presenta il prezzo
+mediano più elevato, pari a 28.600 USD.
+
+Questo risultato deve essere interpretato
+considerando la numerosità relativamente ridotta
+del gruppo, costituito da 111 vendite.
+
+Le differenze osservate tra le categorie possono
+dipendere anche da altre caratteristiche dei veicoli,
+come marca, modello, anno, percorrenza e stato
+di conservazione.
+
+#### Analisi della distribuzione dei prezzi mediante boxplot
+
+Per approfondire il confronto tra le carrozzerie
+non ci siamo limitati al prezzo mediano, ma abbiamo
+analizzato anche la dispersione dei prezzi.
+
+Abbiamo utilizzato il boxplot, una rappresentazione
+grafica che permette di confrontare la posizione
+e la dispersione di più distribuzioni.
+
+La scatola del boxplot è delimitata dal primo
+quartile (Q1) e dal terzo quartile (Q3) e contiene
+il 50% centrale delle osservazioni.
+
+La linea interna rappresenta la mediana.
+
+La differenza tra il terzo e il primo quartile
+definisce lo scarto interquartile:
+
+IQR = Q3 - Q1
+
+Un valore più elevato dell’IQR indica una maggiore
+dispersione della parte centrale della distribuzione.
+
+![Distribuzione dei prezzi di vendita nelle carrozzerie più rappresentate](risultati/boxplot_prezzi_carrozzerie.png)
+
+_Figura da numerare. Boxplot dei prezzi di vendita
+nelle dieci categorie di carrozzeria più frequenti,
+ordinate per prezzo mediano decrescente.
+Gli outlier non sono visualizzati per migliorare
+la leggibilità, ma rimangono inclusi nelle statistiche._
+
+| Carrozzeria | Q1 (USD) | Mediana (USD) | Q3 (USD) | IQR (USD) |
+| ----------- | -------: | ------------: | -------: | --------: |
+| SuperCrew   |   15.700 |        23.300 |   27.900 |    12.200 |
+| Crew Cab    |   13.400 |        21.200 |   28.300 |    14.900 |
+| G Sedan     |   18.100 |        20.000 |   21.800 |     3.700 |
+| SUV         |    8.100 |        15.100 |   22.000 |    13.900 |
+| Convertible |    6.600 |        13.900 |   23.750 |    17.150 |
+| Coupe       |    5.400 |        13.700 |   21.400 |    16.000 |
+| Minivan     |    5.200 |        11.400 |   17.500 |    12.300 |
+| Sedan       |    6.600 |        11.000 |   14.600 |     8.000 |
+| Hatchback   |    6.700 |         9.900 |   12.600 |     5.900 |
+| Wagon       |    3.700 |         8.800 |   14.300 |    10.600 |
+
+Tra le dieci categorie analizzate, `convertible`
+presenta lo scarto interquartile maggiore,
+pari a 17.150 USD.
+
+La categoria `g sedan` presenta invece lo scarto
+interquartile minore, pari a 3.700 USD.
+
+Una possibile interpretazione è che le categorie
+più specifiche possano comprendere veicoli
+maggiormente omogenei rispetto alle categorie
+generiche, che includono marche e modelli differenti.
+
+Il confronto tra `sedan` e `suv` evidenzia
+una differenza sia nel prezzo mediano sia
+nella dispersione dei prezzi.
+
+I SUV presentano un prezzo mediano di 15.100 USD
+e uno scarto interquartile di 13.900 USD, mentre
+le berline presentano un prezzo mediano di
+11.000 USD e uno scarto interquartile di 8.000 USD.
+
+#### Individuazione degli outlier
+
+Per individuare i prezzi anomali rispetto alla
+distribuzione di ciascuna categoria abbiamo
+utilizzato la regola di Tukey.
+
+Sono considerati outlier statistici i valori
+esterni all’intervallo delimitato da:
+
+- limite inferiore: Q1 - 1,5 × IQR;
+- limite superiore: Q3 + 1,5 × IQR.
+
+| Carrozzeria | Vendite | Outlier | Quota (%) |
+| ----------- | ------: | ------: | --------: |
+| SuperCrew   |   9.033 |      76 |      0,84 |
+| Crew Cab    |  16.394 |      53 |      0,32 |
+| G Sedan     |   7.417 |      22 |      0,30 |
+| SUV         | 143.844 |   2.319 |      1,61 |
+| Convertible |  10.476 |     488 |      4,66 |
+| Coupe       |  17.752 |     715 |      4,03 |
+| Minivan     |  25.529 |       5 |      0,02 |
+| Sedan       | 241.332 |  10.769 |      4,46 |
+| Hatchback   |  26.237 |     686 |      2,61 |
+| Wagon       |  16.128 |     182 |      1,13 |
+
+La categoria `convertible` presenta la percentuale
+più elevata di outlier, pari al 4,66%.
+
+Abbiamo mantenuto tutte le osservazioni, poiché
+la presenza di un valore estremo non rappresenta
+necessariamente un errore di registrazione.
+
+#### Analisi delle carrozzerie mancanti
+
+Abbiamo confrontato i prezzi delle vendite
+con carrozzeria disponibile e mancante.
+
+| Disponibilità della carrozzeria | Vendite | Prezzo mediano (USD) |
+| ------------------------------- | ------: | -------------------: |
+| Disponibile                     | 545.604 |               12.250 |
+| Mancante                        |  13.195 |                5.500 |
+
+Le vendite con carrozzeria mancante presentano
+un prezzo mediano inferiore di 6.750 USD,
+corrispondente a circa il 55,10% in meno.
+
+Analogamente a quanto osservato per lo stato
+di conservazione, anche la disponibilità della
+carrozzeria sembra essere associata al valore
+dei veicoli.
+
+Questo risultato motiva il mantenimento
+dell’informazione relativa ai valori mancanti
+durante la preparazione delle variabili predittive.
+
+Il confronto non consente tuttavia di stabilire
+il meccanismo che ha generato i dati mancanti.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN
