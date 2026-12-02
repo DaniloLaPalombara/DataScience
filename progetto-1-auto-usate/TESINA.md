@@ -1,10 +1,10 @@
 # Used Car Market Analysis
 
-*Progetto 1 – Data Science | Analisi del mercato delle auto usate*
+_Progetto 1 – Data Science | Analisi del mercato delle auto usate_
 
 ## Introduzione e obiettivi
 
-Il progetto studia il mercato delle auto usate attraverso tre attività complementari: la stima del prezzo delle singole vendite mediante regressione, l’individuazione di gruppi di veicoli mediante clustering e l’analisi dell’andamento temporale dei prezzi tramite l’indice mensile FRED `CUUR0000SETA02`. Le prime due attività utilizzano il dataset *Vehicle Sales Data*; la terza utilizza una serie aggregata dei prezzi al consumo di auto e camion usati negli Stati Uniti. I due dataset descrivono fenomeni a livelli di aggregazione diversi e non vengono uniti.
+Il progetto studia il mercato delle auto usate attraverso tre attività complementari: la stima del prezzo delle singole vendite mediante regressione, l’individuazione di gruppi di veicoli mediante clustering e l’analisi dell’andamento temporale dei prezzi tramite l’indice mensile FRED `CUUR0000SETA02`. Le prime due attività utilizzano il dataset _Vehicle Sales Data_; la terza utilizza una serie aggregata dei prezzi al consumo di auto e camion usati negli Stati Uniti. I due dataset descrivono fenomeni a livelli di aggregazione diversi e non vengono uniti.
 
 L’analisi esplorativa delle vendite è completata; i modelli di regressione, clustering e previsione temporale qui presentati rappresentano le versioni iniziali da approfondire.
 
@@ -1305,6 +1305,276 @@ Le relazioni osservate non risultano sempre perfettamente lineari.
 Questa evidenza motiva il confronto tra differenti algoritmi di regressione e differenti strategie di preparazione delle caratteristiche.
 
 L’analisi esplorativa costituisce quindi la base per la successiva fase di feature engineering e machine learning.
+
+## Feature engineering
+
+L’analisi esplorativa ha evidenziato la necessità
+di approfondire la preparazione delle caratteristiche
+utilizzate dai modelli predittivi.
+
+L’obiettivo del feature engineering è migliorare
+la qualità delle informazioni fornite ai modelli,
+attraverso il trattamento dei valori mancanti,
+la gestione delle anomalie, la trasformazione
+delle variabili e la creazione di nuove caratteristiche.
+
+### Gestione delle percorrenze sospette
+
+Durante l’analisi esplorativa abbiamo individuato
+1.315 vendite con lettura del contachilometri
+pari a 1 e 72 vendite con lettura pari a 999.999.
+
+Le analisi precedenti hanno evidenziato
+che queste letture possono alterare
+le relazioni statistiche tra percorrenza
+e prezzo di vendita.
+
+Non disponendo di informazioni sufficienti
+per confermare che si tratti effettivamente
+di errori di registrazione, abbiamo confrontato
+differenti strategie di trattamento.
+
+#### Strategie considerate
+
+| Strategia | Descrizione                                                                          | Numero di feature |
+| --------- | ------------------------------------------------------------------------------------ | ----------------: |
+| A         | Mantenimento delle percorrenze originali                                             |                 3 |
+| B         | Conversione delle letture sospette in valori mancanti e imputazione mediante mediana |                 3 |
+| C         | Imputazione mediante mediana e aggiunta di un indicatore binario                     |                 4 |
+
+La strategia A rappresenta il riferimento
+rispetto al quale valutare i miglioramenti.
+
+Nella strategia C viene introdotta la
+variabile `odometer_sospetto`, che assume
+valore 1 quando la lettura originale
+del contachilometri è pari a 1 oppure
+999.999 e valore 0 negli altri casi.
+
+Questa caratteristica permette di conservare
+l’informazione relativa alla presenza
+di una lettura sospetta anche dopo
+la sostituzione del valore originale.
+
+#### Procedura di validazione
+
+Per confrontare le tre strategie abbiamo
+utilizzato lo stesso algoritmo di regressione
+lineare e la precedente suddivisione
+delle osservazioni per VIN.
+
+| Insieme      | VIN distinti | Vendite |
+| ------------ | -----------: | ------: |
+| Training set |      440.227 | 447.030 |
+| Test set     |      110.057 | 111.769 |
+
+Il confronto è stato effettuato esclusivamente
+sul training set mediante una cross-validation
+a cinque fold.
+
+Abbiamo utilizzato `GroupKFold` per garantire
+che tutte le vendite associate allo stesso VIN
+appartenessero al medesimo gruppo durante
+ciascuna suddivisione.
+
+| Controllo                         | Risultato |
+| --------------------------------- | --------: |
+| Numero di fold                    |         5 |
+| Vendite di addestramento per fold |   357.624 |
+| Vendite di validazione per fold   |    89.406 |
+| Strategie considerate             |         3 |
+| Modelli addestrati                |        15 |
+
+Le tre strategie utilizzano esattamente
+le stesse suddivisioni, in modo da garantire
+la confrontabilità dei risultati.
+
+L’imputazione viene effettuata mediante
+una pipeline contenente `SimpleImputer`
+e `LinearRegression`.
+
+La mediana utilizzata per sostituire
+i valori mancanti viene calcolata
+esclusivamente sulle osservazioni
+di addestramento del rispettivo fold.
+
+Questa procedura evita il trasferimento
+di informazioni dal gruppo di validazione
+alla fase di addestramento.
+
+Il test set non viene utilizzato per
+la selezione delle strategie.
+
+#### Previsioni out-of-fold
+
+Per ciascuna strategia abbiamo costruito
+un insieme di previsioni out-of-fold.
+
+Ogni osservazione del training set riceve
+una previsione da un modello che non ha
+utilizzato tale osservazione, né altre
+vendite associate allo stesso VIN,
+durante l’addestramento.
+
+Le previsioni ottenute nei cinque fold
+vengono successivamente riunite per
+calcolare le metriche complessive.
+
+#### Metriche di valutazione
+
+Per valutare le prestazioni dei modelli
+abbiamo utilizzato tre metriche:
+
+- MAE (Mean Absolute Error): misura
+  l’errore assoluto medio delle previsioni;
+- RMSE (Root Mean Squared Error): penalizza
+  maggiormente gli errori di previsione elevati;
+- R²: coefficiente di determinazione,
+  utilizzato per valutare la capacità
+  predittiva rispetto alla variabilità del target.
+
+MAE e RMSE sono espressi in USD.
+
+Il MAE rappresenta la metrica principale
+utilizzata per confrontare le strategie.
+
+#### Distribuzione delle percorrenze sospette
+
+| Tipologia                            | Dataset completo | Training set |
+| ------------------------------------ | ---------------: | -----------: |
+| Odometer = 1                         |            1.315 |        1.050 |
+| Odometer = 999.999                   |               72 |           55 |
+| Totale letture sospette              |            1.387 |        1.105 |
+| Percorrenze originariamente mancanti |               94 |           75 |
+
+Nelle strategie B e C vengono quindi
+imputate complessivamente 1.180 percorrenze
+appartenenti al training set, ciascuna
+utilizzando le statistiche apprese
+nel rispettivo fold di addestramento.
+
+#### Confronto delle prestazioni complessive
+
+![Confronto delle strategie di gestione delle percorrenze sospette](risultati/confronto_strategie_percorrenza.png)
+
+_Figura da numerare. Confronto delle metriche
+MAE e RMSE ottenute mediante cross-validation
+per le tre strategie considerate._
+
+| Strategia | MAE OOF (USD) | RMSE OOF (USD) | R² OOF |
+| --------- | ------------: | -------------: | -----: |
+| A         |      4.999,91 |       7.319,99 | 0,4349 |
+| B         |      4.995,63 |       7.301,92 | 0,4377 |
+| C         |      4.995,61 |       7.301,90 | 0,4377 |
+
+La strategia C presenta il MAE complessivo
+più basso, pari a 4.995,61 USD.
+
+Rispetto alla strategia A, la riduzione
+del MAE è pari a 4,30 USD, corrispondente
+allo 0,0860%.
+
+Il miglioramento complessivo risulta
+quindi contenuto.
+
+Anche la differenza tra le strategie B
+e C risulta trascurabile, essendo pari
+a circa 0,02 USD.
+
+#### Stabilità delle prestazioni
+
+| Strategia | MAE medio | Deviazione standard MAE |
+| --------- | --------: | ----------------------: |
+| A         |  4.999,91 |                    3,36 |
+| B         |  4.995,63 |                    3,56 |
+| C         |  4.995,61 |                    3,56 |
+
+Le deviazioni standard descrivono
+la variabilità delle metriche nei cinque fold.
+
+Tutte le strategie presentano prestazioni
+relativamente stabili rispetto alle
+suddivisioni utilizzate.
+
+#### Analisi degli errori per tipo di percorrenza
+
+Poiché le letture sospette rappresentano
+una quota ridotta del dataset, il solo
+MAE complessivo potrebbe non evidenziare
+adeguatamente i miglioramenti ottenuti
+su queste osservazioni.
+
+Abbiamo quindi calcolato separatamente
+gli errori relativi alle letture pari a 1,
+alle letture pari a 999.999 e alle altre
+osservazioni.
+
+![Errore di previsione per tipo di lettura del contachilometri](risultati/errore_percorrenze_sospette.png)
+
+_Figura da numerare. Confronto degli errori
+assoluti medi delle tre strategie nei
+differenti gruppi di percorrenza._
+
+| Gruppo                    | Strategia A | Strategia B | Strategia C |
+| ------------------------- | ----------: | ----------: | ----------: |
+| Odometer = 1              |    7.225,68 |    5.500,37 |    5.489,24 |
+| Odometer = 999.999        |   37.746,33 |    5.508,27 |    5.495,82 |
+| Tutte le letture sospette |    8.744,81 |    5.500,76 |    5.489,56 |
+| Altre osservazioni        |    4.990,63 |    4.994,38 |    4.994,39 |
+
+Tutti gli errori sono espressi in USD.
+
+La categoria delle altre osservazioni
+comprende anche le percorrenze
+originariamente mancanti.
+
+L’introduzione della strategia C determina
+una riduzione del MAE delle letture sospette
+da 8.744,81 a 5.489,56 USD, pari
+a circa il 37,23%.
+
+Il miglioramento più rilevante riguarda
+le letture pari a 999.999, per le quali
+l’errore assoluto medio si riduce
+di circa l’85,44%.
+
+Per le altre osservazioni si registra
+invece un lieve aumento del MAE.
+
+Il miglioramento complessivo contenuto
+è quindi riconducibile alla ridotta
+numerosità delle osservazioni sospette
+e al lieve peggioramento delle prestazioni
+sulle altre vendite.
+
+#### Scelta preliminare della strategia
+
+I risultati suggeriscono l’utilità
+di trattare le letture sospette
+separatamente dalle percorrenze originali.
+
+Abbiamo scelto provvisoriamente
+la strategia C, che permette di conservare
+l’informazione relativa alla presenza
+delle letture sospette attraverso
+una caratteristica binaria.
+
+Il vantaggio rispetto alla strategia B
+risulta tuttavia trascurabile per
+la regressione lineare.
+
+La scelta verrà quindi riesaminata
+durante il confronto con i successivi
+modelli predittivi.
+
+Nessuna vendita è stata eliminata
+dal dataset filtrato.
+
+L’esperimento non dimostra che le
+letture sospette siano necessariamente
+errori di registrazione, ma evidenzia
+i vantaggi predittivi ottenuti mediante
+un loro trattamento alternativo.
 
 ## Previsione del prezzo di vendita
 

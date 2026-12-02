@@ -16,80 +16,84 @@ Gli script sono stati eseguiti con Python 3.12.10 nell’ambiente virtuale `.ven
 
 ### Librerie esterne
 
-| Libreria | Versione | Funzione |
-| --- | --- | --- |
-| Matplotlib | 3.11.2 | Visualizzazione e salvataggio dei grafici |
-| NumPy | 2.5.5 | Elaborazione numerica e matrici |
-| PyShp | 3.1.11 | Lettura degli Shapefile per le mappe tematiche |
-| scikit-learn | 1.9.1 | Preparazione dei dati, regressione, clustering e metriche |
-| SciPy | 1.18.1 | Calcolo dei ranghi per la correlazione di Spearman |
-| statsmodels | 0.15.0 | Modellazione e previsione della serie temporale |
+| Libreria     | Versione | Funzione                                                  |
+| ------------ | -------- | --------------------------------------------------------- |
+| Matplotlib   | 3.11.2   | Visualizzazione e salvataggio dei grafici                 |
+| NumPy        | 2.5.5    | Elaborazione numerica e matrici                           |
+| PyShp        | 3.1.11   | Lettura degli Shapefile per le mappe tematiche            |
+| scikit-learn | 1.9.1    | Preparazione dei dati, regressione, clustering e metriche |
+| SciPy        | 1.18.1   | Calcolo dei ranghi per la correlazione di Spearman        |
+| statsmodels  | 0.15.0   | Modellazione e previsione della serie temporale           |
 
 ### Inventario dei file
 
 L’elenco comprende i dati, gli script e le 33 figure attualmente richiamate nella tesina. I numeri delle figure seguono l’ordine di apparizione nel documento.
 
-| File | Funzione |
-| --- | --- |
-| `dati/archive.zip` | Archivio originale contenente `car_prices.csv` |
-| `dati/vendite_filtrate.csv` | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
-| `dati/CUUR0000SETA02.csv` | Serie mensile FRED utilizzata per l’analisi temporale |
-| `dati/geografia/` | Confini geografici ufficiali degli stati americani |
-| `verifiche/verifica_dati.py` | Verifica dell’archivio originale |
-| `preparazione/prepara_vendite.py` | Generazione del CSV filtrato |
-| `analisi/analisi_prezzi.py` | Statistiche descrittive dei prezzi |
-| `analisi/analisi_odometer.py` | Analisi della percorrenza e dei prezzi |
-| `analisi/analisi_condition.py` | Normalizzazione e analisi della condizione |
-| `analisi/analisi_anno.py` | Distribuzione degli anni dei modelli e prezzi |
-| `analisi/analisi_marche.py` | Analisi delle marche e dei modelli |
-| `analisi/analisi_carrozzerie.py` | Analisi delle carrozzerie |
-| `analisi/analisi_trasmissione.py` | Analisi delle trasmissioni |
-| `analisi/analisi_geografica.py` | Analisi geografica delle vendite |
-| `analisi/mappe_geografiche.py` | Generazione delle mappe tematiche |
-| `analisi/analisi_multivariata.py` | Analisi multivariata delle caratteristiche |
-| `analisi/analisi_correlazioni.py` | Correlazioni e approfondimento delle letture estreme |
-| `verifiche/verifica_vin.py` | Verifica dei VIN ripetuti |
-| `modelli/divisione_vin.py` | Suddivisione riproducibile per VIN |
-| `modelli/regressione_lineare.py` | Baseline e regressioni lineari |
-| `modelli/clustering_auto.py` | Clustering K-means |
-| `serie_temporale/analisi_fred.py` | Analisi descrittiva della serie FRED |
-| `serie_temporale/previsione_fred.py` | Previsione ARIMA della serie FRED |
-| `risultati/distribuzione_prezzi.png` | Istogramma dei prezzi di vendita (Figura 1) |
-| `risultati/distribuzione_condition.png` | Distribuzione dei punteggi di conservazione (Figura 2) |
-| `risultati/prezzo_mediano_per_condition.png` | Prezzo mediano per punteggio di conservazione (Figura 3) |
-| `risultati/distribuzione_anni.png` | Distribuzione delle vendite per anno del modello del veicolo (Figura 4) |
-| `risultati/prezzo_mediano_per_anno.png` | Prezzo mediano di vendita per anno del modello del veicolo (Figura 5) |
-| `risultati/marche_piu_vendute.png` | Le 15 marche maggiormente rappresentate nel dataset (Figura 6) |
-| `risultati/prezzo_mediano_per_marca.png` | Confronto delle marche con prezzo mediano più elevato e almeno 100 vendite (Figura 7) |
-| `risultati/modelli_piu_venduti.png` | Le 15 coppie marca-modello maggiormente rappresentate (Figura 8) |
-| `risultati/carrozzerie_piu_vendute.png` | Le 15 tipologie di carrozzeria maggiormente rappresentate (Figura 9) |
-| `risultati/prezzo_mediano_per_carrozzeria.png` | Confronto dei prezzi mediani delle carrozzerie con almeno 100 vendite (Figura 10) |
-| `risultati/boxplot_prezzi_carrozzerie.png` | Boxplot dei prezzi nelle dieci categorie di carrozzeria più frequenti (Figura 11) |
-| `risultati/distribuzione_trasmissione.png` | Distribuzione delle vendite per tipo di trasmissione (Figura 12) |
-| `risultati/boxplot_prezzi_trasmissione.png` | Boxplot dei prezzi per tipo di trasmissione (Figura 13) |
-| `risultati/prezzo_trasmissione_per_anno.png` | Confronto dei prezzi mediani di automatico e manuale per anno del modello (Figura 14) |
-| `risultati/vendite_per_stato.png` | Distribuzione delle vendite nei 15 stati americani maggiormente rappresentati (Figura 15) |
-| `risultati/prezzo_mediano_per_stato.png` | Confronto degli stati con prezzo mediano più elevato (Figura 16) |
-| `risultati/boxplot_prezzi_per_stato.png` | Boxplot dei prezzi nei dieci stati più rappresentati (Figura 17) |
-| `risultati/mappa_vendite_usa.png` | Mappa coropletica del numero di vendite per stato (Figura 18) |
-| `risultati/mappa_prezzi_mediani_usa.png` | Mappa coropletica dei prezzi mediani per stato (Figura 19) |
-| `risultati/scatter_anno_percorrenza.png` | Diagramma a dispersione di anno e percorrenza (Figura 20) |
-| `risultati/boxplot_condizione_per_anno.png` | Boxplot dello stato di conservazione per fascia di anno (Figura 21) |
-| `risultati/scatter_percorrenza_condizione.png` | Diagramma a dispersione di percorrenza e condizione (Figura 22) |
-| `risultati/heatmap_prezzo_anno_percorrenza.png` | Heatmap dei prezzi mediani per anno e percorrenza (Figura 23) |
-| `risultati/heatmap_prezzo_condizione_percorrenza.png` | Heatmap dei prezzi mediani per condizione e percorrenza (Figura 24) |
-| `risultati/correlazione_pearson.png` | Matrice di correlazione di Pearson (Figura 25) |
-| `risultati/correlazione_spearman.png` | Matrice di correlazione di Spearman (Figura 26) |
-| `risultati/correlazioni_con_prezzo.png` | Confronto delle correlazioni delle feature con il prezzo (Figura 27) |
-| `risultati/verifica_percorrenze_basse.png` | Analisi dei prezzi mediani dopo l'esclusione temporanea delle letture pari a 1 (Figura 28) |
-| `risultati/sensibilita_correlazioni_odometer.png` | Analisi di sensibilità delle correlazioni alle letture estreme (Figura 29) |
-| `risultati/errore_modelli.png` | Confronto del MAE dei tre modelli sulle stesse vendite di test (Figura 30) |
-| `risultati/prezzi_cluster.png` | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo (Figura 31) |
-| `risultati/serie_prezzi_fred.png` | Andamento percentuale dei prezzi rispetto a dicembre 1952 (Figura 32) |
-| `risultati/previsione_fred.png` | Prezzi osservati e previsti rispetto a ottobre 2024 (Figura 33) |
-| `requirements.txt` | Elenco delle dipendenze Python del progetto |
-| `TESINA.md` | Presentazione degli obiettivi, dei metodi e dei risultati |
-| `DOCUMENTAZIONE.md` | Procedura per riprodurre il lavoro e controllarne i risultati |
+| File                                                  | Funzione                                                                                               |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `dati/archive.zip`                                    | Archivio originale contenente `car_prices.csv`                                                         |
+| `dati/vendite_filtrate.csv`                           | Dataset generato da `prepara_vendite.py`, utilizzato per analisi esplorativa, regressione e clustering |
+| `dati/CUUR0000SETA02.csv`                             | Serie mensile FRED utilizzata per l’analisi temporale                                                  |
+| `dati/geografia/`                                     | Confini geografici ufficiali degli stati americani                                                     |
+| `verifiche/verifica_dati.py`                          | Verifica dell’archivio originale                                                                       |
+| `preparazione/prepara_vendite.py`                     | Generazione del CSV filtrato                                                                           |
+| `analisi/analisi_prezzi.py`                           | Statistiche descrittive dei prezzi                                                                     |
+| `analisi/analisi_odometer.py`                         | Analisi della percorrenza e dei prezzi                                                                 |
+| `analisi/analisi_condition.py`                        | Normalizzazione e analisi della condizione                                                             |
+| `analisi/analisi_anno.py`                             | Distribuzione degli anni dei modelli e prezzi                                                          |
+| `analisi/analisi_marche.py`                           | Analisi delle marche e dei modelli                                                                     |
+| `analisi/analisi_carrozzerie.py`                      | Analisi delle carrozzerie                                                                              |
+| `analisi/analisi_trasmissione.py`                     | Analisi delle trasmissioni                                                                             |
+| `analisi/analisi_geografica.py`                       | Analisi geografica delle vendite                                                                       |
+| `analisi/mappe_geografiche.py`                        | Generazione delle mappe tematiche                                                                      |
+| `analisi/analisi_multivariata.py`                     | Analisi multivariata delle caratteristiche                                                             |
+| `analisi/analisi_correlazioni.py`                     | Correlazioni e approfondimento delle letture estreme                                                   |
+| `verifiche/verifica_vin.py`                           | Verifica dei VIN ripetuti                                                                              |
+| `modelli/divisione_vin.py`                            | Suddivisione riproducibile per VIN                                                                     |
+| `modelli/regressione_lineare.py`                      | Baseline e regressioni lineari                                                                         |
+| `modelli/clustering_auto.py`                          | Clustering K-means                                                                                     |
+| `serie_temporale/analisi_fred.py`                     | Analisi descrittiva della serie FRED                                                                   |
+| `serie_temporale/previsione_fred.py`                  | Previsione ARIMA della serie FRED                                                                      |
+| `risultati/distribuzione_prezzi.png`                  | Istogramma dei prezzi di vendita (Figura 1)                                                            |
+| `risultati/distribuzione_condition.png`               | Distribuzione dei punteggi di conservazione (Figura 2)                                                 |
+| `risultati/prezzo_mediano_per_condition.png`          | Prezzo mediano per punteggio di conservazione (Figura 3)                                               |
+| `risultati/distribuzione_anni.png`                    | Distribuzione delle vendite per anno del modello del veicolo (Figura 4)                                |
+| `risultati/prezzo_mediano_per_anno.png`               | Prezzo mediano di vendita per anno del modello del veicolo (Figura 5)                                  |
+| `risultati/marche_piu_vendute.png`                    | Le 15 marche maggiormente rappresentate nel dataset (Figura 6)                                         |
+| `risultati/prezzo_mediano_per_marca.png`              | Confronto delle marche con prezzo mediano più elevato e almeno 100 vendite (Figura 7)                  |
+| `risultati/modelli_piu_venduti.png`                   | Le 15 coppie marca-modello maggiormente rappresentate (Figura 8)                                       |
+| `risultati/carrozzerie_piu_vendute.png`               | Le 15 tipologie di carrozzeria maggiormente rappresentate (Figura 9)                                   |
+| `risultati/prezzo_mediano_per_carrozzeria.png`        | Confronto dei prezzi mediani delle carrozzerie con almeno 100 vendite (Figura 10)                      |
+| `risultati/boxplot_prezzi_carrozzerie.png`            | Boxplot dei prezzi nelle dieci categorie di carrozzeria più frequenti (Figura 11)                      |
+| `risultati/distribuzione_trasmissione.png`            | Distribuzione delle vendite per tipo di trasmissione (Figura 12)                                       |
+| `risultati/boxplot_prezzi_trasmissione.png`           | Boxplot dei prezzi per tipo di trasmissione (Figura 13)                                                |
+| `risultati/prezzo_trasmissione_per_anno.png`          | Confronto dei prezzi mediani di automatico e manuale per anno del modello (Figura 14)                  |
+| `risultati/vendite_per_stato.png`                     | Distribuzione delle vendite nei 15 stati americani maggiormente rappresentati (Figura 15)              |
+| `risultati/prezzo_mediano_per_stato.png`              | Confronto degli stati con prezzo mediano più elevato (Figura 16)                                       |
+| `risultati/boxplot_prezzi_per_stato.png`              | Boxplot dei prezzi nei dieci stati più rappresentati (Figura 17)                                       |
+| `risultati/mappa_vendite_usa.png`                     | Mappa coropletica del numero di vendite per stato (Figura 18)                                          |
+| `risultati/mappa_prezzi_mediani_usa.png`              | Mappa coropletica dei prezzi mediani per stato (Figura 19)                                             |
+| `risultati/scatter_anno_percorrenza.png`              | Diagramma a dispersione di anno e percorrenza (Figura 20)                                              |
+| `risultati/boxplot_condizione_per_anno.png`           | Boxplot dello stato di conservazione per fascia di anno (Figura 21)                                    |
+| `risultati/scatter_percorrenza_condizione.png`        | Diagramma a dispersione di percorrenza e condizione (Figura 22)                                        |
+| `risultati/heatmap_prezzo_anno_percorrenza.png`       | Heatmap dei prezzi mediani per anno e percorrenza (Figura 23)                                          |
+| `risultati/heatmap_prezzo_condizione_percorrenza.png` | Heatmap dei prezzi mediani per condizione e percorrenza (Figura 24)                                    |
+| `risultati/correlazione_pearson.png`                  | Matrice di correlazione di Pearson (Figura 25)                                                         |
+| `risultati/correlazione_spearman.png`                 | Matrice di correlazione di Spearman (Figura 26)                                                        |
+| `risultati/correlazioni_con_prezzo.png`               | Confronto delle correlazioni delle feature con il prezzo (Figura 27)                                   |
+| `risultati/verifica_percorrenze_basse.png`            | Analisi dei prezzi mediani dopo l'esclusione temporanea delle letture pari a 1 (Figura 28)             |
+| `risultati/sensibilita_correlazioni_odometer.png`     | Analisi di sensibilità delle correlazioni alle letture estreme (Figura 29)                             |
+| `feature_engineering/`                                | Script dedicati alla preparazione delle caratteristiche predittive                                     |
+| `feature_engineering/gestione_percorrenze.py`         | Confronto delle strategie di trattamento delle percorrenze sospette mediante cross-validation          |
+| `risultati/confronto_strategie_percorrenza.png`       | Confronto complessivo delle prestazioni delle strategie                                                |
+| `risultati/errore_percorrenze_sospette.png`           | Confronto degli errori per tipo di lettura del contachilometri                                         |
+| `risultati/errore_modelli.png`                        | Confronto del MAE dei tre modelli sulle stesse vendite di test (Figura 30)                             |
+| `risultati/prezzi_cluster.png`                        | Percentuale delle vendite di ciascun cluster nelle cinque fasce di prezzo (Figura 31)                  |
+| `risultati/serie_prezzi_fred.png`                     | Andamento percentuale dei prezzi rispetto a dicembre 1952 (Figura 32)                                  |
+| `risultati/previsione_fred.png`                       | Prezzi osservati e previsti rispetto a ottobre 2024 (Figura 33)                                        |
+| `requirements.txt`                                    | Elenco delle dipendenze Python del progetto                                                            |
+| `TESINA.md`                                           | Presentazione degli obiettivi, dei metodi e dei risultati                                              |
+| `DOCUMENTAZIONE.md`                                   | Procedura per riprodurre il lavoro e controllarne i risultati                                          |
 
 ### Ordine di esecuzione
 
@@ -146,6 +150,11 @@ cd D:\DataScience\progetto-1-auto-usate
 
 # Calcola le correlazioni e analizza le percorrenze estreme.
 .\.venv\Scripts\python.exe .\analisi\analisi_correlazioni.py
+
+# FEATURE ENGINEERING
+
+# Confronta le strategie di gestione delle percorrenze sospette.
+.\.venv\Scripts\python.exe .\feature_engineering\gestione_percorrenze.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -2143,6 +2152,285 @@ Durante il feature engineering verranno confrontate differenti strategie di trat
 Il dataset filtrato non viene modificato.
 
 Con questo script si conclude la fase di analisi esplorativa dei dati delle vendite.
+
+## Feature engineering
+
+### Gestione delle percorrenze sospette
+
+Lo script `feature_engineering/gestione_percorrenze.py`
+confronta tre strategie di trattamento
+delle letture sospette del contachilometri.
+
+### Esecuzione dello script
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+.\.venv\Scripts\python.exe .\feature_engineering\gestione_percorrenze.py
+```
+
+### Parametri dell’esperimento
+
+| Parametro                      |  Valore | Funzione                              |
+| ------------------------------ | ------: | ------------------------------------- |
+| `NUMERO_FOLD`                  |       5 | Numero di fold della cross-validation |
+| `PERCORRENZA_MINIMA_SOSPETTA`  |       1 | Lettura minima sospetta               |
+| `PERCORRENZA_MASSIMA_SOSPETTA` | 999.999 | Lettura massima sospetta              |
+
+### Librerie utilizzate
+
+Lo script utilizza:
+
+- `csv.DictReader` per leggere il dataset;
+- `pathlib` per gestire i percorsi;
+- `sys` per importare funzioni dagli altri moduli;
+- NumPy per costruire e trasformare le matrici;
+- `SimpleImputer` per imputare i valori mancanti;
+- `LinearRegression` per la regressione lineare;
+- `GroupKFold` per la cross-validation per VIN;
+- `make_pipeline` per integrare imputazione e regressione;
+- `mean_absolute_error` per calcolare il MAE;
+- `mean_squared_error` per calcolare il MSE e il RMSE;
+- `r2_score` per calcolare il coefficiente R²;
+- Matplotlib per produrre i grafici.
+
+Non sono state introdotte nuove dipendenze.
+
+### Riutilizzo del codice
+
+Lo script importa:
+
+| Modulo                            | Funzioni                                 |
+| --------------------------------- | ---------------------------------------- |
+| `modelli/divisione_vin.py`        | `dividi_vin()`                           |
+| `analisi/analisi_multivariata.py` | `numero_o_nan()`, `converti_condition()` |
+
+Il riutilizzo garantisce coerenza
+con la suddivisione dei dati e con
+la normalizzazione della condizione
+effettuate in precedenza.
+
+### Suddivisione del dataset
+
+| Controllo           | Risultato |
+| ------------------- | --------: |
+| Vendite complessive |   558.799 |
+| VIN distinti        |   550.284 |
+| VIN training        |   440.227 |
+| VIN test            |   110.057 |
+| Vendite training    |   447.030 |
+| Vendite test        |   111.769 |
+| VIN condivisi       |         0 |
+
+La funzione `seleziona_training()`
+riproduce la suddivisione precedente
+e restituisce esclusivamente
+le osservazioni del training set.
+
+### Preparazione delle strategie
+
+La funzione `prepara_strategia()`
+costruisce una copia della matrice
+originale delle caratteristiche.
+
+| Strategia | Numero di feature | Trattamento                                             |
+| --------- | ----------------: | ------------------------------------------------------- |
+| A         |                 3 | Letture originali                                       |
+| B         |                 3 | Letture sospette convertite in NaN                      |
+| C         |                 4 | Letture sospette convertite in NaN e indicatore binario |
+
+L’indicatore binario viene costruito
+prima della sostituzione delle
+letture sospette.
+
+Le percorrenze originariamente mancanti
+non vengono classificate come sospette.
+
+### Caratteristiche del training set
+
+| Controllo                                     | Risultato |
+| --------------------------------------------- | --------: |
+| Percorrenze pari a 1                          |     1.050 |
+| Percorrenze pari a 999.999                    |        55 |
+| Percorrenze sospette complessive              |     1.105 |
+| Percorrenze mancanti originali                |        75 |
+| Percorrenze da imputare nelle strategie B e C |     1.180 |
+
+### Pipeline del modello
+
+La funzione `crea_modello()` restituisce
+la seguente pipeline:
+
+```python
+# Calcola la mediana esclusivamente sui dati
+# di addestramento e addestra la regressione.
+modello = make_pipeline(
+    SimpleImputer(strategy="median"),
+    LinearRegression()
+)
+```
+
+L’imputazione non viene effettuata
+preventivamente sull’intero dataset.
+
+### Cross-validation per VIN
+
+Le suddivisioni vengono costruite mediante
+`GroupKFold(n_splits=5)`.
+
+I fold vengono materializzati una sola volta
+e riutilizzati per tutte le strategie.
+
+Per ciascun fold viene verificata l’assenza
+di VIN condivisi tra addestramento
+e validazione.
+
+| Parametro                           |  Valore |
+| ----------------------------------- | ------: |
+| Fold                                |       5 |
+| Vendite di addestramento per fold   | 357.624 |
+| Vendite di validazione per fold     |  89.406 |
+| Modelli complessivamente addestrati |      15 |
+
+### Risultati dei singoli fold
+
+| Fold |    MAE A |    MAE B |    MAE C |   RMSE A |   RMSE B |   RMSE C |
+| ---- | -------: | -------: | -------: | -------: | -------: | -------: |
+| 1    | 4.999,08 | 4.992,57 | 4.992,54 | 7.300,56 | 7.278,08 | 7.278,06 |
+| 2    | 4.995,61 | 4.991,85 | 4.991,83 | 7.315,37 | 7.299,19 | 7.299,18 |
+| 3    | 4.997,49 | 4.993,93 | 4.993,91 | 7.308,60 | 7.291,00 | 7.290,98 |
+| 4    | 5.004,89 | 4.999,69 | 4.999,66 | 7.359,66 | 7.340,74 | 7.340,71 |
+| 5    | 5.002,48 | 5.000,14 | 5.000,12 | 7.315,60 | 7.300,45 | 7.300,43 |
+
+| Fold |   R² A |   R² B |   R² C | Letture sospette in validazione |
+| ---- | -----: | -----: | -----: | ------------------------------: |
+| 1    | 0,4354 | 0,4389 | 0,4389 |                             233 |
+| 2    | 0,4358 | 0,4383 | 0,4383 |                             189 |
+| 3    | 0,4365 | 0,4392 | 0,4392 |                             212 |
+| 4    | 0,4320 | 0,4349 | 0,4349 |                             251 |
+| 5    | 0,4348 | 0,4371 | 0,4371 |                             220 |
+
+### Previsioni out-of-fold
+
+La funzione `valuta_strategia()` conserva
+le previsioni di validazione nelle
+posizioni originali delle osservazioni.
+
+Viene verificato mediante istruzioni
+`assert` che ciascuna osservazione:
+
+- appartenga una sola volta alla validazione;
+- riceva una previsione numerica valida.
+
+Per ciascuna strategia vengono ottenute
+447.030 previsioni out-of-fold.
+
+### Metriche aggregate dei fold
+
+| Metrica                  |        A |        B |        C |
+| ------------------------ | -------: | -------: | -------: |
+| MAE medio                | 4.999,91 | 4.995,63 | 4.995,61 |
+| Deviazione standard MAE  |     3,36 |     3,56 |     3,56 |
+| RMSE medio               | 7.319,96 | 7.301,89 | 7.301,87 |
+| Deviazione standard RMSE |    20,60 |    21,00 |    20,99 |
+| R² medio                 |   0,4349 |   0,4377 |   0,4377 |
+| Deviazione standard R²   |   0,0016 |   0,0016 |   0,0016 |
+
+Le deviazioni standard vengono calcolate
+mediante `np.std()` con il parametro
+predefinito `ddof=0`.
+
+### Metriche complessive OOF
+
+| Strategia | Feature |      MAE |     RMSE |     R² |
+| --------- | ------: | -------: | -------: | -----: |
+| A         |       3 | 4.999,91 | 7.319,99 | 0,4349 |
+| B         |       3 | 4.995,63 | 7.301,92 | 0,4377 |
+| C         |       4 | 4.995,61 | 7.301,90 | 0,4377 |
+
+Le metriche complessive vengono calcolate
+sull’insieme delle previsioni out-of-fold.
+
+Poiché i cinque fold hanno la stessa
+numerosità, il MAE medio coincide
+con il MAE complessivo OOF.
+
+Questa equivalenza non vale necessariamente
+per RMSE e R².
+
+### Metriche per tipo di percorrenza
+
+| Gruppo             | Vendite training |     MAE A |    MAE B |    MAE C |
+| ------------------ | ---------------: | --------: | -------: | -------: |
+| Odometer = 1       |            1.050 |  7.225,68 | 5.500,37 | 5.489,24 |
+| Odometer = 999.999 |               55 | 37.746,33 | 5.508,27 | 5.495,82 |
+| Totale sospette    |            1.105 |  8.744,81 | 5.500,76 | 5.489,56 |
+| Altre osservazioni |          445.925 |  4.990,63 | 4.994,38 | 4.994,39 |
+
+Tutti i valori del MAE sono espressi in USD.
+
+### Riduzione del MAE rispetto alla strategia A
+
+| Strategia | Riduzione assoluta | Riduzione percentuale |
+| --------- | -----------------: | --------------------: |
+| B         |           4,28 USD |               0,0856% |
+| C         |           4,30 USD |               0,0860% |
+
+### Grafici prodotti
+
+| File                                            | Contenuto                                      |
+| ----------------------------------------------- | ---------------------------------------------- |
+| `risultati/confronto_strategie_percorrenza.png` | Confronto complessivo di MAE e RMSE            |
+| `risultati/errore_percorrenze_sospette.png`     | Confronto degli errori per tipo di percorrenza |
+
+I grafici vengono salvati con una
+risoluzione di 200 DPI.
+
+### Controlli di coerenza
+
+Lo script verifica:
+
+- corrispondenza delle dimensioni degli array;
+- disponibilità dei prezzi e dei VIN;
+- numero complessivo di vendite;
+- corrispondenza dei conteggi con l’EDA;
+- riproduzione della suddivisione originale;
+- assenza di VIN condivisi tra gli insiemi;
+- assenza di VIN condivisi all’interno dei fold;
+- copertura completa delle previsioni out-of-fold.
+
+### Decisione metodologica
+
+La strategia C viene adottata provvisoriamente
+per i successivi esperimenti di feature engineering.
+
+Il miglioramento rispetto alla strategia B
+risulta trascurabile nella regressione lineare,
+ma l’indicatore binario potrebbe risultare
+utile per altri algoritmi predittivi.
+
+### Limiti dell’esperimento
+
+L’esperimento confronta le strategie
+esclusivamente attraverso la regressione lineare.
+
+Il gruppo delle letture pari a 999.999
+comprende soltanto 55 osservazioni
+nel training set.
+
+Le prestazioni su questo sottogruppo
+devono quindi essere interpretate
+considerando la ridotta numerosità.
+
+Il confronto non dimostra che le letture
+sospette siano effettivamente errate.
+
+Il test set non viene utilizzato per
+la selezione delle strategie in questo
+esperimento, ma era già stato consultato
+nelle precedenti fasi del progetto.
+
+Il dataset filtrato non viene modificato.
 
 ## 6. VIN ripetuti e suddivisione dei dati
 
