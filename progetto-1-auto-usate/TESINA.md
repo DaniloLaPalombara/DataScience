@@ -685,6 +685,213 @@ durante la preparazione delle variabili predittive.
 Il confronto non consente tuttavia di stabilire
 il meccanismo che ha generato i dati mancanti.
 
+### Analisi del tipo di trasmissione
+
+Abbiamo analizzato la variabile categorica `transmission`,
+che identifica il tipo di cambio del veicolo.
+
+L’obiettivo è studiare la distribuzione delle trasmissioni,
+confrontare i prezzi delle auto automatiche e manuali
+e verificare se le differenze osservate persistono
+considerando separatamente gli anni dei modelli.
+
+#### Disponibilità e qualità dei dati
+
+Come per le precedenti variabili categoriche, abbiamo
+uniformato le denominazioni convertendole in minuscolo
+ed eliminando gli spazi esterni e quelli interni ripetuti.
+
+A differenza delle marche e delle carrozzerie, la variabile
+`transmission` presenta soltanto due categorie, denominate
+`automatic` e `manual`, già uniformi nel dataset originale.
+
+| Controllo                      | Risultato |
+| ------------------------------ | --------: |
+| Vendite complessive            |   558.799 |
+| Trasmissione disponibile       |   493.448 |
+| Trasmissione mancante          |    65.351 |
+| Percentuale di valori mancanti |    11,69% |
+| Categorie originali            |         2 |
+| Categorie normalizzate         |         2 |
+| Categorie inattese             |         0 |
+
+#### Distribuzione delle vendite per trasmissione
+
+![Distribuzione delle vendite di auto usate per tipo di trasmissione](risultati/distribuzione_trasmissione.png)
+
+_Figura da numerare. Distribuzione delle vendite per
+tipo di trasmissione, comprendendo separatamente
+le osservazioni con informazione mancante._
+
+| Trasmissione | Vendite | Quota sul totale (%) |
+| ------------ | ------: | -------------------: |
+| Automatico   | 475.904 |                85,17 |
+| Manuale      |  17.544 |                 3,14 |
+| Mancante     |  65.351 |                11,69 |
+| Totale       | 558.799 |               100,00 |
+
+Considerando soltanto le 493.448 vendite con trasmissione
+disponibile, il cambio automatico rappresenta il 96,44%
+delle osservazioni, mentre il cambio manuale rappresenta
+il restante 3,56%.
+
+La distribuzione evidenzia un forte squilibrio nella
+numerosità delle due categorie.
+
+Questo aspetto è rilevante per la successiva regressione,
+poiché i modelli disporranno di molti più esempi relativi
+ai veicoli automatici rispetto a quelli manuali.
+
+#### Confronto delle distribuzioni dei prezzi
+
+Per confrontare i prezzi associati alle differenti
+trasmissioni abbiamo calcolato media, mediana,
+quartili e scarto interquartile.
+
+| Trasmissione | Media (USD) | Mediana (USD) | Q1 (USD) | Q3 (USD) | IQR (USD) |
+| ------------ | ----------: | ------------: | -------: | -------: | --------: |
+| Automatico   |   13.540,41 |        12.100 |    6.900 |   18.000 |    11.100 |
+| Manuale      |   11.211,45 |         8.600 |    3.800 |   15.500 |    11.700 |
+| Mancante     |   14.772,30 |        13.500 |    8.000 |   19.800 |    11.800 |
+
+![Distribuzione dei prezzi di vendita per tipo di trasmissione](risultati/boxplot_prezzi_trasmissione.png)
+
+_Figura da numerare. Boxplot dei prezzi di vendita
+per tipo di trasmissione. Le categorie sono ordinate
+per prezzo mediano decrescente. Gli outlier non
+sono visualizzati, ma rimangono inclusi nelle
+statistiche descrittive._
+
+Il prezzo mediano delle auto automatiche è pari
+a 12.100 USD, mentre quello delle auto manuali
+è pari a 8.600 USD.
+
+La differenza tra le mediane è di 3.500 USD,
+corrispondente a un prezzo mediano superiore
+del 40,70% rispetto alle auto manuali.
+
+Gli scarti interquartili risultano invece
+relativamente simili tra le tre categorie,
+indicando una dispersione comparabile della
+parte centrale delle distribuzioni.
+
+#### Confronto tra automatico e manuale per anno del modello
+
+Le differenze osservate nel confronto complessivo
+potrebbero dipendere non soltanto dalla trasmissione,
+ma anche da altre caratteristiche dei veicoli.
+
+Per approfondire questo aspetto abbiamo confrontato
+i prezzi mediani dei veicoli automatici e manuali
+appartenenti allo stesso anno del modello.
+
+Abbiamo incluso soltanto gli anni rappresentati
+da almeno 100 vendite per ciascun tipo di cambio.
+
+Questa scelta permette di limitare i confronti
+basati su gruppi scarsamente rappresentati.
+
+Dei 34 anni presenti nel dataset, 19 soddisfano
+il criterio adottato.
+
+![Confronto dei prezzi mediani tra cambio automatico e manuale per anno del modello](risultati/prezzo_trasmissione_per_anno.png)
+
+_Figura da numerare. Confronto dei prezzi mediani
+delle auto automatiche e manuali per anno del
+modello, considerando soltanto gli anni con almeno
+100 vendite per ciascun tipo di trasmissione._
+
+| Anno | Vendite automatico | Vendite manuale | Mediana automatico (USD) | Mediana manuale (USD) | Differenza (USD) |
+| ---: | -----------------: | --------------: | -----------------------: | --------------------: | ---------------: |
+| 1997 |              1.189 |             151 |                      800 |                 1.000 |             -200 |
+| 1998 |              1.713 |             158 |                      900 |                 1.100 |             -200 |
+| 1999 |              2.623 |             237 |                    1.000 |                 1.300 |             -300 |
+| 2000 |              4.162 |             371 |                    1.300 |                 1.450 |             -150 |
+| 2001 |              5.184 |             456 |                    1.550 |                 1.700 |             -150 |
+| 2002 |              7.908 |             567 |                    2.000 |                 2.100 |             -100 |
+| 2003 |             10.933 |             774 |                    2.700 |                 2.700 |                0 |
+| 2004 |             14.464 |             961 |                    3.500 |                 3.600 |             -100 |
+| 2005 |             18.436 |             959 |                    4.000 |                 4.000 |                0 |
+| 2006 |             23.155 |           1.216 |                    5.200 |                 5.100 |              100 |
+| 2007 |             26.533 |           1.282 |                    6.700 |                 6.000 |              700 |
+| 2008 |             26.981 |           1.347 |                    8.000 |                 7.600 |              400 |
+| 2009 |             17.687 |             857 |                    8.700 |                 7.600 |            1.100 |
+| 2010 |             22.540 |             986 |                   10.250 |                10.800 |             -550 |
+| 2011 |             40.835 |           1.308 |                   14.500 |                13.100 |            1.400 |
+| 2012 |             86.583 |           2.164 |                   14.100 |                12.750 |            1.350 |
+| 2013 |             85.935 |           2.009 |                   14.500 |                15.400 |             -900 |
+| 2014 |             69.040 |           1.369 |                   17.355 |                18.000 |             -645 |
+| 2015 |              8.108 |             141 |                   21.600 |                26.900 |           -5.300 |
+
+La differenza riportata nella tabella è ottenuta
+sottraendo il prezzo mediano delle auto manuali
+da quello delle auto automatiche.
+
+| Risultato del confronto      | Numero di anni |
+| ---------------------------- | -------------: |
+| Mediana automatico superiore |              6 |
+| Mediana manuale superiore    |             11 |
+| Mediane uguali               |              2 |
+| Totale anni confrontabili    |             19 |
+
+Il confronto per anno evidenzia un risultato
+differente rispetto all’analisi complessiva.
+
+Nonostante le auto automatiche presentino
+un prezzo mediano complessivo superiore,
+le auto manuali risultano associate a prezzi
+mediani più elevati in 11 dei 19 anni confrontabili.
+
+Questo risultato mostra come l’aggregazione
+delle osservazioni possa influenzare
+l’interpretazione della relazione tra
+trasmissione e prezzo.
+
+L’anno del modello rappresenta quindi una
+caratteristica da considerare congiuntamente
+al tipo di trasmissione.
+
+Il confronto non permette comunque di isolare
+l’effetto della trasmissione sul prezzo, poiché
+all’interno dello stesso anno possono essere
+presenti differenze di marca, modello, percorrenza
+e stato di conservazione.
+
+#### Analisi delle trasmissioni mancanti
+
+Abbiamo confrontato i prezzi delle vendite
+con trasmissione disponibile e quelli delle
+vendite prive di tale informazione.
+
+| Disponibilità della trasmissione | Vendite | Prezzo mediano (USD) |
+| -------------------------------- | ------: | -------------------: |
+| Disponibile                      | 493.448 |               12.000 |
+| Mancante                         |  65.351 |               13.500 |
+
+Le vendite con trasmissione mancante presentano
+un prezzo mediano superiore di 1.500 USD,
+pari al 12,50% rispetto alle vendite
+con trasmissione disponibile.
+
+Questo risultato è differente rispetto a quanto
+osservato per lo stato di conservazione e la
+carrozzeria, per i quali l’assenza del dato
+era associata a prezzi mediani inferiori.
+
+L’analisi suggerisce quindi l’importanza di
+valutare separatamente i valori mancanti
+delle diverse caratteristiche.
+
+Durante la preparazione delle feature verrà
+valutato il mantenimento di una categoria
+specifica per le trasmissioni mancanti,
+anziché attribuire automaticamente a tali
+vendite il tipo di cambio più frequente.
+
+Non è possibile determinare il meccanismo
+che ha generato i dati mancanti sulla base
+del solo confronto dei prezzi.
+
 ## Previsione del prezzo di vendita
 
 ### Suddivisione per VIN

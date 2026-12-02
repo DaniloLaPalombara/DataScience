@@ -29,6 +29,9 @@ Abbiamo eseguito gli script con Python 3.12.10 nell’ambiente virtuale `.venv` 
 | `risultati/marche_piu_vendute.png`             | Le 15 marche maggiormente rappresentate nel dataset                                                    |
 | `risultati/prezzo_mediano_per_marca.png`       | Confronto delle marche con prezzo mediano più elevato e almeno 100 vendite                             |
 | `risultati/modelli_piu_venduti.png`            | Le 15 coppie marca-modello maggiormente rappresentate                                                  |
+| `risultati/distribuzione_trasmissione.png`     | Distribuzione delle vendite per tipo di trasmissione                                                   |
+| `risultati/boxplot_prezzi_trasmissione.png`    | Boxplot dei prezzi per tipo di trasmissione                                                            |
+| `risultati/prezzo_trasmissione_per_anno.png`   | Confronto dei prezzi mediani di automatico e manuale per anno del modello                              |
 | `risultati/carrozzerie_piu_vendute.png`        | Le 15 tipologie di carrozzeria maggiormente rappresentate                                              |
 | `risultati/prezzo_mediano_per_carrozzeria.png` | Confronto dei prezzi mediani delle carrozzerie con almeno 100 vendite                                  |
 | `risultati/boxplot_prezzi_carrozzerie.png`     | Boxplot dei prezzi nelle dieci categorie di carrozzeria più frequenti                                  |
@@ -75,6 +78,9 @@ cd D:\DataScience\progetto-1-auto-usate
 
 # Analizza le carrozzerie e le distribuzioni dei prezzi.
 .\.venv\Scripts\python.exe .\analisi\analisi_carrozzerie.py
+
+# Analizza la trasmissione e confronta i prezzi per anno.
+.\.venv\Scripts\python.exe .\analisi\analisi_trasmissione.py
 
 # 3. Controlla i VIN, esegui le regressioni e confronta i cluster.
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
@@ -984,6 +990,288 @@ dei modelli predittivi.
 Verrà inoltre valutata l’utilità predittiva
 dell’informazione relativa alla presenza
 o all’assenza della carrozzeria.
+
+## 5.4. Analisi del tipo di trasmissione
+
+Lo script `analisi/analisi_trasmissione.py` analizza
+la variabile categorica `transmission` del dataset
+filtrato.
+
+L’analisi comprende la normalizzazione delle
+denominazioni, il controllo dei valori mancanti,
+il calcolo delle statistiche descrittive dei prezzi
+e il confronto dei tipi di cambio per anno del modello.
+
+### Esecuzione dello script
+
+Dalla cartella principale del progetto, eseguire:
+
+```powershell
+.\.venv\Scripts\python.exe .\analisi\analisi_trasmissione.py
+```
+
+### Parametri dell’analisi
+
+| Parametro             | Valore | Funzione                                                                             |
+| --------------------- | -----: | ------------------------------------------------------------------------------------ |
+| `MINIMO_VENDITE_ANNO` |    100 | Numero minimo di vendite richiesto per ciascun tipo di cambio nel confronto per anno |
+
+La soglia rappresenta una scelta esplorativa
+adottata per limitare i confronti basati
+su gruppi scarsamente rappresentati.
+
+Non comporta l’eliminazione di vendite
+dal dataset filtrato.
+
+### Normalizzazione delle denominazioni
+
+La funzione `normalizza_nome()` uniforma
+le denominazioni attraverso la rimozione
+degli spazi esterni e interni ripetuti
+e la conversione in minuscolo.
+
+| Controllo              | Risultato |
+| ---------------------- | --------: |
+| Categorie originali    |         2 |
+| Categorie normalizzate |         2 |
+| Categorie inattese     |         0 |
+
+Le uniche denominazioni disponibili sono
+`automatic` e `manual`.
+
+Le celle vuote vengono rappresentate internamente
+mediante la categoria `mancante`, senza modificare
+il CSV originale.
+
+### Strutture dati utilizzate
+
+Lo script utilizza:
+
+- `csv.DictReader` per leggere il dataset;
+- `Counter` per calcolare le frequenze;
+- `defaultdict(list)` per raggruppare i prezzi;
+- `defaultdict(set)` per conservare le denominazioni originali;
+- `statistics.mean()` per calcolare la media;
+- `statistics.median()` per calcolare la mediana;
+- `statistics.quantiles()` per calcolare i quartili;
+- Matplotlib per produrre i grafici.
+
+### Controlli di coerenza
+
+Lo script utilizza istruzioni `assert` per verificare:
+
+- la corrispondenza tra le frequenze delle categorie
+  e il numero complessivo di vendite;
+- la completezza dei gruppi con dato disponibile
+  e mancante;
+- la corrispondenza tra il numero di osservazioni
+  e i prezzi raggruppati per categoria.
+
+| Controllo                      | Risultato |
+| ------------------------------ | --------: |
+| Vendite complessive            |   558.799 |
+| Trasmissione disponibile       |   493.448 |
+| Trasmissione mancante          |    65.351 |
+| Percentuale di valori mancanti |    11,69% |
+
+Il controllo complessivo restituisce:
+
+```text
+493448 + 65351 = 558799
+```
+
+### Distribuzione delle trasmissioni
+
+| Trasmissione | Vendite | Quota sul totale (%) |
+| ------------ | ------: | -------------------: |
+| Automatico   | 475.904 |                85,17 |
+| Manuale      |  17.544 |                 3,14 |
+| Mancante     |  65.351 |                11,69 |
+
+Lo script calcola anche le percentuali rispetto
+alle sole vendite con trasmissione disponibile.
+
+```text
+Quota automatico = 475904 / 493448 × 100 = 96,44%
+
+Quota manuale = 17544 / 493448 × 100 = 3,56%
+```
+
+### Statistiche descrittive dei prezzi
+
+La funzione `calcola_statistiche()` restituisce
+per ciascuna categoria il numero di vendite,
+la media, la mediana, il minimo, il massimo,
+il primo quartile, il terzo quartile
+e lo scarto interquartile.
+
+I quartili vengono calcolati mediante
+`statistics.quantiles()` con il metodo inclusivo.
+
+| Trasmissione | Media (USD) | Mediana (USD) | Q1 (USD) | Q3 (USD) | IQR (USD) |
+| ------------ | ----------: | ------------: | -------: | -------: | --------: |
+| Automatico   |   13.540,41 |        12.100 |    6.900 |   18.000 |    11.100 |
+| Manuale      |   11.211,45 |         8.600 |    3.800 |   15.500 |    11.700 |
+| Mancante     |   14.772,30 |        13.500 |    8.000 |   19.800 |    11.800 |
+
+La differenza tra le mediane delle trasmissioni
+automatiche e manuali è calcolata come:
+
+```text
+Differenza = 12100 - 8600 = 3500 USD
+
+Differenza percentuale = 3500 / 8600 × 100 = 40,70%
+```
+
+### Confronto per anno del modello
+
+Durante la lettura del dataset, i prezzi delle
+vendite con cambio automatico e manuale vengono
+raggruppati mediante una tupla contenente
+l’anno del modello e il tipo di trasmissione.
+
+```python
+# Identifica il gruppo attraverso anno e trasmissione.
+coppia = (anno, trasmissione)
+
+# Conserva il prezzo nella lista del gruppo.
+prezzi_per_anno[coppia].append(prezzo)
+```
+
+Per ciascun anno vengono recuperate separatamente
+le liste dei prezzi delle auto automatiche
+e manuali.
+
+Gli anni vengono inclusi soltanto se entrambi
+i gruppi contengono almeno 100 vendite.
+
+Per ogni anno confrontabile vengono calcolati:
+
+- numero di vendite automatiche;
+- numero di vendite manuali;
+- prezzo mediano delle auto automatiche;
+- prezzo mediano delle auto manuali;
+- differenza tra le mediane.
+
+La differenza è definita come:
+
+```text
+Differenza = mediana automatico - mediana manuale
+```
+
+Un valore positivo indica un prezzo mediano
+superiore per le auto automatiche, mentre
+un valore negativo indica un prezzo mediano
+superiore per le auto manuali.
+
+| Controllo                             | Risultato |
+| ------------------------------------- | --------: |
+| Anni complessivi                      |        34 |
+| Anni confrontabili                    |        19 |
+| Anni esclusi dal confronto            |        15 |
+| Primo anno confrontabile              |      1997 |
+| Ultimo anno confrontabile             |      2015 |
+| Anni con mediana automatico superiore |         6 |
+| Anni con mediana manuale superiore    |        11 |
+| Anni con mediane uguali               |         2 |
+
+Lo script riporta nel terminale i risultati
+completi relativi ai 19 anni confrontabili.
+
+La tesina presenta la tabella completa
+e l’interpretazione delle differenze osservate.
+
+### Analisi dei valori mancanti
+
+Durante la lettura del CSV, i prezzi vengono
+conservati in due liste distinte in base
+alla disponibilità della trasmissione.
+
+| Gruppo                   | Vendite | Prezzo mediano (USD) |
+| ------------------------ | ------: | -------------------: |
+| Trasmissione disponibile | 493.448 |               12.000 |
+| Trasmissione mancante    |  65.351 |               13.500 |
+
+Il prezzo mediano delle vendite con trasmissione
+mancante supera di 1.500 USD quello delle vendite
+con trasmissione disponibile.
+
+```text
+Variazione percentuale = (13500 - 12000)
+                         / 12000 × 100
+
+Variazione percentuale = +12,50%
+```
+
+Nel terminale lo script esprime la differenza
+utilizzando l’ordine opposto, sottraendo la
+mediana delle vendite con dato mancante
+da quella delle vendite con dato disponibile.
+
+Per questo motivo restituisce una differenza
+di -1.500 USD e una riduzione del -12,50%.
+
+I due risultati sono equivalenti: il gruppo
+con dato mancante presenta una mediana
+superiore del 12,50%.
+
+L’analisi viene effettuata senza imputare
+i valori mancanti.
+
+### Grafici prodotti
+
+| File                                         | Contenuto                                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------------- |
+| `risultati/distribuzione_trasmissione.png`   | Distribuzione delle vendite per trasmissione, inclusi i valori mancanti   |
+| `risultati/boxplot_prezzi_trasmissione.png`  | Confronto delle distribuzioni dei prezzi per trasmissione                 |
+| `risultati/prezzo_trasmissione_per_anno.png` | Confronto dei prezzi mediani di automatico e manuale per anno del modello |
+
+Il primo grafico utilizza un diagramma a barre
+e riporta il numero di vendite e la quota
+percentuale di ciascuna categoria.
+
+Il secondo grafico utilizza boxplot orizzontali,
+ordinati per prezzo mediano decrescente.
+
+I boxplot vengono generati con `whis=1.5`
+e `showfliers=False`.
+
+Gli outlier non vengono visualizzati per
+migliorare la leggibilità, ma rimangono
+inclusi nel calcolo delle statistiche.
+
+Il terzo grafico utilizza un diagramma
+a dispersione con colori e simboli differenti
+per i due tipi di cambio.
+
+I punti non vengono collegati da linee,
+poiché rappresentano anni dei modelli
+e non date di vendita.
+
+Tutti i grafici vengono salvati con una
+risoluzione di 200 DPI.
+
+Non sono state introdotte nuove dipendenze
+esterne e il dataset filtrato non viene modificato.
+
+### Limiti e sviluppi successivi
+
+La distribuzione delle trasmissioni presenta
+un forte squilibrio tra cambio automatico
+e manuale.
+
+Durante la regressione verrà valutata
+l’utilità predittiva della trasmissione
+e la qualità delle previsioni nelle
+differenti categorie.
+
+Verrà inoltre considerata una categoria
+specifica per i valori mancanti.
+
+Il confronto per anno del modello rappresenta
+un approfondimento descrittivo, ma non
+consente di isolare l’effetto causale della
+trasmissione sul prezzo di vendita.
 
 ## 6. VIN ripetuti e suddivisione dei dati
 
