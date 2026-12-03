@@ -1,6 +1,7 @@
 
 import csv
 import sqlite3
+import os
 from pathlib import Path
 from datetime import date as current_date
 from math import isfinite
@@ -13,8 +14,15 @@ BASE_DIR = Path(__file__).resolve().parent
 # Percorso del dataset originale.
 CSV_PATH = BASE_DIR / "dati" / "privati" / "elevate_workout_history.csv"
 
-# Percorso del database SQLite.
-DB_PATH = BASE_DIR / "dati" / "privati" / "allenamenti.db"
+# Percorso predefinito del database SQLite.
+DEFAULT_DB_PATH = BASE_DIR / "dati" / "privati" / "allenamenti.db"
+
+# Permette di utilizzare un database alternativo durante i test.
+# Se la variabile d'ambiente non è definita, utilizza
+# automaticamente il database originale.
+DB_PATH = Path(
+    os.environ.get("WORKOUT_DB_PATH", str(DEFAULT_DB_PATH))
+)
 
 
 def create_database():

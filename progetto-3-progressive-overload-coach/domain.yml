@@ -5,7 +5,7 @@ version: "3.1"
 # Definisce le richieste riconosciute dal chatbot.
 intents:
 
-  # Funzionalita del Progressive Overload Coach
+  # Funzionalità del Progressive Overload Coach
   - log_workout
   - get_history
   - get_last_workout
@@ -27,7 +27,7 @@ intents:
   - nlu_fallback
 
 
-# ENTITA
+# ENTITÀ
 # Informazioni estratte dai messaggi dell'utente.
 entities:
   - exercise
@@ -42,15 +42,33 @@ entities:
 # Memorizzano le informazioni durante la conversazione.
 slots:
 
-  # Nome dell'esercizio
+  # Nome dell'esercizio selezionato dall'utente.
   exercise:
     type: text
     influence_conversation: false
     mappings:
       - type: from_entity
         entity: exercise
+        conditions:
+          - active_loop: null
 
-  # Carico utilizzato durante l'allenamento
+      - type: from_entity
+        entity: exercise
+        conditions:
+          - active_loop: workout_form
+            requested_slot: exercise
+          - active_loop: exercise_form
+            requested_slot: exercise
+
+      - type: from_text
+        intent: inform
+        conditions:
+          - active_loop: workout_form
+            requested_slot: exercise
+          - active_loop: exercise_form
+            requested_slot: exercise
+
+  # Carico utilizzato durante l'allenamento.
   weight:
     type: any
     influence_conversation: false
@@ -58,17 +76,16 @@ slots:
       - type: from_entity
         entity: weight
         intent: log_workout
+        conditions:
+          - active_loop: null
 
-  # Numero di ripetizioni per serie
-  reps:
-    type: any
-    influence_conversation: false
-    mappings:
-      - type: from_entity
-        entity: reps
-        intent: log_workout
+      - type: from_text
+        intent: inform
+        conditions:
+          - active_loop: workout_form
+            requested_slot: weight
 
-  # Numero di serie
+  # Numero di serie effettuate.
   sets:
     type: any
     influence_conversation: false
@@ -76,8 +93,33 @@ slots:
       - type: from_entity
         entity: sets
         intent: log_workout
+        conditions:
+          - active_loop: null
 
-  # Data dell'allenamento
+      - type: from_text
+        intent: inform
+        conditions:
+          - active_loop: workout_form
+            requested_slot: sets
+
+  # Numero di ripetizioni per serie.
+  reps:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: reps
+        intent: log_workout
+        conditions:
+          - active_loop: null
+
+      - type: from_text
+        intent: inform
+        conditions:
+          - active_loop: workout_form
+            requested_slot: reps
+
+  # Data di svolgimento dell'allenamento.
   date:
     type: text
     influence_conversation: false
@@ -85,8 +127,16 @@ slots:
       - type: from_entity
         entity: date
         intent: log_workout
+        conditions:
+          - active_loop: null
 
-  # Numero di giornate da consultare
+      - type: from_text
+        intent: inform
+        conditions:
+          - active_loop: workout_form
+            requested_slot: date
+
+  # Numero di sessioni da consultare.
   limit:
     type: any
     influence_conversation: false
@@ -96,8 +146,10 @@ slots:
         intent:
           - get_history
           - get_progress
+        conditions:
+          - active_loop: null
 
-  # Carico da raggiungere come obiettivo
+  # Carico che l'utente desidera raggiungere.
   target_weight:
     type: any
     influence_conversation: false
@@ -105,8 +157,10 @@ slots:
       - type: from_entity
         entity: weight
         intent: set_goal
+        conditions:
+          - active_loop: null
 
-  # Ripetizioni da raggiungere come obiettivo
+  # Numero di ripetizioni da raggiungere.
   target_reps:
     type: any
     influence_conversation: false
@@ -114,6 +168,32 @@ slots:
       - type: from_entity
         entity: reps
         intent: set_goal
+        conditions:
+          - active_loop: null
+
+  # Indica se il chatbot attende la conferma
+  # della registrazione di un allenamento.
+  awaiting_workout_confirmation:
+    type: bool
+    initial_value: false
+    influence_conversation: true
+    mappings:
+      - type: custom
+
+  # Memorizza l'operazione richiesta dall'utente
+  # prima dell'attivazione dell'exercise_form.
+  requested_operation:
+    type: categorical
+    values:
+      - get_history
+      - get_last_workout
+      - get_progress
+      - get_personal_record
+      - get_goal
+      - suggest_weight
+    influence_conversation: false
+    mappings:
+      - type: custom
 
 
 # RISPOSTE
@@ -149,19 +229,19 @@ responses:
     - text: "Operazione annullata."
 
   utter_ask_exercise:
-    - text: "Di quale esercizio stiamo parlando?"
+    - text: "Quale esercizio hai svolto?"
 
   utter_ask_weight:
-    - text: "Quanti chilogrammi hai utilizzato?"
-
-  utter_ask_reps:
-    - text: "Quante ripetizioni hai eseguito per serie?"
+    - text: "Quanti kg hai utilizzato? Se hai svolto l'esercizio a corpo libero, scrivi corpo libero."
 
   utter_ask_sets:
-    - text: "Quante serie hai eseguito?"
+    - text: "Quante serie hai fatto?"
+
+  utter_ask_reps:
+    - text: "Quante ripetizioni hai fatto per ogni serie?"
 
   utter_ask_date:
-    - text: "In quale giorno hai svolto l'allenamento?"
+    - text: "Quando hai svolto l'allenamento?"
 
   utter_ask_limit:
     - text: "Quante giornate di allenamento vuoi consultare?"
@@ -172,12 +252,50 @@ responses:
   utter_ask_target_reps:
     - text: "Quante ripetizioni vuoi raggiungere?"
 
+  utter_ask_exercise_form_exercise:
+    - text: "Di quale esercizio vuoi consultare i dati?"
+
+
+# FORM
+# Raccoglie le informazioni necessarie per registrare
+# un allenamento, richiedendo quelle mancanti.
+forms:
+
+  # Raccoglie i dati per registrare un allenamento.
+  workout_form:
+    required_slots:
+      - exercise
+      - weight
+      - sets
+      - reps
+      - date
+
+  # Identifica l'esercizio per le operazioni
+  # di consultazione dello storico.
+  exercise_form:
+    required_slots:
+      - exercise
+
+# CUSTOM ACTIONS
+actions:
+
+  # Registrazione degli allenamenti.
+  - validate_workout_form
+  - action_confirm_workout
+  - action_save_workout
+  - action_cancel_workout
+
+  # Consultazione degli allenamenti.
+  - action_prepare_consultation
+  - validate_exercise_form
+  - action_execute_consultation
+  - action_cancel_consultation
 
 # CONFIGURAZIONE DELLA SESSIONE
 session_config:
 
-  # La sessione scade dopo 60 minuti di inattivita
+  # La sessione scade dopo 60 minuti di inattività.
   session_expiration_time: 60
 
-  # Non trasferisce gli slot alla sessione successiva
+  # Non trasferisce gli slot alla sessione successiva.
   carry_over_slots_to_new_session: false

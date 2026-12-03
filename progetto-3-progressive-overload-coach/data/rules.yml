@@ -3,19 +3,19 @@ version: "3.1"
 
 rules:
 
-  # Risponde al saluto iniziale.
-  - rule: Saluto iniziale
+  # Risponde al saluto dell'utente.
+  - rule: Saluto
     steps:
       - intent: greet
       - action: utter_greet
 
-  # Saluta l'utente al termine della conversazione.
-  - rule: Saluto finale
+  # Conclude la conversazione.
+  - rule: Arrivederci
     steps:
       - intent: goodbye
       - action: utter_goodbye
 
-  # Mostra le funzionalita disponibili.
+  # Mostra le funzionalità disponibili.
   - rule: Richiesta di aiuto
     steps:
       - intent: help
@@ -27,8 +27,162 @@ rules:
       - intent: out_of_scope
       - action: utter_out_of_scope
 
-  # Gestisce gli intent riconosciuti con bassa confidenza.
-  - rule: Richiesta non compresa
+  # Gestisce le richieste non comprese.
+  - rule: Gestione fallback
     steps:
       - intent: nlu_fallback
       - action: utter_fallback
+
+
+  # REGISTRAZIONE ALLENAMENTO
+
+  # Attiva il form di registrazione.
+  - rule: Attivazione workout form
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+    steps:
+      - intent: log_workout
+      - action: workout_form
+      - active_loop: workout_form
+
+  # Conclude il form e richiede la conferma.
+  - rule: Completamento workout form
+    condition:
+      - active_loop: workout_form
+    steps:
+      - action: workout_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+      - action: action_confirm_workout
+      - slot_was_set:
+          - awaiting_workout_confirmation: true
+
+  # Annulla la registrazione durante il form.
+  - rule: Annullamento workout form
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: cancel
+      - action: action_deactivate_loop
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+      - action: action_cancel_workout
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+
+  # Registra l'allenamento dopo la conferma.
+  - rule: Conferma registrazione allenamento
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: true
+    steps:
+      - intent: affirm
+      - action: action_save_workout
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+
+  # Annulla l'allenamento dopo una risposta negativa.
+  - rule: Rifiuto registrazione allenamento
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: true
+    steps:
+      - intent: deny
+      - action: action_cancel_workout
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+
+  # Annulla esplicitamente la registrazione.
+  - rule: Annullamento conferma allenamento
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: true
+    steps:
+      - intent: cancel
+      - action: action_cancel_workout
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+
+    # CONSULTAZIONE DELLO STORICO
+
+  # Memorizza la richiesta e attiva il form.
+  - rule: Attivazione consultazione storico
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+    steps:
+      - intent: get_history
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  # Esegue la consultazione dopo aver
+  # identificato e validato l'esercizio.
+  - rule: Completamento exercise form
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - action: exercise_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+      - action: action_execute_consultation
+
+  # Annulla la richiesta di consultazione.
+  - rule: Annullamento exercise form
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: cancel
+      - action: action_deactivate_loop
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+      - action: action_cancel_consultation
+
+    # CONSULTAZIONE DELL'ULTIMO ALLENAMENTO
+
+  - rule: Attivazione ultimo allenamento
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+    steps:
+      - intent: get_last_workout
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  # CONSULTAZIONE DEI RECORD PERSONALI
+
+  - rule: Attivazione record personali
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+    steps:
+      - intent: get_personal_record
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+
+    # ANALISI DEI PROGRESSI
+
+  - rule: Attivazione analisi progressi
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+    steps:
+      - intent: get_progress
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
