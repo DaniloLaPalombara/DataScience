@@ -1,9 +1,8 @@
-
 import math
 import re
 
 from datetime import date, datetime, timedelta
-from typing import Any, Dict, Text
+from typing import Any, Dict, Text, List
 
 from rasa_sdk import Action, Tracker
 from rasa_sdk.events import SlotSet
@@ -19,7 +18,10 @@ from database import (
     get_last_workout,
     get_personal_record,
     get_progress,
-    compare_progress
+    compare_progress,
+    save_goal,
+    get_goal,
+    suggest_weight
 )
 
 
@@ -27,12 +29,10 @@ from database import (
 # COSTANTI
 # ============================================================
 
-# Valore utilizzato negli slot per rappresentare
-# un esercizio svolto senza carico aggiuntivo.
+# Rappresentazione di un allenamento senza carico aggiuntivo.
 BODYWEIGHT = "corpo libero"
 
-
-# Intent associati alle funzionalità di consultazione.
+# Intent associati alle operazioni di consultazione.
 CONSULTATION_INTENTS = (
     "get_history",
     "get_last_workout",
@@ -44,7 +44,7 @@ CONSULTATION_INTENTS = (
 
 
 # ============================================================
-# FUNZIONI DI INTERPRETAZIONE E VALIDAZIONE DEI DATI
+# INTERPRETAZIONE E VALIDAZIONE DEI DATI
 # ============================================================
 
 def parse_weight(value):
@@ -67,15 +67,11 @@ def parse_weight(value):
         return BODYWEIGHT
 
     # Verifica il formato del valore numerico.
-    match = re.fullmatch(
-        r"(\d+(?:[.,]\d+)?)\s*(?:kg|chili|chilogrammi)?",
-        text
-    )
+    match = re.fullmatch(r"(\d+(?:[.,]\d+)?)\s*(?:kg|chili|chilogrammi)?", text)
 
     if match is None:
         return None
 
-    # Uniforma il separatore decimale.
     weight = float(match.group(1).replace(",", "."))
 
     # Esclude valori non finiti o non positivi.
@@ -93,10 +89,7 @@ def parse_positive_integer(value, units):
 
     text = str(value).strip().lower()
 
-    # Costruisce il pattern delle unità ammesse.
-    unit_pattern = "|".join(
-        re.escape(unit) for unit in units
-    )
+    unit_pattern = "|".join(re.escape(unit) for unit in units)
 
     pattern = rf"(\d+)\s*(?:{unit_pattern})?"
 
@@ -107,7 +100,6 @@ def parse_positive_integer(value, units):
 
     number = int(match.group(1))
 
-    # Il valore deve essere strettamente positivo.
     if number <= 0:
         return None
 
@@ -117,43 +109,28 @@ def parse_positive_integer(value, units):
 def parse_workout_date(value):
     """
     Converte la data dell'allenamento nel formato ISO.
-    Supporta oggi, ieri e alcuni formati numerici.
+    Supporta date relative e numeriche.
     """
 
     text = str(value).strip().lower()
     today = date.today()
 
-    # Gestione delle date relative.
     if text in ("oggi", "stamattina", "questa mattina"):
         workout_date = today
-
     elif text == "ieri":
         workout_date = today - timedelta(days=1)
-
     elif text == "l'altro ieri":
         workout_date = today - timedelta(days=2)
-
     else:
-
-        # Formati numerici supportati.
-        formats = (
-            "%Y-%m-%d",
-            "%d/%m/%Y",
-            "%d-%m-%Y"
-        )
+        formats = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y")
 
         workout_date = None
 
-        # Prova i diversi formati.
         for date_format in formats:
-
             try:
-                workout_date = datetime.strptime(
-                    text, date_format
-                ).date()
+                workout_date = datetime.strptime(text, date_format).date()
 
                 break
-
             except ValueError:
                 continue
 
@@ -161,18 +138,55 @@ def parse_workout_date(value):
     if workout_date is None or workout_date > today:
         return None
 
-    # Formato utilizzato nel database SQLite.
     return workout_date.isoformat()
 
 
+def parse_goal_weight(value):
+    """
+    Valida il carico relativo a un obiettivo.
+    A differenza della registrazione di un allenamento,
+    il carico obiettivo deve essere numerico e positivo.
+    """
+
+    weight = parse_weight(value)
+
+    if weight is None or weight == BODYWEIGHT:
+        return None
+
+    return weight
+
+
+def validate_goal_data(exercise, raw_weight, raw_reps):
+    """Valida un obiettivo prima della conferma e prima del salvataggio.
+
+    Restituisce il nome canonico e i valori numerici, oppure None.
+    Almeno un requisito deve essere presente; un requisito fornito ma
+    non valido non può essere ignorato trasformandolo in un valore assente.
+    """
+    matches = resolve_exercise(exercise)
+    target_weight = parse_goal_weight(raw_weight) if raw_weight is not None else None
+    target_reps = (
+        parse_positive_integer(raw_reps, ("ripetizioni", "ripetizione", "rep", "reps"))
+        if raw_reps is not None else None
+    )
+    if (
+        len(matches) != 1
+        or (raw_weight is not None and target_weight is None)
+        or (raw_reps is not None and target_reps is None)
+        or (target_weight is None and target_reps is None)
+    ):
+        return None
+    return matches[0], target_weight, target_reps
+
+
 # ============================================================
-# FUNZIONI DI RESET DEGLI SLOT
+# RESET DEGLI SLOT
 # ============================================================
 
 def reset_workout_slots():
     """
     Svuota gli slot relativi alla registrazione
-    dell'allenamento appena concluso o annullato.
+    dell'allenamento concluso o annullato.
     """
 
     return [
@@ -181,6 +195,11 @@ def reset_workout_slots():
         SlotSet("sets", None),
         SlotSet("reps", None),
         SlotSet("date", None),
+        SlotSet("limit", None),
+        SlotSet("target_weight", None),
+        SlotSet("target_reps", None),
+        SlotSet("goal_target", None),
+        SlotSet("pending_workout", None),
         SlotSet("awaiting_workout_confirmation", False)
     ]
 
@@ -194,65 +213,112 @@ def reset_consultation_slots():
     return [
         SlotSet("exercise", None),
         SlotSet("limit", None),
+        SlotSet("requested_operation", None),
+        SlotSet("target_weight", None),
+        SlotSet("target_reps", None),
+        SlotSet("goal_target", None)
+    ]
+
+
+def reset_goal_slots():
+    """
+    Svuota gli slot utilizzati durante
+    la registrazione di un obiettivo.
+    """
+
+    return [
+        SlotSet("exercise", None),
+        SlotSet("target_weight", None),
+        SlotSet("target_reps", None),
+        SlotSet("goal_target", None),
+        SlotSet("pending_goal", None),
+        SlotSet("awaiting_goal_confirmation", False),
+        SlotSet("weight", None),
+        SlotSet("sets", None),
+        SlotSet("reps", None),
+        SlotSet("date", None),
+        SlotSet("limit", None),
         SlotSet("requested_operation", None)
     ]
 
 
 # ============================================================
-# FORMATTAZIONE DELLE VARIAZIONI DELLE PRESTAZIONI
+# FORMATTAZIONE DELLE RISPOSTE
 # ============================================================
 
 def format_progress_change(label, change, unit=""):
     """
     Costruisce la descrizione della variazione
     di un indicatore tra due allenamenti.
-
-    Gestisce anche i valori mancanti e le
-    variazioni percentuali non calcolabili.
     """
 
-    # Verifica se il confronto è possibile.
     if change is None:
         return f"{label}: confronto non disponibile"
 
-    # Recupera i risultati calcolati dal database.
     initial = change["initial"]
     final = change["final"]
     absolute = change["absolute_change"]
     percentage = change["percentage_change"]
 
-    # Costruisce la descrizione della variazione.
-    text = (
-        f"{label}: {initial:g}{unit} -> "
-        f"{final:g}{unit}"
-    )
+    if initial is None or final is None:
+        return f"{label}: confronto non disponibile"
 
-    # Mostra la variazione assoluta, se disponibile.
+    text = (f"{label}: {initial:g}{unit} -> " f"{final:g}{unit}")
+
     if absolute is not None:
         text += f" | Variazione: {absolute:+g}{unit}"
 
-    # Mostra la variazione percentuale.
     if percentage is not None:
         text += f" ({percentage:+.2f}%)"
-
     else:
         text += " (percentuale non calcolabile)"
 
     return text
 
 
+def format_date(value):
+    """
+    Converte una data ISO nel formato italiano.
+    """
+
+    return datetime.strptime(value, "%Y-%m-%d").strftime("%d/%m/%Y")
+
+
+def format_weight(value):
+    """
+    Mostra il carico numerico senza interpretare
+    automaticamente i valori mancanti come corpo libero.
+    """
+
+    if value is None:
+        return "Carico non registrato"
+
+    return f"{value:g} kg"
+
+
+def goal_description(exercise, target_weight, target_reps):
+    """
+    Costruisce il riepilogo di un obiettivo.
+    Mostra esclusivamente i requisiti specificati.
+    """
+
+    lines = [f"Esercizio: {exercise}"]
+
+    if target_weight is not None:
+        lines.append(f"Carico obiettivo: {target_weight:g} kg")
+
+    if target_reps is not None:
+        lines.append(f"Ripetizioni obiettivo: {target_reps}")
+
+    return "\n".join(lines)
+
+
 # ============================================================
-# VALIDAZIONE DEL FORM DI REGISTRAZIONE
+# VALIDAZIONE DEL WORKOUT FORM
 # ============================================================
 
 class ValidateWorkoutForm(FormValidationAction):
-    """
-    Valida le informazioni raccolte dal workout_form.
-    """
-
     def name(self) -> Text:
-
-        # Nome con cui Rasa identifica la custom action.
         return "validate_workout_form"
 
     def validate_exercise(
@@ -262,27 +328,17 @@ class ValidateWorkoutForm(FormValidationAction):
         tracker: Tracker,
         domain: DomainDict
     ) -> Dict[Text, Any]:
-
-        # Cerca l'esercizio nel database tramite
-        # il resolver sviluppato nella seconda giornata.
+        # Cerca l'esercizio tramite il resolver.
         matches = resolve_exercise(slot_value)
 
-        # Nessun esercizio corrispondente.
         if len(matches) == 0:
-
-            dispatcher.utter_message(
-                text="Non ho trovato questo esercizio "
-                     "nel tuo storico."
-            )
+            dispatcher.utter_message(text="Non ho trovato questo esercizio " "nel tuo storico.")
 
             return {"exercise": None}
 
-        # Più esercizi corrispondenti.
+        # Gestisce gli esercizi ambigui.
         if len(matches) > 1:
-
-            options = "\n".join(
-                f"- {exercise}" for exercise in matches
-            )
+            options = "\n".join(f"- {exercise}" for exercise in matches)
 
             dispatcher.utter_message(
                 text="Ho trovato più varianti. "
@@ -291,8 +347,6 @@ class ValidateWorkoutForm(FormValidationAction):
 
             return {"exercise": None}
 
-        # Una sola corrispondenza:
-        # salva il nome canonico dell'esercizio.
         return {"exercise": matches[0]}
 
     def validate_weight(
@@ -302,11 +356,9 @@ class ValidateWorkoutForm(FormValidationAction):
         tracker: Tracker,
         domain: DomainDict
     ) -> Dict[Text, Any]:
-
         weight = parse_weight(slot_value)
 
         if weight is None:
-
             dispatcher.utter_message(
                 text="Inserisci un carico positivo in kg "
                      "oppure scrivi corpo libero."
@@ -323,14 +375,9 @@ class ValidateWorkoutForm(FormValidationAction):
         tracker: Tracker,
         domain: DomainDict
     ) -> Dict[Text, Any]:
-
-        sets = parse_positive_integer(
-            slot_value,
-            ("serie", "set")
-        )
+        sets = parse_positive_integer(slot_value, ("serie", "set"))
 
         if sets is None:
-
             dispatcher.utter_message(
                 text="Il numero di serie deve essere "
                      "un intero maggiore di zero."
@@ -347,14 +394,9 @@ class ValidateWorkoutForm(FormValidationAction):
         tracker: Tracker,
         domain: DomainDict
     ) -> Dict[Text, Any]:
-
-        reps = parse_positive_integer(
-            slot_value,
-            ("ripetizioni", "ripetizione", "rep", "reps")
-        )
+        reps = parse_positive_integer(slot_value, ("ripetizioni", "ripetizione", "rep", "reps"))
 
         if reps is None:
-
             dispatcher.utter_message(
                 text="Il numero di ripetizioni deve essere "
                      "un intero maggiore di zero."
@@ -371,11 +413,9 @@ class ValidateWorkoutForm(FormValidationAction):
         tracker: Tracker,
         domain: DomainDict
     ) -> Dict[Text, Any]:
-
         workout_date = parse_workout_date(slot_value)
 
         if workout_date is None:
-
             dispatcher.utter_message(
                 text="Inserisci una data valida e non futura, "
                      "ad esempio oggi, ieri oppure GG/MM/AAAA."
@@ -391,31 +431,31 @@ class ValidateWorkoutForm(FormValidationAction):
 # ============================================================
 
 class ActionConfirmWorkout(Action):
-    """
-    Mostra il riepilogo dell'allenamento
-    e richiede la conferma dell'utente.
-    """
-
     def name(self) -> Text:
         return "action_confirm_workout"
 
     def run(self, dispatcher, tracker, domain):
-
-        # Recupera i valori raccolti dal form.
+        # Recupera i dati raccolti dal form.
         exercise = tracker.get_slot("exercise")
         weight = tracker.get_slot("weight")
         sets = tracker.get_slot("sets")
         reps = tracker.get_slot("reps")
         workout_date = tracker.get_slot("date")
 
-        # Distingue il corpo libero dal carico numerico.
+        # Conserva una copia dei dati mostrati all'utente.
+        pending_workout = {
+            "exercise": exercise,
+            "weight": weight,
+            "sets": sets,
+            "reps": reps,
+            "date": workout_date
+        }
+
         if weight == BODYWEIGHT:
             weight_text = "Corpo libero"
-
         else:
             weight_text = f"{weight} kg"
 
-        # Mostra il riepilogo prima della registrazione.
         dispatcher.utter_message(
             text=(
                 "Confermi la registrazione di questo allenamento?\n\n"
@@ -428,8 +468,8 @@ class ActionConfirmWorkout(Action):
             )
         )
 
-        # Segnala che il chatbot attende una conferma.
         return [
+            SlotSet("pending_workout", pending_workout),
             SlotSet("awaiting_workout_confirmation", True)
         ]
 
@@ -439,53 +479,42 @@ class ActionConfirmWorkout(Action):
 # ============================================================
 
 class ActionSaveWorkout(Action):
-    """
-    Registra l'allenamento nel database SQLite
-    dopo la conferma dell'utente.
-    """
-
     def name(self) -> Text:
         return "action_save_workout"
 
     def run(self, dispatcher, tracker, domain):
-
-        # Controlla che esista una registrazione
-        # effettivamente in attesa di conferma.
-        if tracker.get_slot(
-            "awaiting_workout_confirmation"
-        ) is not True:
-
-            dispatcher.utter_message(
-                text="Non ci sono allenamenti da confermare."
-            )
+        if tracker.get_slot("awaiting_workout_confirmation") is not True:
+            dispatcher.utter_message(text="Non ci sono allenamenti da confermare.")
 
             return []
 
-        # Recupera e ricontrolla i valori degli slot.
-        exercise = tracker.get_slot("exercise")
+        # Recupera la copia dei dati confermati.
+        pending_workout = tracker.get_slot("pending_workout")
 
-        weight = parse_weight(
-            tracker.get_slot("weight")
-        )
+        if not isinstance(pending_workout, dict):
+            dispatcher.utter_message(
+                text="Non sono disponibili i dati "
+                     "dell'allenamento da confermare."
+            )
 
-        sets = parse_positive_integer(
-            tracker.get_slot("sets"),
-            ("serie", "set")
-        )
+            return reset_workout_slots()
+
+        # Ricontrolla i valori prima del salvataggio.
+        exercise = pending_workout.get("exercise")
+
+        weight = parse_weight(pending_workout.get("weight"))
+
+        sets = parse_positive_integer(pending_workout.get("sets"), ("serie", "set"))
 
         reps = parse_positive_integer(
-            tracker.get_slot("reps"),
+            pending_workout.get("reps"),
             ("ripetizioni", "ripetizione", "rep", "reps")
         )
 
-        workout_date = parse_workout_date(
-            tracker.get_slot("date")
-        )
+        workout_date = parse_workout_date(pending_workout.get("date"))
 
         matches = resolve_exercise(exercise)
 
-        # Impedisce il salvataggio di dati incompleti
-        # oppure non validi.
         if (
             len(matches) != 1
             or weight is None
@@ -493,7 +522,6 @@ class ActionSaveWorkout(Action):
             or reps is None
             or workout_date is None
         ):
-
             dispatcher.utter_message(
                 text="I dati non sono validi. "
                      "L'allenamento non è stato registrato."
@@ -501,16 +529,12 @@ class ActionSaveWorkout(Action):
 
             return reset_workout_slots()
 
-        # Utilizza il nome canonico dell'esercizio.
         exercise = matches[0]
 
-        # Converte il corpo libero in NULL per SQLite.
+        # Il corpo libero viene memorizzato come NULL.
         weight_kg = None if weight == BODYWEIGHT else weight
 
         try:
-
-            # Richiama la funzione sviluppata
-            # durante la prima giornata.
             save_workout(
                 exercise=exercise,
                 weight_kg=weight_kg,
@@ -518,10 +542,7 @@ class ActionSaveWorkout(Action):
                 sets=sets,
                 date=workout_date
             )
-
         except Exception as error:
-
-            # Mostra l'errore nel terminale dell'action server.
             print(f"Errore registrazione allenamento: {error}")
 
             dispatcher.utter_message(
@@ -531,14 +552,11 @@ class ActionSaveWorkout(Action):
 
             return reset_workout_slots()
 
-        # Prepara il carico da mostrare all'utente.
         if weight == BODYWEIGHT:
             weight_text = "Corpo libero"
-
         else:
             weight_text = f"{weight} kg"
 
-        # Comunica l'avvenuta registrazione.
         dispatcher.utter_message(
             text=(
                 "Allenamento registrato correttamente!\n\n"
@@ -550,25 +568,18 @@ class ActionSaveWorkout(Action):
             )
         )
 
-        # Prepara il chatbot per una nuova richiesta.
         return reset_workout_slots()
 
 
 # ============================================================
-# ANNULLAMENTO DELLA REGISTRAZIONE
+# ANNULLAMENTO DELL'ALLENAMENTO
 # ============================================================
 
 class ActionCancelWorkout(Action):
-    """
-    Annulla la registrazione senza modificare
-    il database e svuota gli slot.
-    """
-
     def name(self) -> Text:
         return "action_cancel_workout"
 
     def run(self, dispatcher, tracker, domain):
-
         dispatcher.utter_message(
             text="Operazione annullata. "
                  "Nessun allenamento è stato registrato."
@@ -578,36 +589,22 @@ class ActionCancelWorkout(Action):
 
 
 # ============================================================
-# PREPARAZIONE DELLE OPERAZIONI DI CONSULTAZIONE
+# PREPARAZIONE DELLA CONSULTAZIONE
 # ============================================================
 
 class ActionPrepareConsultation(Action):
-    """
-    Memorizza l'operazione richiesta dall'utente
-    prima dell'attivazione dell'exercise_form.
-    """
-
     def name(self) -> Text:
         return "action_prepare_consultation"
 
     def run(self, dispatcher, tracker, domain):
+        operation = tracker.latest_message.get("intent", {}).get("name")
 
-        # Recupera l'intent riconosciuto dal modello NLU.
-        operation = tracker.latest_message.get(
-            "intent", {}
-        ).get("name")
-
-        # Verifica che l'operazione sia supportata.
         if operation not in CONSULTATION_INTENTS:
-
-            dispatcher.utter_message(
-                text="Non ho riconosciuto "
-                     "l'operazione richiesta."
-            )
+            dispatcher.utter_message(text="Non ho riconosciuto " "l'operazione richiesta.")
 
             return reset_consultation_slots()
 
-        # Memorizza l'operazione negli slot.
+        # Conserva l'intent originario della richiesta.
         return [
             SlotSet("requested_operation", operation)
         ]
@@ -618,11 +615,6 @@ class ActionPrepareConsultation(Action):
 # ============================================================
 
 class ValidateExerciseForm(FormValidationAction):
-    """
-    Valida l'esercizio richiesto durante
-    le operazioni di consultazione.
-    """
-
     def name(self) -> Text:
         return "validate_exercise_form"
 
@@ -633,17 +625,8 @@ class ValidateExerciseForm(FormValidationAction):
         tracker: Tracker,
         domain: DomainDict
     ) -> Dict[Text, Any]:
-
-        # Riutilizza la validazione già implementata
-        # per la registrazione degli allenamenti.
-        validator = ValidateWorkoutForm()
-
-        return validator.validate_exercise(
-            slot_value,
-            dispatcher,
-            tracker,
-            domain
-        )
+        # Riutilizza la validazione del workout form.
+        return ValidateWorkoutForm().validate_exercise(slot_value, dispatcher, tracker, domain)
 
 
 # ============================================================
@@ -651,49 +634,354 @@ class ValidateExerciseForm(FormValidationAction):
 # ============================================================
 
 class ActionCancelConsultation(Action):
-    """
-    Annulla la richiesta di consultazione
-    e svuota gli slot associati.
-    """
-
     def name(self) -> Text:
         return "action_cancel_consultation"
 
     def run(self, dispatcher, tracker, domain):
-
-        dispatcher.utter_message(
-            text="Consultazione annullata."
-        )
+        dispatcher.utter_message(text="Consultazione annullata.")
 
         return reset_consultation_slots()
 
 
 # ============================================================
-# ESECUZIONE DELLE OPERAZIONI DI CONSULTAZIONE
+# VALIDAZIONE DINAMICA DEL GOAL FORM
+# ============================================================
+
+class ValidateGoalForm(FormValidationAction):
+    """
+    Gestisce gli obiettivi di carico, ripetizioni
+    e gli obiettivi combinati.
+    """
+
+    def name(self) -> Text:
+        return "validate_goal_form"
+
+    async def required_slots(
+        self,
+        domain_slots: List[Text],
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: DomainDict
+    ) -> List[Text]:
+        # L'esercizio è sempre obbligatorio.
+        required = ["exercise"]
+
+        target_weight = tracker.get_slot("target_weight")
+        target_reps = tracker.get_slot("target_reps")
+        goal_target = tracker.get_slot("goal_target")
+
+        # Include gli obiettivi numerici già estratti,
+        # affinché vengano validati.
+        if target_weight is not None:
+            required.append("target_weight")
+
+        if target_reps is not None:
+            required.append("target_reps")
+
+        # Se non è presente alcun valore numerico,
+        # richiede una descrizione dell'obiettivo.
+        if (
+            target_weight is None
+            and target_reps is None
+        ) or goal_target is not None:
+            required.append("goal_target")
+
+        return required
+
+    def validate_exercise(
+        self,
+        slot_value: Any,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: DomainDict
+    ) -> Dict[Text, Any]:
+        # Condivide la validazione con gli altri form.
+        return ValidateWorkoutForm().validate_exercise(slot_value, dispatcher, tracker, domain)
+
+    def validate_target_weight(
+        self,
+        slot_value: Any,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: DomainDict
+    ) -> Dict[Text, Any]:
+        weight = parse_goal_weight(slot_value)
+
+        if weight is None:
+            dispatcher.utter_message(text="Il carico obiettivo deve essere " "un numero positivo.")
+
+            return {
+                "target_weight": None,
+                "target_reps": None,
+                "goal_target": None
+            }
+
+        return {"target_weight": weight}
+
+    def validate_target_reps(
+        self,
+        slot_value: Any,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: DomainDict
+    ) -> Dict[Text, Any]:
+        reps = parse_positive_integer(slot_value, ("ripetizioni", "ripetizione", "rep", "reps"))
+
+        if reps is None:
+            dispatcher.utter_message(
+                text="Il numero di ripetizioni obiettivo "
+                     "deve essere un intero positivo."
+            )
+
+            return {
+                "target_weight": None,
+                "target_reps": None,
+                "goal_target": None
+            }
+
+        return {"target_reps": reps}
+
+    def validate_goal_target(
+        self,
+        slot_value: Any,
+        dispatcher: CollectingDispatcher,
+        tracker: Tracker,
+        domain: DomainDict
+    ) -> Dict[Text, Any]:
+        # Recupera le entità estratte dal modello NLU
+        # nell'ultimo messaggio.
+        entities = tracker.latest_message.get("entities", [])
+
+        weight_values = [
+            entity["value"]
+            for entity in entities
+            if entity["entity"] == "weight"
+        ]
+
+        reps_values = [
+            entity["value"]
+            for entity in entities
+            if entity["entity"] == "reps"
+        ]
+
+        # Evita obiettivi con più valori alternativi
+        # dello stesso tipo.
+        if len(weight_values) > 1 or len(reps_values) > 1:
+            dispatcher.utter_message(
+                text="Specifica un solo carico obiettivo "
+                     "e un solo numero di ripetizioni."
+            )
+
+            return {
+                "goal_target": None,
+                "target_weight": None,
+                "target_reps": None
+            }
+
+        target_weight = None
+        target_reps = None
+
+        if weight_values:
+            target_weight = parse_goal_weight(weight_values[0])
+
+        if reps_values:
+            target_reps = parse_positive_integer(
+                reps_values[0],
+                ("ripetizioni", "ripetizione", "rep", "reps")
+            )
+
+        # Verifica che i valori estratti siano validi.
+        invalid_weight = (bool(weight_values) and target_weight is None)
+
+        invalid_reps = (bool(reps_values) and target_reps is None)
+
+        if (
+            invalid_weight
+            or invalid_reps
+            or (
+                target_weight is None
+                and target_reps is None
+            )
+        ):
+            dispatcher.utter_message(
+                text="Indica un obiettivo valido, "
+                     "ad esempio 100 kg, 15 ripetizioni "
+                     "oppure 100 kg per 10 ripetizioni."
+            )
+
+            return {
+                "goal_target": None,
+                "target_weight": None,
+                "target_reps": None
+            }
+
+        # Memorizza i valori numerici validati.
+        return {
+            "goal_target": str(slot_value),
+            "target_weight": target_weight,
+            "target_reps": target_reps
+        }
+
+
+# ============================================================
+# CONFERMA DELL'OBIETTIVO
+# ============================================================
+
+class ActionConfirmGoal(Action):
+    def name(self) -> Text:
+        return "action_confirm_goal"
+
+    def run(self, dispatcher, tracker, domain):
+        exercise = tracker.get_slot("exercise")
+        raw_weight = tracker.get_slot("target_weight")
+        raw_reps = tracker.get_slot("target_reps")
+
+        # La stessa validazione viene ripetuta prima del salvataggio.
+        validated = validate_goal_data(exercise, raw_weight, raw_reps)
+        if validated is None:
+            dispatcher.utter_message(
+                text="L'obiettivo non è valido. "
+                     "Nessun obiettivo è stato registrato."
+            )
+
+            # Non conserva dati non validi.
+            return [
+                SlotSet("pending_goal", None),
+                SlotSet("exercise", None),
+                SlotSet("target_weight", None),
+                SlotSet("target_reps", None),
+                SlotSet("goal_target", None),
+                SlotSet("awaiting_goal_confirmation", True)
+            ]
+
+        exercise, target_weight, target_reps = validated
+
+        # Conserva una copia dell'obiettivo mostrato.
+        pending_goal = {
+            "exercise": exercise,
+            "target_weight": target_weight,
+            "target_reps": target_reps
+        }
+
+        description = goal_description(exercise, target_weight, target_reps)
+
+        dispatcher.utter_message(
+            text=(
+                "Confermi questo obiettivo?\n\n"
+                + description
+                + "\n\nRispondi sì oppure no."
+            )
+        )
+
+        return [
+            SlotSet("pending_goal", pending_goal),
+            SlotSet("awaiting_goal_confirmation", True)
+        ]
+
+
+# ============================================================
+# SALVATAGGIO DELL'OBIETTIVO
+# ============================================================
+
+class ActionSaveGoal(Action):
+    def name(self) -> Text:
+        return "action_save_goal"
+
+    def run(self, dispatcher, tracker, domain):
+        if tracker.get_slot("awaiting_goal_confirmation") is not True:
+            dispatcher.utter_message(text="Non ci sono obiettivi da confermare.")
+
+            return []
+
+        # Recupera esclusivamente la copia dell'obiettivo
+        # mostrato durante la conferma.
+        pending_goal = tracker.get_slot("pending_goal")
+
+        if not isinstance(pending_goal, dict):
+            dispatcher.utter_message(text="Non è disponibile un obiettivo valido " "da registrare.")
+
+            return reset_goal_slots()
+
+        exercise = pending_goal.get("exercise")
+        raw_weight = pending_goal.get("target_weight")
+        raw_reps = pending_goal.get("target_reps")
+
+        # Ricontrolla la copia con gli stessi criteri usati per la conferma.
+        validated = validate_goal_data(exercise, raw_weight, raw_reps)
+        if validated is None:
+            dispatcher.utter_message(text="L'obiettivo non è valido. " "Non è stato registrato.")
+
+            return reset_goal_slots()
+
+        exercise, target_weight, target_reps = validated
+
+        try:
+            # Riutilizza la funzione del database.
+            result = save_goal(
+                exercise=exercise,
+                target_weight_kg=target_weight,
+                target_reps=target_reps
+            )
+        except Exception as error:
+            print(f"Errore registrazione obiettivo: {error}")
+
+            dispatcher.utter_message(
+                text="Si è verificato un errore durante "
+                     "la registrazione dell'obiettivo."
+            )
+
+            return reset_goal_slots()
+
+        description = goal_description(
+            result["exercise"],
+            result["target_weight_kg"],
+            result["target_reps"]
+        )
+
+        dispatcher.utter_message(
+            text=(
+                "Obiettivo registrato correttamente!\n\n"
+                + description
+                + "\nData di creazione: "
+                + format_date(result["created_at"])
+            )
+        )
+
+        return reset_goal_slots()
+
+
+# ============================================================
+# ANNULLAMENTO DELL'OBIETTIVO
+# ============================================================
+
+class ActionCancelGoal(Action):
+    def name(self) -> Text:
+        return "action_cancel_goal"
+
+    def run(self, dispatcher, tracker, domain):
+        dispatcher.utter_message(
+            text="Operazione annullata. "
+                 "Nessun obiettivo è stato registrato."
+        )
+
+        return reset_goal_slots()
+
+
+# ============================================================
+# ESECUZIONE DELLE CONSULTAZIONI
 # ============================================================
 
 class ActionExecuteConsultation(Action):
-    """
-    Esegue l'operazione di consultazione richiesta
-    dall'utente dopo la validazione dell'esercizio.
-    """
-
     def name(self) -> Text:
         return "action_execute_consultation"
 
     def run(self, dispatcher, tracker, domain):
-
-        # Recupera l'operazione originariamente richiesta.
         operation = tracker.get_slot("requested_operation")
-
-        # Recupera l'esercizio selezionato.
         exercise = tracker.get_slot("exercise")
 
-        # Verifica nuovamente l'esistenza dell'esercizio.
         matches = resolve_exercise(exercise)
 
         if len(matches) != 1:
-
             dispatcher.utter_message(
                 text="Non è stato possibile identificare "
                      "l'esercizio richiesto."
@@ -701,237 +989,20 @@ class ActionExecuteConsultation(Action):
 
             return reset_consultation_slots()
 
-        # Utilizza il nome canonico dell'esercizio.
         exercise = matches[0]
 
         try:
-
             # =================================================
-            # CONSULTAZIONE DELLO STORICO
-            # E RECUPERO DELL'ULTIMO ALLENAMENTO
+            # VALIDAZIONE DEL LIMITE DELLE GIORNATE
             # =================================================
 
-            if operation in (
-                "get_history",
-                "get_last_workout"
-            ):
-
-                if operation == "get_history":
-
-                    # Recupera il numero di giornate richieste.
-                    raw_limit = tracker.get_slot("limit")
-
-                    # Utilizza cinque giornate come valore
-                    # predefinito.
-                    if raw_limit is None:
-
-                        limit = 5
-
-                    else:
-
-                        limit = parse_positive_integer(
-                            raw_limit,
-                            (
-                                "giornate",
-                                "sessioni",
-                                "allenamenti"
-                            )
-                        )
-
-                        if limit is None:
-
-                            dispatcher.utter_message(
-                                text="Il numero di giornate "
-                                     "deve essere un intero "
-                                     "positivo."
-                            )
-
-                            return reset_consultation_slots()
-
-                    # Recupera lo storico dell'esercizio.
-                    history = get_history(
-                        exercise,
-                        limit=limit
-                    )
-
-                    title = f"Storico allenamenti: {exercise}"
-
-                else:
-
-                    # Recupera soltanto l'ultima giornata.
-                    history = get_last_workout(exercise)
-
-                    title = f"Ultimo allenamento: {exercise}"
-
-                # Verifica la presenza di allenamenti.
-                if not history:
-
-                    dispatcher.utter_message(
-                        text=f"Non risultano allenamenti "
-                             f"registrati per {exercise}."
-                    )
-
-                    return reset_consultation_slots()
-
-                # Prepara il messaggio iniziale.
-                lines = [title]
-
-                # Mostra il numero di giornate soltanto
-                # durante la consultazione dello storico.
-                if operation == "get_history":
-
-                    days = len({
-                        row["date"] for row in history
-                    })
-
-                    lines.append(
-                        f"Giornate visualizzate: {days}"
-                    )
-
-                lines.append("")
-
-                # Memorizza la data elaborata.
-                current_day = None
-
-                # Scorre le serie restituite dal database.
-                for row in history:
-
-                    # Inserisce una nuova intestazione
-                    # quando cambia la giornata.
-                    if row["date"] != current_day:
-
-                        current_day = row["date"]
-
-                        formatted_date = datetime.strptime(
-                            current_day,
-                            "%Y-%m-%d"
-                        ).strftime("%d/%m/%Y")
-
-                        lines.append(f"Data: {formatted_date}")
-
-                    # Recupera il carico della serie.
-                    weight = row["weight_kg"]
-
-                    # Gestisce i carichi non registrati.
-                    if weight is None:
-
-                        weight_text = "Carico non registrato"
-
-                    else:
-
-                        weight_text = f"{weight:g} kg"
-
-                    # Aggiunge la descrizione della serie.
-                    lines.append(
-                        f"  Serie {row['set_number']}: "
-                        f"{weight_text} - "
-                        f"{row['reps']} ripetizioni"
-                    )
-
-                # Invia il risultato all'utente.
-                dispatcher.utter_message(
-                    text="\n".join(lines)
-                )
-
-            # =================================================
-            # CONSULTAZIONE DEI RECORD PERSONALI
-            # =================================================
-
-            elif operation == "get_personal_record":
-
-                # Recupera i record dell'esercizio.
-                records = get_personal_record(exercise)
-
-                # Separa il record di carico da quello
-                # di ripetizioni senza carico registrato.
-                weight_record = records["weight_record"]
-                reps_record = records["reps_record"]
-
-                # Verifica la presenza di almeno un record.
-                if weight_record is None and reps_record is None:
-
-                    dispatcher.utter_message(
-                        text=f"Non risultano record personali "
-                             f"validi per {exercise}."
-                    )
-
-                    return reset_consultation_slots()
-
-                # Prepara l'intestazione.
-                lines = [
-                    f"Record personali: {exercise}",
-                    ""
-                ]
-
-                # RECORD DI CARICO
-                if weight_record is not None:
-
-                    record_date = datetime.strptime(
-                        weight_record["date"],
-                        "%Y-%m-%d"
-                    ).strftime("%d/%m/%Y")
-
-                    lines.extend([
-                        "Record di carico:",
-                        f"Carico: {weight_record['weight_kg']:g} kg",
-                        f"Ripetizioni: {weight_record['reps']}",
-                        f"Serie: {weight_record['set_number']}",
-                        f"Data: {record_date}"
-                    ])
-
-                else:
-
-                    lines.append(
-                        "Record di carico non disponibile."
-                    )
-
-                lines.append("")
-
-                # RECORD DI RIPETIZIONI
-                if reps_record is not None:
-
-                    record_date = datetime.strptime(
-                        reps_record["date"],
-                        "%Y-%m-%d"
-                    ).strftime("%d/%m/%Y")
-
-                    lines.extend([
-                        "Record di ripetizioni "
-                        "senza carico registrato:",
-                        f"Ripetizioni: {reps_record['reps']}",
-                        f"Serie: {reps_record['set_number']}",
-                        f"Data: {record_date}"
-                    ])
-
-                else:
-
-                    lines.append(
-                        "Record di ripetizioni senza "
-                        "carico registrato non disponibile."
-                    )
-
-                # Invia i record personali all'utente.
-                dispatcher.utter_message(
-                    text="\n".join(lines)
-                )
-
-            # =================================================
-            # ANALISI DEI PROGRESSI
-            # =================================================
-
-            elif operation == "get_progress":
-
-                # Recupera il numero di giornate richieste.
+            # Il limite serve soltanto per storico e progressi.
+            if operation in ("get_history", "get_progress"):
                 raw_limit = tracker.get_slot("limit")
 
-                # Utilizza cinque giornate come valore
-                # predefinito.
                 if raw_limit is None:
-
                     limit = 5
-
                 else:
-
                     limit = parse_positive_integer(
                         raw_limit,
                         (
@@ -942,7 +1013,6 @@ class ActionExecuteConsultation(Action):
                     )
 
                     if limit is None:
-
                         dispatcher.utter_message(
                             text="Il numero di giornate "
                                  "deve essere un intero "
@@ -951,15 +1021,21 @@ class ActionExecuteConsultation(Action):
 
                         return reset_consultation_slots()
 
-                # Recupera gli indicatori giornalieri.
-                progress = get_progress(
-                    exercise,
-                    limit=limit
-                )
+            # =================================================
+            # STORICO E ULTIMO ALLENAMENTO
+            # =================================================
 
-                # Verifica la disponibilità dei dati.
-                if not progress:
+            if operation in ("get_history", "get_last_workout"):
+                if operation == "get_history":
+                    history = get_history(exercise, limit=limit)
 
+                    title = f"Storico allenamenti: {exercise}"
+                else:
+                    history = get_last_workout(exercise)
+
+                    title = f"Ultimo allenamento: {exercise}"
+
+                if not history:
                     dispatcher.utter_message(
                         text=f"Non risultano allenamenti "
                              f"registrati per {exercise}."
@@ -967,89 +1043,150 @@ class ActionExecuteConsultation(Action):
 
                     return reset_consultation_slots()
 
-                # Prepara il messaggio iniziale.
+                lines = [title]
+
+                if operation == "get_history":
+                    days = len({
+                        row["date"] for row in history
+                    })
+
+                    lines.append(f"Giornate visualizzate: {days}")
+
+                lines.append("")
+
+                current_day = None
+
+                for row in history:
+                    if row["date"] != current_day:
+                        current_day = row["date"]
+
+                        lines.append(f"Data: {format_date(current_day)}")
+
+                    weight_text = format_weight(row["weight_kg"])
+
+                    lines.append(
+                        f"  Serie {row['set_number']}: "
+                        f"{weight_text} - "
+                        f"{row['reps']} ripetizioni"
+                    )
+
+                dispatcher.utter_message(text="\n".join(lines))
+
+            # =================================================
+            # RECORD PERSONALI
+            # =================================================
+            elif operation == "get_personal_record":
+                records = get_personal_record(exercise)
+
+                weight_record = records["weight_record"]
+                reps_record = records["reps_record"]
+
+                if weight_record is None and reps_record is None:
+                    dispatcher.utter_message(
+                        text=f"Non risultano record personali "
+                             f"validi per {exercise}."
+                    )
+
+                    return reset_consultation_slots()
+
+                lines = [
+                    f"Record personali: {exercise}",
+                    ""
+                ]
+
+                # Record di carico.
+                if weight_record is not None:
+                    lines.extend([
+                        "Record di carico:",
+                        f"Carico: {format_weight(weight_record['weight_kg'])}",
+                        f"Ripetizioni: {weight_record['reps']}",
+                        f"Serie: {weight_record['set_number']}",
+                        f"Data: {format_date(weight_record['date'])}"
+                    ])
+                else:
+                    lines.append("Record di carico non disponibile.")
+
+                lines.append("")
+
+                # Record di ripetizioni senza carico registrato.
+                if reps_record is not None:
+                    lines.extend([
+                        "Record di ripetizioni "
+                        "senza carico registrato:",
+                        f"Ripetizioni: {reps_record['reps']}",
+                        f"Serie: {reps_record['set_number']}",
+                        f"Data: {format_date(reps_record['date'])}"
+                    ])
+                else:
+                    lines.append(
+                        "Record di ripetizioni senza "
+                        "carico registrato non disponibile."
+                    )
+
+                dispatcher.utter_message(text="\n".join(lines))
+
+            # =================================================
+            # ANALISI DEI PROGRESSI
+            # =================================================
+            elif operation == "get_progress":
+                progress = get_progress(exercise, limit=limit)
+
+                if not progress:
+                    dispatcher.utter_message(
+                        text=f"Non risultano allenamenti "
+                             f"registrati per {exercise}."
+                    )
+
+                    return reset_consultation_slots()
+
                 lines = [
                     f"Analisi dei progressi: {exercise}",
                     f"Giornate analizzate: {len(progress)}",
                     ""
                 ]
 
-                # Mostra gli indicatori di ogni giornata.
+                # Mostra gli indicatori giornalieri.
                 for row in progress:
-
-                    formatted_date = datetime.strptime(
-                        row["date"],
-                        "%Y-%m-%d"
-                    ).strftime("%d/%m/%Y")
-
-                    # Recupera gli indicatori giornalieri.
                     max_weight = row["max_weight"]
                     volume = row["volume"]
 
-                    # Gestisce il carico massimo mancante.
                     if max_weight is None:
                         weight_text = "Non disponibile"
-
                     else:
                         weight_text = f"{max_weight:g} kg"
 
-                    # Gestisce il volume mancante.
                     if volume is None:
                         volume_text = "Non disponibile"
-
                     else:
-                        volume_text = (
-                            f"{volume:g} kg x ripetizioni"
-                        )
+                        volume_text = (f"{volume:g} kg x ripetizioni")
 
                     lines.extend([
-                        f"Data: {formatted_date}",
+                        f"Data: {format_date(row['date'])}",
                         f"  Carico massimo: {weight_text}",
                         f"  Volume: {volume_text}",
                         f"  Ripetizioni: {row['total_reps']}",
                         f"  Serie: {row['total_sets']}"
                     ])
 
-                    # Evidenzia la presenza di serie
-                    # senza carico numerico registrato.
                     if row["sets_without_weight"] > 0:
-
                         lines.append(
                             "  Serie senza carico registrato: "
                             f"{row['sets_without_weight']}"
                         )
 
-                        # Se sono presenti sia serie con carico
-                        # sia serie senza carico, il volume
-                        # riguarda solo i carichi disponibili.
                         if volume is not None:
-                            lines.append(
-                                "  Volume calcolato soltanto "
-                                "sui carichi disponibili."
-                            )
+                            lines.append("  Volume calcolato soltanto " "sui carichi disponibili.")
 
                     lines.append("")
 
-                # Sono necessarie almeno due giornate
-                # per effettuare un confronto temporale.
+                # Confronta gli estremi del periodo.
                 if len(progress) >= 2:
-
-                    comparison = compare_progress(
-                        exercise,
-                        limit=limit
-                    )
+                    comparison = compare_progress(exercise, limit=limit)
 
                     if comparison:
+                        first_date = format_date(comparison["first_date"])
 
-                        first_date = datetime.strptime(
-                            comparison["first_date"],
-                            "%Y-%m-%d"
-                        ).strftime("%d/%m/%Y")
-
-                        last_date = datetime.strptime(
-                            comparison["last_date"],
-                            "%Y-%m-%d"
-                        ).strftime("%d/%m/%Y")
+                        last_date = format_date(comparison["last_date"])
 
                         lines.extend([
                             "CONFRONTO DELLE PRESTAZIONI",
@@ -1057,38 +1194,16 @@ class ActionExecuteConsultation(Action):
                             ""
                         ])
 
-                        # Confronto del carico massimo.
-                        lines.append(
-                            format_progress_change(
-                                "Carico massimo",
-                                comparison["weight_change"],
-                                " kg"
-                            )
+                        # Tutti gli indicatori usano la stessa formattazione;
+                        # l'unità è specificata solo per il carico, come prima.
+                        indicators = (
+                            ("Carico massimo", "weight_change", " kg"),
+                            ("Volume", "volume_change", ""),
+                            ("Ripetizioni totali", "reps_change", ""),
+                            ("Serie totali", "sets_change", "")
                         )
-
-                        # Confronto del volume.
-                        lines.append(
-                            format_progress_change(
-                                "Volume",
-                                comparison["volume_change"]
-                            )
-                        )
-
-                        # Confronto delle ripetizioni.
-                        lines.append(
-                            format_progress_change(
-                                "Ripetizioni totali",
-                                comparison["reps_change"]
-                            )
-                        )
-
-                        # Confronto del numero di serie.
-                        lines.append(
-                            format_progress_change(
-                                "Serie totali",
-                                comparison["sets_change"]
-                            )
-                        )
+                        for label, key, unit in indicators:
+                            lines.append(format_progress_change(label, comparison[key], unit))
 
                         lines.extend([
                             "",
@@ -1097,34 +1212,192 @@ class ActionExecuteConsultation(Action):
                             "Non rappresentano una valutazione "
                             "complessiva della forza."
                         ])
-
                 else:
-
                     lines.append(
                         "È necessaria almeno un'altra giornata "
                         "per confrontare le prestazioni."
                     )
 
+                dispatcher.utter_message(text="\n".join(lines))
+
+            # =================================================
+            # CONSULTAZIONE DEGLI OBIETTIVI
+            # =================================================
+            elif operation == "get_goal":
+                # Recupera tutti gli obiettivi dell'esercizio.
+                goals = get_goal(exercise)
+
+                if not goals:
+                    dispatcher.utter_message(
+                        text=f"Non hai ancora registrato "
+                             f"obiettivi per {exercise}."
+                    )
+
+                    return reset_consultation_slots()
+
+                lines = [
+                    f"Obiettivi personali: {exercise}",
+                    f"Obiettivi registrati: {len(goals)}",
+                    ""
+                ]
+
+                # Analizza separatamente ogni obiettivo.
+                for goal in goals:
+                    target_weight = goal["target_weight_kg"]
+                    target_reps = goal["target_reps"]
+                    status = goal["status"]
+
+                    lines.extend([
+                        f"Obiettivo n. {goal['id']}",
+                        f"Creato il: {format_date(goal['created_at'])}"
+                    ])
+
+                    if target_weight is not None:
+                        lines.append(f"Carico obiettivo: {target_weight:g} kg")
+
+                    if target_reps is not None:
+                        lines.append(f"Ripetizioni obiettivo: {target_reps}")
+
+                    # Traduce lo stato dell'obiettivo.
+                    if status == "achieved":
+                        lines.append("Stato: raggiunto")
+                    elif status == "in_progress":
+                        lines.append("Stato: in corso")
+                    else:
+                        lines.append("Stato: non ancora valutabile")
+
+                    # Recupera la prestazione utilizzata
+                    # dal database per valutare l'obiettivo.
+                    reference = goal["reference_performance"]
+
+                    if reference is not None:
+                        reference_weight = format_weight(reference["weight_kg"])
+
+                        lines.extend([
+                            "Prestazione di riferimento:",
+                            f"  Data: {format_date(reference['date'])}",
+                            f"  Serie: {reference['set_number']}",
+                            f"  Carico: {reference_weight}",
+                            f"  Ripetizioni: {reference['reps']}"
+                        ])
+
+                    # Mostra quanto manca al raggiungimento.
+                    if status == "in_progress":
+                        remaining_weight = goal["remaining_weight"]
+                        remaining_reps = goal["remaining_reps"]
+
+                        if remaining_weight is not None:
+                            lines.append(f"Carico mancante: " f"{remaining_weight:g} kg")
+
+                        if remaining_reps is not None:
+                            lines.append(f"Ripetizioni mancanti: " f"{remaining_reps}")
+
+                    # Mostra la data della prima prestazione
+                    # che ha soddisfatto l'obiettivo.
+                    elif status == "achieved":
+                        achievement = goal["achievement"]
+
+                        if achievement is not None:
+                            lines.append("Raggiunto il: " + format_date(achievement["date"]))
+
+                    # Nessuna prestazione confrontabile.
+                    elif status == "not_evaluable":
+                        lines.append(
+                            "Non sono disponibili prestazioni "
+                            "valutabili dalla data di creazione."
+                        )
+
+                    lines.append("")
+
+                lines.append(
+                    "Gli obiettivi sono valutati considerando "
+                    "gli allenamenti dalla data di creazione inclusa."
+                )
+
+                dispatcher.utter_message(text="\n".join(lines))
+
+
+            # =================================================
+            # SUGGERIMENTO DI PROGRESSIONE DEL CARICO
+            # =================================================
+            elif operation == "suggest_weight":
+                # Recupera il suggerimento elaborato
+                # sulla base dell'ultimo allenamento.
+                result = suggest_weight(exercise)
+
+                # Recupera le informazioni restituite
+                # dalla funzione del database.
+                status = result["status"]
+                workout_date = result["date"]
+                current_weight = result["current_weight"]
+                suggested_weight = result["suggested_weight"]
+                repetitions = result["repetitions"]
+                min_reps = result["min_reps"]
+                max_reps = result["max_reps"]
+                reason = result["reason"]
+
+                # Prepara il messaggio iniziale.
+                lines = [
+                    f"Suggerimento di progressione: {exercise}",
+                    ""
+                ]
+
+                # Mostra la data dell'ultimo allenamento,
+                # se disponibile.
+                if workout_date is not None:
+                    lines.append(f"Ultimo allenamento: " f"{format_date(workout_date)}")
+
+                # Mostra l'intervallo di ripetizioni
+                # utilizzato dall'algoritmo.
+                lines.append(f"Intervallo di riferimento: " f"{min_reps}-{max_reps} ripetizioni")
+
+                # Mostra il carico utilizzato soltanto
+                # se è stato identificato un peso uniforme.
+                if current_weight is not None:
+                    lines.append(f"Carico attuale: " f"{format_weight(current_weight)}")
+
+                # Mostra le ripetizioni di ogni serie.
+                if repetitions:
+                    lines.append("")
+                    lines.append("Serie dell'ultimo allenamento:")
+
+                    for index, reps in enumerate(repetitions, start=1):
+                        lines.append(f"  Serie {index}: " f"{reps} ripetizioni")
+
+                lines.append("")
+
+                # La logica decisionale rimane nel database: reason contiene
+                # già la spiegazione per ciascuno degli otto stati possibili.
+                if reason is not None:
+                    lines.append(f"Decisione: {reason}")
+                else:
+                    lines.append("Decisione: suggerimento non disponibile.")
+
+                # Un valore numerico è disponibile solo per aumento o mantenimento.
+                if suggested_weight is not None:
+                    lines.append(f"Carico suggerito: {format_weight(suggested_weight)}")
+
+                # Mostra l'incremento solo quando è stato proposto un aumento.
+                if status == "increase":
+                    increment = suggested_weight - current_weight
+                    lines.append(f"Incremento suggerito: {increment:g} kg")
+
+                # L'algoritmo non dispone di informazioni sulle condizioni fisiche.
+                lines.extend([
+                    "",
+                    "Il suggerimento non tiene conto della tecnica di esecuzione, "
+                    "della fatica o delle condizioni fisiche."
+                ])
+
                 # Invia il risultato all'utente.
-                dispatcher.utter_message(
-                    text="\n".join(lines)
-                )
+                dispatcher.utter_message(text="\n".join(lines))
 
             # =================================================
-            # FUNZIONALITÀ NON ANCORA IMPLEMENTATE
+            # OPERAZIONE NON RICONOSCIUTA
             # =================================================
-
             else:
-
-                dispatcher.utter_message(
-                    text="Questa funzionalità "
-                         "non è ancora disponibile."
-                )
-
+                dispatcher.utter_message(text="Operazione non riconosciuta.")
         except Exception as error:
-
-            # Registra eventuali errori nel terminale
-            # dell'action server.
             print(f"Errore durante la consultazione: {error}")
 
             dispatcher.utter_message(
@@ -1132,5 +1405,4 @@ class ActionExecuteConsultation(Action):
                      "durante la consultazione dei dati."
             )
 
-        # Svuota gli slot dopo la consultazione.
         return reset_consultation_slots()

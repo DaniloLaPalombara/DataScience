@@ -42,7 +42,7 @@ entities:
 # Memorizzano le informazioni durante la conversazione.
 slots:
 
-  # Nome dell'esercizio selezionato dall'utente.
+  # Esercizio selezionato dall'utente.
   exercise:
     type: text
     influence_conversation: false
@@ -59,6 +59,8 @@ slots:
             requested_slot: exercise
           - active_loop: exercise_form
             requested_slot: exercise
+          - active_loop: goal_form
+            requested_slot: exercise
 
       - type: from_text
         intent: inform
@@ -66,6 +68,8 @@ slots:
           - active_loop: workout_form
             requested_slot: exercise
           - active_loop: exercise_form
+            requested_slot: exercise
+          - active_loop: goal_form
             requested_slot: exercise
 
   # Carico utilizzato durante l'allenamento.
@@ -160,7 +164,15 @@ slots:
         conditions:
           - active_loop: null
 
-  # Numero di ripetizioni da raggiungere.
+      - type: from_entity
+        entity: weight
+        intent:
+          - inform
+          - set_goal
+        conditions:
+          - active_loop: goal_form
+
+  # Numero di ripetizioni che l'utente vuole raggiungere.
   target_reps:
     type: any
     influence_conversation: false
@@ -170,6 +182,44 @@ slots:
         intent: set_goal
         conditions:
           - active_loop: null
+
+      - type: from_entity
+        entity: reps
+        intent:
+          - inform
+          - set_goal
+        conditions:
+          - active_loop: goal_form
+
+    # Copia dell'obiettivo mostrato all'utente.
+  pending_goal:
+    type: any
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  # Indica se il chatbot attende la conferma
+  # della registrazione di un obiettivo.
+  awaiting_goal_confirmation:
+    type: bool
+    initial_value: false
+    influence_conversation: true
+    mappings:
+      - type: custom
+
+  # Slot ausiliario utilizzato quando l'utente
+  # non ha ancora specificato alcun obiettivo.
+  goal_target:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        intent:
+          - inform
+          - set_goal
+        conditions:
+          - active_loop: goal_form
+            requested_slot: goal_target
 
   # Indica se il chatbot attende la conferma
   # della registrazione di un allenamento.
@@ -191,6 +241,14 @@ slots:
       - get_personal_record
       - get_goal
       - suggest_weight
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  # Copia dei dati dell'allenamento mostrati
+  # all'utente prima della conferma.
+  pending_workout:
+    type: any
     influence_conversation: false
     mappings:
       - type: custom
@@ -255,13 +313,22 @@ responses:
   utter_ask_exercise_form_exercise:
     - text: "Di quale esercizio vuoi consultare i dati?"
 
+  utter_confirmation_required:
+    - text: "Prima di effettuare una nuova richiesta, conferma o annulla l'operazione in corso. Rispondi sì oppure no."
 
+  utter_ask_goal_form_exercise:
+    - text: "Per quale esercizio vuoi impostare un obiettivo?"
+
+  utter_ask_goal_form_goal_target:
+    - text: "Quale obiettivo vuoi raggiungere? Puoi indicare il carico, le ripetizioni oppure entrambi. Ad esempio: 100 kg per 10 ripetizioni."
+
+# ============================================================
 # FORM
-# Raccoglie le informazioni necessarie per registrare
-# un allenamento, richiedendo quelle mancanti.
+# ============================================================
+
 forms:
 
-  # Raccoglie i dati per registrare un allenamento.
+  # Registrazione degli allenamenti.
   workout_form:
     required_slots:
       - exercise
@@ -270,13 +337,23 @@ forms:
       - reps
       - date
 
-  # Identifica l'esercizio per le operazioni
-  # di consultazione dello storico.
+  # Consultazione dei dati.
   exercise_form:
     required_slots:
       - exercise
 
+  # Impostazione degli obiettivi personali.
+  goal_form:
+    required_slots:
+      - exercise
+      - target_weight
+      - target_reps
+      - goal_target
+
+# ============================================================
 # CUSTOM ACTIONS
+# ============================================================
+
 actions:
 
   # Registrazione degli allenamenti.
@@ -285,11 +362,17 @@ actions:
   - action_save_workout
   - action_cancel_workout
 
-  # Consultazione degli allenamenti.
+  # Consultazione dei dati.
   - action_prepare_consultation
   - validate_exercise_form
   - action_execute_consultation
   - action_cancel_consultation
+
+  # Registrazione degli obiettivi.
+  - validate_goal_form
+  - action_confirm_goal
+  - action_save_goal
+  - action_cancel_goal
 
 # CONFIGURAZIONE DELLA SESSIONE
 session_config:
