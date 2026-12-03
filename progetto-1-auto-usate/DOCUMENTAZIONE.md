@@ -27,7 +27,7 @@ Gli script sono stati eseguiti con Python 3.12.10 nell’ambiente virtuale `.ven
 
 ### Inventario dei file
 
-L’elenco comprende i dati, gli script e le 84 figure attualmente richiamate nella tesina. Le 33 figure originarie mantengono la numerazione già assegnata; le nuove figure del feature engineering saranno numerate al termine della revisione complessiva.
+L’elenco comprende i dati, gli script e le 94 figure attualmente richiamate nella tesina. Le 33 figure originarie mantengono la numerazione già assegnata; le nuove figure del feature engineering e del confronto dei regressori saranno numerate al termine della revisione complessiva.
 
 | File                                                  | Funzione                                                                                               |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -164,6 +164,42 @@ L’elenco comprende i dati, gli script e le 84 figure attualmente richiamate ne
 | `risultati/fasce_confronto_mmr.csv` | Metriche per fascia di prezzo |
 | `risultati/sottogruppi_confronto_mmr.csv` | Metriche per sottogruppo |
 | `risultati/coefficienti_confronto_mmr.csv` | Coefficienti MMR per fold |
+| `modelli/preprocessing.py` | Preparazione condivisa AY e BO |
+| `modelli/verifica_preprocessing.py` | Controlli di dimensionalità, memoria e corrispondenza delle matrici |
+| `modelli/valutazione.py` | Cross-validation, metriche OOF e salvataggio CSV |
+| `modelli/confronto_regressori.py` | Riproduzione della regressione lineare |
+| `modelli/regressione_ridge.py` | Valutazione Ridge |
+| `modelli/regressione_albero.py` | Valutazione Decision Tree |
+| `modelli/regressione_random_forest.py` | Valutazione Random Forest |
+| `modelli/regressione_gradient_boosting.py` | Valutazione Gradient Boosting |
+| `modelli/riepilogo_regressori.py` | Consolidamento CSV e generazione dei grafici senza addestramento |
+| `risultati/risultati_regressione_riferimento.csv` | Metriche aggregate OOF (2 righe) |
+| `risultati/fold_regressione_riferimento.csv` | Metriche dei fold (10 righe) |
+| `risultati/risultati_regressione_ridge.csv` | Metriche aggregate OOF (2 righe) |
+| `risultati/fold_regressione_ridge.csv` | Metriche dei fold (10 righe) |
+| `risultati/risultati_regressione_albero.csv` | Metriche aggregate OOF (2 righe) |
+| `risultati/fold_regressione_albero.csv` | Metriche dei fold (10 righe) |
+| `risultati/risultati_regressione_random_forest.csv` | Metriche aggregate OOF (2 righe) |
+| `risultati/fold_regressione_random_forest.csv` | Metriche dei fold (10 righe) |
+| `risultati/risultati_regressione_gradient_boosting.csv` | Metriche aggregate OOF (2 righe) |
+| `risultati/fold_regressione_gradient_boosting.csv` | Metriche dei fold (10 righe) |
+| `risultati/confronto_lineare_ridge.csv` | Confronto con la lineare (2 righe) |
+| `risultati/confronto_lineare_albero.csv` | Confronto con la lineare (2 righe) |
+| `risultati/confronto_random_forest.csv` | Confronto con tre regressori (6 righe) |
+| `risultati/confronto_gradient_boosting.csv` | Confronto con quattro regressori (8 righe) |
+| `risultati/risultati_confronto_regressori.csv` | Riepilogo consolidato (10 righe, 21 colonne) |
+| `risultati/fold_confronto_regressori.csv` | Riepilogo dei fold (50 righe, 20 colonne) |
+| `risultati/delta_fold_confronto_regressori.csv` | Differenze appaiate (50 righe, 4 colonne) |
+| `risultati/mae_confronto_regressori.png` | Confronto del MAE |
+| `risultati/rmse_confronto_regressori.png` | Confronto del RMSE |
+| `risultati/r2_confronto_regressori.png` | Coefficienti di determinazione |
+| `risultati/negative_confronto_regressori.png` | Previsioni negative |
+| `risultati/tempi_confronto_regressori.png` | Costo computazionale |
+| `risultati/stabilita_confronto_regressori.png` | Variabilità del MAE |
+| `risultati/mae_fold_regressori.png` | MAE nei cinque fold |
+| `risultati/delta_mae_fold_regressori.png` | Differenze appaiate del MAE |
+| `risultati/compromesso_regressori.png` | Compromesso accuratezza-tempo |
+| `risultati/soglie_errore_regressori.png` | Percentuali entro soglie di errore |
 | `risultati/serie_prezzi_fred.png` | Andamento percentuale dei prezzi rispetto a dicembre 1952 (Figura 32) |
 | `risultati/previsione_fred.png` | Prezzi osservati e previsti rispetto a ottobre 2024 (Figura 33) |
 | `requirements.txt` | Elenco delle dipendenze Python del progetto |
@@ -280,6 +316,17 @@ cd D:\DataScience\progetto-1-auto-usate
 .\.venv\Scripts\python.exe .\verifiche\verifica_vin.py
 .\.venv\Scripts\python.exe .\modelli\divisione_vin.py
 .\.venv\Scripts\python.exe .\modelli\regressione_lineare.py
+
+# Confronto iniziale dei regressori (fase 2.2).
+.\.venv\Scripts\python.exe -u .\modelli\verifica_preprocessing.py
+.\.venv\Scripts\python.exe -u .\modelli\confronto_regressori.py
+.\.venv\Scripts\python.exe -u .\modelli\regressione_ridge.py
+.\.venv\Scripts\python.exe -u .\modelli\regressione_albero.py
+.\.venv\Scripts\python.exe -u .\modelli\regressione_random_forest.py
+.\.venv\Scripts\python.exe -u .\modelli\regressione_gradient_boosting.py
+.\.venv\Scripts\python.exe -u .\modelli\riepilogo_regressori.py
+
+# Clustering preliminare.
 .\.venv\Scripts\python.exe .\modelli\clustering_auto.py
 
 # 4. Analizza la serie temporale ed esegui la previsione ARIMA.
@@ -4877,6 +4924,242 @@ Il confronto effettuato in questa fase misura l’errore in dollari per vendita,
 ### Limiti della validazione e sviluppi successivi
 
 Il confronto delle regressioni è preliminare: l’EDA ha utilizzato l’intero dataset e il test per VIN è già stato consultato. Le successive strategie di trattamento dei dati, selezione delle feature e ottimizzazione dei modelli dovranno essere confrontate mediante validazione per gruppi di VIN sui dati di addestramento. L’imputazione, la codifica e le altre trasformazioni apprese dai dati devono essere stimate esclusivamente sulle porzioni di addestramento dei rispettivi fold. Il test già consultato non costituisce un insieme finale completamente indipendente dalle scelte esplorative.
+
+
+### 2.2 – Confronto iniziale degli algoritmi di regressione
+
+Il confronto iniziale mantiene le configurazioni AY (autonoma, senza MMR) e BO (assistita, con MMR), definite durante il feature engineering. AY comprende otto caratteristiche numeriche e cinque blocchi categorici, con soglia minima 5, centratura Z, codifica AB e rimozione della trasmissione; BO aggiunge MMR standardizzato. Manteniamo il medesimo preprocessing per garantire la comparabilità, senza assumere che sia ottimale per ciascun algoritmo.
+
+La GroupKFold a cinque fold utilizza esclusivamente le 447.030 vendite del training (440.227 VIN distinti): 357.624 osservazioni di addestramento e 89.406 di validazione per fold, senza VIN condivisi. Le trasformazioni sono apprese solo sul training del fold. Ogni vendita riceve una previsione OOF per configurazione e algoritmo. Il test di 111.769 vendite non viene utilizzato in questa fase; era già stato consultato nelle regressioni preliminari, quindi non va descritto come completamente indipendente da tutte le scelte precedenti. Il MAE è il criterio primario; RMSE, R², stabilità, plausibilità economica e tempi completano il confronto.
+
+### 2.2.1 – Centralizzazione del preprocessing
+
+Il modulo `modelli/preprocessing.py` riutilizza le funzioni già sperimentate (`prepara_training`, `prepara_fold`, `seleziona_caratteristiche`, `costruisci_matrice`, `recupera_mmr`). AY è costruita una sola volta per fold; BO aggiunge la colonna MMR, scalata con `StandardScaler` appreso sul training. Le matrici sono conservate in formato CSR. `verifica_preprocessing.py` controlla copertura, separazione dei VIN, dimensioni, finitezza e corrispondenza esatta delle colonne AY con le prime colonne di BO.
+
+| Fold | AY | BO |
+| --- | --- | --- |
+| 1 | 3.543 | 3.544 |
+| 2 | 3.543 | 3.544 |
+| 3 | 3.542 | 3.543 |
+| 4 | 3.546 | 3.547 |
+| 5 | 3.542 | 3.543 |
+| Media | 3.543,2 | 3.544,2 |
+
+Nel primo fold, AY occupa 51,28 MiB in CSR contro 9.666,91 MiB teorici in formato denso; BO 55,37 MiB contro 9.669,64 MiB. Le matrici di validazione occupano rispettivamente 12,82 e 13,85 MiB in CSR. Il risparmio per le matrici di addestramento è circa 99,47% e 99,43%. La densità è rispettivamente 0,3443% e 0,3724%. La memoria teorica densa è calcolata senza effettuare la conversione; la memoria CSR considera gli array `data`, `indices` e `indptr`, non l’intero processo Python. La verifica ha richiesto 14,83 s effettivi (tempi equivalenti AY 11,78 s, BO 12,13 s). Non sono stati addestrati modelli in questa verifica.
+
+### 2.2.2 – Centralizzazione della valutazione e regressione lineare
+
+`valutazione.py` clona ogni stimatore prima del fit, registra previsioni OOF nell’ordine originale, verifica copertura unitaria, calcola metriche sui singoli fold e sull’insieme OOF completo e salva i CSV. `confronto_regressori.py` verifica la riproducibilità delle prestazioni storiche: MAE 1.891,42 e 967,77 USD, RMSE 3.036,74 e 1.531,95 USD, R² 0,902743 e 0,975249, rispettivamente per AY e BO; anche le 11.172 e 1.636 previsioni negative coincidono. Le tolleranze di confronto sono 0,10 USD per MAE/RMSE, 0,000002 per R², 0,01 per le feature medie e zero per i conteggi negativi. I controlli sono stati superati. Non vengono corrette le previsioni negative.
+
+La regressione lineare minimizza la somma dei quadrati dei residui; la tolleranza del solutore sparso resta 10⁻⁶. Questo esperimento riproduce il riferimento del feature engineering senza modificare il dataset.
+
+### 2.2.3 – Ridge Regression
+
+Ridge aggiunge alla somma dei quadrati dei residui la penalità L2 α × somma dei quadrati dei coefficienti (esclusa l’intercetta). La regolarizzazione può stabilizzare la stima in presenza di dipendenze tra caratteristiche, senza eliminare direttamente le colonne. Usiamo α=1 e il solutore LSQR compatibile con matrici sparse. In AY il MAE aumenta di 6,35 USD (+0,34%), mentre in BO diminuisce di 1,34 USD (−0,14%); la direzione è la stessa in tutti e cinque i fold. Il tempo equivalente diminuisce del 46,72% in AY e del 44,24% in BO. Il vantaggio principale osservato è computazionale. Il numero effettivo di iterazioni non è stato registrato e α non è ancora ottimizzato.
+
+### 2.2.4 – Decision Tree Regressor
+
+L’albero suddivide ricorsivamente le osservazioni secondo la riduzione dell’errore quadratico. La previsione è la media dei prezzi della foglia: con target positivi, le previsioni sono positive. La profondità è limitata a 20, con almeno 20 osservazioni per suddivisione e 10 per foglia (parametri effettivamente eseguiti). L’albero peggiora il MAE rispetto alla lineare in tutti i fold: +37,82% in AY e +6,73% in BO. BO migliora comunque il MMR diretto di circa il 4,89%. La codifica one-hot, i vincoli strutturali e la varianza dell’albero sono possibili spiegazioni, non cause dimostrate. La profondità effettiva, i nodi e le metriche sul training non sono stati registrati.
+
+### 2.2.5 – Random Forest Regressor
+
+La foresta aggrega la media delle previsioni di 50 alberi, costruiti su campioni bootstrap e con selezione casuale delle caratteristiche candidate. Manteniamo profondità 20, minimo 20 per suddivisione e 10 per foglia; ogni bootstrap estrae l’80% delle osservazioni del fold con reinserimento, `max_features=0.3`, `n_jobs=4`. La valutazione resta GroupKFold, non out-of-bag. Sono stati addestrati 500 alberi complessivamente. La foresta migliora l’albero singolo in AY (−2,94% MAE) e BO (−9,23%). In AY resta meno accurata della lineare; in BO raggiunge 937,53 USD, circa il 13,67% in meno del MMR diretto. Il RMSE BO è però maggiore di Ridge e della lineare. Le previsioni sono tutte positive senza clipping. Il costo equivalente BO è circa 14,5 volte quello di Ridge BO, per un miglioramento del MAE di circa il 2,99%.
+
+### 2.2.6 – Gradient Boosting Regressor
+
+Il boosting costruisce alberi sequenziali per approssimare il gradiente negativo della perdita; con perdita quadratica apprende i residui. La previsione viene aggiornata come F_m(x) = F_(m−1)(x) + η h_m(x). La configurazione iniziale usa 50 stadi, learning rate 0,1, profondità 4, subsample 0,5 e max_features 0,3. L’obiettivo era contenere il costo dopo l’esperimento con la foresta. Non è stato impiegato early stopping interno. Il MAE peggiora rispetto alla lineare di circa l’82,59% in AY e il 27,05% in BO; BO non supera il MMR diretto. La dispersione tra fold BO è elevata (67,93 USD). La perdita sul training osservata durante l’esecuzione continua a diminuire negli ultimi stadi riportati, ma non dimostra che aumentare gli stadi migliori la validazione. Non possiamo distinguere con certezza underfitting e overfitting. I risultati riguardano solo questa configurazione preliminare.
+
+#### Parametri utilizzati
+
+| Algoritmo | Parametri effettivi dell’esperimento |
+| --- | --- |
+| Linear Regression | `tol=1e-6`, intercetta attiva |
+| Ridge | `alpha=1.0`, `solver="lsqr"`, `tol=1e-6`, `max_iter=10000`, intercetta attiva |
+| Decision Tree | `criterion="squared_error"`, `splitter="best"`, `max_depth=20`, `min_samples_split=20`, `min_samples_leaf=10`, `max_features=None`, `random_state=42` |
+| Random Forest | `n_estimators=50`, `criterion="squared_error"`, `max_depth=20`, `min_samples_split=20`, `min_samples_leaf=10`, `max_features=0.3`, `bootstrap=True`, `max_samples=0.8`, `n_jobs=4`, `random_state=42`, `oob_score=False` |
+| Gradient Boosting | `n_estimators=50`, `loss="squared_error"`, `learning_rate=0.1`, `max_depth=4`, `min_samples_split=20`, `min_samples_leaf=10`, `subsample=0.5`, `max_features=0.3`, `random_state=42`, `verbose=1`, `n_iter_no_change=None` |
+
+### 2.2.7 – Confronto complessivo dei regressori
+
+`riepilogo_regressori.py` consolida i CSV a precisione completa senza nuovi addestramenti. Sono state verificate 10 configurazioni e 50 fold, per 50 modelli e 4.470.300 previsioni OOF complessive (non osservazioni distinte). Gli alberi addestrati sono 1.010: 10 singoli, 500 nella foresta e 500 nel boosting. Il MMR diretto BL (MAE 1.085,96 USD, RMSE 1.744,80 USD, R² 0,967893, zero negative) è un benchmark esterno ai cinque regressori, non un modello autonomo.
+
+
+#### Configurazione AY
+
+| Algoritmo | MAE (USD) | RMSE (USD) | R² | Dev. MAE (USD) | Negative | Tempo (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Linear Regression | 1.891,42 | 3.036,74 | 0,902743 | 4,26 | 11.172 | 110,70 |
+| Ridge Regression | 1.897,77 | 3.049,43 | 0,901928 | 3,56 | 11.310 | 58,98 |
+| Decision Tree | 2.606,74 | 4.094,72 | 0,823171 | 11,38 | 0 | 88,85 |
+| Random Forest | 2.530,06 | 3.982,22 | 0,832753 | 8,31 | 0 | 395,42 |
+| Gradient Boosting | 3.453,45 | 5.228,52 | 0,711687 | 19,57 | 5 | 62,53 |
+
+
+#### Configurazione BO
+
+| Algoritmo | MAE (USD) | RMSE (USD) | R² | Dev. MAE (USD) | Negative | Tempo (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Linear Regression | 967,77 | 1.531,95 | 0,975249 | 1,67 | 1.636 | 94,75 |
+| Ridge Regression | 966,43 | 1.529,65 | 0,975323 | 1,76 | 1.604 | 52,83 |
+| Decision Tree | 1.032,88 | 1.623,17 | 0,972213 | 2,33 | 0 | 251,82 |
+| Random Forest | 937,53 | 1.589,44 | 0,973356 | 3,23 | 0 | 766,21 |
+| Gradient Boosting | 1.229,53 | 1.843,37 | 0,964163 | 67,93 | 1 | 70,62 |
+
+I tempi equivalenti sommano preprocessing, fit e previsione su cinque fold per configurazione; poiché AY e BO condividono parte del preprocessing, la somma non coincide con la durata effettiva. Le durate effettive osservate sono 195,98 s (lineare), 102,49 s (Ridge), 331,32 s (albero), 1.152,39 s (foresta), 123,70 s (boosting): totale 1.905,88 s, circa 31 minuti e 46 secondi. Sono misurazioni di singole esecuzioni e non benchmark ripetuti.
+
+![Confronto del MAE](risultati/mae_confronto_regressori.png)
+
+_Figura da numerare. Confronto del MAE. Il MAE privilegia la lineare in AY e la foresta in BO. La linea tratteggiata in BO indica il MMR diretto (BL)._
+
+![Confronto del RMSE](risultati/rmse_confronto_regressori.png)
+
+_Figura da numerare. Confronto del RMSE. Il RMSE penalizza maggiormente gli errori grandi: Ridge BO supera la foresta secondo questa metrica._
+
+![Coefficienti di determinazione](risultati/r2_confronto_regressori.png)
+
+_Figura da numerare. Coefficienti di determinazione. R² è coerente con il RMSE sullo stesso insieme di osservazioni; non costituisce una conferma indipendente._
+
+
+**AY – MAE per fold (USD)**
+
+| Fold | Linear Regression | Ridge Regression | Decision Tree | Random Forest | Gradient Boosting |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1.895,50 | 1.901,03 | 2.611,83 | 2.546,47 | 3.470,93 |
+| 2 | 1.883,94 | 1.891,66 | 2.618,65 | 2.526,67 | 3.463,36 |
+| 3 | 1.894,28 | 1.899,64 | 2.593,52 | 2.523,62 | 3.434,27 |
+| 4 | 1.893,93 | 1.900,65 | 2.617,06 | 2.525,99 | 3.472,90 |
+| 5 | 1.889,47 | 1.895,87 | 2.592,65 | 2.527,57 | 3.425,80 |
+
+
+**BO – MAE per fold (USD)**
+
+| Fold | Linear Regression | Ridge Regression | Decision Tree | Random Forest | Gradient Boosting |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 966,88 | 965,74 | 1.029,62 | 934,08 | 1.195,19 |
+| 2 | 967,75 | 966,27 | 1.032,40 | 935,15 | 1.205,42 |
+| 3 | 965,22 | 963,71 | 1.032,40 | 935,97 | 1.345,11 |
+| 4 | 968,94 | 967,49 | 1.036,89 | 942,80 | 1.257,18 |
+| 5 | 970,07 | 968,97 | 1.033,10 | 939,63 | 1.144,74 |
+
+![MAE nei cinque fold](risultati/mae_fold_regressori.png)
+
+_Figura da numerare. MAE nei cinque fold. I fold non sono una sequenza temporale. Il boosting BO presenta il massimo errore nel terzo fold._
+
+![Differenze appaiate del MAE](risultati/delta_mae_fold_regressori.png)
+
+_Figura da numerare. Differenze appaiate del MAE. Delta = MAE del modello meno MAE della lineare nello stesso fold; valori negativi indicano miglioramento._
+
+![Variabilità del MAE](risultati/stabilita_confronto_regressori.png)
+
+_Figura da numerare. Variabilità del MAE. La deviazione standard descrive la dispersione fra cinque fold, non un intervallo di confidenza._
+
+La lineare è prima per MAE in tutti i fold AY, la foresta in tutti i fold BO. Ridge BO è leggermente migliore della lineare in tutti i fold, ma la differenza è modesta. Il boosting BO ha la maggiore variabilità, con un MAE di 1.345,11 USD nel terzo fold e 1.144,74 USD nel quinto.
+
+![Previsioni negative](risultati/negative_confronto_regressori.png)
+
+_Figura da numerare. Previsioni negative. Albero e foresta non producono prezzi negativi; le scale dei due pannelli sono distinte._
+
+| Algoritmo | AY (%) | BO (%) |
+| --- | --- | --- |
+| Linear Regression | 2,4992 | 0,3660 |
+| Ridge Regression | 2,5300 | 0,3588 |
+| Decision Tree | 0,0000 | 0,0000 |
+| Random Forest | 0,0000 | 0,0000 |
+| Gradient Boosting | 0,0011 | 0,0002 |
+
+L’assenza di prezzi negativi non implica da sola maggiore accuratezza. La correzione dei prezzi negativi e l’eventuale trasformazione del target verranno confrontate in seguito, senza scegliere utilizzando il test.
+
+| Algoritmo | Config. | Errore medio (USD) | Errore mediano (USD) | ≤500 (%) | ≤1.000 (%) | ≤2.000 (%) | ≤5.000 (%) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Linear Regression | AY | 0,34 | -37,32 | 21,63 | 40,76 | 68,11 | 93,67 |
+| Ridge Regression | AY | -0,23 | -42,01 | 21,55 | 40,61 | 67,94 | 93,64 |
+| Decision Tree | AY | 7,49 | -335,29 | 17,12 | 32,19 | 55,16 | 86,59 |
+| Random Forest | AY | 16,38 | -455,47 | 16,28 | 31,05 | 54,76 | 88,25 |
+| Gradient Boosting | AY | 2,78 | -1.015,74 | 10,10 | 20,33 | 40,15 | 80,01 |
+| Linear Regression | BO | -0,10 | 18,53 | 38,75 | 66,29 | 89,69 | 98,90 |
+| Ridge Regression | BO | -0,15 | 18,54 | 38,78 | 66,33 | 89,72 | 98,91 |
+| Decision Tree | BO | -0,44 | -7,44 | 38,28 | 63,81 | 87,32 | 98,72 |
+| Random Forest | BO | 0,32 | -23,70 | 42,04 | 68,27 | 89,91 | 98,92 |
+| Gradient Boosting | BO | 0,11 | -88,80 | 29,72 | 54,65 | 82,80 | 98,34 |
+
+![Percentuali entro soglie di errore](risultati/soglie_errore_regressori.png)
+
+_Figura da numerare. Percentuali entro soglie di errore. Le quattro soglie sono discrete ed equidistanti graficamente, non numericamente. Le percentuali sono cumulative, non intervalli di confidenza._
+
+Gli errori con segno sono definiti come prezzo effettivo meno prezzo previsto: valori negativi indicano sovrastima. Le percentuali entro soglia sono calcolate sulle 447.030 previsioni OOF per combinazione. Per BO la foresta raggiunge il 68,27% entro 1.000 USD, mentre il MMR diretto raggiunge il 63,43%. Il RMSE più alto della foresta rispetto a Ridge è compatibile con una maggiore incidenza di errori grandi, da verificare sui residui individuali.
+
+![Costo computazionale](risultati/tempi_confronto_regressori.png)
+
+_Figura da numerare. Costo computazionale. I tempi equivalenti includono preprocessing, addestramento e previsione; sono misure di singole esecuzioni._
+
+![Compromesso accuratezza-tempo](risultati/compromesso_regressori.png)
+
+_Figura da numerare. Compromesso accuratezza-tempo. L’asse dei tempi è logaritmico e le scale verticali sono separate._
+
+La frontiera di Pareto rispetto a MAE e tempo equivalente comprende lineare e Ridge per AY, Ridge e Random Forest per BO. È un confronto limitato ai cinque algoritmi e ai parametri provati, senza includere la positività o il RMSE come obiettivi aggiuntivi. Ridge AY peggiora il MAE solo dello 0,34% rispetto alla lineare, quasi dimezzando il tempo. Random Forest BO minimizza il MAE ma Ridge BO minimizza il RMSE e il tempo. Nessuno di questi risultati stabilisce una superiorità universale.
+
+AY rimane il percorso principale; BO è complementare e utilizzabile prospetticamente solo se si dimostrerà che MMR era disponibile prima della vendita. La separazione per VIN non risolve un eventuale leakage temporale. Gli iperparametri e la gestione delle previsioni negative saranno valutati nella fase 2.3 sul training, con ricerche mirate e salvataggi intermedi per contenere il costo. La fase 2.4 sarà dedicata alla valutazione finale sul test e la 2.5 all’interpretazione e agli errori. Le singole previsioni OOF non sono state salvate nei CSV di questa fase, quindi non è possibile ricostruire da essi la distribuzione completa dei residui o gli errori per fascia di prezzo. La deviazione standard tra fold non è una misura di significatività statistica; i fold condividono parte dei dati di addestramento.
+
+
+#### Esecuzione e riproducibilità
+
+Dalla cartella principale del progetto, con le dipendenze già installate e gli script di feature engineering disponibili:
+
+```powershell
+.\.venv\Scripts\python.exe -u .\modelli\verifica_preprocessing.py
+.\.venv\Scripts\python.exe -u .\modelli\confronto_regressori.py
+.\.venv\Scripts\python.exe -u .\modelli\regressione_ridge.py
+.\.venv\Scripts\python.exe -u .\modelli\regressione_albero.py
+.\.venv\Scripts\python.exe -u .\modelli\regressione_random_forest.py
+.\.venv\Scripts\python.exe -u .\modelli\regressione_gradient_boosting.py
+.\.venv\Scripts\python.exe -u .\modelli\riepilogo_regressori.py
+```
+
+`preprocessing.py` e `valutazione.py` sono moduli importati dagli script e non richiedono un’esecuzione autonoma. Il riepilogo richiede i CSV dei cinque esperimenti e quello del confronto MMR; può essere rilanciato senza riaddestramento. Gli esperimenti sono stati svolti separatamente per evitare di ripetere i fit già completati. Non sono state introdotte dipendenze ulteriori. I CSV originali conservano la precisione completa.
+
+Il riepilogo verifica la presenza delle combinazioni, l’assenza di duplicati, la coerenza di MAE, RMSE, conteggi, deviazione standard e tempi tra aggregati e fold. Le differenze appaiate usano il riferimento lineare della stessa configurazione e dello stesso fold. Le metriche aggregate OOF non sono in generale la media delle metriche dei fold: in particolare RMSE si ricava dalla radice della media ponderata degli errori quadratici, non dalla media dei RMSE; R² viene calcolato sul target OOF complessivo. I fold hanno qui uguale numerosità.
+
+#### Inventario della fase 2.2
+
+| File | Funzione |
+| --- | --- |
+| `modelli/preprocessing.py` | Preparazione condivisa AY e BO |
+| `modelli/verifica_preprocessing.py` | Controlli di dimensionalità, memoria e corrispondenza delle matrici |
+| `modelli/valutazione.py` | Cross-validation, metriche OOF e salvataggio CSV |
+| `modelli/confronto_regressori.py` | Riproduzione della regressione lineare |
+| `modelli/regressione_ridge.py` | Valutazione Ridge |
+| `modelli/regressione_albero.py` | Valutazione Decision Tree |
+| `modelli/regressione_random_forest.py` | Valutazione Random Forest |
+| `modelli/regressione_gradient_boosting.py` | Valutazione Gradient Boosting |
+| `modelli/riepilogo_regressori.py` | Consolidamento CSV e generazione dei grafici senza addestramento |
+| `risultati/risultati_regressione_riferimento.csv` | Metriche aggregate OOF (2 righe) |
+| `risultati/fold_regressione_riferimento.csv` | Metriche dei fold (10 righe) |
+| `risultati/risultati_regressione_ridge.csv` | Metriche aggregate OOF (2 righe) |
+| `risultati/fold_regressione_ridge.csv` | Metriche dei fold (10 righe) |
+| `risultati/risultati_regressione_albero.csv` | Metriche aggregate OOF (2 righe) |
+| `risultati/fold_regressione_albero.csv` | Metriche dei fold (10 righe) |
+| `risultati/risultati_regressione_random_forest.csv` | Metriche aggregate OOF (2 righe) |
+| `risultati/fold_regressione_random_forest.csv` | Metriche dei fold (10 righe) |
+| `risultati/risultati_regressione_gradient_boosting.csv` | Metriche aggregate OOF (2 righe) |
+| `risultati/fold_regressione_gradient_boosting.csv` | Metriche dei fold (10 righe) |
+| `risultati/confronto_lineare_ridge.csv` | Confronto con la lineare (2 righe) |
+| `risultati/confronto_lineare_albero.csv` | Confronto con la lineare (2 righe) |
+| `risultati/confronto_random_forest.csv` | Confronto con tre regressori (6 righe) |
+| `risultati/confronto_gradient_boosting.csv` | Confronto con quattro regressori (8 righe) |
+| `risultati/risultati_confronto_regressori.csv` | Riepilogo consolidato (10 righe, 21 colonne) |
+| `risultati/fold_confronto_regressori.csv` | Riepilogo dei fold (50 righe, 20 colonne) |
+| `risultati/delta_fold_confronto_regressori.csv` | Differenze appaiate (50 righe, 4 colonne) |
+| `risultati/mae_confronto_regressori.png` | Confronto del MAE |
+| `risultati/rmse_confronto_regressori.png` | Confronto del RMSE |
+| `risultati/r2_confronto_regressori.png` | Coefficienti di determinazione |
+| `risultati/negative_confronto_regressori.png` | Previsioni negative |
+| `risultati/tempi_confronto_regressori.png` | Costo computazionale |
+| `risultati/stabilita_confronto_regressori.png` | Variabilità del MAE |
+| `risultati/mae_fold_regressori.png` | MAE nei cinque fold |
+| `risultati/delta_mae_fold_regressori.png` | Differenze appaiate del MAE |
+| `risultati/compromesso_regressori.png` | Compromesso accuratezza-tempo |
+| `risultati/soglie_errore_regressori.png` | Percentuali entro soglie di errore |
+
 
 ## 8. Clustering dei veicoli
 
