@@ -3950,6 +3950,241 @@ La frontiera di Pareto rispetto a MAE e tempo equivalente comprende lineare e Ri
 AY rimane il percorso principale; BO è complementare e utilizzabile prospetticamente solo se si dimostrerà che MMR era disponibile prima della vendita. La separazione per VIN non risolve un eventuale leakage temporale. Gli iperparametri e la gestione delle previsioni negative saranno valutati nella fase 2.3 sul training, con ricerche mirate e salvataggi intermedi per contenere il costo. La fase 2.4 sarà dedicata alla valutazione finale sul test e la 2.5 all’interpretazione e agli errori. Le singole previsioni OOF non sono state salvate nei CSV di questa fase, quindi non è possibile ricostruire da essi la distribuzione completa dei residui o gli errori per fascia di prezzo. La deviazione standard tra fold non è una misura di significatività statistica; i fold condividono parte dei dati di addestramento.
 
 
+### 2.3 – Ottimizzazione mirata degli iperparametri (prima parte)
+
+Le configurazioni AY e BO mantengono il preprocessing della fase 2.2, rispettivamente senza e con MMR. La selezione avviene esclusivamente sulle 447.030 vendite del training, con GroupKFold per VIN. Il test di 111.769 vendite non entra in questi esperimenti; era stato tuttavia consultato nelle regressioni preliminari, quindi non va descritto come completamente indipendente da ogni scelta precedente. Il MAE è il criterio principale, integrato da RMSE, complessità, stabilità e costo. Le ricerche a due fold sono screening, non stime indipendenti né dimostrazioni di ottimalità globale.
+
+#### 2.3.1 – Ridge Regression
+
+La penalizzazione L2 limita l'ampiezza dei coefficienti senza imporne l'annullamento. Abbiamo confrontato alpha = 0,01; 0,1; 1; 10; 100; 1.000 su cinque fold, recuperando il riferimento alpha=1. Per BO abbiamo poi provato 20, 50, 200 e 500. Solver lsqr, tolleranza 1e-6, max_iter=10000 e intercetta invariati. La scelta AY è alpha=0,01: il vantaggio rispetto alla regressione lineare è marginale. Per BO scegliamo alpha=100: alpha=200 ha un MAE praticamente identico; alpha=50 presenta RMSE leggermente inferiore. La scelta non elimina le previsioni negative.
+
+
+| configurazione | alpha | mae | rmse | negative | tempo_totale |
+| --- | --- | --- | --- | --- | --- |
+| AY | 0,01 | 1.891,39 | 3.036,54 | 11.169 | 108,38 |
+| AY | 0,10 | 1.891,94 | 3.037,10 | 11.178 | 92,09 |
+| AY | 1,00 | 1.897,77 | 3.049,43 | 11.310 | 58,98 |
+| AY | 10,00 | 1.944,50 | 3.134,83 | 12.353 | 33,22 |
+| AY | 100,00 | 2.188,64 | 3.633,97 | 15.550 | 20,59 |
+| AY | 1.000,00 | 2.725,31 | 4.575,69 | 16.078 | 15,58 |
+| BO | 0,01 | 967,74 | 1.531,87 | 1.636 | 97,94 |
+| BO | 0,10 | 967,46 | 1.531,35 | 1.627 | 83,30 |
+| BO | 1,00 | 966,43 | 1.529,65 | 1.604 | 52,83 |
+| BO | 10,00 | 964,23 | 1.527,28 | 1.572 | 30,86 |
+| BO | 100,00 | 962,37 | 1.526,77 | 1.575 | 20,13 |
+| BO | 1.000,00 | 964,18 | 1.530,50 | 1.501 | 15,96 |
+
+
+Affinamento BO (include riferimenti già calcolati):
+
+| configurazione | alpha | mae | rmse | negative | tempo_totale |
+| --- | --- | --- | --- | --- | --- |
+| BO | 0,01 | 967,74 | 1.531,87 | 1.636 | 97,94 |
+| BO | 0,10 | 967,46 | 1.531,35 | 1.627 | 83,30 |
+| BO | 1,00 | 966,43 | 1.529,65 | 1.604 | 52,83 |
+| BO | 10,00 | 964,23 | 1.527,28 | 1.572 | 30,86 |
+| BO | 20,00 | 963,45 | 1.526,73 | 1.568 | 25,96 |
+| BO | 50,00 | 962,67 | 1.526,51 | 1.568 | 22,29 |
+| BO | 100,00 | 962,37 | 1.526,77 | 1.575 | 20,13 |
+| BO | 200,00 | 962,37 | 1.527,39 | 1.567 | 18,27 |
+| BO | 500,00 | 962,96 | 1.528,78 | 1.534 | 16,50 |
+| BO | 1.000,00 | 964,18 | 1.530,50 | 1.501 | 15,96 |
+
+
+![MAE della ricerca Ridge](risultati/mae_ottimizzazione_ridge.png)
+
+![MAE dell’affinamento Ridge](risultati/mae_affinamento_ridge.png)
+
+#### 2.3.2 – Decision Tree Regressor
+
+Abbiamo studiato la profondità massima e successivamente la numerosità minima delle foglie. Screening sui primi due fold e completamento dei candidati sui cinque fold; i riferimenti già disponibili sono stati riutilizzati. La ricerca di profondità comprende 10, 15, 20, 30, 40 e None. Per AY scegliamo alberi senza limite esplicito di profondità, min_samples_leaf=5 e min_samples_split=10 (strategia B); per BO profondità 10, foglia minima 20 e split minimo 40 (strategia D). Criterio squared_error, splitter best, max_features=None e random_state=42 invariati. Per AY la foglia minima 2 produce RMSE inferiore ma MAE e gap maggiori rispetto a B. Per BO il beneficio della strategia D rispetto al riferimento della ricerca foglie è modesto. Entrambi gli alberi selezionati producono zero previsioni negative.
+
+
+| configurazione | max_depth | mae | rmse | gap_mae | tempo_totale |
+| --- | --- | --- | --- | --- | --- |
+| AY | 20 | 2.606,74 | 4.094,72 | None | 88,85 |
+| AY | 40 | 1.908,09 | 3.299,84 | 275,38 | 178,55 |
+| AY | None | 1.747,78 | 3.156,90 | 356,48 | 239,01 |
+| BO | 10 | 975,60 | 1.557,63 | 19,74 | 51,39 |
+| BO | 15 | 994,26 | 1.585,58 | 92,86 | 145,83 |
+| BO | 20 | 1.032,88 | 1.623,17 | None | 251,82 |
+
+| configurazione | max_depth | min_samples_leaf | min_samples_split | mae | rmse | gap_mae | tempo_totale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AY | None | 2 | 4 | 1.697,95 | 2.892,76 | 1.125,03 | 770,07 |
+| AY | None | 5 | 10 | 1.679,74 | 2.912,88 | 593,51 | 340,45 |
+| AY | None | 10 | 20 | 1.747,78 | 3.156,90 | 356,48 | 239,01 |
+| BO | 10 | 10 | 20 | 975,60 | 1.557,63 | 19,74 | 51,39 |
+| BO | 10 | 20 | 40 | 975,20 | 1.558,66 | 17,58 | 51,66 |
+| BO | 10 | 50 | 100 | 975,84 | 1.566,36 | 14,83 | 51,73 |
+
+
+Screening preliminari (due fold):
+
+| configurazione | max_depth | fold_valutati | mae_medio | delta_vs_20 | finalista |
+| --- | --- | --- | --- | --- | --- |
+| AY | 10 | 2,00 | 3.545,67 | 930,43 | no |
+| AY | 15 | 2,00 | 3.002,00 | 386,76 | no |
+| AY | 20 | 2,00 | 2.615,24 | 0,00 | si |
+| AY | 30 | 2,00 | 2.148,03 | -467,21 | no |
+| AY | 40 | 2,00 | 1.922,11 | -693,13 | si |
+| AY | None | 2,00 | 1.746,34 | -868,90 | si |
+| BO | 10 | 2,00 | 974,57 | -56,44 | si |
+| BO | 15 | 2,00 | 992,65 | -38,36 | si |
+| BO | 20 | 2,00 | 1.031,01 | 0,00 | si |
+| BO | 30 | 2,00 | 1.062,69 | 31,68 | no |
+| BO | 40 | 2,00 | 1.065,10 | 34,08 | no |
+| BO | None | 2,00 | 1.065,18 | 34,17 | no |
+
+| configurazione | strategia | max_depth | min_samples_leaf | min_samples_split | fold_valutati | mae_medio | delta_vs_C | finalista |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AY | A | None | 2 | 4 | 2,00 | 1.704,19 | -42,15 | si |
+| AY | B | None | 5 | 10 | 2,00 | 1.685,45 | -60,89 | si |
+| AY | C | None | 10 | 20 | 2,00 | 1.746,34 | 0,00 | si |
+| AY | D | None | 20 | 40 | 2,00 | 1.880,24 | 133,90 | no |
+| AY | E | None | 50 | 100 | 2,00 | 2.170,98 | 424,64 | no |
+| BO | A | 10 | 2 | 4 | 2,00 | 978,47 | 3,89 | no |
+| BO | B | 10 | 5 | 10 | 2,00 | 975,79 | 1,22 | no |
+| BO | C | 10 | 10 | 20 | 2,00 | 974,57 | 0,00 | si |
+| BO | D | 10 | 20 | 40 | 2,00 | 974,50 | -0,08 | si |
+| BO | E | 10 | 50 | 100 | 2,00 | 975,06 | 0,49 | si |
+| BO | F | 5 | 10 | 20 | 2,00 | 1.171,89 | 197,32 | no |
+| BO | G | 8 | 10 | 20 | 2,00 | 993,48 | 18,90 | no |
+
+
+![Profondità e MAE](risultati/mae_profondita_albero.png)
+
+![Dimensione minima delle foglie e MAE](risultati/mae_foglie_albero.png)
+
+#### 2.3.3 – Random Forest Regressor
+
+La ricerca è sequenziale: struttura, max_features, max_samples, numero di alberi e validazione completa. Le prime tre ricerche utilizzano 10 alberi e i primi due fold. Bootstrap con reinserimento, random_state=42 e n_jobs=4 rimangono invariati. Il parametro max_samples indica il numero di estrazioni, non il numero di osservazioni distinte.
+
+**a) Struttura degli alberi.** Il riferimento R ha profondità 20, foglia minima 10 e split minimo 20. Si selezionano per il passaggio successivo AY B e C, BO R e F.
+
+
+| configurazione | strategia | max_depth | min_samples_leaf | min_samples_split | mae | rmse | tempo_totale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AY | R | 20 | 10 | 20 | 2.554,46 | 4.024,01 | 37,13 |
+| AY | A | 40 | 10 | 20 | 1.881,07 | 3.293,55 | 69,39 |
+| AY | B | None | 10 | 20 | 1.724,69 | 3.135,82 | 88,72 |
+| AY | C | None | 5 | 10 | 1.559,78 | 2.748,35 | 121,92 |
+| BO | R | 20 | 10 | 20 | 965,61 | 1.650,91 | 68,01 |
+| BO | D | 10 | 10 | 20 | 1.177,16 | 1.964,48 | 16,59 |
+| BO | E | 10 | 20 | 40 | 1.209,83 | 2.058,96 | 16,19 |
+| BO | F | 15 | 10 | 20 | 999,08 | 1.663,23 | 40,53 |
+
+
+**b.1) Campionamento delle feature.** La frazione 0,5 viene scelta per AY C e BO F. Per AY la frazione 1 migliora marginalmente il MAE ma peggiora RMSE, gap e costo rispetto a 0,5. Per BO F con 0,5 offre un compromesso migliore rispetto a R con 0,5.
+
+| configurazione | strategia | max_features | mae | rmse | gap_mae | tempo_totale |
+| --- | --- | --- | --- | --- | --- | --- |
+| AY | B | 0,10 | 1.969,60 | 3.572,83 | 83,04 | 36,72 |
+| AY | B | 0,30 | 1.724,69 | 3.135,82 | 144,93 | 88,72 |
+| AY | B | 0,50 | 1.673,54 | 3.052,89 | 171,74 | 133,71 |
+| AY | B | 1,00 | 1.667,41 | 3.059,81 | 204,51 | 232,02 |
+| AY | C | 0,10 | 1.750,10 | 3.084,16 | 142,55 | 50,64 |
+| AY | C | 0,30 | 1.559,78 | 2.748,35 | 246,12 | 121,92 |
+| AY | C | 0,50 | 1.523,08 | 2.704,25 | 287,41 | 179,59 |
+| AY | C | 1,00 | 1.517,39 | 2.716,94 | 330,23 | 311,97 |
+| BO | R | 0,10 | 1.344,99 | 2.255,60 | 24,15 | 18,71 |
+| BO | R | 0,30 | 965,61 | 1.650,91 | 65,27 | 68,01 |
+| BO | R | 0,50 | 941,93 | 1.548,98 | 89,68 | 125,06 |
+| BO | R | 1,00 | 946,05 | 1.531,81 | 107,61 | 246,06 |
+| BO | F | 0,10 | 1.803,83 | 3.063,22 | 11,48 | 12,26 |
+| BO | F | 0,30 | 999,08 | 1.663,23 | 36,15 | 40,53 |
+| BO | F | 0,50 | 940,18 | 1.535,08 | 51,45 | 78,22 |
+| BO | F | 1,00 | 942,63 | 1.528,77 | 62,58 | 158,71 |
+
+
+**b.2) Campionamento delle osservazioni.** AY sceglie 1,0, che migliora entrambi i fold; BO conserva 0,8, pur avendo 1,0 un MAE medio inferiore di circa 0,99 USD: RMSE, costo e complessità favoriscono 0,8.
+
+| configurazione | max_samples | mae | rmse | gap_mae | tempo_totale |
+| --- | --- | --- | --- | --- | --- |
+| AY | 0,50 | 1.607,33 | 2.881,29 | 217,65 | 130,70 |
+| AY | 0,80 | 1.523,08 | 2.704,25 | 287,41 | 179,59 |
+| AY | 1,00 | 1.489,92 | 2.656,26 | 319,63 | 208,67 |
+| BO | 0,50 | 945,21 | 1.556,14 | 40,75 | 60,14 |
+| BO | 0,80 | 940,18 | 1.535,08 | 51,45 | 78,22 |
+| BO | 1,00 | 939,19 | 1.539,01 | 55,62 | 87,65 |
+
+
+**c) Numero di alberi.** Con warm_start si costruiscono progressivamente 10, 20, 30 e 50 alberi sulla stessa matrice di training. In totale 200 alberi invece di 440 per gli addestramenti indipendenti, risparmio teorico del 54,55% sul numero di alberi (non necessariamente sul tempo). I miglioramenti marginali motivano l’arresto a 50; 100 non è stato sperimentato.
+
+| configurazione | n_estimators | mae | rmse | gap_mae | tempo_totale |
+| --- | --- | --- | --- | --- | --- |
+| AY | 10 | 1.489,92 | 2.656,26 | 319,63 | 209,20 |
+| AY | 20 | 1.468,07 | 2.609,74 | 321,29 | 412,05 |
+| AY | 30 | 1.457,88 | 2.592,60 | 320,98 | 614,98 |
+| AY | 50 | 1.449,21 | 2.570,46 | 320,58 | 975,12 |
+| BO | 10 | 940,18 | 1.535,08 | 51,45 | 77,48 |
+| BO | 20 | 934,64 | 1.531,26 | 50,96 | 147,57 |
+| BO | 30 | 933,61 | 1.529,14 | 50,43 | 221,98 |
+| BO | 50 | 930,73 | 1.525,41 | 50,22 | 352,10 |
+
+
+![MAE dello screening strutturale](risultati/mae_struttura_random_forest.png)
+
+![MAE al variare delle feature](risultati/mae_feature_random_forest.png)
+
+![MAE al variare del campionamento](risultati/mae_samples_random_forest.png)
+
+![MAE al variare del numero di alberi](risultati/mae_estimators_random_forest.png)
+
+**d) Validazione completa.** Si recuperano i quattro modelli dei primi due fold dai checkpoint joblib, si ricalcolano le previsioni e si addestrano sei nuove foreste per i fold 3–5. La sessione dura 1.948,71 s. Le configurazioni sono AY C (max_depth=None, min_samples_leaf=5, min_samples_split=10, max_features=0,5, max_samples=1,0) e BO F (15, 10, 20, 0,5, 0,8). Entrambe hanno 50 alberi, squared_error, bootstrap=True, random_state=42, n_jobs=4, oob_score=False. La copertura OOF è completa secondo il terminale. Le metriche aggregate si riferiscono alle singole previsioni OOF, non alla media degli R² dei fold.
+
+
+| configurazione | fold | mae | rmse | gap_mae | negative |
+| --- | --- | --- | --- | --- | --- |
+| AY | 1 | 1.448,49 | 2.589,00 | 322,60 | 0 |
+| BO | 1 | 929,30 | 1.533,98 | 50,53 | 0 |
+| AY | 2 | 1.449,93 | 2.551,79 | 318,55 | 0 |
+| BO | 2 | 932,17 | 1.516,78 | 49,91 | 0 |
+| AY | 3 | 1.451,83 | 2.508,93 | 323,88 | 0 |
+| BO | 3 | 929,08 | 1.487,28 | 48,83 | 0 |
+| AY | 4 | 1.455,02 | 2.554,96 | 322,74 | 0 |
+| BO | 4 | 936,52 | 1.546,83 | 58,15 | 0 |
+| AY | 5 | 1.449,61 | 2.547,36 | 322,57 | 0 |
+| BO | 5 | 933,16 | 1.514,32 | 54,26 | 0 |
+
+
+| configurazione | mae | rmse | r2 | negative | deviazione_mae | mae_training | gap_mae | tempo_totale |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AY | 1.450,98 | 2.550,54 | 0,931393 | 0 | 2,29 | 1.128,91 | 322,07 | 2.375,61 |
+| BO | 932,05 | 1.519,97 | 0,975634 | 0 | 2,74 | 879,71 | 52,33 | 860,87 |
+
+
+| configurazione | errore_medio | errore_mediano | entro_500 | entro_1000 | entro_2000 | entro_5000 |
+| --- | --- | --- | --- | --- | --- | --- |
+| AY | 23,21 | -116,91 | 31,09 | 53,97 | 78,68 | 96,04 |
+| BO | -0,05 | -15,53 | 41,96 | 68,18 | 89,95 | 98,97 |
+
+
+I valori delle soglie sono percentuali cumulative; l’errore con segno è prezzo effettivo meno previsto. Rispetto alla foresta iniziale AY riduce il MAE del 42,65% e BO dello 0,58%; il RMSE si riduce rispettivamente del 35,95% e 4,37%. AY ha un gap medio di 322,07 USD, BO di 52,33 USD. I gap non dimostrano assenza di overfitting. I tempi equivalenti includono preprocessing, fit e previsione, non diagnostica, e comprendono i fit storici; non coincidono con la durata della sessione. AY richiede circa sei volte il tempo iniziale. Il fit domina il costo: una revisione del preprocessing da sola non può eliminare il costo intrinseco della foresta.
+
+![Confronto MAE iniziale e ottimizzato](risultati/mae_validazione_random_forest.png)
+
+![Confronto RMSE](risultati/rmse_validazione_random_forest.png)
+
+![Confronto tempi equivalenti](risultati/tempo_totale_validazione_random_forest.png)
+
+![MAE nei cinque fold](risultati/mae_fold_validazione_random_forest.png)
+
+![Training e validazione](risultati/gap_validazione_random_forest.png)
+
+#### Bilancio provvisorio prima della revisione del codice
+
+| Regressore | MAE AY (USD) | MAE BO (USD) |
+| --- | ---: | ---: |
+| Linear Regression | 1.891,42 | 967,77 |
+| Ridge ottimizzata | 1.891,39 | 962,37 |
+| Decision Tree ottimizzato | 1.679,74 | 975,20 |
+| Random Forest ottimizzata | 1.450,98 | 932,05 |
+| Gradient Boosting iniziale | 3.453,45 | 1.229,53 |
+
+La Random Forest è il miglior modello per MAE tra quelli provati, non una scelta finale sul test. BO rimane complementare e condizionato alla disponibilità del MMR prima della vendita; la separazione per VIN non risolve eventuali problemi temporali del MMR. Prima di ottimizzare Gradient Boosting si prevede una revisione del codice su un ramo separato, con verifica di equivalenza, conservazione degli output storici e benchmark. Restano aperti Gradient Boosting, gestione delle previsioni negative, confronto finale, test, interpretazione, approfondimento del clustering e delle serie temporali.
+
+
 ## Clustering dei veicoli per caratteristiche
 
 Abbiamo applicato K-means alle 558.799 vendite per individuare gruppi di veicoli simili per anno del modello, percorrenza e stato di conservazione. Abbiamo tenuto da parte il prezzo di vendita per verificare, dopo la formazione dei gruppi, se a profili diversi corrispondessero prezzi mediani diversi.

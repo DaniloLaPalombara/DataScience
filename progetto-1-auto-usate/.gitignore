@@ -6,3 +6,5 @@
 
 # File temporanei generati da Python
 __pycache__/
+# Checkpoint degli esperimenti
+/risultati/checkpoint_*/
