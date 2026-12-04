@@ -1,4 +1,5 @@
 
+import archivio
 import csv
 from time import perf_counter
 
@@ -60,7 +61,7 @@ CARTELLA_RISULTATI = (
 # i checkpoint della prima ottimizzazione.
 CARTELLA_CHECKPOINT = (
     CARTELLA_RISULTATI
-    / "checkpoint_affinamento_ridge"
+    / ".cache_blocco2" / "checkpoint_affinamento_ridge"
 )
 
 
@@ -877,6 +878,7 @@ def mostra_risultati(
 # 11. FUNZIONE PRINCIPALE
 # =========================================================
 
+@archivio.scrittore_unico(CARTELLA_CHECKPOINT)
 def main():
 
     inizio = perf_counter()

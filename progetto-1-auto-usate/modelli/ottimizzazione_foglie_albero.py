@@ -1,4 +1,7 @@
 """Ricerca progressiva della numerosita' delle foglie e delle profondita' BO."""
+import archivio
+from fold_vin import fold_vin
+from preprocessing import prepara_fold_dati
 import csv
 import json
 from pathlib import Path
@@ -8,7 +11,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import scipy
 import sklearn
-from sklearn.model_selection import GroupKFold
 
 import ottimizzazione_profondita_albero as base
 from preprocessing import CARTELLA_PROGETTO, NUMERO_FOLD, carica_training, prepara_configurazioni
@@ -16,7 +18,7 @@ from valutazione import calcola_metriche, salva_csv
 
 # 1. Griglia: (profondita, foglia minima, nodo minimo).
 RISULTATI = CARTELLA_PROGETTO / 'risultati'
-CHECKPOINT = RISULTATI / 'checkpoint_foglie_albero'
+CHECKPOINT = RISULTATI / ".cache_blocco2" / 'checkpoint_foglie_albero'
 STORICI = ('risultati_profondita_albero.csv', 'fold_profondita_albero.csv')
 CONFIG = {'AY': None, 'BO': 10}
 GRIGLIA = {c: {s: (p, l, 2*l) for s,l in zip('ABCDE', (2,5,10,20,50))}
@@ -25,24 +27,8 @@ GRIGLIA['BO'].update(F=(5,10,20), G=(8,10,20))
 
 
 def verifica_manifest():
-    # Impronta delle dipendenze effettive; nuovi script indipendenti non incidono.
-    CHECKPOINT.mkdir(parents=True, exist_ok=True)
-    files = [Path(__file__), Path(base.__file__),
-             CARTELLA_PROGETTO/'dati'/'vendite_filtrate.csv',
-             *(CARTELLA_PROGETTO/'modelli'/n for n in ('preprocessing.py','valutazione.py','divisione_vin.py')),
-             *(RISULTATI/n for n in STORICI),
-             *sorted((CARTELLA_PROGETTO/'feature_engineering').glob('*.py'))]
-    m = dict(griglia=GRIGLIA, fold=NUMERO_FOLD, screening=2, finalisti=2,
-             parametri=base.PARAMETRI, numpy=np.__version__, scipy=scipy.__version__, sklearn=sklearn.__version__,
-             file={str(p.relative_to(CARTELLA_PROGETTO)):base.hash_file(p) for p in files})
-    # Normalizza tuple in liste prima del confronto JSON.
-    m = json.loads(json.dumps(m))
-    p = CHECKPOINT/'manifest.json'
-    if p.exists():
-        if json.loads(p.read_text(encoding='utf-8')) != m:
-            raise RuntimeError('Manifest incompatibile: conservare i vecchi checkpoint prima di ripartire.')
-    else:
-        tmp=p.with_suffix('.tmp'); tmp.write_text(json.dumps(m,indent=2),encoding='utf-8'); tmp.replace(p)
+    riferimenti = [RISULTATI / n for n in STORICI]
+    archivio.verifica_manifest(CHECKPOINT, __file__, riferimenti, GRIGLIA)
 
 
 def parametri(c,s):
@@ -83,7 +69,7 @@ def valuta_fold(dati, split, f, candidati, archivio, contatore):
     assert not set(vin[tr]).intersection(vin[va])
     matrici=None
     if any(not percorso(c,s,f).exists() for c,s in candidati):
-        matrici=prepara_configurazioni(X[tr],X[va],mmr[tr],mmr[va])
+        matrici=prepara_fold_dati(dati, tr, va)
     for c,s in candidati:
         p,l,n=GRIGLIA[c][s]; path=percorso(c,s,f)
         print(f'\n[{contatore[0]+1}/32] Fold {f} - {c} - {s}: depth={p}, leaf={l}, split={n}',flush=True)
@@ -111,7 +97,7 @@ def valuta_fold(dati, split, f, candidati, archivio, contatore):
 # 4. Screening sui medesimi primi due fold e completamento dei finalisti.
 def ricerca(dati,archivio):
     X,y,vin=(dati[k] for k in ('X','y','vin'))
-    splits=list(GroupKFold(n_splits=NUMERO_FOLD).split(X,y,groups=vin))
+    splits=list(fold_vin(X, y, vin))
     assert len(y)==447030 and len(splits)==5
     candidati=[(c,s) for c,g in GRIGLIA.items() for s in g if s!='C']
     contatore=[0]
@@ -189,6 +175,7 @@ def grafici(screening,finali,delta):
     fig.suptitle('Differenze nei fold rispetto al riferimento C',fontweight='bold'); base.salva_figura(fig,'delta_fold_foglie_albero.png','Valori negativi: miglioramento rispetto a C. Scale separate.')
 
 # 7. Esecuzione e riepilogo.
+@archivio.scrittore_unico(CHECKPOINT)
 def main():
     t=perf_counter(); verifica_manifest(); storici,archivio=leggi_storici(); dati=carica_training(includi_mmr=True)
     splits,screening,finalisti=ricerca(dati,archivio); finali,delta=aggrega(dati,splits,archivio,storici,finalisti); grafici(screening,finali,delta)

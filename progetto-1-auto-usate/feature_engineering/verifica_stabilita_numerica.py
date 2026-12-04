@@ -1,3 +1,6 @@
+from utilita_esperimenti import inizializza_oof
+
+from gestione_percorrenze import fold_vin
 from time import perf_counter
 
 import numpy as np
@@ -5,7 +8,6 @@ import matplotlib.pyplot as plt
 
 from matplotlib.ticker import FuncFormatter
 from sklearn.linear_model import LinearRegression
-from sklearn.model_selection import GroupKFold
 
 # Riutilizza i parametri, le metriche e la formattazione
 # numerica degli esperimenti precedenti.
@@ -74,36 +76,10 @@ MAE_FOLD_RIFERIMENTO = [
 
 def inizializza_risultati(numero_vendite):
     """Prepara le strutture per conservare i risultati."""
-
-    risultati = {}
-
-    # Crea una struttura indipendente
-    # per ciascuna tolleranza.
-    for tolleranza in TOLLERANZE:
-
-        risultati[tolleranza] = {
-            "previsioni_oof": np.full(
-                numero_vendite,
-                np.nan
-            ),
-
-            "conteggio_validazioni": np.zeros(
-                numero_vendite,
-                dtype=int
-            ),
-
-            "metriche_fold": [],
-
-            "feature_fold": [],
-
-            "tempo_preprocessing": 0.0,
-
-            "tempo_addestramento": 0.0,
-
-            "tempo_previsione": 0.0
-        }
-
-    return risultati
+    return inizializza_oof(
+        TOLLERANZE, numero_vendite, int,
+        nomi_array=("previsioni_oof", "conteggio_validazioni")
+    )
 
 
 # ---------------------------------------------------------
@@ -846,17 +822,10 @@ def main():
 
     # Costruisce la stessa cross-validation
     # utilizzata negli esperimenti precedenti.
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
 
     # Materializza le suddivisioni una sola volta.
     fold = list(
-        validazione.split(
-            X_train,
-            y_train,
-            groups=vin_train
-        )
+        fold_vin(X_train, y_train, vin_train)
     )
 
     assert len(fold) == NUMERO_FOLD

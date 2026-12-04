@@ -33,10 +33,8 @@ def leggi(nome):
 
 
 def salva_csv(nome, righe):
-    with (CARTELLA / nome).open("w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(righe[0]))
-        w.writeheader()
-        w.writerows(righe)
+    from archivio import salva_csv as scrivi
+    scrivi(CARTELLA / nome, righe)
 
 
 def vicino(a, b):

@@ -1,3 +1,7 @@
+from utilita_esperimenti import (
+    inizializza_predizioni_oof, verifica_vin_disgiunti,
+    registra_validazione_oof, metriche_oof_complete,
+)
 import csv
 import sys
 from pathlib import Path
@@ -13,7 +17,6 @@ from sklearn.metrics import (
     mean_squared_error,
     r2_score
 )
-from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 
 
@@ -48,13 +51,15 @@ from analisi_multivariata import (
     converti_condition
 )
 
+from utilita_analisi import formato_migliaia
+
 
 # ---------------------------------------------------------
 # 2. PARAMETRI DELL'ESPERIMENTO
 # ---------------------------------------------------------
 
 # Numero di fold utilizzati nella cross-validation.
-NUMERO_FOLD = 5
+from fold_vin import NUMERO_FOLD, fold_vin
 
 # Letture sospette individuate durante l'EDA.
 PERCORRENZA_MINIMA_SOSPETTA = 1
@@ -71,12 +76,6 @@ NOMI_STRATEGIE = [
 # ---------------------------------------------------------
 # 3. FUNZIONI DI SUPPORTO
 # ---------------------------------------------------------
-
-def formato_migliaia(valore, posizione=None):
-    """Formatta i numeri con il punto delle migliaia."""
-
-    return f"{valore:,.0f}".replace(",", ".")
-
 
 def individua_percorrenze_sospette(percorrenze):
     """Individua le letture pari a 1 e 999.999."""
@@ -336,37 +335,7 @@ def crea_modello():
 # 8. CALCOLO DELLE METRICHE
 # ---------------------------------------------------------
 
-def calcola_metriche(y_reale, y_previsto):
-    """Calcola MAE, RMSE e coefficiente R²."""
-
-    # Errore assoluto medio, espresso in USD.
-    mae = mean_absolute_error(
-        y_reale,
-        y_previsto
-    )
-
-    # Radice dell'errore quadratico medio.
-    # Penalizza maggiormente gli errori elevati.
-    rmse = np.sqrt(
-        mean_squared_error(
-            y_reale,
-            y_previsto
-        )
-    )
-
-    # Coefficiente di determinazione.
-    # Misura la capacità del modello di spiegare
-    # la variabilità del prezzo di vendita.
-    r2 = r2_score(
-        y_reale,
-        y_previsto
-    )
-
-    return {
-        "mae": mae,
-        "rmse": rmse,
-        "r2": r2
-    }
+from metriche import metriche_base as calcola_metriche
 
 
 # ---------------------------------------------------------
@@ -401,22 +370,7 @@ def valuta_strategia(
     # Inizializza le liste delle metriche dei fold.
     risultati_fold = []
 
-    # Inizializza le previsioni out-of-fold.
-    #
-    # Ogni osservazione riceverà una previsione
-    # da un modello che non l'ha utilizzata
-    # durante l'addestramento.
-    previsioni_oof = np.full(
-        len(y),
-        np.nan
-    )
-
-    # Conta quante volte ogni osservazione
-    # viene utilizzata per la validazione.
-    conteggio_validazioni = np.zeros(
-        len(y),
-        dtype=int
-    )
+    previsioni_oof, conteggio_validazioni = inizializza_predizioni_oof(len(y))
 
     print(f"\nSTRATEGIA {strategia}")
     print("-" * 100)
@@ -438,19 +392,7 @@ def valuta_strategia(
         indici_validazione
     ) in enumerate(fold, start=1):
 
-        # Verifica che non esistano VIN condivisi
-        # tra addestramento e validazione.
-        vin_train_fold = set(
-            gruppi[indici_train]
-        )
-
-        vin_validazione_fold = set(
-            gruppi[indici_validazione]
-        )
-
-        assert not vin_train_fold.intersection(
-            vin_validazione_fold
-        )
+        verifica_vin_disgiunti(gruppi, indici_train, indici_validazione)
 
         # Seleziona le caratteristiche di addestramento.
         X_train = X_strategia[indici_train]
@@ -489,11 +431,8 @@ def valuta_strategia(
 
         risultati_fold.append(metriche)
 
-        # Conserva le previsioni out-of-fold
-        # nelle posizioni originali.
-        previsioni_oof[indici_validazione] = previsioni
-
-        conteggio_validazioni[indici_validazione] += 1
+        registra_validazione_oof(previsioni_oof, conteggio_validazioni,
+                                 indici_validazione, previsioni)
 
         # Conta le letture sospette presenti
         # nel fold di validazione.
@@ -514,21 +453,8 @@ def valuta_strategia(
             f"{metriche['r2']:>12.4f}"
         )
 
-    # Verifica che ogni osservazione sia stata
-    # utilizzata una sola volta per la validazione.
-    assert (
-        conteggio_validazioni == 1
-    ).all()
-
-    # Verifica che tutte le osservazioni
-    # abbiano ricevuto una previsione valida.
-    assert np.isfinite(previsioni_oof).all()
-
-    # Calcola le metriche complessive utilizzando
-    # tutte le previsioni out-of-fold.
-    metriche_oof = calcola_metriche(
-        y,
-        previsioni_oof
+    metriche_oof = metriche_oof_complete(
+        y, previsioni_oof, conteggio_validazioni, calcola_metriche
     )
 
     # Calcola media e deviazione standard
@@ -1164,20 +1090,13 @@ def main():
 
     # Crea una cross-validation a cinque fold,
     # raggruppando le osservazioni per VIN.
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
 
     # Materializza le suddivisioni una sola volta.
     #
     # Tutte le strategie utilizzeranno esattamente
     # gli stessi fold, garantendo un confronto equo.
     fold = list(
-        validazione.split(
-            X_train,
-            y_train,
-            groups=gruppi_train
-        )
+        fold_vin(X_train, y_train, gruppi_train)
     )
 
     assert len(fold) == NUMERO_FOLD

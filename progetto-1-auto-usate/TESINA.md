@@ -4185,6 +4185,12 @@ I valori delle soglie sono percentuali cumulative; l’errore con segno è prezz
 La Random Forest è il miglior modello per MAE tra quelli provati, non una scelta finale sul test. BO rimane complementare e condizionato alla disponibilità del MMR prima della vendita; la separazione per VIN non risolve eventuali problemi temporali del MMR. Prima di ottimizzare Gradient Boosting si prevede una revisione del codice su un ramo separato, con verifica di equivalenza, conservazione degli output storici e benchmark. Restano aperti Gradient Boosting, gestione delle previsioni negative, confronto finale, test, interpretazione, approfondimento del clustering e delle serie temporali.
 
 
+### Revisione della riproducibilità prima dell’ottimizzazione del Gradient Boosting
+
+Dopo la Random Forest abbiamo riorganizzato il codice senza modificare la metodologia sperimentale. La lettura unificata del training, la condivisione delle procedure di validazione e la cache delle matrici riducono le operazioni ripetute. Il codice operativo è passato da 38.989 a 36.664 righe fisiche (−5,96%), escludendo gli script di verifica. I test sintetici hanno confermato il comportamento delle procedure modificate; sul dataset reale, il confronto con la versione originale ha confermato l’identità delle matrici AY e BO dei cinque fold, degli indici e dello scaler MMR. Non sono stati ripetuti gli addestramenti storici.
+
+Nel benchmark finale su Windows (tre repliche, senza fit), il tempo mediano di caricamento è passato da 18,30 a 11,34 secondi senza cache; la preparazione delle matrici da cache calda da 12,18 a 1,56 secondi e il tempo dell’intero processo da 34,49 a 16,74 secondi. Il picco RAM è aumentato da 848,87 a 890,30 MiB con cache calda (1063,10 MiB senza cache). La cache comporta un costo di costruzione iniziale; la convenienza dal terzo esperimento è una stima basata sui tempi mediani. Questi risultati riguardano la preparazione degli esperimenti, non la velocità di addestramento o la qualità predittiva. I dettagli tecnici e i limiti delle verifiche sono riportati in `DOCUMENTAZIONE.md`.
+
 ## Clustering dei veicoli per caratteristiche
 
 Abbiamo applicato K-means alle 558.799 vendite per individuare gruppi di veicoli simili per anno del modello, percorrenza e stato di conservazione. Abbiamo tenuto da parte il prezzo di vendita per verificare, dopo la formazione dei gruppi, se a profili diversi corrispondessero prezzi mediani diversi.

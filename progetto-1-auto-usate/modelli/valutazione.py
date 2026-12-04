@@ -1,12 +1,13 @@
 
-import csv
+from fold_vin import fold_vin
+from preprocessing import prepara_fold_dati
+import archivio
 
 from time import perf_counter
 
 import numpy as np
 
 from sklearn.base import clone
-from sklearn.model_selection import GroupKFold
 from sklearn.metrics import (
     mean_absolute_error,
     mean_squared_error,
@@ -28,89 +29,7 @@ from preprocessing import (
 # 2. CALCOLO DELLE METRICHE PREDITTIVE
 # =========================================================
 
-def calcola_metriche(y_reale, y_previsto):
-    """Calcola le principali metriche di regressione."""
-
-    # Verifica la corrispondenza delle dimensioni.
-    assert y_reale.shape == y_previsto.shape
-
-    # Controlla la validita' numerica delle previsioni.
-    assert np.isfinite(y_reale).all()
-    assert np.isfinite(y_previsto).all()
-
-    # Calcola gli scostamenti con segno.
-    # Valori positivi indicano sottostime.
-    residui = y_reale - y_previsto
-
-    # Calcola gli errori assoluti.
-    errori_assoluti = np.abs(residui)
-
-    return {
-
-        # Errore assoluto medio.
-        "mae": float(
-            mean_absolute_error(
-                y_reale,
-                y_previsto
-            )
-        ),
-
-        # Radice dell'errore quadratico medio.
-        "rmse": float(
-            np.sqrt(
-                mean_squared_error(
-                    y_reale,
-                    y_previsto
-                )
-            )
-        ),
-
-        # Coefficiente di determinazione.
-        "r2": float(
-            r2_score(
-                y_reale,
-                y_previsto
-            )
-        ),
-
-        # Numero di previsioni economicamente
-        # non plausibili.
-        "negative": int(
-            (y_previsto < 0).sum()
-        ),
-
-        # Errore medio con segno.
-        "errore_medio": float(
-            residui.mean()
-        ),
-
-        # Errore mediano con segno.
-        "errore_mediano": float(
-            np.median(residui)
-        ),
-
-        # Percentuali di previsioni comprese
-        # entro determinate soglie di errore.
-        "entro_500": float(
-            (errori_assoluti <= 500).mean()
-            * 100
-        ),
-
-        "entro_1000": float(
-            (errori_assoluti <= 1000).mean()
-            * 100
-        ),
-
-        "entro_2000": float(
-            (errori_assoluti <= 2000).mean()
-            * 100
-        ),
-
-        "entro_5000": float(
-            (errori_assoluti <= 5000).mean()
-            * 100
-        )
-    }
+from metriche import calcola_metriche
 
 
 # =========================================================
@@ -359,20 +278,13 @@ def valuta_modelli(dati, modelli):
 
     # Mantiene il protocollo di validazione
     # utilizzato durante il feature engineering.
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
 
     # Valuta tutti gli algoritmi negli stessi fold.
     for numero_fold, (
         indici_train,
         indici_val
     ) in enumerate(
-        validazione.split(
-            X,
-            y,
-            groups=vin
-        ),
+        fold_vin(X, y, vin),
         start=1
     ):
 
@@ -404,30 +316,12 @@ def valuta_modelli(dati, modelli):
             f"Vendite validazione: {len(y_val)}"
         )
 
-        # Recupera MMR soltanto quando disponibile.
-        mmr_train = (
-            mmr[indici_train]
-            if mmr is not None
-            else None
-        )
-
-        mmr_val = (
-            mmr[indici_val]
-            if mmr is not None
-            else None
-        )
-
         # Esegue il preprocessing una sola volta
         # per ciascun fold.
         #
         # Tutti i regressori utilizzano esattamente
         # le stesse matrici.
-        dati_fold = prepara_configurazioni(
-            X[indici_train],
-            X[indici_val],
-            mmr_train,
-            mmr_val
-        )
+        dati_fold = prepara_fold_dati(dati, indici_train, indici_val)
 
         # Valuta separatamente AY e BO.
         for configurazione, matrici in (
@@ -612,34 +506,7 @@ def mostra_riepilogo(riepilogo):
 # =========================================================
 
 def salva_csv(percorso, righe):
-    """Salva i risultati numerici in formato CSV."""
-
-    assert len(righe) > 0
-
-    # Crea la cartella di destinazione,
-    # se non e' ancora presente.
-    percorso.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    with percorso.open(
-        "w",
-        encoding="utf-8",
-        newline=""
-    ) as file:
-
-        scrittore = csv.DictWriter(
-            file,
-            fieldnames=list(
-                righe[0].keys()
-            )
-        )
-
-        scrittore.writeheader()
-
-        scrittore.writerows(righe)
-
+    archivio.salva_csv(percorso, righe)
     print(percorso)
 
 

@@ -11,6 +11,16 @@ from matplotlib.ticker import FuncFormatter
 
 import shapefile
 
+if __package__:
+    from .utilita_analisi import salva_figura
+else:
+    from utilita_analisi import salva_figura
+
+if __package__:
+    from .utilita_analisi import formato_migliaia
+else:
+    from utilita_analisi import formato_migliaia
+
 
 # ---------------------------------------------------------
 # 1. PARAMETRI DELL'ANALISI
@@ -43,12 +53,6 @@ COLORE_INSUFFICIENTE = "#D6B77A"
 # ---------------------------------------------------------
 # 2. FUNZIONI DI SUPPORTO
 # ---------------------------------------------------------
-
-def formato_migliaia(valore, posizione=None):
-    """Formatta i numeri con il punto delle migliaia."""
-
-    return f"{valore:,.0f}".replace(",", ".")
-
 
 def normalizza_stato(valore):
     """Uniforma i codici geografici in maiuscolo."""
@@ -448,15 +452,7 @@ def crea_mappa(
     percorso = cartella_risultati / nome_file
 
     # Salva la figura con una risoluzione di 200 DPI.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight",
-        facecolor="white"
-    )
-
-    # Chiude la figura liberando la memoria.
-    plt.close(fig)
+    salva_figura(fig, percorso, dpi=200, bbox_inches='tight', facecolor='white')
 
     # Restituisce il percorso del file generato.
     return percorso

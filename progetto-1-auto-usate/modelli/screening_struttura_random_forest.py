@@ -1,4 +1,7 @@
 """Screening della struttura Random Forest: 10 alberi, due fold per VIN."""
+import archivio
+from fold_vin import fold_vin
+from preprocessing import prepara_fold_dati
 import json
 from pathlib import Path
 from time import perf_counter
@@ -8,7 +11,6 @@ import numpy as np
 import scipy
 import sklearn
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.model_selection import GroupKFold
 
 from preprocessing import CARTELLA_PROGETTO, NUMERO_FOLD, carica_training, prepara_configurazioni
 from valutazione import calcola_metriche, salva_csv
@@ -22,25 +24,13 @@ GRIGLIA = {
 PARAMETRI = dict(n_estimators=10, criterion='squared_error', max_features=.3,
                  max_samples=.8, bootstrap=True, n_jobs=4, random_state=42, oob_score=False)
 RISULTATI = CARTELLA_PROGETTO / 'risultati'
-CHECKPOINT = RISULTATI / 'checkpoint_struttura_random_forest'
+CHECKPOINT = RISULTATI / ".cache_blocco2" / 'checkpoint_struttura_random_forest'
 FOLD_SCREENING = (1, 2)
 
 # 2. Manifest: identifica codice, dati e parametri. Non include script futuri.
 def verifica_manifest():
-    CHECKPOINT.mkdir(parents=True, exist_ok=True)
-    files = [Path(__file__).resolve(), CARTELLA_PROGETTO/'dati'/'vendite_filtrate.csv',
-             *(CARTELLA_PROGETTO/'modelli'/n for n in ('preprocessing.py','valutazione.py','divisione_vin.py','ottimizzazione_profondita_albero.py')),
-             *sorted((CARTELLA_PROGETTO/'feature_engineering').glob('*.py'))]
-    m = dict(griglia=GRIGLIA, parametri=PARAMETRI, fold=NUMERO_FOLD,
-             screening=FOLD_SCREENING, numpy=np.__version__, scipy=scipy.__version__, sklearn=sklearn.__version__,
-             file={str(p.relative_to(CARTELLA_PROGETTO)):hash_file(p) for p in files})
-    m = json.loads(json.dumps(m))
-    p = CHECKPOINT/'manifest.json'
-    if p.exists():
-        if json.loads(p.read_text(encoding='utf-8')) != m:
-            raise RuntimeError('Manifest incompatibile: conservare i checkpoint prima di ripartire.')
-    else:
-        tmp=p.with_suffix('.tmp'); tmp.write_text(json.dumps(m,indent=2),encoding='utf-8'); tmp.replace(p)
+    riferimenti = []
+    archivio.verifica_manifest(CHECKPOINT, __file__, riferimenti, PARAMETRI)
 
 # 3. Addestra una foresta, registra diagnostica e previsioni di validazione.
 def addestra(c, s, matrici, y_train, va):
@@ -65,7 +55,7 @@ def addestra(c, s, matrici, y_train, va):
 # 4. Screening sui due fold: stesso preprocessing e gruppi VIN per tutti.
 def ricerca(dati):
     X,y,vin,mmr=(dati[k] for k in ('X','y','vin','mmr'))
-    splits=list(GroupKFold(n_splits=NUMERO_FOLD).split(X,y,groups=vin))
+    splits=list(fold_vin(X, y, vin))
     assert len(y)==447030 and len(splits)==5
     righe=[]; contatore=0
     candidati=[(c,s) for c,g in GRIGLIA.items() for s in g]
@@ -74,7 +64,7 @@ def ricerca(dati):
         assert len(tr)==357624 and len(va)==89406 and not set(vin[tr]).intersection(vin[va])
         matrici=None
         if any(not (CHECKPOINT/f'{c}_{s}_fold_{f}.npz').exists() for c,s in candidati):
-            matrici=prepara_configurazioni(X[tr],X[va],mmr[tr],mmr[va])
+            matrici=prepara_fold_dati(dati, tr, va)
         for c,s in candidati:
             contatore+=1; p,l,n=GRIGLIA[c][s]
             path=CHECKPOINT/f'{c}_{s}_fold_{f}.npz'
@@ -144,6 +134,7 @@ def grafici(out,delta):
     fig.suptitle('Random Forest: differenze rispetto al riferimento R',fontweight='bold'); salva_figura(fig,'delta_struttura_random_forest.png',nota+' Valori negativi: miglioramento.')
 
 # 7. Esecuzione e salvataggio dei risultati.
+@archivio.scrittore_unico(CHECKPOINT)
 def main():
     t=perf_counter(); verifica_manifest(); dati=carica_training(includi_mmr=True)
     righe=ricerca(dati); out,delta=aggrega(righe)

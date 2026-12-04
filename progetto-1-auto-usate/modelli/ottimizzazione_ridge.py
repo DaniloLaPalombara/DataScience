@@ -1,6 +1,8 @@
 
+import archivio
+from fold_vin import fold_vin
+from preprocessing import prepara_fold_dati
 import csv
-import hashlib
 import json
 
 from time import perf_counter
@@ -11,7 +13,6 @@ import sklearn
 import scipy
 
 from sklearn.linear_model import Ridge
-from sklearn.model_selection import GroupKFold
 
 
 # =========================================================
@@ -53,7 +54,7 @@ CARTELLA_RISULTATI = (
 # la ripresa degli esperimenti interrotti.
 CARTELLA_CHECKPOINT = (
     CARTELLA_RISULTATI
-    / "checkpoint_ridge"
+    / ".cache_blocco2" / "checkpoint_ridge"
 )
 
 # Colori coerenti con i grafici precedenti.
@@ -67,106 +68,12 @@ COLORI = {
 # 3. IDENTIFICAZIONE DELL'ESPERIMENTO
 # =========================================================
 
-def calcola_hash_file(percorso):
-    """Calcola un'impronta SHA-256 del file."""
-
-    impronta = hashlib.sha256()
-
-    with percorso.open("rb") as file:
-
-        for blocco in iter(
-            lambda: file.read(1024 * 1024),
-            b""
-        ):
-
-            impronta.update(blocco)
-
-    return impronta.hexdigest()
+calcola_hash_file = archivio.hash_file
 
 
 def verifica_manifest():
-    """Impedisce il riutilizzo di checkpoint incompatibili."""
-
-    CARTELLA_CHECKPOINT.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    # Identifica il dataset e la versione del codice
-    # utilizzati durante gli addestramenti.
-    file_da_verificare = [
-
-        CARTELLA_PROGETTO
-        / "dati"
-        / "vendite_filtrate.csv",
-
-        *sorted(
-            (CARTELLA_PROGETTO / "modelli")
-            .glob("*.py")
-        ),
-
-        *sorted(
-            (CARTELLA_PROGETTO / "feature_engineering")
-            .glob("*.py")
-        )
-    ]
-
-    manifest = {
-
-        "alpha": ALPHA,
-
-        "solver": SOLVER,
-
-        "tol": TOLLERANZA,
-
-        "max_iter": MAX_ITER,
-
-        "numero_fold": NUMERO_FOLD,
-
-        "configurazioni": CONFIGURAZIONI,
-
-        "numpy": np.__version__,
-
-        "scipy": scipy.__version__,
-
-        "sklearn": sklearn.__version__,
-
-        "file": {
-            str(p.relative_to(CARTELLA_PROGETTO)):
-                calcola_hash_file(p)
-            for p in file_da_verificare
-        }
-    }
-
-    percorso = (
-        CARTELLA_CHECKPOINT / "manifest.json"
-    )
-
-    if percorso.exists():
-
-        precedente = json.loads(
-            percorso.read_text(encoding="utf-8")
-        )
-
-        if precedente != manifest:
-
-            raise RuntimeError(
-                "Checkpoint incompatibili con i dati "
-                "o con il codice attuale. Conservare "
-                "la vecchia cartella checkpoint_ridge "
-                "prima di iniziare un nuovo esperimento."
-            )
-
-    else:
-
-        percorso.write_text(
-            json.dumps(
-                manifest,
-                indent=4,
-                ensure_ascii=False
-            ),
-            encoding="utf-8"
-        )
+    riferimenti = [CARTELLA_RISULTATI / n for n in ("risultati_regressione_ridge.csv", "fold_regressione_ridge.csv")]
+    archivio.verifica_manifest(CARTELLA_CHECKPOINT, __file__, riferimenti, dict(alpha=ALPHA, configurazioni=CONFIGURAZIONI, solver=SOLVER, tol=TOLLERANZA, max_iter=MAX_ITER))
 
 
 # =========================================================
@@ -281,52 +188,10 @@ def percorso_checkpoint(configurazione, alpha, fold):
     )
 
 
-def salva_checkpoint(percorso, **contenuto):
-    """Salva i risultati con sostituzione atomica."""
-
-    # Scrive prima un file temporaneo.
-    temporaneo = percorso.with_suffix(".tmp")
-
-    with temporaneo.open("wb") as file:
-
-        np.savez_compressed(
-            file,
-            **contenuto
-        )
-
-    # Sostituisce il checkpoint soltanto dopo
-    # il completamento della scrittura.
-    temporaneo.replace(percorso)
+salva_checkpoint = archivio.salva_npz
 
 
-def leggi_checkpoint(percorso, indici_attesi):
-    """Recupera e verifica un addestramento completato."""
-
-    with np.load(
-        percorso,
-        allow_pickle=False
-    ) as archivio:
-
-        dati = {
-            chiave: archivio[chiave]
-            for chiave in archivio.files
-        }
-
-    # Verifica l'allineamento delle osservazioni.
-    assert np.array_equal(
-        dati["indici_val"],
-        indici_attesi
-    )
-
-    assert len(dati["previsioni"]) == len(
-        indici_attesi
-    )
-
-    assert np.isfinite(
-        dati["previsioni"]
-    ).all()
-
-    return dati
+leggi_checkpoint = archivio.leggi_previsioni
 
 
 # =========================================================
@@ -418,9 +283,6 @@ def esegui_esperimento(dati):
     vin = dati["vin"]
     mmr = dati["mmr"]
 
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
 
     risultati = {}
 
@@ -454,7 +316,7 @@ def esegui_esperimento(dati):
         indici_train,
         indici_val
     ) in enumerate(
-        validazione.split(X, y, groups=vin),
+        fold_vin(X, y, vin),
         start=1
     ):
 
@@ -496,12 +358,7 @@ def esegui_esperimento(dati):
         # quando tutto il fold e' gia' disponibile.
         if mancanti:
 
-            matrici = prepara_configurazioni(
-                X[indici_train],
-                X[indici_val],
-                mmr[indici_train],
-                mmr[indici_val]
-            )
+            matrici = prepara_fold_dati(dati, indici_train, indici_val)
 
         for configurazione, alpha in risultati:
 
@@ -1087,6 +944,7 @@ def mostra_risultati(riepilogo):
 # 12. FUNZIONE PRINCIPALE
 # =========================================================
 
+@archivio.scrittore_unico(CARTELLA_CHECKPOINT)
 def main():
 
     print("\nMACHINE LEARNING")

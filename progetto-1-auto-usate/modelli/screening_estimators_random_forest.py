@@ -1,4 +1,7 @@
 """Ricerca progressiva n_estimators, due fold per VIN, con checkpoint del modello."""
+import archivio
+from fold_vin import fold_vin
+from preprocessing import prepara_fold_dati
 import argparse
 import csv
 import json
@@ -14,28 +17,14 @@ import screening_struttura_random_forest as base
 SCELTE = {'AY': ('C', 1.0), 'BO': ('F', .8)}
 LIVELLI = (10, 20, 30, 50, 100)
 RISULTATI = base.RISULTATI
-CHECKPOINT = RISULTATI / 'checkpoint_estimators_random_forest'
+CHECKPOINT = RISULTATI / ".cache_blocco2" / 'checkpoint_estimators_random_forest'
 STORICO = RISULTATI / 'fold_samples_random_forest.csv'
 PARAMETRI = dict(base.PARAMETRI, max_features=.5, warm_start=True)
 
 # 2. Identifica esattamente codice, dati e ambiente, senza includere script futuri.
 def verifica_manifest():
-    root = base.CARTELLA_PROGETTO
-    CHECKPOINT.mkdir(parents=True, exist_ok=True)
-    files = [Path(__file__).resolve(), Path(base.__file__).resolve(), STORICO,
-             root/'dati'/'vendite_filtrate.csv',
-             *(root/'modelli'/n for n in ('preprocessing.py','valutazione.py','divisione_vin.py','ottimizzazione_profondita_albero.py')),
-             *sorted((root/'feature_engineering').glob('*.py'))]
-    m = dict(scelte=SCELTE, strutture=base.GRIGLIA, livelli=LIVELLI, parametri=PARAMETRI,
-             fold=base.NUMERO_FOLD, screening=[1,2], numpy=np.__version__,
-             scipy=base.scipy.__version__, sklearn=base.sklearn.__version__, joblib=joblib.__version__,
-             file={str(p.relative_to(root)):base.hash_file(p) for p in files})
-    m = json.loads(json.dumps(m)); p = CHECKPOINT/'manifest.json'
-    if p.exists():
-        if json.loads(p.read_text(encoding='utf-8')) != m:
-            raise RuntimeError('Manifest incompatibile: non cancellare i checkpoint esistenti.')
-    else:
-        tmp=p.with_suffix('.tmp'); tmp.write_text(json.dumps(m,indent=2),encoding='utf-8'); tmp.replace(p)
+    riferimenti = [STORICO]
+    archivio.verifica_manifest(CHECKPOINT, __file__, riferimenti, PARAMETRI)
 
 # 3. Recupera i MAE e RMSE storici per controllare i primi dieci alberi.
 def carica_storici():
@@ -54,29 +43,33 @@ def carica_storici():
 
 # 4. Checkpoint atomico: conserva modello e risultati insieme, non solo le previsioni.
 # Caricare esclusivamente checkpoint locali creati da questo script (joblib usa pickle).
+def snapshot(configurazione, fold, numero_alberi):
+    return CHECKPOINT / f"{configurazione}_fold_{fold}_{numero_alberi}.joblib"
+
+
 def salva_stato(path, stato):
-    tmp=path.with_suffix('.tmp')
-    joblib.dump(stato,tmp,compress=1)
-    tmp.replace(path)
+    with archivio.temporaneo(path) as tmp:
+        joblib.dump(stato, tmp, compress=1)
 
 # 5. Incrementa la foresta senza riaddestrare gli alberi precedenti.
 def ricerca(dati, storici, limite):
     X,y,vin,mmr=(dati[k] for k in ('X','y','vin','mmr'))
-    splits=list(base.GroupKFold(n_splits=base.NUMERO_FOLD).split(X,y,groups=vin))
+    splits=list(fold_vin(X, y, vin))
     assert len(y)==447030 and len(splits)==5
     livelli=[n for n in LIVELLI if n<=limite]; righe=[]; count=0
     for f in (1,2):
         tr,va=splits[f-1]
         assert len(tr)==357624 and len(va)==89406 and not set(vin[tr]).intersection(vin[va])
-        matrici=base.prepara_configurazioni(X[tr],X[va],mmr[tr],mmr[va])
+        matrici = None
         for c,(s,a) in SCELTE.items():
-            p,l,split=base.GRIGLIA[c][s]; mat=matrici[c]
-            path=CHECKPOINT/f'{c}_fold_{f}.joblib'
+            p,l,split=base.GRIGLIA[c][s]
+            path = next((snapshot(c, f, n) for n in reversed(livelli)
+                         if snapshot(c, f, n).is_file()), None)
             param=dict(PARAMETRI,max_samples=a,max_depth=p,min_samples_leaf=l,min_samples_split=split)
-            if path.exists():
+            if path is not None:
                 stato=joblib.load(path); modello=stato['modello']; storia=stato['storia']
                 assert np.array_equal(stato['indici_val'],va)
-                assert modello.n_features_in_==mat['numero_feature']
+                assert modello.n_features_in_==storia[max(storia)]['numero_feature']
                 assert len(modello.estimators_)==max(storia) and modello.n_estimators==max(storia)
                 assert set(storia)=={n for n in LIVELLI if n<=max(storia)}
                 for k,v in param.items():
@@ -89,6 +82,9 @@ def ricerca(dati, storici, limite):
                 if n in storia:
                     r=storia[n]; print('Checkpoint recuperato.',flush=True)
                 else:
+                    if matrici is None:
+                        matrici = prepara_fold_dati(dati, tr, va)
+                    mat = matrici[c]
                     prima=len(getattr(modello,'estimators_',[])); assert prima<n
                     modello.set_params(n_estimators=n)
                     print(f'Aggiungo {n-prima} alberi (gia presenti: {prima}).',flush=True)
@@ -111,7 +107,7 @@ def ricerca(dati, storici, limite):
                            tempo_preprocessing=prep,tempo_fit_incrementale=fit,tempo_addestramento=cumulato,tempo_previsione=tp,tempo_diagnostica=td,
                            tempo_totale=prep+cumulato+tp)
                     storia[n]=r
-                    salva_stato(path,dict(modello=modello,storia=storia,indici_val=va))
+                    salva_stato(snapshot(c, f, n),dict(modello=modello,storia=storia,indici_val=va))
                 righe.append(r)
                 print(f"MAE={r['mae']:.4f}; RMSE={r['rmse']:.2f}; gap={r['gap_mae']:.2f}; fit cumulato={r['tempo_addestramento']:.2f} s",flush=True)
             del modello,storia
@@ -162,6 +158,7 @@ def grafici(out,delta,suffisso=""):
     fig.suptitle('Random Forest: differenze appaiate rispetto a 10 alberi',fontweight='bold')
     base.salva_figura(fig,f'delta_estimators_random_forest{suffisso}.png',nota+' Valori negativi: miglioramento.')
 
+@archivio.scrittore_unico(CHECKPOINT)
 def main():
     parser=argparse.ArgumentParser(); parser.add_argument('--fino-a-100',action='store_true'); args=parser.parse_args()
     t=perf_counter(); verifica_manifest(); storici=carica_storici()

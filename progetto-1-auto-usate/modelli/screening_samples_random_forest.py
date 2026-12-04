@@ -1,4 +1,7 @@
 """Screening max_samples: due strutture, dieci alberi, due fold per VIN."""
+import archivio
+from fold_vin import fold_vin
+from preprocessing import prepara_fold_dati
 import csv
 import json
 from pathlib import Path
@@ -12,29 +15,14 @@ import screening_struttura_random_forest as base
 GRIGLIA = {'AY': ('C',), 'BO': ('F',)}
 SAMPLES = (0.5, 0.8, 1.0)
 RISULTATI = base.RISULTATI
-CHECKPOINT = RISULTATI / 'checkpoint_samples_random_forest'
+CHECKPOINT = RISULTATI / ".cache_blocco2" / 'checkpoint_samples_random_forest'
 STORICO = RISULTATI / 'fold_feature_random_forest.csv'
 PARAMETRI = dict(base.PARAMETRI, max_features=0.5)
 
 # 2. Manifest indipendente: comprende anche il CSV riutilizzato.
 def verifica_manifest():
-    CHECKPOINT.mkdir(parents=True, exist_ok=True)
-    root = base.CARTELLA_PROGETTO
-    files = [Path(__file__).resolve(), Path(base.__file__).resolve(), root/'modelli'/'screening_feature_random_forest.py', STORICO,
-             root/'dati'/'vendite_filtrate.csv',
-             *(root/'modelli'/n for n in ('preprocessing.py','valutazione.py','divisione_vin.py','ottimizzazione_profondita_albero.py')),
-             *sorted((root/'feature_engineering').glob('*.py'))]
-    m = dict(griglia=GRIGLIA, strutture=base.GRIGLIA, samples=SAMPLES,
-             parametri=PARAMETRI, fold=base.NUMERO_FOLD, screening=base.FOLD_SCREENING,
-             numpy=np.__version__, scipy=base.scipy.__version__, sklearn=base.sklearn.__version__,
-             file={str(p.relative_to(root)):base.hash_file(p) for p in files})
-    m = json.loads(json.dumps(m))
-    p = CHECKPOINT/'manifest.json'
-    if p.exists():
-        if json.loads(p.read_text(encoding='utf-8')) != m:
-            raise RuntimeError('Manifest incompatibile: conservare i checkpoint prima di ripartire.')
-    else:
-        tmp=p.with_suffix('.tmp'); tmp.write_text(json.dumps(m,indent=2),encoding='utf-8'); tmp.replace(p)
+    riferimenti = [STORICO]
+    archivio.verifica_manifest(CHECKPOINT, __file__, riferimenti, PARAMETRI)
 
 # 3. Recupero delle quattro valutazioni storiche con max_samples=0.8 e max_features=0.5.
 def carica_storici():
@@ -57,7 +45,7 @@ def carica_storici():
 # 4. Addestramento: si riutilizza la diagnostica della fase precedente.
 def ricerca(dati, storici):
     X,y,vin,mmr=(dati[k] for k in ('X','y','vin','mmr'))
-    splits=list(base.GroupKFold(n_splits=base.NUMERO_FOLD).split(X,y,groups=vin))
+    splits=list(fold_vin(X, y, vin))
     assert len(y)==447030 and len(splits)==5
     candidati=[(c,s,a) for c,ss in GRIGLIA.items() for s in ss for a in SAMPLES if a!=.8]
     righe=[]; count=0
@@ -67,7 +55,7 @@ def ricerca(dati, storici):
         def percorso(c,s,a): return CHECKPOINT/f'{c}_{s}_samples_{a:g}_fold_{f}.npz'
         matrici=None
         if any(not percorso(c,s,a).exists() for c,s,a in candidati):
-            matrici=base.prepara_configurazioni(X[tr],X[va],mmr[tr],mmr[va])
+            matrici=prepara_fold_dati(dati, tr, va)
         for c,ss in GRIGLIA.items():
             for s in ss:
                 storico=storici[c,s,f]
@@ -152,6 +140,7 @@ def grafici(out,delta):
     base.salva_figura(fig,'delta_samples_random_forest.png',nota+' Valori negativi: miglioramento.')
 
 # 7. Esecuzione e salvataggio, senza sovrascrivere le ricerche precedenti.
+@archivio.scrittore_unico(CHECKPOINT)
 def main():
     t=perf_counter(); verifica_manifest(); storici=carica_storici()
     dati=base.carica_training(includi_mmr=True)

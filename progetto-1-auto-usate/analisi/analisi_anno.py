@@ -6,6 +6,16 @@ from statistics import median
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
+if __package__:
+    from .utilita_analisi import salva_figura
+else:
+    from utilita_analisi import salva_figura
+
+if __package__:
+    from .utilita_analisi import formato_migliaia_obbligatoria as formato_migliaia
+else:
+    from utilita_analisi import formato_migliaia_obbligatoria as formato_migliaia
+
 
 # ---------------------------------------------------------
 # 1. DEFINIZIONE DEI PERCORSI
@@ -155,11 +165,9 @@ print(f"Totale vendite rappresentate: {vendite_valide}")
 # 5. FORMATTAZIONE DEI GRAFICI
 # ---------------------------------------------------------
 
+# La funzione condivisa è importata all'inizio dello script.
+
 # Usa il punto come separatore delle migliaia.
-def formato_migliaia(valore, posizione):
-    return f"{valore:,.0f}".replace(",", ".")
-
-
 # ---------------------------------------------------------
 # 6. GRAFICO DELLA DISTRIBUZIONE DELLE VENDITE
 # ---------------------------------------------------------
@@ -234,13 +242,7 @@ file_grafico_vendite = (
     cartella_risultati / "distribuzione_anni.png"
 )
 
-fig.savefig(
-    file_grafico_vendite,
-    dpi=200,
-    bbox_inches="tight"
-)
-
-plt.close(fig)
+salva_figura(fig, file_grafico_vendite, dpi=200, bbox_inches='tight')
 
 
 # ---------------------------------------------------------
@@ -300,13 +302,7 @@ file_grafico_prezzi = (
     cartella_risultati / "prezzo_mediano_per_anno.png"
 )
 
-fig.savefig(
-    file_grafico_prezzi,
-    dpi=200,
-    bbox_inches="tight"
-)
-
-plt.close(fig)
+salva_figura(fig, file_grafico_prezzi, dpi=200, bbox_inches='tight')
 
 
 # ---------------------------------------------------------

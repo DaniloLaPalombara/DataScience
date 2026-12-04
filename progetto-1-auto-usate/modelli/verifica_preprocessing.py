@@ -1,9 +1,10 @@
 
+from fold_vin import fold_vin
+from preprocessing import prepara_fold_dati
 from time import perf_counter
 
 import numpy as np
 
-from sklearn.model_selection import GroupKFold
 
 
 # =========================================================
@@ -103,9 +104,6 @@ def main():
     mmr = dati["mmr"]
 
     # Definisce la validazione per gruppi di VIN.
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
 
     # Conserva le dimensionalita' dei cinque fold.
     dimensioni = {
@@ -133,11 +131,7 @@ def main():
         indici_train,
         indici_val
     ) in enumerate(
-        validazione.split(
-            X,
-            y,
-            groups=vin
-        ),
+        fold_vin(X, y, vin),
         start=1
     ):
 
@@ -165,12 +159,7 @@ def main():
 
         # Costruisce le configurazioni AY e BO
         # utilizzando il nuovo modulo condiviso.
-        configurazioni = prepara_configurazioni(
-            X[indici_train],
-            X[indici_val],
-            mmr[indici_train],
-            mmr[indici_val]
-        )
+        configurazioni = prepara_fold_dati(dati, indici_train, indici_val)
 
         for nome, risultato in (
             configurazioni.items()

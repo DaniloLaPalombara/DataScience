@@ -6,6 +6,19 @@ from statistics import median
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
+if __package__:
+    from .utilita_analisi import (
+        crea_grafico_barre as crea_grafico,
+        formato_migliaia_obbligatoria as formato_migliaia,
+        normalizza_nome,
+    )
+else:
+    from utilita_analisi import (
+        crea_grafico_barre as crea_grafico,
+        formato_migliaia_obbligatoria as formato_migliaia,
+        normalizza_nome,
+    )
+
 
 # ---------------------------------------------------------
 # 1. PARAMETRI DELL'ANALISI
@@ -24,24 +37,6 @@ MINIMO_VENDITE = 100
 # ---------------------------------------------------------
 # 2. FUNZIONI DI SUPPORTO
 # ---------------------------------------------------------
-
-def normalizza_nome(valore):
-    """Uniforma la scrittura delle categorie testuali."""
-
-    # Elimina gli spazi esterni e quelli interni ripetuti.
-    valore = " ".join(valore.split())
-
-    # Converte il testo in minuscolo per evitare che
-    # differenze tra maiuscole e minuscole creino
-    # categorie separate.
-    return valore.lower()
-
-
-def formato_migliaia(valore, posizione):
-    """Utilizza il punto come separatore delle migliaia."""
-
-    return f"{valore:,.0f}".replace(",", ".")
-
 
 def mostra_varianti(nomi_originali, nome_variabile):
     """Mostra le categorie con più denominazioni originali."""
@@ -80,95 +75,7 @@ def mostra_varianti(nomi_originali, nome_variabile):
 # 3. FUNZIONE PER LA CREAZIONE DEI GRAFICI
 # ---------------------------------------------------------
 
-def crea_grafico(
-    etichette,
-    valori,
-    titolo,
-    etichetta_asse,
-    nota,
-    percorso
-):
-    """Crea e salva un diagramma a barre orizzontali."""
-
-    # Crea la figura con spazio sufficiente per
-    # visualizzare i nomi delle categorie.
-    fig, ax = plt.subplots(figsize=(13, 8))
-
-    # Evidenzia la categoria con il valore più elevato.
-    colori = [
-        "#174A7E" if indice == 0 else "#83B5DB"
-        for indice in range(len(valori))
-    ]
-
-    # Utilizza barre orizzontali per facilitare
-    # la lettura dei nomi delle marche e dei modelli.
-    barre = ax.barh(
-        etichette,
-        valori,
-        color=colori,
-        edgecolor="white"
-    )
-
-    # Posiziona la categoria con il valore maggiore
-    # nella parte superiore del grafico.
-    ax.invert_yaxis()
-
-    # Inserisce il titolo e il nome dell'asse numerico.
-    ax.set_title(
-        titolo,
-        fontsize=15,
-        fontweight="bold",
-        pad=15
-    )
-
-    ax.set_xlabel(etichetta_asse)
-
-    # Formatta i numeri secondo la convenzione italiana.
-    ax.xaxis.set_major_formatter(
-        FuncFormatter(formato_migliaia)
-    )
-
-    # Riporta il valore numerico accanto a ogni barra.
-    ax.bar_label(
-        barre,
-        labels=[
-            formato_migliaia(valore, None)
-            for valore in valori
-        ],
-        padding=5,
-        fontsize=10
-    )
-
-    # Lascia spazio per le etichette numeriche.
-    ax.set_xlim(0, max(valori) * 1.20)
-
-    # Inserisce una griglia verticale leggera.
-    ax.grid(axis="x", alpha=0.25)
-    ax.set_axisbelow(True)
-
-    # Aggiunge una nota esplicativa sotto il grafico.
-    fig.text(
-        0.5,
-        0.02,
-        nota,
-        ha="center",
-        fontsize=10,
-        wrap=True
-    )
-
-    # Adatta la disposizione degli elementi.
-    fig.tight_layout(rect=[0, 0.07, 1, 1])
-
-    # Salva il grafico con una risoluzione di 200 DPI.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    # Chiude la figura liberando la memoria.
-    plt.close(fig)
-
+# La funzione condivisa è importata all'inizio dello script.
 
 # ---------------------------------------------------------
 # 4. FUNZIONE PRINCIPALE

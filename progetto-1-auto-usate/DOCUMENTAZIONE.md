@@ -23,6 +23,7 @@ Gli script sono stati eseguiti con Python 3.12.10 nell’ambiente virtuale `.ven
 | PyShp        | 3.1.11   | Lettura degli Shapefile per le mappe tematiche                                                        |
 | scikit-learn | 1.9.1    | Preparazione dei dati, regressione, clustering e metriche                                             |
 | SciPy        | 1.18.1   | Calcolo scientifico, ranghi per la correlazione di Spearman e gestione delle matrici sparse CSR e CSC |
+| joblib       | 1.6.0    | Persistenza dei checkpoint e degli snapshot dei modelli |
 | statsmodels  | 0.15.0   | Modellazione e previsione della serie temporale                                                       |
 
 ### Inventario dei file
@@ -5673,3 +5674,65 @@ Il grafico permette di confrontare:
 - la previsione di riferimento a prezzi invariati.
 
 La trasformazione percentuale viene utilizzata per rendere intuitiva la lettura del grafico, mentre il MAE viene calcolato utilizzando i valori dell’indice nella scala originale.
+
+## Riproducibilità del preprocessing AY e BO
+
+Le istruzioni per verificare le matrici fold per fold, la cache e i checkpoint storici sono in [REGISTRO_BLOCCO2.md](REGISTRO_BLOCCO2.md).
+
+## 10. Revisione del codice e verifica della riproducibilità (4 dicembre 2026)
+
+Dopo l’ottimizzazione della Random Forest e prima di quella del Gradient Boosting, abbiamo separato gli interventi computazionali da quelli strutturali. Non sono stati modificati i criteri di selezione delle feature, i parametri dei regressori o i risultati storici. Le configurazioni AY (autonoma) e BO (assistita da MMR) rimangono distinte.
+
+### Architettura e utilizzo
+
+- `feature_engineering/lettura_training.py`: lettura unificata del training, con impronta SHA-256 del CSV.
+- `modelli/fold_vin.py`, `modelli/metriche.py`: fold e metriche comuni.
+- `modelli/preprocessing.py`, `modelli/cache_fold.py`: matrici per fold, cache in `.cache_auto/matrici`; chiavi legate a dati, indici, codice e ambiente; scaler MMR conservato. Per un nuovo esperimento usare `carica_training(includi_mmr=True)` e `valuta_modelli(dati, modelli)` da `modelli/valutazione.py`; per un singolo fold usare `prepara_fold_dati(dati, train, val)`, oppure `cartella_cache=False` per disattivare la persistenza.
+- `modelli/archivio.py`: salvataggi atomici, manifest, lock e snapshot distinti per numero di alberi; nuovi checkpoint in `risultati/.cache_blocco2`. I checkpoint storici non sono migrati automaticamente e restano separati. Cache e checkpoint sono esclusi da Git.
+- `analisi/utilita_analisi.py`, `feature_engineering/utilita_esperimenti.py`: formattazione, statistiche, grafici, matrici, inizializzazione e aggregazione OOF, fit/predict e motore comune per la selezione delle feature. Le procedure con differenze metodologiche rimangono specifiche.
+
+I registri [Blocco 2](REGISTRO_BLOCCO2.md), [A-B](REGISTRO_REFACTORING_AB.md), [B-C](REGISTRO_REFACTORING_BC.md), [D](REGISTRO_REFACTORING_D.md) ed [E](REGISTRO_REFACTORING_E.md) documentano le modifiche e i test. I conteggi seguenti sono riferiti agli archivi verificati, prima dell’aggiunta dello script di benchmark e della documentazione finale. Sono righe fisiche Python, comprese righe vuote e commenti; per codice operativo si intende il totale esclusa la cartella `verifiche`.
+
+| Versione | Righe complessive | Righe operative | Righe di verifica |
+|---|---:|---:|---:|
+| Originale | 39161 | 38989 | 172 |
+| Blocco 2 | 39111 | 38718 | 393 |
+| A-B | 38905 | 38289 | 616 |
+| B-C | 38490 | 37700 | 790 |
+| D | 37973 | 36944 | 1029 |
+| E | 37794 | 36664 | 1130 |
+
+Riduzione finale: 2325 righe operative (5,96%) e 1367 complessive (3,49%); 53 → 66 script. L’obiettivo indicativo del 20% non è stato raggiunto. Non si sono rimossi controlli o commenti utili per perseguire un conteggio arbitrario.
+
+### Verifiche
+
+Nell’ambiente Windows di riferimento (Python 3.12.10, NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.9.1, joblib 1.6.0) sono stati superati: 3 test sintetici del Blocco 2; 34 funzioni e uno script A-B; 6 riepiloghi e 10 grafici B-C; 10 cicli D con 315 fit/predict sintetici per versione (630 totali); 11 script EDA e 29 file grafici E. Il Blocco F ha confrontato il codice originale con E sul CSV reale: 447030 vendite di training, 111769 di test, zero VIN condivisi. La suite ha restituito codice 0 e `OK: dati, indici, CSR ordinate, scaler e cache.` Le dimensioni AY nei cinque fold sono 3543, 3543, 3542, 3546, 3542; BO aggiunge una colonna. La suite verifica anche contenuto CSR, indici ordinati, scaler MMR, rilettura della cache e i dieci NPZ storici passati come argomento. Gli hash dei fold Linux dell’audit differivano da quelli Windows: la causa specifica non è stata isolata, perciò il confronto storico usa Windows come riferimento. Nessun fit storico è stato ripetuto; i test sintetici non dimostrano l’equivalenza di tutti i possibili input o di ogni previsione storica.
+
+### Benchmark finale
+
+Due sessioni sullo stesso ambiente Windows, tre repliche ciascuna e due processi consecutivi per scenario; ordine degli scenari ruotato. Le misurazioni non includono il fit dei regressori. I valori sono mediane per replica secondo lo script di benchmark; le mediane delle singole operazioni non sono necessariamente additive. SHA-256 del CSV in entrambe le sessioni: `a9f66b29f89d6c9a949fa29faa0c386fbd6bb5ae00e8bebe65847e22a2e68cd2`.
+
+| Metrica | Originale | E senza cache | E cache fredda | E cache calda |
+|---|---:|---:|---:|---:|
+| Caricamento (s) | 18,30 | 11,34 | 11,26 | 11,25 |
+| Generazione fold (s) | 1,02 | 1,00 | 0,99 | 1,00 |
+| Matrici (s) | 12,18 | 12,35 | 25,26 | 1,56 |
+| Lavoro (s) | 31,53 | 24,71 | 37,55 | 13,85 |
+| Processo (s) | 34,49 | 27,59 | 40,34 | 16,74 |
+| Picco RAM (MiB) | 848,87 | 1063,10 | 1062,26 | 890,30 |
+
+La cache occupa circa 137,51 MiB (144186883 byte). Rispetto all’originale, il caricamento senza cache richiede il 38,04% di tempo in meno, le matrici da cache calda l’87,17% in meno e il processo a cache calda il 51,45% in meno. La RAM aumenta del 25,24% senza cache e del 4,88% con cache calda. Il costo iniziale della cache è recuperato, secondo una proiezione delle mediane, dal terzo esperimento consecutivo rispetto al codice ottimizzato senza cache, purché le chiavi rimangano compatibili. Il terzo esperimento non è stato misurato direttamente.
+
+| Due processi consecutivi | Benchmark Blocco 2 (s) | Benchmark E (s) |
+|---|---:|---:|
+| Originale | 69,13 | 68,97 |
+| Senza cache | 55,35 | 55,18 |
+| Con cache (fredda + calda) | 57,12 | 57,15 |
+
+Il tempo di preparazione matrici calde è 1,57 s nel Blocco 2 e 1,56 s in E; il processo caldo passa da 16,70 a 16,74 s. Non si osservano differenze sostanziali fra le due versioni ottimizzate in queste misurazioni; non è stato effettuato un test statistico di equivalenza delle prestazioni. Non è dimostrata un’accelerazione del fit, né una riduzione del picco RAM durante l’addestramento.
+
+I CSV e gli ambienti delle due sessioni sono conservati in `risultati/benchmark_refactoring/blocco2/` e `risultati/benchmark_refactoring/finale/`. I grafici allegati alle sessioni sono conservati in formato WebP come ricevuti. Per ripetere il benchmark utilizzare lo script `verifiche/benchmark_blocco4.py` (copia dello script già usato su Windows), con `--originale` riferito allo ZIP originale, `--ottimizzato` alla cartella da misurare, `--csv` al CSV filtrato, `--output` a una nuova cartella, `--repliche 3 --esperimenti 2`. Conservare gli archivi intermedi fuori dal repository per ripetere i test che richiedono `--riferimento`.
+
+![Preparazione delle matrici](risultati/benchmark_refactoring/finale/matrici_s.webp)
+
+![Due processi consecutivi](risultati/benchmark_refactoring/finale/sequenza_processi_s.webp)

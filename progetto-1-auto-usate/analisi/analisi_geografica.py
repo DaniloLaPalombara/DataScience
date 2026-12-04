@@ -6,6 +6,24 @@ from statistics import mean, median, quantiles
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
+if __package__:
+    from .utilita_analisi import boxplot_prezzi_categorie, crea_grafico_barre, salva_figura
+else:
+    from utilita_analisi import boxplot_prezzi_categorie, crea_grafico_barre, salva_figura
+
+if __package__:
+    from .utilita_analisi import (
+        calcola_statistiche,
+        formato_migliaia,
+        normalizza_nome as normalizza_stato,
+    )
+else:
+    from utilita_analisi import (
+        calcola_statistiche,
+        formato_migliaia,
+        normalizza_nome as normalizza_stato,
+    )
+
 
 # ---------------------------------------------------------
 # 1. PARAMETRI DELL'ANALISI
@@ -92,60 +110,12 @@ NOMI_STATI = {
 # 3. FUNZIONI DI SUPPORTO
 # ---------------------------------------------------------
 
-def normalizza_stato(valore):
-    """Uniforma la scrittura dei codici geografici."""
-
-    # Elimina gli spazi esterni e interni ripetuti.
-    valore = " ".join(valore.split())
-
-    # Converte il codice in minuscolo.
-    return valore.lower()
-
-
 def nome_stato(codice):
     """Restituisce il nome esteso dello stato."""
 
     # Se il codice non appartiene al dizionario,
     # restituisce il codice stesso in maiuscolo.
     return NOMI_STATI.get(codice, codice.upper())
-
-
-def formato_migliaia(valore, posizione=None):
-    """Formatta i numeri con il punto delle migliaia."""
-
-    return f"{valore:,.0f}".replace(",", ".")
-
-
-def calcola_statistiche(prezzi):
-    """Calcola le statistiche descrittive dei prezzi."""
-
-    # Utilizza il metodo inclusivo per i quartili,
-    # coerentemente con le precedenti analisi.
-    if len(prezzi) >= 2:
-
-        q1, q2, q3 = quantiles(
-            prezzi,
-            n=4,
-            method="inclusive"
-        )
-
-    else:
-
-        # Se il gruppo contiene una sola vendita,
-        # tutti i quartili coincidono con il suo prezzo.
-        q1 = q2 = q3 = prezzi[0]
-
-    # Restituisce le statistiche descrittive.
-    return {
-        "vendite": len(prezzi),
-        "media": mean(prezzi),
-        "mediana": median(prezzi),
-        "minimo": min(prezzi),
-        "massimo": max(prezzi),
-        "q1": q1,
-        "q3": q3,
-        "iqr": q3 - q1
-    }
 
 
 def mediana_o_mancante(valori):
@@ -169,92 +139,6 @@ def formatta_valore(valore):
 # 4. FUNZIONE PER I DIAGRAMMI A BARRE
 # ---------------------------------------------------------
 
-def crea_grafico_barre(
-    etichette,
-    valori,
-    titolo,
-    etichetta_asse,
-    nota,
-    percorso
-):
-    """Crea e salva un diagramma a barre orizzontali."""
-
-    # Crea la figura.
-    fig, ax = plt.subplots(figsize=(13, 8))
-
-    # Evidenzia la categoria con il valore maggiore.
-    colori = [
-        "#174A7E" if indice == 0 else "#83B5DB"
-        for indice in range(len(valori))
-    ]
-
-    # Crea le barre orizzontali.
-    barre = ax.barh(
-        etichette,
-        valori,
-        color=colori,
-        edgecolor="white"
-    )
-
-    # Posiziona la categoria principale in alto.
-    ax.invert_yaxis()
-
-    # Inserisce il titolo descrittivo.
-    ax.set_title(
-        titolo,
-        fontsize=15,
-        fontweight="bold",
-        pad=15
-    )
-
-    # Specifica la variabile rappresentata.
-    ax.set_xlabel(etichetta_asse)
-
-    # Formatta i valori dell'asse orizzontale.
-    ax.xaxis.set_major_formatter(
-        FuncFormatter(formato_migliaia)
-    )
-
-    # Riporta il valore numerico accanto a ogni barra.
-    ax.bar_label(
-        barre,
-        labels=[
-            formato_migliaia(valore)
-            for valore in valori
-        ],
-        padding=5,
-        fontsize=10
-    )
-
-    # Lascia spazio per le etichette numeriche.
-    ax.set_xlim(0, max(valori) * 1.20)
-
-    # Inserisce una griglia verticale leggera.
-    ax.grid(axis="x", alpha=0.25)
-    ax.set_axisbelow(True)
-
-    # Inserisce una nota esplicativa.
-    fig.text(
-        0.5,
-        0.02,
-        nota,
-        ha="center",
-        fontsize=10,
-        wrap=True
-    )
-
-    # Organizza gli elementi della figura.
-    fig.tight_layout(rect=[0, 0.07, 1, 1])
-
-    # Salva il grafico con una risoluzione di 200 DPI.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    # Chiude la figura liberando la memoria.
-    plt.close(fig)
 
 
 # ---------------------------------------------------------
@@ -825,96 +709,16 @@ def main():
     # 18. CREAZIONE DEL BOXPLOT GEOGRAFICO
     # -----------------------------------------------------
 
-    # Crea la figura.
-    fig, ax = plt.subplots(figsize=(13, 8))
-
-    # Costruisce i boxplot utilizzando tutti i prezzi.
-    # Gli outlier vengono nascosti soltanto nel grafico.
-    ax.boxplot(
-        dati_boxplot,
-        orientation="horizontal",
-        tick_labels=etichette_boxplot,
-        patch_artist=True,
-        showfliers=False,
-        whis=1.5,
-        boxprops={
-            "facecolor": "#83B5DB",
-            "edgecolor": "#487EAF"
-        },
-        medianprops={
-            "color": "#174A7E",
-            "linewidth": 2.5
-        },
-        whiskerprops={
-            "color": "#555555"
-        },
-        capprops={
-            "color": "#555555"
-        }
-    )
-
-    # Posiziona in alto lo stato con mediana maggiore.
-    ax.invert_yaxis()
-
-    # Inserisce un titolo descrittivo.
-    ax.set_title(
+    # Salva il boxplot senza escludere osservazioni dalle statistiche.
+    file_boxplot = cartella_risultati / "boxplot_prezzi_per_stato.png"
+    boxplot_prezzi_categorie(
+        dati_boxplot, etichette_boxplot,
         "Distribuzione dei prezzi di vendita "
         "negli stati americani più rappresentati",
-        fontsize=15,
-        fontweight="bold",
-        pad=15
-    )
-
-    # Specifica l'unità dei prezzi.
-    ax.set_xlabel("Prezzo di vendita (USD)")
-
-    # Formatta l'asse orizzontale.
-    ax.xaxis.set_major_formatter(
-        FuncFormatter(formato_migliaia)
-    )
-
-    # Inserisce una griglia verticale.
-    ax.grid(axis="x", alpha=0.25)
-    ax.set_axisbelow(True)
-
-    # Spiega il significato delle scatole.
-    fig.text(
-        0.5,
-        0.045,
-        "La scatola rappresenta il 50% centrale dei prezzi; "
-        "la linea scura indica la mediana.",
-        ha="center",
-        fontsize=10
-    )
-
-    # Specifica il trattamento degli outlier.
-    fig.text(
-        0.5,
-        0.02,
         "Gli outlier non sono visualizzati, ma rimangono "
         "inclusi nel calcolo delle statistiche.",
-        ha="center",
-        fontsize=10
+        file_boxplot
     )
-
-    # Organizza gli elementi della figura.
-    fig.tight_layout(rect=[0, 0.09, 1, 1])
-
-    # Definisce il percorso del terzo grafico.
-    file_boxplot = (
-        cartella_risultati
-        / "boxplot_prezzi_per_stato.png"
-    )
-
-    # Salva il grafico con una risoluzione di 200 DPI.
-    fig.savefig(
-        file_boxplot,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    # Chiude la figura.
-    plt.close(fig)
 
 
     # -----------------------------------------------------

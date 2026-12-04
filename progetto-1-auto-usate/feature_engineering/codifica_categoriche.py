@@ -1,3 +1,8 @@
+from utilita_esperimenti import (
+    inizializza_predizioni_oof, verifica_vin_disgiunti,
+    registra_validazione_oof, metriche_oof_complete,
+)
+from gestione_percorrenze import fold_vin
 import json
 from collections import Counter
 
@@ -10,7 +15,6 @@ from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression
-from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import (
     FunctionTransformer,
@@ -424,18 +428,7 @@ def valuta_strategia(
 ):
     """Valuta una configurazione mediante GroupKFold."""
 
-    # Inizializza le previsioni out-of-fold.
-    previsioni_oof = np.full(
-        len(y),
-        np.nan
-    )
-
-    # Verifica che ogni osservazione venga validata
-    # una sola volta.
-    conteggio_validazioni = np.zeros(
-        len(y),
-        dtype=int
-    )
+    previsioni_oof, conteggio_validazioni = inizializza_predizioni_oof(len(y))
 
     # Conserva le metriche e il numero di feature
     # ottenuti nei singoli fold.
@@ -468,13 +461,7 @@ def valuta_strategia(
         indici_val
     ) in enumerate(fold, start=1):
 
-        # Verifica l'assenza di VIN condivisi
-        # tra addestramento e validazione.
-        assert not set(
-            vin[indici_train]
-        ).intersection(
-            set(vin[indici_val])
-        )
+        verifica_vin_disgiunti(vin, indici_train, indici_val)
 
         # Crea un nuovo preprocessore per il fold.
         preprocessore = crea_preprocessore(
@@ -561,10 +548,8 @@ def valuta_strategia(
 
         metriche_fold.append(metriche)
 
-        # Conserva le previsioni nelle posizioni originali.
-        previsioni_oof[indici_val] = previsioni
-
-        conteggio_validazioni[indici_val] += 1
+        registra_validazione_oof(previsioni_oof, conteggio_validazioni,
+                                 indici_val, previsioni)
 
         # Conta le previsioni negative senza correggerle.
         numero_negative = int(
@@ -589,14 +574,8 @@ def valuta_strategia(
         del modello
         del preprocessore
 
-    # Verifica la copertura completa delle previsioni.
-    assert (conteggio_validazioni == 1).all()
-    assert np.isfinite(previsioni_oof).all()
-
-    # Calcola le metriche complessive.
-    metriche_oof = calcola_metriche(
-        y,
-        previsioni_oof
+    metriche_oof = metriche_oof_complete(
+        y, previsioni_oof, conteggio_validazioni, calcola_metriche
     )
 
     # Calcola la variabilità del MAE tra i fold.
@@ -1306,17 +1285,10 @@ def main():
 
     # Costruisce la medesima procedura di validazione
     # utilizzata negli esperimenti precedenti.
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
 
     # Materializza i fold una sola volta.
     fold = list(
-        validazione.split(
-            X_train,
-            y_train,
-            groups=vin_train
-        )
+        fold_vin(X_train, y_train, vin_train)
     )
 
     assert len(fold) == NUMERO_FOLD

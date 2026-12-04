@@ -18,6 +18,16 @@ from analisi_multivariata import (
     converti_condition
 )
 
+if __package__:
+    from .utilita_analisi import salva_figura
+else:
+    from utilita_analisi import salva_figura
+
+if __package__:
+    from .utilita_analisi import formato_migliaia
+else:
+    from utilita_analisi import formato_migliaia
+
 
 # ---------------------------------------------------------
 # 1. PARAMETRI DELL'ANALISI
@@ -73,12 +83,6 @@ LIMITE_SECONDA_FASCIA = 50000
 # ---------------------------------------------------------
 # 2. FUNZIONI DI SUPPORTO
 # ---------------------------------------------------------
-
-def formato_migliaia(valore, posizione=None):
-    """Formatta i numeri con il punto delle migliaia."""
-
-    return f"{valore:,.0f}".replace(",", ".")
-
 
 def mediana_o_nan(valori):
     """Calcola la mediana se sono presenti osservazioni."""
@@ -379,14 +383,7 @@ def crea_heatmap_correlazione(
     fig.tight_layout(rect=[0, 0.07, 1, 1])
 
     # Salva il grafico.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    # Chiude la figura liberando la memoria.
-    plt.close(fig)
+    salva_figura(fig, percorso, dpi=200, bbox_inches='tight')
 
 
 # ---------------------------------------------------------
@@ -524,13 +521,7 @@ def confronta_correlazioni_prezzo(
     fig.tight_layout(rect=[0, 0.07, 1, 1])
 
     # Salva il grafico.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    plt.close(fig)
+    salva_figura(fig, percorso, dpi=200, bbox_inches='tight')
 
 
 # ---------------------------------------------------------
@@ -857,13 +848,7 @@ def analizza_percorrenze_basse(dati, percorso):
     fig.tight_layout(rect=[0, 0.07, 1, 1])
 
     # Salva il grafico.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    plt.close(fig)
+    salva_figura(fig, percorso, dpi=200, bbox_inches='tight')
 
 
 # ---------------------------------------------------------
@@ -1109,13 +1094,7 @@ def analisi_sensibilita(
     fig.tight_layout(rect=[0, 0.07, 1, 1])
 
     # Salva il grafico.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    plt.close(fig)
+    salva_figura(fig, percorso, dpi=200, bbox_inches='tight')
 
 
 # ---------------------------------------------------------

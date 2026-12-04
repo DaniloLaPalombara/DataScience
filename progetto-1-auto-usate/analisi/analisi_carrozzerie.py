@@ -6,6 +6,24 @@ from statistics import mean, median, quantiles
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
+if __package__:
+    from .utilita_analisi import boxplot_prezzi_categorie, calcola_statistiche as statistiche_condivise, salva_figura
+else:
+    from utilita_analisi import boxplot_prezzi_categorie, calcola_statistiche as statistiche_condivise, salva_figura
+
+if __package__:
+    from .utilita_analisi import (
+        crea_grafico_barre,
+        formato_migliaia_obbligatoria as formato_migliaia,
+        normalizza_nome,
+    )
+else:
+    from utilita_analisi import (
+        crea_grafico_barre,
+        formato_migliaia_obbligatoria as formato_migliaia,
+        normalizza_nome,
+    )
+
 
 # ---------------------------------------------------------
 # 1. PARAMETRI DELL'ANALISI
@@ -28,146 +46,17 @@ MINIMO_VENDITE = 100
 # 2. FUNZIONI DI SUPPORTO
 # ---------------------------------------------------------
 
-def normalizza_nome(valore):
-    """Uniforma le denominazioni delle carrozzerie."""
-
-    # Elimina gli spazi esterni e quelli interni ripetuti.
-    valore = " ".join(valore.split())
-
-    # Converte il testo in minuscolo.
-    # Ad esempio, "SUV" e "suv" diventano entrambi "suv".
-    return valore.lower()
-
-
-def formato_migliaia(valore, posizione):
-    """Formatta i numeri con il punto delle migliaia."""
-
-    return f"{valore:,.0f}".replace(",", ".")
-
-
 def calcola_statistiche(prezzi):
-    """Calcola le statistiche descrittive dei prezzi."""
-
-    # Calcola i tre quartili utilizzando lo stesso metodo
-    # adottato durante l'analisi generale dei prezzi.
-    if len(prezzi) >= 2:
-
-        q1, q2, q3 = quantiles(
-            prezzi,
-            n=4,
-            method="inclusive"
-        )
-
-    else:
-
-        # Se il gruppo contiene una sola vendita,
-        # tutti i quartili coincidono con il suo prezzo.
-        q1 = q2 = q3 = prezzi[0]
-
-    # Restituisce le statistiche in un dizionario.
-    return {
-        "vendite": len(prezzi),
-        "minimo": min(prezzi),
-        "massimo": max(prezzi),
-        "media": mean(prezzi),
-        "mediana": median(prezzi),
-        "q1": q1,
-        "q3": q3,
-        "iqr": q3 - q1
-    }
+    """Mantiene l’ordine storico dei campi delle carrozzerie."""
+    statistiche = statistiche_condivise(prezzi)
+    return {k: statistiche[k] for k in (
+        "vendite", "minimo", "massimo", "media", "mediana", "q1", "q3", "iqr"
+    )}
 
 
 # ---------------------------------------------------------
 # 3. FUNZIONE PER I DIAGRAMMI A BARRE
 # ---------------------------------------------------------
-
-def crea_grafico_barre(
-    etichette,
-    valori,
-    titolo,
-    etichetta_asse,
-    nota,
-    percorso
-):
-    """Crea e salva un diagramma a barre orizzontali."""
-
-    # Crea la figura e gli assi del grafico.
-    fig, ax = plt.subplots(figsize=(13, 8))
-
-    # Evidenzia la categoria con il valore maggiore.
-    colori = [
-        "#174A7E" if indice == 0 else "#83B5DB"
-        for indice in range(len(valori))
-    ]
-
-    # Crea le barre orizzontali.
-    barre = ax.barh(
-        etichette,
-        valori,
-        color=colori,
-        edgecolor="white"
-    )
-
-    # Posiziona la categoria principale in alto.
-    ax.invert_yaxis()
-
-    # Inserisce il titolo descrittivo.
-    ax.set_title(
-        titolo,
-        fontsize=15,
-        fontweight="bold",
-        pad=15
-    )
-
-    # Specifica la variabile rappresentata sull'asse.
-    ax.set_xlabel(etichetta_asse)
-
-    # Formatta i valori numerici.
-    ax.xaxis.set_major_formatter(
-        FuncFormatter(formato_migliaia)
-    )
-
-    # Mostra il valore associato a ciascuna barra.
-    ax.bar_label(
-        barre,
-        labels=[
-            formato_migliaia(valore, None)
-            for valore in valori
-        ],
-        padding=5,
-        fontsize=10
-    )
-
-    # Lascia spazio per le etichette numeriche.
-    ax.set_xlim(0, max(valori) * 1.20)
-
-    # Inserisce una griglia leggera.
-    ax.grid(axis="x", alpha=0.25)
-    ax.set_axisbelow(True)
-
-    # Inserisce una nota esplicativa sotto il grafico.
-    fig.text(
-        0.5,
-        0.02,
-        nota,
-        ha="center",
-        fontsize=10,
-        wrap=True
-    )
-
-    # Organizza gli elementi evitando sovrapposizioni.
-    fig.tight_layout(rect=[0, 0.07, 1, 1])
-
-    # Salva il grafico nella cartella dei risultati.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    # Chiude la figura liberando la memoria.
-    plt.close(fig)
-
 
 # ---------------------------------------------------------
 # 4. FUNZIONE PRINCIPALE
@@ -704,102 +593,16 @@ def main():
     # 18. CREAZIONE DEL BOXPLOT
     # -----------------------------------------------------
 
-    # Crea la figura per il confronto delle distribuzioni.
-    fig, ax = plt.subplots(figsize=(13, 8))
-
-    # Crea i boxplot orizzontali.
-    # Gli outlier vengono nascosti soltanto nel grafico
-    # per evitare che i prezzi estremi comprimano
-    # la rappresentazione delle scatole.
-    #
-    # Tutte le vendite, compresi gli outlier,
-    # rimangono utilizzate nel calcolo delle statistiche.
-    ax.boxplot(
-        dati_boxplot,
-        orientation="horizontal",
-        tick_labels=etichette_boxplot,
-        patch_artist=True,
-        showfliers=False,
-        whis=1.5,
-        boxprops={
-            "facecolor": "#83B5DB",
-            "edgecolor": "#487EAF"
-        },
-        medianprops={
-            "color": "#174A7E",
-            "linewidth": 2.5
-        },
-        whiskerprops={
-            "color": "#555555"
-        },
-        capprops={
-            "color": "#555555"
-        }
-    )
-
-    # Posiziona in alto la categoria con mediana maggiore.
-    ax.invert_yaxis()
-
-    # Inserisce un titolo descrittivo.
-    ax.set_title(
+    # Salva il boxplot senza escludere osservazioni dalle statistiche.
+    file_boxplot = cartella_risultati / "boxplot_prezzi_carrozzerie.png"
+    boxplot_prezzi_categorie(
+        dati_boxplot, etichette_boxplot,
         "Distribuzione dei prezzi di vendita "
         "nelle carrozzerie più rappresentate",
-        fontsize=15,
-        fontweight="bold",
-        pad=15
-    )
-
-    # Specifica l'unità dei prezzi.
-    ax.set_xlabel("Prezzo di vendita (USD)")
-
-    # Formatta i valori numerici.
-    ax.xaxis.set_major_formatter(
-        FuncFormatter(formato_migliaia)
-    )
-
-    # Inserisce una griglia verticale.
-    ax.grid(axis="x", alpha=0.25)
-    ax.set_axisbelow(True)
-
-    # Aggiunge una spiegazione degli elementi del boxplot.
-    fig.text(
-        0.5,
-        0.045,
-        "La scatola rappresenta il 50% centrale dei prezzi; "
-        "la linea scura indica la mediana.",
-        ha="center",
-        fontsize=10
-    )
-
-    # Specifica che gli outlier sono nascosti
-    # esclusivamente per migliorare la leggibilità.
-    fig.text(
-        0.5,
-        0.02,
         "Gli outlier non sono visualizzati, ma nessuna "
         "vendita è stata esclusa dal calcolo delle statistiche.",
-        ha="center",
-        fontsize=10
+        file_boxplot
     )
-
-    # Organizza gli elementi della figura.
-    fig.tight_layout(rect=[0, 0.09, 1, 1])
-
-    # Definisce il percorso del boxplot.
-    file_boxplot = (
-        cartella_risultati
-        / "boxplot_prezzi_carrozzerie.png"
-    )
-
-    # Salva il grafico con una risoluzione di 200 DPI.
-    fig.savefig(
-        file_boxplot,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    # Chiude la figura liberando la memoria.
-    plt.close(fig)
 
 
     # -----------------------------------------------------

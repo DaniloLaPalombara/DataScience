@@ -45,7 +45,9 @@ if str(CARTELLA_FEATURE_ENGINEERING) not in sys.path:
 from gestione_percorrenze import NUMERO_FOLD
 
 # Recupera il training set originale.
-from ottimizzazione_soglia import prepara_training
+from lettura_training import leggi_training
+import archivio
+import cache_fold
 
 # Riutilizza la configurazione numerica Z
 # e la configurazione categorica AB.
@@ -65,7 +67,7 @@ from selezione_combinata import (
 
 # Recupera la variabile MMR mantenendo
 # l'allineamento con le altre osservazioni.
-from confronto_mmr import recupera_mmr
+
 
 
 # =========================================================
@@ -111,60 +113,14 @@ assert NUMERO_FOLD == 5
 # =========================================================
 
 def carica_training(includi_mmr=True):
-    """Recupera il training set originale del progetto."""
-
-    # Riutilizza la procedura gia' verificata.
-    # In questo modo vengono mantenuti gli stessi VIN
-    # e lo stesso ordine delle osservazioni.
-    X, y, vin = prepara_training()
-
-    # Verifica la riproducibilita' del training set.
-    assert len(X) == NUMERO_TRAINING
-
-    assert len(y) == len(X)
-
-    assert len(vin) == len(X)
-
-    # La matrice contiene le informazioni originali
-    # necessarie per costruire le feature.
-    assert X.shape[1] == 12
-
-    assert len(np.unique(vin)) == 440227
-
-    # Verifica la validita' della variabile target.
-    assert np.isfinite(y).all()
-
-    assert (y > 0).all()
-
-    # Recupera MMR soltanto quando richiesto.
-    #
-    # Questo permette di utilizzare il modulo
-    # anche per il solo modello autonomo.
-    if includi_mmr:
-
-        mmr = recupera_mmr(
-            y,
-            vin
-        )
-
-        assert len(mmr) == len(y)
-
-        assert np.isfinite(mmr).all()
-
-        assert (mmr > 0).all()
-
-    else:
-
-        mmr = None
-
-    # Restituisce una struttura condivisa
-    # utilizzabile dai diversi algoritmi.
-    return {
-        "X": X,
-        "y": y,
-        "vin": vin,
-        "mmr": mmr
-    }
+    dati = leggi_training(CARTELLA_PROGETTO / "dati" / "vendite_filtrate.csv", includi_mmr)
+    dati["sha_training"] = cache_fold.impronta(dati["indici_originali"])
+    dati["ricetta"] = archivio.ricetta(["preprocessing"])
+    for campo in ("X", "vin", "y", "mmr", "indici_originali"):
+        if dati[campo] is not None:
+            dati[campo].setflags(write=False)
+    dati["_sorgenti_cache"] = (dati["X"], dati["mmr"])
+    return dati
 
 
 # =========================================================
@@ -545,3 +501,30 @@ def prepara_configurazioni(
         )
 
     return configurazioni
+
+
+def prepara_fold_dati(dati, train, val, cartella_cache=None):
+    """Prepara le matrici originali o rilegge quelle di questo preciso fold."""
+    if cartella_cache is None:
+        cartella_cache = CARTELLA_PROGETTO / ".cache_auto" / "matrici"
+    mmr = dati["mmr"]
+    sorgenti = dati.get("_sorgenti_cache")
+    usa_cache = (
+        cartella_cache is not False and sorgenti is not None
+        and dati["X"] is sorgenti[0] and mmr is sorgenti[1]
+        and not dati["X"].flags.writeable
+        and (mmr is None or not mmr.flags.writeable)
+    )
+    if usa_cache:
+        key = cache_fold.chiave(dati, train, val)
+        path = Path(cartella_cache) / (key + ".npz")
+        if path.exists():
+            return cache_fold.leggi(path, key, len(train), len(val), mmr is not None)
+    matrici = prepara_configurazioni(
+        dati["X"][train], dati["X"][val],
+        None if mmr is None else mmr[train],
+        None if mmr is None else mmr[val],
+    )
+    if usa_cache:
+        cache_fold.scrivi(path, key, matrici)
+    return matrici

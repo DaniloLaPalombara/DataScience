@@ -6,6 +6,24 @@ from statistics import mean, median, quantiles
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
+if __package__:
+    from .utilita_analisi import salva_figura
+else:
+    from utilita_analisi import salva_figura
+
+if __package__:
+    from .utilita_analisi import (
+        calcola_statistiche,
+        formato_migliaia_obbligatoria as formato_migliaia,
+        normalizza_nome,
+    )
+else:
+    from utilita_analisi import (
+        calcola_statistiche,
+        formato_migliaia_obbligatoria as formato_migliaia,
+        normalizza_nome,
+    )
+
 
 # ---------------------------------------------------------
 # 1. PARAMETRI DELL'ANALISI
@@ -34,54 +52,6 @@ ETICHETTE = {
 # ---------------------------------------------------------
 # 2. FUNZIONI DI SUPPORTO
 # ---------------------------------------------------------
-
-def normalizza_nome(valore):
-    """Uniforma le denominazioni della trasmissione."""
-
-    # Elimina gli spazi esterni e quelli interni ripetuti.
-    valore = " ".join(valore.split())
-
-    # Converte il testo in minuscolo.
-    return valore.lower()
-
-
-def formato_migliaia(valore, posizione):
-    """Formatta i numeri con il punto delle migliaia."""
-
-    return f"{valore:,.0f}".replace(",", ".")
-
-
-def calcola_statistiche(prezzi):
-    """Calcola le statistiche descrittive dei prezzi."""
-
-    # Calcola i quartili utilizzando il metodo inclusivo,
-    # già adottato nelle precedenti analisi.
-    if len(prezzi) >= 2:
-
-        q1, q2, q3 = quantiles(
-            prezzi,
-            n=4,
-            method="inclusive"
-        )
-
-    else:
-
-        # Se il gruppo contiene una sola vendita,
-        # tutti i quartili coincidono con il suo prezzo.
-        q1 = q2 = q3 = prezzi[0]
-
-    # Restituisce le statistiche del gruppo.
-    return {
-        "vendite": len(prezzi),
-        "media": mean(prezzi),
-        "mediana": median(prezzi),
-        "minimo": min(prezzi),
-        "massimo": max(prezzi),
-        "q1": q1,
-        "q3": q3,
-        "iqr": q3 - q1
-    }
-
 
 # ---------------------------------------------------------
 # 3. FUNZIONE PRINCIPALE E PERCORSI
@@ -671,14 +641,7 @@ def main():
         / "distribuzione_trasmissione.png"
     )
 
-    fig.savefig(
-        file_distribuzione,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    # Chiude la figura liberando la memoria.
-    plt.close(fig)
+    salva_figura(fig, file_distribuzione, dpi=200, bbox_inches='tight')
 
 
     # -----------------------------------------------------
@@ -790,14 +753,7 @@ def main():
         / "boxplot_prezzi_trasmissione.png"
     )
 
-    fig.savefig(
-        file_boxplot,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    # Chiude la figura.
-    plt.close(fig)
+    salva_figura(fig, file_boxplot, dpi=200, bbox_inches='tight')
 
 
     # -----------------------------------------------------
@@ -885,14 +841,7 @@ def main():
             / "prezzo_trasmissione_per_anno.png"
         )
 
-        fig.savefig(
-            file_confronto,
-            dpi=200,
-            bbox_inches="tight"
-        )
-
-        # Chiude la figura.
-        plt.close(fig)
+        salva_figura(fig, file_confronto, dpi=200, bbox_inches='tight')
 
 
     # -----------------------------------------------------

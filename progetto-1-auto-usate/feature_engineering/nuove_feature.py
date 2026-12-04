@@ -1,10 +1,14 @@
+from utilita_esperimenti import (
+    inizializza_predizioni_oof, verifica_vin_disgiunti,
+    registra_validazione_oof, metriche_oof_complete,
+)
+from gestione_percorrenze import fold_vin
 import numpy as np
 import matplotlib.pyplot as plt
 
 from matplotlib.ticker import FuncFormatter
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression
-from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer
 
@@ -355,18 +359,7 @@ def crea_pipeline(strategia):
 def valuta_strategia(X, y, vin, fold, strategia):
     """Valuta una strategia mediante GroupKFold."""
 
-    # Inizializza le previsioni out-of-fold.
-    previsioni_oof = np.full(
-        len(y),
-        np.nan
-    )
-
-    # Conta il numero di validazioni
-    # ricevute da ciascuna osservazione.
-    conteggio_validazioni = np.zeros(
-        len(y),
-        dtype=int
-    )
+    previsioni_oof, conteggio_validazioni = inizializza_predizioni_oof(len(y))
 
     # Conserva le metriche dei singoli fold.
     metriche_fold = []
@@ -395,13 +388,7 @@ def valuta_strategia(X, y, vin, fold, strategia):
         indici_val
     ) in enumerate(fold, start=1):
 
-        # Verifica che nessun VIN sia condiviso
-        # tra addestramento e validazione.
-        vin_train = set(vin[indici_train])
-
-        vin_val = set(vin[indici_val])
-
-        assert not vin_train.intersection(vin_val)
+        verifica_vin_disgiunti(vin, indici_train, indici_val)
 
         # Crea una nuova pipeline per il fold.
         modello = crea_pipeline(strategia)
@@ -428,10 +415,8 @@ def valuta_strategia(X, y, vin, fold, strategia):
 
         metriche_fold.append(metriche)
 
-        # Conserva le previsioni nelle posizioni originali.
-        previsioni_oof[indici_val] = previsioni
-
-        conteggio_validazioni[indici_val] += 1
+        registra_validazione_oof(previsioni_oof, conteggio_validazioni,
+                                 indici_val, previsioni)
 
         # Conta le previsioni economicamente non plausibili.
         #
@@ -452,16 +437,8 @@ def valuta_strategia(X, y, vin, fold, strategia):
             f"{numero_negative:>18}"
         )
 
-    # Verifica che ciascuna osservazione abbia ricevuto
-    # esattamente una previsione di validazione.
-    assert (conteggio_validazioni == 1).all()
-
-    assert np.isfinite(previsioni_oof).all()
-
-    # Calcola le metriche complessive OOF.
-    metriche_oof = calcola_metriche(
-        y,
-        previsioni_oof
+    metriche_oof = metriche_oof_complete(
+        y, previsioni_oof, conteggio_validazioni, calcola_metriche
     )
 
     # Calcola la variabilita' del MAE tra i fold.
@@ -1102,18 +1079,11 @@ def main():
     # -----------------------------------------------------
 
     # Crea la cross-validation per gruppi di VIN.
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
 
     # Materializza le suddivisioni una sola volta
     # per garantire la confrontabilita'.
     fold = list(
-        validazione.split(
-            X_base,
-            y_train,
-            groups=vin_train
-        )
+        fold_vin(X_base, y_train, vin_train)
     )
 
     assert len(fold) == NUMERO_FOLD

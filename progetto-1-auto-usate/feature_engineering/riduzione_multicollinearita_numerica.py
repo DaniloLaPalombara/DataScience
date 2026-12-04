@@ -1,3 +1,11 @@
+from utilita_esperimenti import (
+    intestazione_fold, fit_predict_cronometrati,
+    accumula_tempi_fold, registra_oof_fold,
+)
+from utilita_esperimenti import base_riepilogo_oof, tempo_equivalente_oof
+from utilita_esperimenti import inizializza_oof
+
+from gestione_percorrenze import fold_vin
 from time import perf_counter
 
 import numpy as np
@@ -6,7 +14,6 @@ import matplotlib.pyplot as plt
 from scipy.sparse import hstack, csr_matrix
 
 from sklearn.linear_model import LinearRegression
-from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 
 # Riutilizza i parametri e le metriche degli
@@ -489,41 +496,10 @@ def confronta_diagnostica(risultati):
 
 def inizializza_risultati(numero_vendite):
     """Prepara le strutture delle nuove strategie."""
-
-    risultati = {}
-
-    for strategia in NUOVE_STRATEGIE:
-
-        risultati[strategia] = {
-
-            # Conserva una previsione out-of-fold
-            # per ciascuna vendita del training.
-            "previsioni": np.full(
-                numero_vendite,
-                np.nan
-            ),
-
-            # Verifica che ciascuna vendita venga
-            # validata esattamente una volta.
-            "validazioni": np.zeros(
-                numero_vendite,
-                dtype=int
-            ),
-
-            "metriche_fold": [],
-
-            "feature_fold": [],
-
-            "tempo_preprocessing": 0.0,
-
-            "tempo_trasformazioni": 0.0,
-
-            "tempo_addestramento": 0.0,
-
-            "tempo_previsione": 0.0
-        }
-
-    return risultati
+    return inizializza_oof(
+        NUOVE_STRATEGIE, numero_vendite, int,
+        tempo_intermedio="tempo_trasformazioni"
+    )
 
 
 # ---------------------------------------------------------
@@ -535,16 +511,9 @@ def valuta_strategie(X, y, vin):
 
     # Costruisce le stesse suddivisioni per VIN
     # utilizzate negli esperimenti precedenti.
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
 
     fold = list(
-        validazione.split(
-            X,
-            y,
-            groups=vin
-        )
+        fold_vin(X, y, vin)
     )
 
     # Inizializza le strutture dei risultati.
@@ -555,31 +524,8 @@ def valuta_strategie(X, y, vin):
         indici_val
     ) in enumerate(fold, start=1):
 
-        print("\n" + "=" * 100)
-
-        print(
-            f"FOLD {numero_fold} DI {NUMERO_FOLD}"
-        )
-
-        print("=" * 100)
-
-        # Verifica l'assenza di VIN condivisi
-        # tra training e validazione.
-        assert not set(
-            vin[indici_train]
-        ).intersection(
-            vin[indici_val]
-        )
-
-        print(
-            f"Vendite addestramento: "
-            f"{len(indici_train)}"
-        )
-
-        print(
-            f"Vendite validazione: "
-            f"{len(indici_val)}"
-        )
+        intestazione_fold(numero_fold, NUMERO_FOLD, 100, vin,
+                          indici_train, indici_val)
 
 
         # -------------------------------------------------
@@ -723,31 +669,10 @@ def valuta_strategie(X, y, vin):
                 perf_counter() - inizio
             )
 
-            # Costruisce il modello mantenendo
-            # la tolleranza selezionata.
-            modello = LinearRegression(
-                tol=TOLLERANZA
-            )
-
-            # Misura il tempo di addestramento.
-            inizio = perf_counter()
-
-            modello.fit(
-                X_train,
-                y[indici_train]
-            )
-
-            tempo_addestramento = (
-                perf_counter() - inizio
-            )
-
-            # Misura il tempo di previsione.
-            inizio = perf_counter()
-
-            previsioni = modello.predict(X_val)
-
-            tempo_previsione = (
-                perf_counter() - inizio
+            # Stessa regressione, stesso target e misurazioni separate.
+            modello, previsioni, tempo_addestramento, tempo_previsione = (
+                fit_predict_cronometrati(LinearRegression(tol=TOLLERANZA),
+                    X_train, X_val, lambda: y[indici_train], perf_counter)
             )
 
             # Verifica la validità delle previsioni.
@@ -761,40 +686,12 @@ def valuta_strategie(X, y, vin):
 
             risultato = risultati[strategia]
 
-            # Conserva le previsioni OOF
-            # nelle rispettive posizioni.
-            risultato["previsioni"][
-                indici_val
-            ] = previsioni
+            registra_oof_fold(risultato, indici_val, previsioni, metriche,
+                              X_train.shape[1])
 
-            risultato["validazioni"][
-                indici_val
-            ] += 1
-
-            risultato["metriche_fold"].append(
-                metriche
-            )
-
-            risultato["feature_fold"].append(
-                X_train.shape[1]
-            )
-
-            # Registra i tempi delle operazioni.
-            risultato["tempo_preprocessing"] += (
-                tempo_preprocessing
-            )
-
-            risultato["tempo_trasformazioni"] += (
-                tempo_trasformazioni
-            )
-
-            risultato["tempo_addestramento"] += (
-                tempo_addestramento
-            )
-
-            risultato["tempo_previsione"] += (
-                tempo_previsione
-            )
+            accumula_tempi_fold(risultato, tempo_preprocessing,
+                                tempo_addestramento, tempo_previsione,
+                                intermedio=("tempo_trasformazioni", tempo_trasformazioni))
 
             # Confronta il MAE con quello dello
             # stesso fold dell'esperimento precedente.
@@ -866,30 +763,10 @@ def calcola_riepilogo(risultati, y):
     }
 
     for strategia, risultato in risultati.items():
-
-        # Verifica la copertura completa
-        # delle osservazioni di validazione.
-        assert (
-            risultato["validazioni"] == 1
-        ).all()
-
-        previsioni = risultato["previsioni"]
-
-        assert np.isfinite(previsioni).all()
-
-        # Calcola le metriche su tutte
-        # le previsioni out-of-fold.
-        metriche = calcola_metriche(
-            y,
-            previsioni
+        previsioni, metriche, deviazione_mae = base_riepilogo_oof(
+            risultato, y, calcola_metriche
         )
 
-        # Calcola la variabilità del MAE
-        # tra le cinque suddivisioni.
-        deviazione_mae = np.std([
-            dati["mae"]
-            for dati in risultato["metriche_fold"]
-        ])
 
         # Calcola la dimensionalità media.
         feature_medie = np.mean(
@@ -905,12 +782,7 @@ def calcola_riepilogo(risultati, y):
 
         # Stima il tempo di valutazione autonoma
         # della configurazione.
-        tempo_totale = (
-            risultato["tempo_preprocessing"]
-            + risultato["tempo_trasformazioni"]
-            + risultato["tempo_addestramento"]
-            + risultato["tempo_previsione"]
-        )
+        tempo_totale = tempo_equivalente_oof(risultato, "tempo_trasformazioni")
 
         riepilogo[strategia] = {
             "mae": metriche["mae"],

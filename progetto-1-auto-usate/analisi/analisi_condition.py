@@ -6,6 +6,16 @@ from statistics import median
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
+if __package__:
+    from .utilita_analisi import normalizza_condition, salva_figura
+else:
+    from utilita_analisi import normalizza_condition, salva_figura
+
+if __package__:
+    from .utilita_analisi import formato_migliaia_obbligatoria as formato_migliaia
+else:
+    from utilita_analisi import formato_migliaia_obbligatoria as formato_migliaia
+
 
 # ---------------------------------------------------------
 # 1. CONVERSIONE DEI CODICI DI CONDITION
@@ -13,42 +23,12 @@ from matplotlib.ticker import FuncFormatter
 
 def converti_condition(codice):
     """Converte un codice originale di condition nel punteggio adottato."""
-
-    # Elimina eventuali spazi esterni al codice.
-    codice = codice.strip()
-
-    # Una cella vuota rappresenta un punteggio mancante.
-    if codice == "":
-        return None
-
-    # I codici da "1" a "5" rappresentano punteggi interi.
-    if codice in ("1", "2", "3", "4", "5"):
-        return float(codice)
-
-    # Nei codici osservati a due cifre, la seconda cifra
-    # rappresenta i decimi del punteggio.
-    # Per esempio, "11" diventa 1.1 e "49" diventa 4.9.
-    if (
-        len(codice) == 2
-        and codice[0] in "1234"
-        and codice[1] in "123456789"
-    ):
-        return int(codice) / 10
-
-    # Interrompe l'esecuzione se viene individuato
-    # un codice non previsto dalla convenzione adottata.
-    raise ValueError(f"Codice condition inatteso: {codice!r}")
+    return normalizza_condition(codice, None, "Codice condition inatteso: {codice!r}")
 
 
 # ---------------------------------------------------------
 # 2. FORMATTAZIONE DEI VALORI NEI GRAFICI
 # ---------------------------------------------------------
-
-def formato_migliaia(valore, posizione):
-    """Formatta i numeri usando il punto per le migliaia."""
-
-    return f"{valore:,.0f}".replace(",", ".")
-
 
 def formato_punteggio(valore, posizione):
     """Formatta i punteggi usando la virgola decimale."""
@@ -520,14 +500,7 @@ def main():
     )
 
     # Salva il grafico con una risoluzione di 200 DPI.
-    fig.savefig(
-        file_distribuzione,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    # Chiude la figura liberando la memoria.
-    plt.close(fig)
+    salva_figura(fig, file_distribuzione, dpi=200, bbox_inches='tight')
 
 
     # -----------------------------------------------------
@@ -623,14 +596,7 @@ def main():
     )
 
     # Salva il grafico nella cartella dei risultati.
-    fig.savefig(
-        file_prezzi,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    # Chiude la figura.
-    plt.close(fig)
+    salva_figura(fig, file_prezzi, dpi=200, bbox_inches='tight')
 
 
     # -----------------------------------------------------

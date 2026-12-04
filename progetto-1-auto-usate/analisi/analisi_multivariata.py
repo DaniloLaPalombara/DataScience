@@ -7,6 +7,16 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 import numpy as np
 
+if __package__:
+    from .utilita_analisi import normalizza_condition, salva_figura
+else:
+    from utilita_analisi import normalizza_condition, salva_figura
+
+if __package__:
+    from .utilita_analisi import formato_migliaia
+else:
+    from utilita_analisi import formato_migliaia
+
 
 # ---------------------------------------------------------
 # 1. PARAMETRI DELL'ANALISI
@@ -100,43 +110,7 @@ def numero_o_nan(valore):
 
 def converti_condition(codice):
     """Normalizza lo stato di conservazione."""
-
-    # Riprende la convenzione già verificata
-    # durante l'analisi della variabile condition.
-    codice = codice.strip()
-
-    # Gestisce i valori mancanti.
-    if not codice:
-
-        return np.nan
-
-    # I codici interi da 1 a 5 mantengono
-    # il proprio valore.
-    if codice in ("1", "2", "3", "4", "5"):
-
-        return float(codice)
-
-    # I codici a due cifre rappresentano
-    # punteggi con una cifra decimale.
-    # Ad esempio, 19 diventa 1.9.
-    if (
-        len(codice) == 2
-        and codice[0] in "1234"
-        and codice[1] in "123456789"
-    ):
-
-        return int(codice) / 10
-
-    # Segnala eventuali codici inattesi.
-    raise ValueError(
-        f"Codice condition non riconosciuto: {codice}"
-    )
-
-
-def formato_migliaia(valore, posizione=None):
-    """Formatta i numeri con il punto delle migliaia."""
-
-    return f"{valore:,.0f}".replace(",", ".")
+    return normalizza_condition(codice, np.nan, "Codice condition non riconosciuto: {codice}")
 
 
 def individua_fascia(valore, limiti):
@@ -336,14 +310,7 @@ def crea_scatter(
     fig.tight_layout(rect=[0, 0.09, 1, 1])
 
     # Salva il diagramma a dispersione.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    # Chiude la figura liberando la memoria.
-    plt.close(fig)
+    salva_figura(fig, percorso, dpi=200, bbox_inches='tight')
 
     # Restituisce la numerosità dei dati utilizzabili.
     return numero_validi, numero_campione
@@ -471,13 +438,7 @@ def crea_boxplot_condizione(
     fig.tight_layout(rect=[0, 0.07, 1, 1])
 
     # Salva il boxplot.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    plt.close(fig)
+    salva_figura(fig, percorso, dpi=200, bbox_inches='tight')
 
     # Mostra le statistiche dei gruppi.
     print("\nCONDIZIONE PER FASCIA DI ANNO")
@@ -729,13 +690,7 @@ def crea_heatmap(
     fig.tight_layout(rect=[0, 0.07, 1, 1])
 
     # Salva la heatmap.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    plt.close(fig)
+    salva_figura(fig, percorso, dpi=200, bbox_inches='tight')
 
     # Mostra i risultati numerici nel terminale.
     print(f"\n{titolo.upper()}")

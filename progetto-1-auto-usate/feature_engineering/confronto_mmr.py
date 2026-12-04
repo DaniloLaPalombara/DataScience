@@ -1,3 +1,12 @@
+from utilita_esperimenti import (
+    intestazione_fold, fit_predict_cronometrati,
+    accumula_tempi_fold, mostra_errori_fold,
+)
+from utilita_esperimenti import base_riepilogo_oof, tempo_equivalente_oof
+from utilita_esperimenti import barre_prestazioni, barre_tempi
+from utilita_esperimenti import inizializza_oof
+
+from gestione_percorrenze import fold_vin
 
 import csv
 from time import perf_counter
@@ -7,7 +16,6 @@ import numpy as np
 
 from scipy.sparse import hstack, csr_matrix
 from sklearn.linear_model import LinearRegression
-from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 
 
@@ -212,47 +220,10 @@ def recupera_mmr(y, vin):
 
 def inizializza_risultati(numero_vendite):
     """Prepara le strutture delle previsioni OOF."""
-
-    risultati = {}
-
-    for strategia in CONFIGURAZIONI:
-
-        risultati[strategia] = {
-
-            # Conserva una previsione per ogni vendita.
-            "previsioni": np.full(
-                numero_vendite,
-                np.nan
-            ),
-
-            # Controlla che ogni osservazione venga
-            # validata esattamente una volta.
-            "validazioni": np.zeros(
-                numero_vendite,
-                dtype=np.uint8
-            ),
-
-            # Conserva le metriche dei singoli fold.
-            "metriche_fold": [],
-
-            # Registra il numero delle caratteristiche.
-            "feature_fold": [],
-
-            # Registra separatamente i tempi
-            # delle operazioni effettuate.
-            "tempo_preprocessing": 0.0,
-            "tempo_addestramento": 0.0,
-            "tempo_previsione": 0.0,
-
-            # Conserva eventuali coefficienti del MMR.
-            "coefficienti_mmr": [],
-
-            # Conserva le intercette della regressione
-            # effettuata sul solo MMR.
-            "intercette_mmr": []
-        }
-
-    return risultati
+    return inizializza_oof(
+        CONFIGURAZIONI, numero_vendite, np.uint8,
+        liste_finali=("coefficienti_mmr", "intercette_mmr")
+    )
 
 
 # ---------------------------------------------------------
@@ -300,38 +271,14 @@ def registra_risultati(
         numero_feature
     )
 
-    risultato["tempo_preprocessing"] += (
-        tempo_preprocessing
-    )
-
-    risultato["tempo_addestramento"] += (
-        tempo_addestramento
-    )
-
-    risultato["tempo_previsione"] += (
-        tempo_previsione
-    )
+    accumula_tempi_fold(risultato, tempo_preprocessing,
+                        tempo_addestramento, tempo_previsione)
 
     print(
         f"Feature utilizzate: {numero_feature}"
     )
 
-    print(
-        f"MAE: {metriche['mae']:.2f} USD"
-    )
-
-    print(
-        f"RMSE: {metriche['rmse']:.2f} USD"
-    )
-
-    print(
-        f"R2: {metriche['r2']:.6f}"
-    )
-
-    print(
-        "Previsioni negative:",
-        int((previsioni < 0).sum())
-    )
+    mostra_errori_fold(metriche, previsioni, cifre_r2=6)
 
     print(
         f"Tempo addestramento: "
@@ -350,41 +297,10 @@ def addestra_regressione(
 ):
     """Addestra una regressione e genera le previsioni."""
 
-    # Utilizza la tolleranza selezionata
-    # durante gli esperimenti precedenti.
-    modello = LinearRegression(
-        tol=TOLLERANZA
-    )
-
-    # Misura il tempo di addestramento.
-    inizio = perf_counter()
-
-    modello.fit(
-        matrice_train,
-        target_train
-    )
-
-    tempo_addestramento = (
-        perf_counter() - inizio
-    )
-
-    # Misura separatamente il tempo di previsione.
-    inizio = perf_counter()
-
-    previsioni = modello.predict(
-        matrice_val
-    )
-
-    tempo_previsione = (
-        perf_counter() - inizio
-    )
-
-    return (
-        modello,
-        previsioni,
-        tempo_addestramento,
-        tempo_previsione
-    )
+    # Conserva la tolleranza e le due misurazioni dell'esperimento MMR.
+    return fit_predict_cronometrati(LinearRegression(tol=TOLLERANZA),
+                                    matrice_train, matrice_val,
+                                    lambda: target_train, perf_counter)
 
 
 # ---------------------------------------------------------
@@ -394,9 +310,6 @@ def addestra_regressione(
 def valuta_strategie(X, y, vin, mmr):
     """Confronta le cinque strategie sugli stessi fold."""
 
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
 
     risultati = inizializza_risultati(
         len(y)
@@ -413,25 +326,12 @@ def valuta_strategie(X, y, vin, mmr):
         indici_train,
         indici_val
     ) in enumerate(
-        validazione.split(X, y, groups=vin),
+        fold_vin(X, y, vin),
         start=1
     ):
 
-        print("\n" + "=" * 95)
-
-        print(
-            f"FOLD {numero_fold} DI {NUMERO_FOLD}"
-        )
-
-        print("=" * 95)
-
-        # Impedisce che uno stesso veicolo compaia
-        # contemporaneamente in training e validazione.
-        assert not set(
-            vin[indici_train]
-        ).intersection(
-            vin[indici_val]
-        )
+        intestazione_fold(numero_fold, NUMERO_FOLD, 95, vin,
+                          indici_train, indici_val, mostra_dimensioni=False)
 
         y_train = y[indici_train]
         y_val = y[indici_val]
@@ -863,20 +763,8 @@ def calcola_riepilogo(risultati, y):
     riepilogo = {}
 
     for strategia, dati in risultati.items():
-
-        # Ogni osservazione deve essere stata
-        # validata una sola volta.
-        assert (
-            dati["validazioni"] == 1
-        ).all()
-
-        previsioni = dati["previsioni"]
-
-        assert np.isfinite(previsioni).all()
-
-        metriche = calcola_metriche(
-            y,
-            previsioni
+        previsioni, metriche, deviazione_mae = base_riepilogo_oof(
+            dati, y, calcola_metriche
         )
 
         # Calcola gli scostamenti con segno.
@@ -894,12 +782,7 @@ def calcola_riepilogo(risultati, y):
             "r2": metriche["r2"],
 
             # Misura la stabilita' del MAE nei fold.
-            "deviazione_mae": float(
-                np.std([
-                    m["mae"]
-                    for m in dati["metriche_fold"]
-                ])
-            ),
+            "deviazione_mae": float(deviazione_mae),
 
             # Numero medio di feature effettivamente
             # utilizzate nelle matrici dei modelli.
@@ -953,11 +836,7 @@ def calcola_riepilogo(risultati, y):
 
             # Somma i tempi per ottenere il costo
             # equivalente della singola configurazione.
-            "tempo_equivalente": (
-                dati["tempo_preprocessing"]
-                + dati["tempo_addestramento"]
-                + dati["tempo_previsione"]
-            ),
+            "tempo_equivalente": tempo_equivalente_oof(dati),
 
             "tempo_addestramento":
                 dati["tempo_addestramento"]
@@ -1618,89 +1497,18 @@ def grafico_prestazioni(riepilogo, cartella):
     """Confronta MAE e RMSE delle cinque strategie."""
 
     strategie = list(CONFIGURAZIONI)
-
-    posizioni = np.arange(
-        len(strategie)
-    )
-
-    mae = [
-        riepilogo[s]["mae"]
-        for s in strategie
-    ]
-
-    rmse = [
-        riepilogo[s]["rmse"]
-        for s in strategie
-    ]
-
-    fig, ax = plt.subplots(
-        figsize=(14, 8)
-    )
-
-    larghezza = 0.36
-
-    # Utilizza barre affiancate per confrontare
-    # le due metriche di errore.
-    barre_mae = ax.bar(
-        posizioni - larghezza / 2,
-        mae,
-        larghezza,
-        label="MAE",
-        color=BLU
-    )
-
-    barre_rmse = ax.bar(
-        posizioni + larghezza / 2,
-        rmse,
-        larghezza,
-        label="RMSE",
-        color=AZZURRO
-    )
-
-    ax.bar_label(
-        barre_mae,
-        fmt="%.2f",
-        padding=4
-    )
-
-    ax.bar_label(
-        barre_rmse,
-        fmt="%.2f",
-        padding=4
-    )
-
-    ax.set_xticks(
-        posizioni,
-        labels=[
+    etichette = [
             f"{s}\n{CONFIGURAZIONI[s]}"
             for s in strategie
         ]
+    fig = barre_prestazioni(
+        riepilogo, strategie, etichette,
+        dimensioni=(14, 8), larghezza=0.36,
+        titolo=("Confronto delle prestazioni predittive "
+        "con e senza valutazione MMR"),
+        dimensione_titolo=16, formato="%.2f", padding=4,
+        colori=(BLU, AZZURRO),
     )
-
-    ax.set_title(
-        "Confronto delle prestazioni predittive "
-        "con e senza valutazione MMR",
-        fontsize=16,
-        fontweight="bold"
-    )
-
-    ax.set_ylabel(
-        "Errore di previsione (USD)"
-    )
-
-    ax.set_ylim(
-        0,
-        max(mae + rmse) * 1.18
-    )
-
-    ax.legend()
-
-    ax.grid(
-        axis="y",
-        alpha=0.25
-    )
-
-    ax.set_axisbelow(True)
 
     salva_grafico(
         fig,
@@ -2124,50 +1932,17 @@ def grafico_tempi(riepilogo, cartella):
     """Confronta il costo computazionale delle strategie."""
 
     strategie = list(CONFIGURAZIONI)
-
-    valori = [
-        riepilogo[s]["tempo_equivalente"]
-        for s in strategie
-    ]
-
-    fig, ax = plt.subplots(
-        figsize=(14, 7)
+    etichette = strategie
+    colori = BLU
+    fig = barre_tempi(
+        riepilogo, strategie, etichette,
+        chiave_tempo='tempo_equivalente', colori=colori, dimensioni=(14, 7),
+        titolo=("Costo computazionale delle strategie "
+        "di previsione con e senza MMR"),
+        dimensione_titolo=16, formato="%.2f s",
+        ylabel='Tempo equivalente per cinque fold (secondi)',
+        limite_minimo=1,
     )
-
-    barre = ax.bar(
-        strategie,
-        valori,
-        color=BLU
-    )
-
-    ax.bar_label(
-        barre,
-        fmt="%.2f s",
-        padding=4
-    )
-
-    ax.set_title(
-        "Costo computazionale delle strategie "
-        "di previsione con e senza MMR",
-        fontsize=16,
-        fontweight="bold"
-    )
-
-    ax.set_ylabel(
-        "Tempo equivalente per cinque fold (secondi)"
-    )
-
-    ax.set_ylim(
-        0,
-        max(max(valori) * 1.20, 1)
-    )
-
-    ax.grid(
-        axis="y",
-        alpha=0.25
-    )
-
-    ax.set_axisbelow(True)
 
     salva_grafico(
         fig,
@@ -2267,7 +2042,9 @@ def main():
     print("=" * 95)
 
     # Recupera soltanto le vendite del training set.
-    X, y, vin = prepara_training()
+    from lettura_training import leggi_training
+    dati = leggi_training(CARTELLA_PROGETTO / "dati" / "vendite_filtrate.csv", True)
+    X, y, vin = dati["X"], dati["y"], dati["vin"]
 
     assert len(X) == 447030
 
@@ -2277,10 +2054,7 @@ def main():
 
     # Recupera i MMR originali e verifica
     # l'allineamento con le altre caratteristiche.
-    mmr = recupera_mmr(
-        y,
-        vin
-    )
+    mmr = dati["mmr"]
 
     # Recupera i sottogruppi gia' utilizzati
     # negli esperimenti precedenti.

@@ -5,10 +5,15 @@ from statistics import mean, quantiles
 
 import matplotlib.pyplot as plt
 
+if __package__:
+    from .utilita_analisi import salva_figura
+else:
+    from utilita_analisi import salva_figura
 
-def intero_it(valore):
-    """Formatta un numero intero con il punto come separatore delle migliaia."""
-    return f"{valore:,.0f}".replace(",", ".")
+if __package__:
+    from .utilita_analisi import intero_it
+else:
+    from utilita_analisi import intero_it
 
 
 def mostra_vendite_estreme(percorso_csv, minimo, massimo):
@@ -103,8 +108,7 @@ def salva_istogramma(prezzi, massimo, percorso_grafico):
     figura.tight_layout(rect=(0, 0.12, 1, 1))
 
     percorso_grafico.parent.mkdir(exist_ok=True)
-    figura.savefig(percorso_grafico, dpi=180)
-    plt.close(figura)
+    salva_figura(figura, percorso_grafico, dpi=180)
     print("Grafico salvato in:", percorso_grafico)
 
 

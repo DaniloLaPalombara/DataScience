@@ -1,3 +1,14 @@
+from utilita_esperimenti import valuta_selezioni
+from utilita_esperimenti import base_riepilogo_oof, tempo_equivalente_oof
+from utilita_esperimenti import barre_prestazioni, barre_tempi
+from utilita_esperimenti import (
+    inizializza_oof,
+    mostra_mae_fold,
+    salva_grafico,
+    unisci_blocchi_csr,
+)
+
+from gestione_percorrenze import fold_vin
 
 from time import perf_counter
 
@@ -7,7 +18,6 @@ import matplotlib.pyplot as plt
 from scipy.sparse import csr_matrix, hstack
 
 from sklearn.linear_model import LinearRegression
-from sklearn.model_selection import GroupKFold
 
 
 # ---------------------------------------------------------
@@ -310,45 +320,14 @@ def prepara_fold(X_train, X_val):
 # 4. RIMOZIONE DELLA CARATTERISTICA NUMERICA
 # ---------------------------------------------------------
 
-def costruisci_matrice(
-    numeriche,
-    categoriche,
-    indice_rimosso
-):
+def costruisci_matrice(numeriche, categoriche, indice_rimosso):
     """Costruisce la matrice senza una feature numerica."""
-
-    # Individua le caratteristiche numeriche
-    # che devono essere mantenute.
-    indici = [
-        indice
-        for indice in range(NUMERO_NUMERICHE)
-        if indice != indice_rimosso
-    ]
-
-    # Seleziona le sette caratteristiche numeriche
-    # rimanenti e mantiene tutte quelle categoriche.
-    matrice = hstack(
-        [
-            numeriche[:, indici],
-            categoriche
-        ],
-        format="csr"
+    # Mantiene l'ordine originale delle altre caratteristiche numeriche.
+    indici = [indice for indice in range(NUMERO_NUMERICHE) if indice != indice_rimosso]
+    return unisci_blocchi_csr(
+        numeriche[:, indici], categoriche,
+        NUMERO_NUMERICHE - 1 + categoriche.shape[1]
     )
-
-    # Elimina gli eventuali zeri espliciti
-    # dalla rappresentazione sparsa.
-    matrice.eliminate_zeros()
-
-    # Verifica la corretta dimensionalità.
-    assert matrice.shape[1] == (
-        NUMERO_NUMERICHE - 1
-        + categoriche.shape[1]
-    )
-
-    # Verifica l'assenza di valori non validi.
-    assert np.isfinite(matrice.data).all()
-
-    return matrice
 
 
 # ---------------------------------------------------------
@@ -357,44 +336,10 @@ def costruisci_matrice(
 
 def inizializza_risultati(numero_vendite):
     """Prepara le strutture della cross-validation."""
-
-    risultati = {}
-
-    for strategia in NUOVE_STRATEGIE:
-
-        risultati[strategia] = {
-
-            # Conserva le previsioni out-of-fold.
-            "previsioni": np.full(
-                numero_vendite,
-                np.nan
-            ),
-
-            # Controlla che ogni osservazione
-            # venga validata una sola volta.
-            "validazioni": np.zeros(
-                numero_vendite,
-                dtype=np.uint8
-            ),
-
-            # Conserva le metriche dei singoli fold.
-            "metriche_fold": [],
-
-            # Conserva il numero di feature.
-            "feature_fold": [],
-
-            # Registra separatamente i tempi
-            # delle diverse operazioni.
-            "tempo_preprocessing": 0.0,
-
-            "tempo_selezione": 0.0,
-
-            "tempo_addestramento": 0.0,
-
-            "tempo_previsione": 0.0
-        }
-
-    return risultati
+    return inizializza_oof(
+        NUOVE_STRATEGIE, numero_vendite, np.uint8,
+        tempo_intermedio="tempo_selezione"
+    )
 
 
 # ---------------------------------------------------------
@@ -404,257 +349,63 @@ def inizializza_risultati(numero_vendite):
 def valuta_strategie(X, y, vin):
     """Valuta la rimozione delle singole feature."""
 
-    # Mantiene le suddivisioni per VIN
-    # utilizzate negli esperimenti precedenti.
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
+    def seleziona(blocchi, feature_riferimento, strategia, indice, posizione):
+        numeriche_train, numeriche_val, categoriche_train, categoriche_val = blocchi
 
-    risultati = inizializza_risultati(
-        len(y)
-    )
-
-    dimensioni_riferimento = []
-
-    for numero_fold, (
-        indici_train,
-        indici_val
-    ) in enumerate(
-        validazione.split(X, y, groups=vin),
-        start=1
-    ):
-
-        print("\n" + "=" * 95)
+        nome = NOMI_NUMERICHE[indice]
 
         print(
-            f"FOLD {numero_fold} DI {NUMERO_FOLD}"
+            f"\nSTRATEGIA {strategia}"
         )
 
-        print("=" * 95)
-
-        # Verifica che lo stesso veicolo
-        # non compaia nei due insiemi.
-        assert not set(
-            vin[indici_train]
-        ).intersection(
-            vin[indici_val]
-        )
+        print("-" * 75)
 
         print(
-            f"Vendite addestramento: "
-            f"{len(indici_train)}"
+            f"Feature rimossa: {nome}"
         )
 
-        print(
-            f"Vendite validazione: "
-            f"{len(indici_val)}"
-        )
+        # Costruisce le matrici senza
+        # la caratteristica selezionata.
+        inizio = perf_counter()
 
-        # Esegue il preprocessing una sola volta
-        # per il fold corrente.
-        (
+        matrice_train = costruisci_matrice(
             numeriche_train,
-            numeriche_val,
             categoriche_train,
+            indice
+        )
+
+        matrice_val = costruisci_matrice(
+            numeriche_val,
             categoriche_val,
-            feature_riferimento,
-            tempo_preprocessing
-        ) = prepara_fold(
-            X[indici_train],
-            X[indici_val]
+            indice
         )
 
-        dimensioni_riferimento.append(
-            feature_riferimento
+        # Ogni strategia deve contenere
+        # esattamente una colonna in meno.
+        assert matrice_train.shape[1] == (
+            feature_riferimento - 1
         )
 
-        # Recupera i prezzi di addestramento
-        # e di validazione.
-        y_train = y[indici_train]
+        assert matrice_val.shape[1] == (
+            matrice_train.shape[1]
+        )
 
-        y_val = y[indici_val]
+        tempo_selezione = (
+            perf_counter() - inizio
+        )
 
-        # Valuta tutte le rimozioni numeriche
-        # utilizzando lo stesso preprocessing.
-        for strategia in NUOVE_STRATEGIE:
+        return matrice_train, matrice_val, tempo_selezione, None
 
-            indice = STRATEGIE[strategia]
-
-            nome = NOMI_NUMERICHE[indice]
-
-            print(
-                f"\nSTRATEGIA {strategia}"
-            )
-
-            print("-" * 75)
-
-            print(
-                f"Feature rimossa: {nome}"
-            )
-
-            # Costruisce le matrici senza
-            # la caratteristica selezionata.
-            inizio = perf_counter()
-
-            matrice_train = costruisci_matrice(
-                numeriche_train,
-                categoriche_train,
-                indice
-            )
-
-            matrice_val = costruisci_matrice(
-                numeriche_val,
-                categoriche_val,
-                indice
-            )
-
-            # Ogni strategia deve contenere
-            # esattamente una colonna in meno.
-            assert matrice_train.shape[1] == (
-                feature_riferimento - 1
-            )
-
-            assert matrice_val.shape[1] == (
-                matrice_train.shape[1]
-            )
-
-            tempo_selezione = (
-                perf_counter() - inizio
-            )
-
-            # Costruisce la regressione lineare
-            # con la tolleranza numerica selezionata.
-            modello = LinearRegression(
-                tol=TOLLERANZA
-            )
-
-            # Addestra il modello.
-            inizio = perf_counter()
-
-            modello.fit(
-                matrice_train,
-                y_train
-            )
-
-            tempo_addestramento = (
-                perf_counter() - inizio
-            )
-
-            # Genera le previsioni sul fold
-            # di validazione.
-            inizio = perf_counter()
-
-            previsioni = modello.predict(
-                matrice_val
-            )
-
-            tempo_previsione = (
-                perf_counter() - inizio
-            )
-
-            # Controlla che tutte le previsioni
-            # siano numericamente valide.
-            assert np.isfinite(previsioni).all()
-
-            # Calcola le metriche del fold.
-            metriche = calcola_metriche(
-                y_val,
-                previsioni
-            )
-
-            risultato = risultati[strategia]
-
-            # Registra le previsioni OOF
-            # nelle rispettive posizioni originali.
-            risultato["previsioni"][
-                indici_val
-            ] = previsioni
-
-            risultato["validazioni"][
-                indici_val
-            ] += 1
-
-            risultato["metriche_fold"].append(
-                metriche
-            )
-
-            risultato["feature_fold"].append(
-                matrice_train.shape[1]
-            )
-
-            # Attribuisce il preprocessing condiviso
-            # a ciascuna strategia per stimarne
-            # il costo equivalente autonomo.
-            risultato["tempo_preprocessing"] += (
-                tempo_preprocessing
-            )
-
-            risultato["tempo_selezione"] += (
-                tempo_selezione
-            )
-
-            risultato["tempo_addestramento"] += (
-                tempo_addestramento
-            )
-
-            risultato["tempo_previsione"] += (
-                tempo_previsione
-            )
-
-            print(
-                f"Feature mantenute: "
-                f"{matrice_train.shape[1]}"
-            )
-
-            print(
-                f"MAE: {metriche['mae']:.2f} USD"
-            )
-
-            print(
-                f"RMSE: {metriche['rmse']:.2f} USD"
-            )
-
-            print(
-                f"R2: {metriche['r2']:.4f}"
-            )
-
-            print(
-                "Previsioni negative:",
-                int((previsioni < 0).sum())
-            )
-
-            print(
-                f"Tempo addestramento: "
-                f"{tempo_addestramento:.2f} s"
-            )
-
-            # Libera le matrici specifiche
-            # prima della strategia successiva.
-            del matrice_train
-            del matrice_val
-            del modello
-
-        # Libera i blocchi condivisi prima
-        # di iniziare il fold successivo.
-        del numeriche_train
-        del numeriche_val
-        del categoriche_train
-        del categoriche_val
-
-    # Controlla la riproducibilità della dimensionalità
-    # della configurazione AB.
-    dimensione_media = np.mean(
-        dimensioni_riferimento
+    # Il ciclo comune mantiene ordine delle strategie, fold e costo equivalente.
+    return valuta_selezioni(
+        X, y, vin,
+        configurazioni=((s, STRATEGIE[s]) for s in NUOVE_STRATEGIE),
+        genera_fold=fold_vin, numero_fold_totali=NUMERO_FOLD,
+        inizializza=inizializza_risultati, prepara=prepara_fold,
+        seleziona=seleziona, crea_modello=lambda: LinearRegression(tol=TOLLERANZA),
+        calcola_metriche=calcola_metriche, cronometro=perf_counter,
+        dimensione_attesa=RIFERIMENTO["feature_medie"]
     )
-
-    assert np.isclose(
-        dimensione_media,
-        RIFERIMENTO["feature_medie"],
-        atol=0.01,
-        rtol=0
-    ), "Dimensionalita' di riferimento non riprodotta."
-
-    return risultati
 
 
 # ---------------------------------------------------------
@@ -670,38 +421,13 @@ def calcola_riepilogo(risultati, y):
     }
 
     for strategia, risultato in risultati.items():
-
-        # Verifica che ogni osservazione sia stata
-        # validata esattamente una volta.
-        assert (
-            risultato["validazioni"] == 1
-        ).all()
-
-        previsioni = risultato["previsioni"]
-
-        assert np.isfinite(previsioni).all()
-
-        # Calcola le metriche complessive utilizzando
-        # tutte le previsioni out-of-fold.
-        metriche = calcola_metriche(
-            y,
-            previsioni
+        previsioni, metriche, deviazione_mae = base_riepilogo_oof(
+            risultato, y, calcola_metriche
         )
 
-        # Calcola la variabilità del MAE
-        # tra le cinque suddivisioni.
-        deviazione_mae = np.std([
-            dati["mae"]
-            for dati in risultato["metriche_fold"]
-        ])
 
         # Calcola il costo equivalente autonomo.
-        tempo_totale = (
-            risultato["tempo_preprocessing"]
-            + risultato["tempo_selezione"]
-            + risultato["tempo_addestramento"]
-            + risultato["tempo_previsione"]
-        )
+        tempo_totale = tempo_equivalente_oof(risultato, "tempo_selezione")
 
         riepilogo[strategia] = {
 
@@ -947,34 +673,7 @@ def classifica_feature(contributi):
 
 def mostra_metriche_fold(risultati):
     """Mostra il MAE delle strategie nei singoli fold."""
-
-    print("\nMAE DELLE STRATEGIE NEI SINGOLI FOLD")
-
-    print("-" * 95)
-
-    intestazione = f"{'Strategia':<15}"
-
-    for fold in range(1, NUMERO_FOLD + 1):
-
-        intestazione += (
-            f"{'Fold ' + str(fold):>14}"
-        )
-
-    print(intestazione)
-
-    for strategia in NUOVE_STRATEGIE:
-
-        riga = f"{strategia:<15}"
-
-        for metriche in risultati[
-            strategia
-        ]["metriche_fold"]:
-
-            riga += (
-                f"{metriche['mae']:>14.2f}"
-            )
-
-        print(riga)
+    mostra_mae_fold(risultati, NUOVE_STRATEGIE, NUMERO_FOLD)
 
     # Il riferimento AF dispone soltanto delle
     # metriche aggregate recuperate in questo script.
@@ -987,32 +686,7 @@ def mostra_metriche_fold(risultati):
 # 11. FUNZIONE COMUNE PER SALVARE I GRAFICI
 # ---------------------------------------------------------
 
-def salva_grafico(fig, percorso, nota):
-    """Salva una figura con risoluzione uniforme."""
-
-    # Inserisce la nota metodologica.
-    fig.text(
-        0.5,
-        0.025,
-        nota,
-        ha="center",
-        fontsize=10
-    )
-
-    # Riserva spazio alla nota e alle etichette.
-    fig.tight_layout(
-        rect=[0, 0.10, 1, 1]
-    )
-
-    # Mantiene la risoluzione grafica del progetto.
-    fig.savefig(
-        percorso,
-        dpi=200,
-        bbox_inches="tight"
-    )
-
-    plt.close(fig)
-
+# La funzione condivisa è importata all'inizio dello script.
 
 # ---------------------------------------------------------
 # 12. GRAFICO DELLE PRESTAZIONI PREDITTIVE
@@ -1021,6 +695,7 @@ def salva_grafico(fig, percorso, nota):
 def grafico_prestazioni(riepilogo, percorso):
     """Confronta MAE e RMSE delle strategie."""
 
+    strategie = list(STRATEGIE)
     etichette = [
         "AF\nRiferimento",
         "AG\nSenza età",
@@ -1032,83 +707,14 @@ def grafico_prestazioni(riepilogo, percorso):
         "AM\nSenza età\nquadratica",
         "AN\nSenza\ninterazione"
     ]
-
-    mae = [
-        riepilogo[s]["mae"]
-        for s in STRATEGIE
-    ]
-
-    rmse = [
-        riepilogo[s]["rmse"]
-        for s in STRATEGIE
-    ]
-
-    posizioni = np.arange(
-        len(STRATEGIE)
+    fig = barre_prestazioni(
+        riepilogo, strategie, etichette,
+        dimensioni=(19, 9), larghezza=0.35,
+        titolo=("Prestazioni predittive dopo la rimozione "
+        "delle singole caratteristiche numeriche"),
+        dimensione_titolo=15, formato="%.2f", padding=4,
+        dimensione_etichetta=9,
     )
-
-    larghezza = 0.35
-
-    fig, ax = plt.subplots(
-        figsize=(19, 9)
-    )
-
-    # Rappresenta MAE e RMSE mediante
-    # barre affiancate.
-    barre_mae = ax.bar(
-        posizioni - larghezza / 2,
-        mae,
-        larghezza,
-        label="MAE",
-        color="#174A7E"
-    )
-
-    barre_rmse = ax.bar(
-        posizioni + larghezza / 2,
-        rmse,
-        larghezza,
-        label="RMSE",
-        color="#83B5DB"
-    )
-
-    for barre in (barre_mae, barre_rmse):
-
-        ax.bar_label(
-            barre,
-            fmt="%.2f",
-            padding=4,
-            fontsize=9
-        )
-
-    ax.set_xticks(
-        posizioni,
-        labels=etichette
-    )
-
-    ax.set_title(
-        "Prestazioni predittive dopo la rimozione "
-        "delle singole caratteristiche numeriche",
-        fontsize=15,
-        fontweight="bold"
-    )
-
-    ax.set_ylabel(
-        "Errore di previsione (USD)"
-    )
-
-    ax.set_ylim(
-        0,
-        max(mae + rmse) * 1.18
-    )
-
-    ax.legend()
-
-    ax.grid(
-        axis="y",
-        alpha=0.25
-    )
-
-    ax.set_axisbelow(True)
 
     salva_grafico(
         fig,
@@ -1232,61 +838,21 @@ def grafico_tempi(riepilogo, percorso):
     """Confronta i tempi delle diverse configurazioni."""
 
     strategie = list(STRATEGIE)
-
-    valori = [
-        riepilogo[s]["tempo_totale"]
-        for s in strategie
-    ]
-
-    fig, ax = plt.subplots(
-        figsize=(14, 8)
-    )
-
-    # Distingue il riferimento dalle nuove strategie.
+    etichette = strategie
     colori = [
         "#E0A052" if s == "AF"
         else "#487EAF"
         for s in strategie
     ]
-
-    barre = ax.bar(
-        strategie,
-        valori,
-        color=colori
+    fig = barre_tempi(
+        riepilogo, strategie, etichette,
+        chiave_tempo='tempo_totale', colori=colori, dimensioni=(14, 8),
+        titolo=("Costo computazionale dopo la rimozione "
+        "delle caratteristiche numeriche"),
+        dimensione_titolo=15, formato="%.2f s",
+        xlabel='Strategia',
+        ylabel='Tempo equivalente per cinque fold (secondi)',
     )
-
-    ax.bar_label(
-        barre,
-        fmt="%.2f s",
-        padding=4
-    )
-
-    ax.set_title(
-        "Costo computazionale dopo la rimozione "
-        "delle caratteristiche numeriche",
-        fontsize=15,
-        fontweight="bold"
-    )
-
-    ax.set_xlabel(
-        "Strategia"
-    )
-
-    ax.set_ylabel(
-        "Tempo equivalente per cinque fold (secondi)"
-    )
-
-    ax.set_ylim(
-        0,
-        max(valori) * 1.20
-    )
-
-    ax.grid(
-        axis="y",
-        alpha=0.25
-    )
-
-    ax.set_axisbelow(True)
 
     salva_grafico(
         fig,

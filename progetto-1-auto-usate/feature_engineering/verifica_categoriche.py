@@ -1,9 +1,9 @@
+from gestione_percorrenze import fold_vin
 import csv
 from collections import Counter
 
 import numpy as np
 
-from sklearn.model_selection import GroupKFold
 
 # Riutilizza le funzioni già sviluppate e verificate
 # durante le precedenti fasi di feature engineering.
@@ -413,9 +413,6 @@ def analizza_categorie_sconosciute(
 
     # Costruisce la stessa cross-validation
     # utilizzata negli esperimenti precedenti.
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
 
     # Utilizza un array fittizio come ingresso,
     # perché per costruire le suddivisioni
@@ -426,10 +423,7 @@ def analizza_categorie_sconosciute(
 
     # Materializza le suddivisioni una sola volta.
     fold = list(
-        validazione.split(
-            X_fittizio,
-            groups=vin_train
-        )
+        fold_vin(X_fittizio, None, vin_train)
     )
 
     print("\nCATEGORIE SCONOSCIUTE IN VALIDAZIONE")

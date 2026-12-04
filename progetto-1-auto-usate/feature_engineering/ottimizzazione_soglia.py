@@ -1,10 +1,10 @@
+from gestione_percorrenze import fold_vin
 from time import perf_counter
 
 import numpy as np
 import matplotlib.pyplot as plt
 
 from matplotlib.ticker import FuncFormatter
-from sklearn.model_selection import GroupKFold
 
 # Riutilizza la lettura del dataset, la suddivisione
 # per VIN e la formattazione dei valori numerici.
@@ -63,112 +63,10 @@ MAE_RIFERIMENTO = 1958.40
 # ---------------------------------------------------------
 
 def prepara_training():
-    """Riproduce la matrice del precedente esperimento."""
-
-    # Definisce il percorso del dataset filtrato.
-    percorso_csv = (
-        CARTELLA_PROGETTO
-        / "dati"
-        / "vendite_filtrate.csv"
-    )
-
-    # Legge caratteristiche numeriche, target e VIN.
-    X_numerico, y, vin = leggi_dataset(
-        percorso_csv
-    )
-
-    # Estrae gli anni effettivi di vendita.
-    anni_vendita = leggi_anni_vendita(
-        percorso_csv,
-        vin
-    )
-
-    # Legge le caratteristiche categoriche normalizzate.
-    dati_categorici = leggi_categoriche(
-        percorso_csv,
-        vin
-    )
-
-    # Verifica la corrispondenza delle dimensioni.
-    assert len(X_numerico) == len(y) == len(vin)
-    assert len(anni_vendita) == len(vin)
-    assert len(vin) == 558799
-
-    # Aggiunge l'anno di vendita alle informazioni
-    # numeriche necessarie per costruire la strategia N.
-    X_numerico = np.column_stack([
-        X_numerico,
-        anni_vendita
-    ])
-
-    # Costruisce gli indici originali delle osservazioni.
-    indici_originali = np.arange(
-        len(vin)
-    ).reshape(-1, 1)
-
-    # Recupera esattamente lo stesso training set
-    # utilizzato negli esperimenti precedenti.
-    indici_train, y_train, vin_train = (
-        seleziona_training(
-            indici_originali,
-            y,
-            vin
-        )
-    )
-
-    # Converte gli indici in un array unidimensionale.
-    indici_train = indici_train.ravel()
-
-    # Verifica la numerosità del training set.
-    assert len(indici_train) == 447030
-
-    # Verifica la corrispondenza dei VIN e dei prezzi.
-    assert np.array_equal(
-        vin[indici_train],
-        vin_train
-    )
-
-    assert np.array_equal(
-        y[indici_train],
-        y_train
-    )
-
-    # Seleziona esclusivamente le informazioni
-    # numeriche appartenenti al training set.
-    X_numerico_train = X_numerico[indici_train]
-
-    # Seleziona le informazioni categoriche
-    # delle medesime osservazioni.
-    dati_train = {
-        nome: valori[indici_train]
-        for nome, valori in dati_categorici.items()
-    }
-
-    # Libera i riferimenti alle strutture complete
-    # prima di costruire la matrice di training.
-    del X_numerico
-    del dati_categorici
-    del anni_vendita
-
-    # Costruisce le combinazioni marca-modello
-    # e marca-modello-allestimento.
-    dati_train = costruisci_categorie_composte(
-        dati_train
-    )
-
-    # Costruisce la stessa matrice di ingresso
-    # utilizzata per le strategie O-V.
-    X_train = prepara_matrice(
-        X_numerico_train,
-        dati_train
-    )
-
-    # Verifica dimensioni e allineamento.
-    assert len(X_train) == len(y_train)
-    assert len(X_train) == len(vin_train)
-    assert X_train.shape[1] == 12
-
-    return X_train, y_train, vin_train
+    """Contratto storico X, y, VIN per gli script di selezione."""
+    from lettura_training import leggi_training
+    dati = leggi_training(CARTELLA_PROGETTO / "dati" / "vendite_filtrate.csv", False)
+    return dati["X"], dati["y"], dati["vin"]
 
 
 # ---------------------------------------------------------
@@ -886,20 +784,13 @@ def main():
 
     # Costruisce la stessa validazione per gruppi
     # di VIN utilizzata negli esperimenti precedenti.
-    validazione = GroupKFold(
-        n_splits=NUMERO_FOLD
-    )
 
     # Materializza le suddivisioni una sola volta.
     #
     # Tutte le soglie vengono valutate utilizzando
     # esattamente le stesse osservazioni.
     fold = list(
-        validazione.split(
-            X_train,
-            y_train,
-            groups=vin_train
-        )
+        fold_vin(X_train, y_train, vin_train)
     )
 
     assert len(fold) == NUMERO_FOLD

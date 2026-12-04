@@ -1,7 +1,9 @@
 """Ricerca progressiva della profondita' del Decision Tree, con checkpoint."""
 
+import archivio
+from fold_vin import fold_vin
+from preprocessing import prepara_fold_dati
 import csv
-import hashlib
 import json
 from time import perf_counter
 
@@ -9,7 +11,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import scipy
 import sklearn
-from sklearn.model_selection import GroupKFold
 from sklearn.tree import DecisionTreeRegressor
 
 from preprocessing import (
@@ -29,7 +30,7 @@ PARAMETRI = dict(criterion="squared_error", splitter="best",
                  min_samples_split=20, min_samples_leaf=10,
                  max_features=None, random_state=42)
 RISULTATI = CARTELLA_PROGETTO / "risultati"
-CHECKPOINT = RISULTATI / "checkpoint_profondita_albero"
+CHECKPOINT = RISULTATI / ".cache_blocco2" / "checkpoint_profondita_albero"
 CSV_STORICI = ("risultati_regressione_albero.csv", "fold_regressione_albero.csv")
 METRICHE = ("mae", "rmse", "r2", "negative", "errore_medio", "errore_mediano",
             "entro_500", "entro_1000", "entro_2000", "entro_5000")
@@ -41,41 +42,15 @@ def etichetta(p):
     return "None" if p is None else str(p)
 
 
-def hash_file(p):
-    h = hashlib.sha256()
-    with p.open("rb") as f:
-        for b in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(b)
-    return h.hexdigest()
+hash_file = archivio.hash_file
 
 
 # =========================================================
 # 2. MANIFEST E CHECKPOINT
 # =========================================================
 def verifica_manifest():
-    # Controlla soltanto il codice rilevante e i dati utilizzati.
-    # Nuovi script indipendenti in modelli/ non invalidano questo esperimento.
-    CHECKPOINT.mkdir(parents=True, exist_ok=True)
-    file = [CARTELLA_PROGETTO / "dati" / "vendite_filtrate.csv",
-            CARTELLA_PROGETTO / "modelli" / "preprocessing.py",
-            CARTELLA_PROGETTO / "modelli" / "valutazione.py",
-            CARTELLA_PROGETTO / "modelli" / "divisione_vin.py",
-            CARTELLA_PROGETTO / "modelli" / "ottimizzazione_profondita_albero.py",
-            *(RISULTATI / n for n in CSV_STORICI),
-            *sorted((CARTELLA_PROGETTO / "feature_engineering").glob("*.py"))]
-    manifest = dict(profondita=list(PROFONDITA), parametri=PARAMETRI,
-                    configurazioni=list(CONFIGURAZIONI), fold=NUMERO_FOLD,
-                    screening=FOLD_SCREENING, finalisti=NUMERO_FINALISTI,
-                    numpy=np.__version__, scipy=scipy.__version__, sklearn=sklearn.__version__,
-                    file={str(p.relative_to(CARTELLA_PROGETTO)): hash_file(p) for p in file})
-    p = CHECKPOINT / "manifest.json"
-    if p.exists():
-        if json.loads(p.read_text(encoding="utf-8")) != manifest:
-            raise RuntimeError("Manifest incompatibile: conservare la vecchia cartella checkpoint prima di ripartire.")
-    else:
-        tmp = p.with_suffix(".tmp")
-        tmp.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-        tmp.replace(p)
+    riferimenti = [RISULTATI / n for n in CSV_STORICI]
+    archivio.verifica_manifest(CHECKPOINT, __file__, riferimenti, PARAMETRI)
 
 
 def percorso_checkpoint(c, p, f):
@@ -83,20 +58,10 @@ def percorso_checkpoint(c, p, f):
 
 
 def salva_checkpoint(path, dati):
-    # La sostituzione avviene solo dopo la scrittura completa.
-    tmp = path.with_suffix(".tmp")
-    with tmp.open("wb") as file:
-        np.savez_compressed(file, **dati)
-    tmp.replace(path)
+    archivio.salva_npz(path, **dati)
 
 
-def leggi_checkpoint(path, indici):
-    with np.load(path, allow_pickle=False) as file:
-        dati = {k: file[k] for k in file.files}
-    assert np.array_equal(dati["indici_val"], indici)
-    assert dati["previsioni"].shape == indici.shape
-    assert np.isfinite(dati["previsioni"]).all()
-    return dati
+leggi_checkpoint = archivio.leggi_previsioni
 
 
 # =========================================================
@@ -159,7 +124,7 @@ def valuta_fold(dati, split, f, candidati, archivio, contatore):
     assert not set(dati["vin"][train]).intersection(dati["vin"][val])
     matrici = None
     if any(not percorso_checkpoint(c, p, f).exists() for c, p in candidati):
-        matrici = prepara_configurazioni(X[train], X[val], mmr[train], mmr[val])
+        matrici = prepara_fold_dati(dati, train, val)
     for c, p in candidati:
         path = percorso_checkpoint(c, p, f)
         print(f"\n[{contatore[0]+1}/32] Fold {f} - {c} - profondita={etichetta(p)}", flush=True)
@@ -193,7 +158,7 @@ def valuta_fold(dati, split, f, candidati, archivio, contatore):
 # =========================================================
 def ricerca(dati, storici_fold):
     X, y, vin = dati["X"], dati["y"], dati["vin"]
-    splits = list(GroupKFold(n_splits=NUMERO_FOLD).split(X, y, groups=vin))
+    splits = list(fold_vin(X, y, vin))
     assert len(y) == 447030 and len(splits) == 5
     archivio = {(c, 20, f): r for (c, f), r in storici_fold.items()}
     contatore = [0]
@@ -325,6 +290,7 @@ def grafici(screening, finali):
 # =========================================================
 # 8. ESECUZIONE
 # =========================================================
+@archivio.scrittore_unico(CHECKPOINT)
 def main():
     t = perf_counter()
     verifica_manifest()

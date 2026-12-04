@@ -8,3 +8,6 @@
 __pycache__/
 # Checkpoint degli esperimenti
 /risultati/checkpoint_*/
+
+/.cache_auto/
+/risultati/.cache_blocco2/
