@@ -4876,6 +4876,80 @@ Il primo gruppo comprende auto tipicamente più datate e con maggiore percorrenz
 
 Il prezzo mediano di vendita è di **4.500 USD nel primo gruppo e 15.400 USD nel secondo**, con una differenza di 10.900 USD. Il prezzo mediano del secondo gruppo è quindi circa 3,4 volte quello del primo. Questa differenza emerge anche se i gruppi sono stati formati utilizzando soltanto le caratteristiche dei veicoli.
 
+### Clustering definitivo: K-Means e DBSCAN
+
+L'esperimento preliminare sopra riportato è conservato come storico; i risultati definitivi sono quelli di questa sezione. In coerenza con le tesine di esempio (studenti, capitolo 4; tennis, §§4.5–4.7), confrontiamo K-Means e DBSCAN mediante standardizzazione, PCA, metodo del gomito e silhouette. La consegna richiede il clustering, ma non prescrive un algoritmo specifico.
+
+Usiamo tutte le 558.799 vendite per il preprocessing descrittivo. Le tre caratteristiche sono età (anno di vendita meno anno del modello), percorrenza e condizione normalizzata. Il prezzo non entra nel clustering. Le 1.387 percorrenze sospette (1 e 999999) sono trattate come mancanti, oltre alle 94 già mancanti. Imputiamo 1.481 percorrenze e 11.794 condizioni mediante mediana; l'età non presenta valori mancanti. Le mediane sono rispettivamente 3 anni, 52.401 unità originali del contachilometri e 3,6. StandardScaler produce media prossima a zero e deviazione standard unitaria. Non assumiamo un'unità di percorrenza non verificata.
+
+La PCA spiega il 74,877% della varianza con PC1, il 18,082% con PC2 e il 7,041% con PC3. Le prime due componenti conservano il 92,959%; sono usate per visualizzare i gruppi, mentre gli algoritmi operano sulle tre feature standardizzate.
+
+![Varianza spiegata dalla PCA](risultati/clustering_pca_varianza.png)
+
+#### K-Means: scelta di k
+
+K-Means viene addestrato sul dataset completo con n_init=10 e random_state=42. Si confrontano k da 1 a 6; la silhouette è calcolata sullo stesso campione casuale di 3.000 vendite e non è definita per k=1.
+
+| k | WCSS | Silhouette |
+|---:|---:|---:|
+| 1 | 1676397.00 | — |
+| 2 | 760580.07 | 0.498520 |
+| 3 | 571742.35 | 0.371599 |
+| 4 | 456595.91 | 0.393023 |
+| 5 | 389582.37 | 0.375195 |
+| 6 | 340755.63 | 0.300900 |
+
+![Metodo del gomito](risultati/clustering_kmeans_elbow.png)
+
+![Silhouette per k](risultati/clustering_kmeans_silhouette.png)
+
+Il gomito e il massimo della silhouette (0,498520) indicano k=2 tra i candidati. La riduzione del WCSS da k=1 a k=2 è del 54,63%. I due gruppi sono descritti attraverso le mediane delle caratteristiche osservate, escludendo i mancanti e le percorrenze sospette; il prezzo è utilizzato soltanto a posteriori.
+
+| Cluster | Vendite | Quota (%) | Età mediana | Percorrenza mediana | Condizione mediana | Prezzo mediano (USD) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 186453 | 33.37 | 9.0 | 119636.0 | 2.5 | 4500.0 |
+| 1 | 372346 | 66.63 | 2.0 | 35140.0 | 4.0 | 15400.0 |
+
+![K-Means nel piano PCA](risultati/clustering_kmeans_pca.png)
+
+Il cluster 0 contiene veicoli più datati, con maggiore percorrenza e condizioni inferiori; il cluster 1 contiene veicoli più recenti e meglio conservati. Il prezzo mediano del secondo è circa 3,42 volte quello del primo, pur non essendo stato utilizzato per formare i gruppi.
+
+#### DBSCAN
+
+Per contenere il costo di memoria usiamo un campione casuale senza reinserimento di 10.000 vendite (seme 42). Per min_samples=5 e 10, i candidati eps sono i quantili 90%, 95% e 98% delle distanze al vicino corrispondente, includendo il punto stesso. Non si tratta di una ricerca automatica del gomito. La silhouette esclude il rumore da un sottoinsieme fisso di 3.000 osservazioni.
+
+![Distanze ordinate ai vicini](risultati/clustering_dbscan_kdistance.png)
+
+| min_samples | eps | Cluster | Rumore (%) | Silhouette senza rumore | Gruppo maggiore (%) |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 0.239538 | 47 | 7.07 | -0.147208 | 17.95 |
+| 5 | 0.294559 | 7 | 3.30 | 0.113838 | 95.82 |
+| 5 | 0.443894 | 7 | 1.23 | 0.207147 | 97.67 |
+| 10 | 0.290773 | 2 | 6.25 | 0.363393 | 93.37 |
+| 10 | 0.387504 | 4 | 2.75 | 0.223746 | 96.47 |
+| 10 | 0.576364 | 2 | 1.10 | 0.323797 | 98.45 |
+
+Selezioniamo m10_q90 (eps=0,29077280233992026, min_samples=10), che massimizza la silhouette tra le sei prove. La soluzione è fortemente sbilanciata.
+
+| Gruppo | Vendite | Quota (%) | Età mediana | Percorrenza mediana | Condizione mediana | Prezzo mediano (USD) |
+|---:|---:|---:|---:|---:|---:|---:|
+| -1 | 625 | 6.25 | 11.0 | 161899.5 | 2.7 | 2800.0 |
+| 0 | 9337 | 93.37 | 3.0 | 48415.0 | 3.6 | 12800.0 |
+| 1 | 38 | 0.38 | 1.0 | 27051.0 | 1.0 | 8250.0 |
+
+![DBSCAN nel piano PCA](risultati/clustering_dbscan_pca.png)
+
+Il cluster 0 comprende il 93,37% del campione; il cluster 1 comprende 38 vendite di veicoli relativamente recenti ma con condizioni mediane pari a 1. Il rumore (-1) comprende 625 vendite, tipicamente più datate e con percorrenza elevata. Il rumore non è necessariamente un errore nei dati.
+
+#### Confronto conclusivo
+
+| Algoritmo | Silhouette sul campione di valutazione | Numero valutato | Silhouette sulle stesse osservazioni non rumorose |
+|---|---:|---:|---:|
+| K-Means | 0,513365 | 3000 | 0,520138 |
+| DBSCAN | 0,363393 | 2794 | 0,363393 |
+
+Il sottoinsieme comune contiene 2.794 vendite. K-Means è preferito per la maggiore silhouette e la segmentazione più interpretabile; il suo fit riguarda l'intero dataset, quello DBSCAN soltanto il campione, per cui il confronto non dimostra superiorità universale. Non è necessario introdurre HDBSCAN o ulteriori tecniche: la segmentazione risponde all'obiettivo descrittivo con due macrogruppi, senza implicare l'esistenza di due categorie naturali nettamente separate.
+
 ## Serie temporale dei prezzi dei veicoli usati
 
 Per studiare l’andamento dei prezzi nel tempo abbiamo utilizzato la serie mensile FRED `CUUR0000SETA02`, un indice dei prezzi al consumo di auto e camion usati negli Stati Uniti. Il dataset _Vehicle Sales Data_ descrive il prezzo in USD di ciascuna vendita. La serie FRED permette di osservare come cambia, mese dopo mese, il livello dei prezzi dell’intera categoria.

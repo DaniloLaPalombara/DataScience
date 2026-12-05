@@ -1,0 +1,3 @@
+algoritmo,cluster,vendite,percentuale,eta_mediana,odometer_mediana,condition_score_mediana,prezzo_mediano
+K-Means,0,186453,33.366738308407854,9.0,119636.0,2.5,4500.0
+K-Means,1,372346,66.63326169159215,2.0,35140.0,4.0,15400.0

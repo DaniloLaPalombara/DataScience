@@ -1,0 +1,4 @@
+algoritmo,cluster,vendite,percentuale,eta_mediana,odometer_mediana,condition_score_mediana,prezzo_mediano
+DBSCAN,-1,625,6.25,11.0,161899.5,2.7,2800.0
+DBSCAN,0,9337,93.37,3.0,48415.0,3.6,12800.0
+DBSCAN,1,38,0.38,1.0,27051.0,1.0,8250.0

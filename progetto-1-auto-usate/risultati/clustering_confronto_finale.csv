@@ -1,0 +1,3 @@
+algoritmo,campione,cluster,rumore,silhouette_campione,n_silhouette,silhouette_comune,n_comune
+K-Means,10000,2,0,0.5133648775564209,3000,0.5201379535587785,2794
+DBSCAN,10000,2,625,0.36339263124918125,2794,0.36339263124918125,2794
