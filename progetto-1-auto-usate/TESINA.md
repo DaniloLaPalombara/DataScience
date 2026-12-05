@@ -4438,6 +4438,72 @@ Il costo equivalente è la somma di preprocessing, fit e previsione, senza diagn
 
 ![Validazione Gradient Boosting – gap](risultati/gap_validazione_gradient_boosting.png)
 
+#### 2.3.5 – Gestione delle previsioni negative
+
+##### 2.3.5.a – Recupero e verifica delle previsioni OOF
+
+Si riutilizzano le previsioni out-of-fold (OOF) dei cinque regressori sulle 447.030 vendite del training, con cinque fold per VIN (89.406 osservazioni di validazione ciascuno). Il test da 111.769 vendite non viene utilizzato in questa fase. I 31 archivi NPZ selezionati contengono le previsioni di Ridge, Decision Tree, Random Forest e Gradient Boosting; sono stati verificati gli indici dei 30 checkpoint per fold tramite SHA256, la copertura unitaria, l'assenza di valori non finiti e le metriche storiche. Il vettore dei prezzi reali del Gradient Boosting coincide byte per byte con quello ricaricato dal training. Per la regressione lineare sono stati effettuati solo dieci nuovi fit, con preprocessing condiviso e costruttore storico: MAE, RMSE, R² e numero di negative coincidono alla precisione visualizzata. Non è possibile verificare l'identità delle singole previsioni lineari con quelle storiche non archiviate.
+
+Sono state salvate e rilette 4.470.300 previsioni originali (3.576.240 recuperate, 894.060 ricostruite) in un archivio locale unificato. Non sono stati ripetuti i fit degli altri quattro regressori. La verifica riguarda le previsioni NPZ e non certifica l'integrità di tutti i modelli joblib.
+
+##### 2.3.5.b – Frequenza, profili e sovrapposizione
+
+Le 25.634 previsioni negative sono conteggi di coppie osservazione-modello-configurazione, non di veicoli distinti. AY ne presenta 22.419 e BO 3.215. Le due regressioni lineari sono prive di vincoli sul segno, mentre gli alberi singoli e le foreste adottate prevedono medie di target positivi. Il boosting additivo può invece produrre valori negativi.
+
+| Modello | Configurazione | Negative | Incidenza (%) | Minimo negativo ($) | Mediana negativa ($) |
+|---|---|---:|---:|---:|---:|
+| Linear Regression | AY | 11172 | 2.499161 | -13.030,16 | -1.117,56 |
+| Linear Regression | BO | 1636 | 0.365971 | -5.059,63 | -324,47 |
+| Ridge | AY | 11169 | 2.498490 | -13.031,04 | -1.119,11 |
+| Ridge | BO | 1575 | 0.352325 | -5.026,66 | -296,12 |
+| Decision Tree | AY | 0 | 0.000000 | — | — |
+| Decision Tree | BO | 0 | 0.000000 | — | — |
+| Random Forest | AY | 0 | 0.000000 | — | — |
+| Random Forest | BO | 0 | 0.000000 | — | — |
+| Gradient Boosting | AY | 78 | 0.017448 | -1.920,34 | -304,52 |
+| Gradient Boosting | BO | 4 | 0.000895 | -773,34 | -431,83 |
+
+Nella fascia [0, 5.000) USD (81.932 vendite), le negative AY sono 11.064 per Linear Regression (13,5039% della fascia), 11.061 per Ridge (13,5002%) e 78 per Gradient Boosting (0,0952%). In BO sono rispettivamente 1.632, 1.570 e 4 (1,9919%, 1,9162%, 0,0049%). Circa il 99% delle negative lineari AY e tutte quelle del boosting ricadono in questa fascia. Le poche negative lineari fuori fascia si concentrano sotto 20.000 USD.
+
+Per Linear Regression AY, le mediane negative/non negative sono: prezzo 1.300/12.400 USD; età 13/3 anni; percorrenza valida 161.684/50.844 (unità originale non confermata); condition 2,0/3,6; MMR 1.500/12.500 USD. Ridge AY presenta un profilo simile. Per Gradient Boosting AY: prezzo 400/12.100 USD, età 14,5/3 anni, percorrenza valida 150.513/52.454,5, condition 1,0/3,6. Le statistiche sono calcolate sui valori validi prima dell'imputazione; i gruppi vuoti non hanno statistiche definite.
+
+Fra le 78 negative del boosting AY, 50 (64,10%) presentano l'indicatore di percorrenza sospetta, contro lo 0,236% delle non negative. È un'associazione, non una dimostrazione di causalità o di efficacia dell'indicatore. Per BO le sole quattro negative non consentono generalizzazioni. Linear Regression e Ridge AY condividono 11.155 negative su un'unione di 11.186 (Jaccard 99,72%); in BO condividono 1.431 su 1.780 (80,39%). Il boosting AY condivide 54 negative con ciascuno dei due modelli lineari AY. Jaccard è lasciato indefinito quando l'unione è vuota.
+
+![Frequenza negative AY](risultati/frequenza_previsioni_negative_AY.png)
+
+![Frequenza negative BO](risultati/frequenza_previsioni_negative_BO.png)
+
+![Negative per fascia AY](risultati/fasce_previsioni_negative_AY.png)
+
+![Negative per fascia BO](risultati/fasce_previsioni_negative_BO.png)
+
+##### 2.3.5.c – Valutazione del clipping
+
+Si confrontano le previsioni originali con max(0, previsione) e max(1, previsione), senza nuovi fit. Il limite di 1 USD è il minimo osservato nel training. Per ogni prezzo reale y ≥ 1, la proiezione della previsione sull'intervallo [1, +∞) non aumenta l'errore assoluto né quadratico; quindi MAE e RMSE non possono peggiorare su questo dominio. Il test non viene utilizzato per scegliere la soglia.
+
+| Modello | Config. | MAE originale ($) | MAE clipping 0 ($) | MAE clipping 1 ($) | RMSE clipping 1 ($) | R² clipping 1 | Modificate clipping 1 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Linear Regression | AY | 1.891,42 | 1.852,13 | 1.852,11 | 2.998,35 | 0.905186 | 11179 |
+| Linear Regression | BO | 967,77 | 965,13 | 965,12 | 1.529,16 | 0.975339 | 1638 |
+| Ridge | AY | 1.891,39 | 1.852,10 | 1.852,07 | 2.998,14 | 0.905200 | 11173 |
+| Ridge | BO | 962,37 | 959,83 | 959,82 | 1.524,05 | 0.975503 | 1576 |
+| Decision Tree | AY | 1.679,74 | 1.679,74 | 1.679,74 | 2.912,88 | 0.910515 | 0 |
+| Decision Tree | BO | 975,20 | 975,20 | 975,20 | 1.558,66 | 0.974378 | 0 |
+| Random Forest | AY | 1.450,98 | 1.450,98 | 1.450,98 | 2.550,54 | 0.931393 | 0 |
+| Random Forest | BO | 932,05 | 932,05 | 932,05 | 1.519,97 | 0.975634 | 0 |
+| Gradient Boosting | AY | 1.240,64 | 1.240,56 | 1.240,56 | 2.061,42 | 0.955183 | 78 |
+| Gradient Boosting | BO | 903,06 | 903,06 | 903,06 | 1.453,06 | 0.977732 | 4 |
+
+Il clipping a zero elimina tutte le 25.634 negative ma lascia altrettante previsioni non positive. Il clipping a uno modifica 25.648 previsioni, ossia le 25.634 negative più 14 previsioni già positive ma inferiori a 1 USD (7 Linear AY, 2 Linear BO, 4 Ridge AY, 1 Ridge BO), e lascia zero previsioni non positive. Il MAE dei modelli lineari AY diminuisce di circa 39 USD (2,08%); quello del boosting AY di 0,077699 USD, quello BO di 0,004346 USD. Decision Tree e Random Forest rimangono invariati. Il confronto delle 150 righe per fold conferma che nessuna delle 50 combinazioni modello-configurazione-fold peggiora MAE o RMSE con il clipping; le aggregazioni globali di MAE e RMSE coincidono con il riepilogo (scostamento massimo inferiore a 1e-10 USD).
+
+![Beneficio clipping AY](risultati/beneficio_clipping_AY.png)
+
+![Beneficio clipping BO](risultati/beneficio_clipping_BO.png)
+
+##### 2.3.5.d–e – Scelta della correzione e limiti
+
+Si seleziona il clipping a 1 USD per tutti i regressori, da applicare dopo la previsione anche nella successiva valutazione sul test. L'archivio OOF originale rimane invariato. La classifica OOF per MAE non cambia: Gradient Boosting è primo in AY (1.240,56 USD) e BO (903,06 USD), seguito da Random Forest. Un prezzo corretto a 1 USD non è necessariamente una stima economicamente realistica; la correzione soddisfa il vincolo di positività ma non risolve le cause degli errori. La soglia è valida per il dominio studiato, non per qualsiasi mercato. La trasformazione logaritmica del target non è stata sperimentata: resta uno sviluppo futuro e non si può concludere che sia inferiore. BO rimane condizionato alla disponibilità del MMR prima della vendita. I risultati sono OOF sul training, con fold già utilizzati nello screening e test consultato nelle analisi preliminari; non rappresentano una verifica completamente indipendente.
+
 ## Clustering dei veicoli per caratteristiche
 
 Abbiamo applicato K-means alle 558.799 vendite per individuare gruppi di veicoli simili per anno del modello, percorrenza e stato di conservazione. Abbiamo tenuto da parte il prezzo di vendita per verificare, dopo la formazione dei gruppi, se a profili diversi corrispondessero prezzi mediani diversi.
