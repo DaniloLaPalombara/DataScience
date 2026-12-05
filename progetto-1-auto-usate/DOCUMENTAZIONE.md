@@ -6134,6 +6134,114 @@ La preparazione conserva matrici, dati, manifest e preprocessore in `risultati/.
 
 Audit dei CSV ricevuti: zero righe duplicate; aggregazione ponderata MAE e quadratica RMSE dalle fasce coerente entro 7e-13 USD; somma dei contributi Δ MSE coerente entro 1e-9 USD². Verificata la presenza dei 16 grafici. Non sono stati ricalcolati i risultati direttamente dagli NPZ locali in questa sessione. I grafici mantengono gli estremi e non costituiscono prova di anomalie del dato. Le analisi per fascia utilizzano prezzi reali solo a fini diagnostici.
 
+### 2.5 – Interpretazione dei modelli
+
+#### 2.5.1–3 – Coefficienti, importanza MDI e aggregazione per blocco
+
+Sono stati recuperati i dieci regressori definitivi, senza nuovi addestramenti. Le configurazioni AY e BO contengono rispettivamente 3.713 e 3.714 feature. Per i modelli lineari si analizzano i coefficienti; per gli alberi si utilizzano le importanze normalizzate basate sulla riduzione dell’impurità (MDI). Le quote dei coefficienti assoluti dipendono dalla scala, dalla codifica e dalla numerosità delle colonne e non rappresentano quote di capacità predittiva confrontabili con MDI.
+
+**Configurazione AY: quote MDI per blocco (%)**
+
+| Blocco | Decision Tree | Random Forest | Gradient Boosting |
+|---|---:|---:|---:|
+| numeriche | 52,54 | 52,35 | 51,05 |
+| make | 18,93 | 18,65 | 18,95 |
+| marca_modello | 13,82 | 13,57 | 14,87 |
+| body | 10,97 | 10,68 | 9,87 |
+| state | 0,28 | 0,33 | 0,38 |
+| marca_modello_trim | 3,46 | 4,42 | 4,88 |
+
+**Configurazione BO: quote MDI per blocco (%)**
+
+| Blocco | Decision Tree | Random Forest | Gradient Boosting |
+|---|---:|---:|---:|
+| numeriche | 0,79 | 20,42 | 23,36 |
+| make | 0,00 | 1,28 | 1,09 |
+| marca_modello | 0,00 | 0,34 | 0,61 |
+| body | 0,00 | 0,37 | 0,46 |
+| state | 0,01 | 0,04 | 0,13 |
+| marca_modello_trim | 0,00 | 0,11 | 0,17 |
+| mmr | 99,20 | 77,44 | 74,17 |
+
+Nel Gradient Boosting AY prevalgono le feature numeriche (51,05% MDI), in particolare età, logaritmo della percorrenza e condizioni. In BO il MMR rappresenta il 74,17% MDI, mentre le numeriche conservano il 23,36%. MDI può favorire variabili con numerosi punti di suddivisione e risente delle dipendenze tra feature.
+
+**Coefficienti numerici (USD per unità della feature trasformata)**
+
+| Feature | Linear AY | Ridge AY | Linear BO | Ridge BO |
+|---|---:|---:|---:|---:|
+| eta_veicolo | -6924,14 | -6924,19 | 105,70 | 236,93 |
+| log_odometer | -681,52 | -681,84 | 101,30 | 117,48 |
+| condition_score | 1134,67 | 1134,67 | 952,42 | 946,24 |
+| odometer_sospetto | -158,08 | -158,09 | -182,78 | -183,05 |
+| condition_mancante | -270,60 | -270,55 | -136,63 | -132,97 |
+| percorrenza_annua | -1062,92 | -1062,89 | -84,97 | -66,58 |
+| eta_quadrato | 1720,55 | 1720,27 | -94,46 | -129,05 |
+| eta_condizione | -302,44 | -302,61 | -161,22 | -160,80 |
+| mmr | — | — | 9041,24 | 9227,85 |
+
+I coefficienti dell’età e della percorrenza cambiano segno in BO. Questo non implica un’inversione del loro effetto economico: si tratta di associazioni condizionate alle altre feature trasformate, incluso MMR. Età, quadrato e interazione devono essere considerati congiuntamente.
+
+#### 2.5.4 – Permutation importance raggruppata
+
+Si utilizza un campione casuale comune di 10.000 vendite del test, senza reinserimento, seed 42. Per ogni gruppo si effettuano cinque permutazioni delle righe, con gli stessi ordini per AY e BO. Le otto numeriche derivate sono permutate insieme, così come le colonne di marca, modello e allestimento. Carrozzeria, Stato e MMR costituiscono gruppi separati. Le matrici rimangono sparse; le previsioni applicano il clipping a 1 USD già stabilito. L’importanza è la differenza tra MAE permutato e MAE di riferimento.
+
+| Configurazione | Gruppo | MAE base | Incremento medio MAE | Dev. standard | Minimo | Massimo |
+|---|---|---:|---:|---:|---:|---:|
+| AY | numeriche | 1217,79 | 6892,70 | 62,96 | 6799,43 | 6970,97 |
+| AY | identita_veicolo | 1217,79 | 4013,37 | 56,31 | 3921,25 | 4073,27 |
+| AY | carrozzeria | 1217,79 | 1895,04 | 22,24 | 1855,38 | 1907,17 |
+| AY | stato | 1217,79 | 60,16 | 3,71 | 55,85 | 63,65 |
+| BO | numeriche | 889,18 | 948,63 | 14,37 | 932,11 | 970,29 |
+| BO | identita_veicolo | 889,18 | 64,02 | 4,46 | 56,16 | 67,10 |
+| BO | carrozzeria | 889,18 | 18,64 | 1,35 | 16,83 | 20,00 |
+| BO | stato | 889,18 | 48,63 | 2,77 | 45,55 | 51,81 |
+| BO | mmr | 889,18 | 8014,76 | 60,12 | 7909,75 | 8058,08 |
+
+Tutte le 45 permutazioni aumentano il MAE. In AY il gruppo numerico è il più importante, seguito dall’identità del veicolo e dalla carrozzeria. In BO prevale MMR; le caratteristiche numeriche restano rilevanti. La graduatoria dei gruppi principali è coerente con MDI. La permutazione può creare combinazioni incoerenti tra gruppi, anche se preserva le dipendenze interne. Le deviazioni standard campionarie (ddof=1) descrivono la variabilità delle cinque ripetizioni, non intervalli di confidenza. Le importanze non sono additive, non sono effetti causali e non equivalgono a eliminare una feature e riaddestrare il modello.
+
+#### 2.5.5–7 – Sintesi interpretativa e conclusioni della regressione
+
+Per mantenere equilibrato il progetto si conclude l’interpretazione con coefficienti, MDI e permutation importance, senza ulteriori PDP o ottimizzazioni. Il Gradient Boosting AY è il modello autonomo selezionato (MAE test 1.230,19 USD); il Gradient Boosting BO è il modello assistito selezionato (901,06 USD), subordinatamente alla disponibilità del MMR prima della vendita. Ridge BO è un’alternativa a basso costo (959,51 USD). Il test è separato per VIN ma era stato consultato nelle regressioni preliminari; non è un holdout completamente incontaminato. Le analisi interpretative sul test sono descrittive e non comportano modifiche ai modelli.
+
+Grafici dell’interpretazione:
+
+![interpretazione blocchi coefficienti AY](risultati/interpretazione_blocchi_coefficienti_AY.png)
+
+![interpretazione blocchi coefficienti BO](risultati/interpretazione_blocchi_coefficienti_BO.png)
+
+![interpretazione blocchi mdi AY](risultati/interpretazione_blocchi_mdi_AY.png)
+
+![interpretazione blocchi mdi BO](risultati/interpretazione_blocchi_mdi_BO.png)
+
+![interpretazione numeriche AY](risultati/interpretazione_numeriche_AY.png)
+
+![interpretazione numeriche BO](risultati/interpretazione_numeriche_BO.png)
+
+![permutazione importanza AY](risultati/permutazione_importanza_AY.png)
+
+![permutazione importanza BO](risultati/permutazione_importanza_BO.png)
+
+
+#### Riproducibilità tecnica della fase 2.5
+
+Eseguire dalla radice del progetto, con l'ambiente virtuale Windows:
+
+```powershell
+& .\.venv\Scripts\python.exe .\modelli\interpretazione_importanze.py
+& .\.venv\Scripts\python.exe .\modelli\interpretazione_permutazione.py
+```
+
+Gli script riutilizzano i checkpoint finali e il preprocessore in `risultati/.cache_blocco2/`. Non effettuano fit. Lo script di permutazione verifica la ricetta del manifest e la coincidenza delle previsioni base con quelle salvate sul campione; utilizza matrici CSR e ricompone le colonne nel loro ordine originale. Gli archivi dei modelli restano in sola lettura e non devono essere pubblicati su Git.
+
+| CSV | Righe dati | Colonne |
+|---|---:|---:|
+| `interpretazione_feature.csv` | 37135 | 10 |
+| `interpretazione_blocchi.csv` | 65 | 7 |
+| `permutazione_ripetizioni.csv` | 45 | 8 |
+| `permutazione_importanza.csv` | 9 | 10 |
+
+Le medie, deviazioni standard, minimi e massimi della permutazione sono stati ricalcolati dai CSV ricevuti; scostamento massimo inferiore a 4e-13 USD. I due PNG della permutazione sono stati verificati come file immagine integri. Non sono stati ricaricati i modelli reali nell'ambiente di verifica esterno.
+
 ## 8. Clustering dei veicoli
 
 `clustering_auto.py` usa una riga per vendita e tre caratteristiche: anno del modello, lettura del contachilometri e punteggio di conservazione. Il prezzo viene conservato separatamente e utilizzato per descrivere i gruppi dopo la loro formazione.
