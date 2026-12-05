@@ -5849,6 +5849,155 @@ Archivio locale ignorato da Git: `risultati/.cache_blocco2/previsioni_oof_unific
 
 Sono stati ricevuti e verificati tutti i sei CSV e i sei grafici. Gli scostamenti massimi tra aggregazioni per fold e riepilogo sono circa 6,82e-13 USD per MAE e 4,55e-13 USD per RMSE; i conteggi coincidono. Le celle statistiche mancanti nei gruppi vuoti sono intenzionali. I grafici delle due configurazioni hanno assi verticali differenti: confrontare i valori numerici e non direttamente le altezze. Il clipping è applicato mediante `np.maximum(1.0, previsioni)`; non si salvano nuove previsioni corrette nell'archivio storico. Conservare i checkpoint in locale: non sono riproducibili dal solo clone senza gli addestramenti originari. I tempi di questa fase non sono stati misurati.
 
+#### 2.3.6 – Confronto conclusivo dei regressori
+
+La valutazione confronta cinque regressori su 447.030 vendite del training, con cinque fold raggruppati per VIN e clipping a 1 USD. Il benchmark MMR diretto è incluso in BO. Nessun nuovo fit e nessun accesso al test durante questa fase. I primi due fold hanno contribuito allo screening di alcuni iperparametri; questa non è una validazione indipendente o nested.
+
+##### Accuratezza, stabilità e distribuzione degli errori
+
+**AY**
+
+| Modello | MAE | RMSE | R² | STD MAE | P90 | P95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gradient Boosting | 1240.562517 | 2061.419594 | 0.955183 | 2.534633 | 2657.549156 | 3668.055618 |
+| Random Forest | 1450.976695 | 2550.535566 | 0.931393 | 2.291894 | 3151.645466 | 4469.328767 |
+| Decision Tree | 1679.739038 | 2912.877153 | 0.910515 | 6.325094 | 3711.111111 | 5287.500000 |
+| Ridge | 1852.073062 | 2998.136511 | 0.905200 | 4.608530 | 3910.928311 | 5417.765062 |
+| Linear Regression | 1852.107156 | 2998.351973 | 0.905186 | 4.609397 | 3910.957584 | 5417.955323 |
+
+| Modello | Entro 500 (%) | Entro 1000 (%) | Entro 2000 (%) | Entro 5000 (%) | Errore medio | Errore mediano |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gradient Boosting | 33.410957 | 57.898351 | 83.036038 | 97.586068 | 14.512886 | -51.112130 |
+| Random Forest | 31.088741 | 53.970427 | 78.679954 | 96.041653 | 23.213263 | -116.911210 |
+| Decision Tree | 28.412411 | 49.378118 | 73.937320 | 94.405745 | 16.727157 | -30.000000 |
+| Ridge | 22.098069 | 41.574615 | 69.076125 | 94.028812 | -38.991531 | -37.357727 |
+| Linear Regression | 22.100083 | 41.564996 | 69.078138 | 94.026575 | -38.972389 | -37.315124 |
+
+**BO**
+
+| Modello | MAE | RMSE | R² | STD MAE | P90 | P95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gradient Boosting | 903.056087 | 1453.059977 | 0.977732 | 1.931028 | 1951.333371 | 2640.457193 |
+| Random Forest | 932.047079 | 1519.971797 | 0.975634 | 2.744477 | 2004.265692 | 2713.926334 |
+| Ridge | 959.823746 | 1524.049929 | 0.975503 | 1.813990 | 2010.637802 | 2716.205808 |
+| Linear Regression | 965.122538 | 1529.161913 | 0.975339 | 1.635725 | 2020.999129 | 2725.047729 |
+| Decision Tree | 975.204772 | 1558.659733 | 0.974378 | 3.003380 | 2088.956215 | 2831.402342 |
+| MMR diretto | 1085.957723 | 1744.802845 | 0.967893 | 2.834076 | 2350.000000 | 3200.000000 |
+
+| Modello | Entro 500 (%) | Entro 1000 (%) | Entro 2000 (%) | Entro 5000 (%) | Errore medio | Errore mediano |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gradient Boosting | 43.003602 | 69.386842 | 90.526810 | 99.051965 | -0.212491 | -7.431168 |
+| Random Forest | 41.958482 | 68.181330 | 89.954589 | 98.966065 | -0.052838 | -15.534786 |
+| Ridge | 39.144353 | 66.669575 | 89.878308 | 98.917075 | -2.664014 | 19.043067 |
+| Linear Regression | 38.903877 | 66.405834 | 89.768919 | 98.904324 | -2.746425 | 18.522906 |
+| Decision Tree | 39.802698 | 66.342527 | 89.007002 | 98.862269 | -0.300113 | -23.753933 |
+| MMR diretto | 39.156880 | 63.433103 | 86.542738 | 98.303693 | -158.613831 | -50.000000 |
+
+Gradient Boosting è primo per MAE in tutti i fold e per MAE, RMSE e R² globali in entrambi gli scenari. Non è il più stabile in termini di deviazione standard assoluta: Random Forest in AY e Linear Regression in BO hanno dispersione inferiore. Gli errori con segno sono definiti come reale meno previsto.
+
+##### Fasce di prezzo
+
+**AY – MAE in USD**
+
+| fascia | Decision Tree | Gradient Boosting | Linear Regression | Random Forest | Ridge |
+| --- | --- | --- | --- | --- | --- |
+| 0-5000 | 1127.583156 | 853.432046 | 1489.261341 | 1034.078127 | 1489.230115 |
+| 5000-10000 | 1530.754929 | 1081.977450 | 1659.639492 | 1291.384960 | 1659.650354 |
+| 10000-20000 | 1488.951101 | 1098.716229 | 1601.201985 | 1241.085049 | 1601.295754 |
+| 20000-30000 | 2159.505810 | 1635.789449 | 2082.084117 | 1872.056867 | 2081.914267 |
+| 30000-50000 | 3549.924397 | 2661.504059 | 4152.492436 | 3129.551490 | 4151.935292 |
+| 50000-oltre | 9240.938071 | 6523.481980 | 11829.366277 | 9545.736202 | 11826.633580 |
+
+**BO – MAE in USD**
+
+| fascia | Decision Tree | Gradient Boosting | Linear Regression | MMR diretto | Random Forest | Ridge |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0-5000 | 758.568059 | 694.828337 | 780.666879 | 929.032002 | 731.169861 | 774.759893 |
+| 5000-10000 | 923.472606 | 858.132883 | 921.060301 | 1120.511765 | 886.914447 | 917.118952 |
+| 10000-20000 | 883.739215 | 811.325161 | 878.985143 | 970.560555 | 838.306922 | 875.877883 |
+| 20000-30000 | 1216.321252 | 1134.871024 | 1170.307752 | 1272.623537 | 1157.320685 | 1165.461495 |
+| 30000-50000 | 1727.865124 | 1640.588101 | 1663.687982 | 1710.454366 | 1655.094095 | 1643.777023 |
+| 50000-oltre | 3428.847135 | 3253.323888 | 3157.198530 | 2966.714542 | 3476.208743 | 3084.299081 |
+
+Gradient Boosting AY è migliore in tutte le fasce; BO è migliore nelle prime cinque. Nella fascia da 50.000 USD (2.792 vendite, circa 0,62% del training) il MMR diretto è migliore di tutti i regressori BO. Le fasce sono definite dal prezzo reale, non disponibile in previsione: non possono essere utilizzate direttamente per scegliere un modello in produzione.
+
+##### Contributo del MMR
+
+| Modello | Riduzione MAE AY-BO | Riduzione % | BO migliore % | BO peggiore % | Pari % | Riduzione vs MMR |
+| --- | --- | --- | --- | --- | --- | --- |
+| Linear Regression | 886.984618 | 47.890567 | 70.238910 | 29.527325 | 0.233765 | 120.835185 |
+| Ridge | 892.249316 | 48.175708 | 70.116994 | 29.670716 | 0.212290 | 126.133978 |
+| Decision Tree | 704.534266 | 41.943079 | 64.248708 | 35.750397 | 0.000895 | 110.752951 |
+| Random Forest | 518.929616 | 35.764159 | 63.178086 | 36.821914 | 0.000000 | 153.910644 |
+| Gradient Boosting | 337.506431 | 27.205919 | 61.096123 | 38.903429 | 0.000447 | 182.901637 |
+
+Il miglioramento globale di Gradient Boosting BO rispetto al MMR diretto è 182,90 USD (16,84%). BO migliora rispetto ad AY nel 61,10% delle osservazioni per Gradient Boosting, ma peggiora nel 38,90%. I due scenari hanno iperparametri ottimizzati separatamente: il confronto non isola causalmente il contributo della singola feature. BO è utilizzabile in previsione soltanto se MMR è disponibile prima della vendita; il dataset non certifica tale tempistica.
+
+##### Costo computazionale e selezione
+
+| Modello | Config. | Tempo equivalente (s) | Fit (s) | Predict (s) |
+| --- | --- | --- | --- | --- |
+| Linear Regression | AY | 110.698843 | 98.750252 | 0.011962 |
+| Ridge | AY | 108.382540 | 96.532012 | 0.012571 |
+| Decision Tree | AY | 340.448869 | 328.437188 | 0.188010 |
+| Random Forest | AY | 2375.605539 | 2361.733506 | 2.298489 |
+| Gradient Boosting | AY | 3724.261556 | 3695.041191 | 17.063921 |
+| Linear Regression | BO | 94.752091 | 82.438648 | 0.013991 |
+| Ridge | BO | 20.128172 | 7.921353 | 0.011537 |
+| Decision Tree | BO | 51.655317 | 39.418388 | 0.062204 |
+| Random Forest | BO | 860.868315 | 847.972397 | 0.978696 |
+| Gradient Boosting | BO | 1303.525404 | 1283.072214 | 7.931710 |
+| MMR diretto | BO | — | — | — |
+
+I tempi sono storici, riferiti a cinque fold e sessioni differenti, non un benchmark controllato né tempi di un singolo fit finale. Il benchmark MMR non ha tempi misurati. Ridge BO è una valida alternativa economica: circa 20,13 s contro 1.303,53 s di Gradient Boosting, con MAE superiore di 56,77 USD. Si propone Gradient Boosting AY come modello autonomo principale e Gradient Boosting BO come modello assistito condizionale; Ridge BO come alternativa leggera. Per il confronto finale sul test si propone di mantenere tutti e cinque i regressori con parametri congelati e clipping uniforme, senza selezione successiva sul test. Il test era stato consultato nelle prime regressioni preliminari, quindi non è un holdout completamente incontaminato.
+
+![Confronto finale mae AY](risultati/finale_mae_AY.png)
+
+![Confronto finale rmse AY](risultati/finale_rmse_AY.png)
+
+![Confronto finale r2 AY](risultati/finale_r2_AY.png)
+
+![Confronto finale fold AY](risultati/finale_fold_AY.png)
+
+![Confronto finale fasce AY](risultati/finale_fasce_AY.png)
+
+![Confronto finale costo AY](risultati/finale_costo_AY.png)
+
+![Confronto finale distribuzione AY](risultati/finale_distribuzione_AY.png)
+
+![Confronto finale mae BO](risultati/finale_mae_BO.png)
+
+![Confronto finale rmse BO](risultati/finale_rmse_BO.png)
+
+![Confronto finale r2 BO](risultati/finale_r2_BO.png)
+
+![Confronto finale fold BO](risultati/finale_fold_BO.png)
+
+![Confronto finale fasce BO](risultati/finale_fasce_BO.png)
+
+![Confronto finale costo BO](risultati/finale_costo_BO.png)
+
+![Confronto finale distribuzione BO](risultati/finale_distribuzione_BO.png)
+
+##### Riproducibilità tecnica della fase 2.3.6
+
+Eseguire dalla directory del progetto:
+
+```powershell
+& .\.venv\Scripts\python.exe .\modelli\confronto_finale_regressori.py
+```
+
+Input: archivio locale `risultati/.cache_blocco2/previsioni_oof_unificate/oof.npz`, metriche di clipping e tempi storici. Output:
+
+| CSV | Righe dati | Colonne |
+|---|---:|---:|
+| confronto_finale_regressori.csv | 11 | 19 |
+| fold_finale_regressori.csv | 55 | 14 |
+| fasce_finale_regressori.csv | 66 | 14 |
+| contributo_mmr_finale.csv | 5 | 10 |
+
+Verifica sui quattro CSV allegati: nessun duplicato; unici mancanti nelle tre colonne temporali del MMR diretto (non misurate). Le aggregazioni pesate per fold e fascia ricostruiscono MAE e RMSE globali con scarti inferiori a 1e-12 USD; ciascuna combinazione copre 447.030 osservazioni. I 14 grafici sono stati esaminati: nel grafico costo AY le etichette Ridge e Linear Regression si sovrappongono, e alcune etichette di Gradient Boosting oltrepassano gli assi. Difetto grafico, non numerico. Nessun fit eseguito in questa fase; l'archivio OOF resta locale.
+
 ## 8. Clustering dei veicoli
 
 `clustering_auto.py` usa una riga per vendita e tre caratteristiche: anno del modello, lettura del contachilometri e punteggio di conservazione. Il prezzo viene conservato separatamente e utilizzato per descrivere i gruppi dopo la loro formazione.
