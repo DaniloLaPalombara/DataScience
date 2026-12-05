@@ -4981,3 +4981,93 @@ Abbiamo utilizzato i dati disponibili fino a ottobre 2024 per prevedere l’anda
 _Figura 33. Variazione dei prezzi rispetto a ottobre 2024. La linea blu mostra l’andamento osservato, la linea arancione tratteggiata la previsione ARIMA e la linea grigia la previsione a prezzi invariati. Un valore di +1% indica prezzi più alti dell’1% rispetto a ottobre 2024._
 
 Per valutare le due previsioni abbiamo misurato, mese per mese, la distanza tra il valore previsto dell’indice e quello osservato. Da novembre 2024 a ottobre 2026, l’errore assoluto medio è stato di 4,604 punti indice per la previsione a prezzi invariati e di 4,004 per ARIMA. Su questi 24 mesi, ARIMA ha quindi ridotto l’errore medio del 13,0%.
+
+
+### Analisi statistica e forecasting definitivo
+
+La previsione precedente con ARIMA(1,1,0) costituisce un esperimento preliminare. L'analisi definitiva riprende la metodologia dei due esempi del Progetto 1 (`Classificazione_clustering_timeSeries.pdf` e `DescAnalysis_Class_Cluster_Forec.pdf`, capitolo 5 per il secondo), che confrontano modelli ARIMA e SARIMAX e valutano gli errori di previsione. Qui si usa SARIMA senza regressori esogeni, con periodicità mensile pari a 12. La serie è mantenuta nella versione già acquisita, senza aggiornarla.
+
+#### Diagnostica del training
+
+Il training va da dicembre 1952 a ottobre 2024 (863 mesi, 857 valori osservati); il test da novembre 2024 a ottobre 2026 (24 mesi, tutti osservati). Solo per STL, ADF, ACF e PACF si interpolano linearmente i sei mesi mancanti del 1968 all'interno del training, lasciando intatto il CSV originale. La decomposizione STL additiva robusta con periodo 12 evidenzia un trend di lungo periodo, oscillazioni stagionali e una maggiore variabilità dopo il 2020.
+
+![Decomposizione STL del training](risultati/fred_stl.png)
+
+Il test ADF con intercetta e selezione dei ritardi tramite AIC verifica l'ipotesi nulla di radice unitaria. Al livello del 5% non si rifiuta l'ipotesi sui livelli, mentre la si rifiuta sulle prime differenze.
+
+| Serie | Statistica ADF | p-value | Ritardi | Osservazioni effettive |
+|---|---:|---:|---:|---:|
+| Livelli | -0,565060 | 0,878683 | 21 | 841 |
+| Prima differenza | -5,431859 | 0,000002903 | 21 | 840 |
+
+![Livelli e prima differenza](risultati/fred_differenziazione.png)
+
+La prima differenziazione motiva d=1; non garantisce però la costanza della varianza. Le ACF e PACF delle differenze mostrano dipendenze ai primi ritardi e picchi dell'ACF a 12 e 24 mesi, motivando il confronto con una componente stagionale.
+
+![ACF e PACF delle differenze mensili](risultati/fred_acf_pacf.png)
+
+#### Selezione e diagnostica dei modelli
+
+Si stimano quattro ARIMA senza deriva e tre estensioni stagionali del migliore ARIMA, mantenendo D=0. I sei valori mancanti rimangono nelle posizioni originali e sono gestiti dalla formulazione in spazio di stato. Tutti i sette fit convergono. La scelta avviene mediante il minimo AIC entro ciascuna famiglia, esclusivamente sul training.
+
+| Modello | AIC | BIC | Selezionato |
+|---|---:|---:|---|
+| ARIMA(1, 1, 0) | 3018.133 | 3027.652 | No |
+| ARIMA(2, 1, 0) | 3005.393 | 3019.670 | No |
+| ARIMA(3, 1, 0) | 2934.626 | 2953.663 | Sì |
+| ARIMA(1, 1, 1) | 3012.873 | 3027.151 | No |
+| SARIMA(3, 1, 0)x(1, 0, 0, 12) | 2900.847 | 2924.644 | No |
+| SARIMA(3, 1, 0)x(0, 0, 1, 12) | 2911.850 | 2935.646 | No |
+| SARIMA(3, 1, 0)x(1, 0, 1, 12) | 2837.082 | 2865.638 | Sì |
+
+SARIMA(3,1,0)(1,0,1) con periodo 12 riduce l'AIC di 97,54 rispetto ad ARIMA(3,1,0). La diagnostica usa le innovazioni standardizzate sul tratto continuo dicembre 1969–ottobre 2024 (659 mesi), con correzione dei gradi di libertà per i parametri AR/MA.
+
+| Modello | Ritardo | Q Ljung-Box | p-value |
+|---|---:|---:|---:|
+| ARIMA(3, 1, 0) | 12 | 76.106 | 9.55268e-13 |
+| ARIMA(3, 1, 0) | 24 | 147.287 | 5.74804e-21 |
+| SARIMA(3, 1, 0)x(1, 0, 1, 12) | 12 | 52.447 | 4.76572e-09 |
+| SARIMA(3, 1, 0)x(1, 0, 1, 12) | 24 | 79.568 | 2.20746e-09 |
+
+![Innovazioni standardizzate e ACF dei residui](risultati/fred_residui_modelli.png)
+
+La componente stagionale attenua le autocorrelazioni ai ritardi 12 e 24, ma tutti i test rifiutano l'ipotesi nulla di assenza di autocorrelazione al 5%. La dinamica residua e la variabilità elevata dopo il 2020 limitano l'adeguatezza dei modelli e l'affidabilità degli intervalli di previsione. Non si procede a ulteriore tuning.
+
+#### Valutazione delle previsioni
+
+I modelli selezionati e il benchmark naïve (178,744 punti indice) prevedono tutti i 24 mesi del test a origine fissa, senza aggiornamenti con i valori osservati nel test. MAE e RMSE sono espressi in punti indice, MAPE in percentuale.
+
+| Modello | MAE | RMSE | MAPE |
+|---|---:|---:|---:|
+| Naive | 4.604083 | 5.381695 | 2.493578% |
+| ARIMA | 3.776326 | 4.573389 | 2.047293% |
+| SARIMA | 3.122354 | 3.498420 | 1.703603% |
+
+![Confronto delle previsioni sul test](risultati/fred_forecast_test.png)
+
+SARIMA ottiene il MAE più basso, con una riduzione del 32,18% rispetto al naïve e del 17,32% rispetto ad ARIMA; il RMSE diminuisce del 34,99% rispetto al naïve. La componente stagionale riproduce meglio le oscillazioni, pur sottostimando il picco estivo del 2025 e sovrastimando alcuni mesi iniziali del 2026. Il test era già stato consultato nell'esperimento preliminare e viene ora utilizzato anche per scegliere il modello della proiezione; non costituisce una validazione indipendente del vincitore.
+
+#### Proiezione illustrativa a dodici mesi
+
+SARIMA viene ristimato una sola volta sull'intera serie (887 mesi, 881 osservati), mantenendo gli ordini selezionati. La proiezione da novembre 2026 a ottobre 2027 è riferita all'ultimo dato del dataset (180,768 a ottobre 2026), non a dati aggiornati successivamente.
+
+| Mese | Previsione | Limite inferiore 95% | Limite superiore 95% |
+|---|---:|---:|---:|
+| 2026-11 | 178.428 | 175.960 | 180.896 |
+| 2026-12 | 176.030 | 171.271 | 180.790 |
+| 2027-01 | 174.145 | 167.137 | 181.154 |
+| 2027-02 | 174.139 | 165.368 | 182.910 |
+| 2027-03 | 175.329 | 165.237 | 185.420 |
+| 2027-04 | 177.343 | 166.273 | 188.413 |
+| 2027-05 | 179.166 | 167.316 | 191.017 |
+| 2027-06 | 181.265 | 168.731 | 193.799 |
+| 2027-07 | 181.729 | 168.545 | 194.914 |
+| 2027-08 | 181.564 | 167.737 | 195.391 |
+| 2027-09 | 179.248 | 164.782 | 193.715 |
+| 2027-10 | 178.443 | 163.349 | 193.538 |
+
+![Proiezione SARIMA e intervalli di previsione](risultati/fred_forecast_futuro.png)
+
+La proiezione puntuale raggiunge il minimo a febbraio 2027 (174,139) e il massimo a luglio (181,729); termina a ottobre 2027 a 178,443, circa l'1,29% sotto ottobre 2026. Gli intervalli nominali al 95% si ampliano con l'orizzonte; la loro copertura effettiva non è verificata e può risentire dei limiti dei residui. La previsione riguarda un indice aggregato dei prezzi, non il prezzo in dollari di un singolo veicolo.
+
+Il confronto è circoscritto alle sette specificazioni e a un solo periodo di test: SARIMA è il migliore tra i modelli provati, non necessariamente in altri periodi. L'analisi si conclude qui, in linea con gli esempi e senza introdurre nuovi algoritmi.
