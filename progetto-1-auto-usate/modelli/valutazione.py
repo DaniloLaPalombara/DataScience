@@ -1,571 +1,129 @@
-
-from fold_vin import fold_vin
-from preprocessing import prepara_fold_dati
-import archivio
-
-from time import perf_counter
-
+"""Metriche, diagnostica degli errori e figure della regressione finale."""
+import csv
+from pathlib import Path
 import numpy as np
-
-from sklearn.base import clone
-from sklearn.metrics import (
-    mean_absolute_error,
-    mean_squared_error,
-    r2_score
-)
-
-
-# =========================================================
-# 1. IMPORTAZIONE DEL PREPROCESSING CONDIVISO
-# =========================================================
-
-from preprocessing import (
-    NUMERO_FOLD,
-    prepara_configurazioni
-)
-
-
-# =========================================================
-# 2. CALCOLO DELLE METRICHE PREDITTIVE
-# =========================================================
-
-from metriche import calcola_metriche
-
-
-# =========================================================
-# 3. INIZIALIZZAZIONE DEI RISULTATI
-# =========================================================
-
-def inizializza_risultati(
-    modelli,
-    configurazioni,
-    numero_vendite
-):
-    """Prepara le strutture per la cross-validation."""
-
-    risultati = {}
-
-    # Crea una struttura indipendente per ogni
-    # combinazione algoritmo-configurazione.
-    for nome_modello in modelli:
-
-        for configurazione in configurazioni:
-
-            chiave = (
-                nome_modello,
-                configurazione
-            )
-
-            risultati[chiave] = {
-
-                # Memorizza le previsioni OOF
-                # nelle posizioni originali.
-                "previsioni": np.full(
-                    numero_vendite,
-                    np.nan
-                ),
-
-                # Conta il numero di validazioni
-                # effettuate per ogni osservazione.
-                "copertura": np.zeros(
-                    numero_vendite,
-                    dtype=np.uint8
-                ),
-
-                # Conserva i risultati dei singoli fold.
-                "fold": []
-            }
-
-    return risultati
-
-
-# =========================================================
-# 4. ADDESTRAMENTO E PREVISIONE
-# =========================================================
-
-def addestra_modello(
-    modello_base,
-    matrice_train,
-    matrice_val,
-    y_train
-):
-    """Addestra una copia indipendente del regressore."""
-
-    # Crea un nuovo modello con gli stessi parametri.
-    #
-    # Questo impedisce di riutilizzare accidentalmente
-    # un modello gia' addestrato in un altro fold.
-    modello = clone(modello_base)
-
-    # Misura il tempo di addestramento.
-    inizio = perf_counter()
-
-    modello.fit(
-        matrice_train,
-        y_train
-    )
-
-    tempo_addestramento = (
-        perf_counter() - inizio
-    )
-
-    # Misura separatamente il tempo di previsione.
-    inizio = perf_counter()
-
-    previsioni = np.asarray(
-        modello.predict(matrice_val),
-        dtype=float
-    ).ravel()
-
-    tempo_previsione = (
-        perf_counter() - inizio
-    )
-
-    # Verifica che il modello abbia prodotto
-    # una previsione valida per ogni osservazione.
-    assert len(previsioni) == (
-        matrice_val.shape[0]
-    )
-
-    assert np.isfinite(previsioni).all()
-
-    # Non corregge eventuali previsioni negative.
-    return (
-        previsioni,
-        tempo_addestramento,
-        tempo_previsione
-    )
-
-
-# =========================================================
-# 5. REGISTRAZIONE DEI RISULTATI DEL FOLD
-# =========================================================
-
-def registra_fold(
-    risultato,
-    numero_fold,
-    indici_val,
-    y_val,
-    previsioni,
-    dati_preprocessing,
-    tempo_addestramento,
-    tempo_previsione
-):
-    """Registra previsioni, metriche e tempi del fold."""
-
-    # Verifica che le osservazioni non siano state
-    # precedentemente utilizzate in validazione.
-    assert (
-        risultato["copertura"][indici_val] == 0
-    ).all()
-
-    # Registra le previsioni OOF.
-    risultato["previsioni"][
-        indici_val
-    ] = previsioni
-
-    risultato["copertura"][
-        indici_val
-    ] += 1
-
-    # Calcola le metriche del fold.
-    metriche = calcola_metriche(
-        y_val,
-        previsioni
-    )
-
-    # Costruisce il riepilogo del fold.
-    dati_fold = {
-
-        "fold": numero_fold,
-
-        "numero_training":
-            dati_preprocessing["train"].shape[0],
-
-        "numero_validazione":
-            len(y_val),
-
-        "numero_feature":
-            dati_preprocessing["numero_feature"],
-
-        **metriche,
-
-        "tempo_preprocessing":
-            dati_preprocessing[
-                "tempo_preprocessing"
-            ],
-
-        "tempo_addestramento":
-            tempo_addestramento,
-
-        "tempo_previsione":
-            tempo_previsione
-    }
-
-    # Calcola il costo equivalente della configurazione.
-    dati_fold["tempo_totale"] = (
-        dati_fold["tempo_preprocessing"]
-        + tempo_addestramento
-        + tempo_previsione
-    )
-
-    risultato["fold"].append(
-        dati_fold
-    )
-
-    # Mostra i risultati durante l'esecuzione.
-    print(
-        f"Feature: "
-        f"{dati_fold['numero_feature']}"
-    )
-
-    print(
-        f"MAE: {metriche['mae']:.2f} USD"
-    )
-
-    print(
-        f"RMSE: {metriche['rmse']:.2f} USD"
-    )
-
-    print(
-        f"R2: {metriche['r2']:.6f}"
-    )
-
-    print(
-        f"Previsioni negative: "
-        f"{metriche['negative']}"
-    )
-
-    print(
-        f"Tempo addestramento: "
-        f"{tempo_addestramento:.2f} s"
-    )
-
-    print(
-        f"Tempo previsione: "
-        f"{tempo_previsione:.4f} s"
-    )
-
-
-# =========================================================
-# 6. CROSS-VALIDATION CONDIVISA
-# =========================================================
-
-def valuta_modelli(dati, modelli):
-    """Confronta i regressori utilizzando gli stessi fold."""
-
-    # Recupera il training set originale.
-    X = dati["X"]
-    y = dati["y"]
-    vin = dati["vin"]
-    mmr = dati["mmr"]
-
-    # AY viene sempre valutata.
-    configurazioni = ["AY"]
-
-    # BO viene valutata soltanto quando MMR
-    # e' disponibile.
-    if mmr is not None:
-
-        configurazioni.append("BO")
-
-    # Prepara le strutture dei risultati.
-    risultati = inizializza_risultati(
-        modelli,
-        configurazioni,
-        len(y)
-    )
-
-    # Mantiene il protocollo di validazione
-    # utilizzato durante il feature engineering.
-
-    # Valuta tutti gli algoritmi negli stessi fold.
-    for numero_fold, (
-        indici_train,
-        indici_val
-    ) in enumerate(
-        fold_vin(X, y, vin),
-        start=1
-    ):
-
-        print("\n" + "=" * 95)
-
-        print(
-            f"FOLD {numero_fold} DI {NUMERO_FOLD}"
-        )
-
-        print("=" * 95)
-
-        # Impedisce la condivisione di uno stesso VIN
-        # tra addestramento e validazione.
-        assert not set(
-            vin[indici_train]
-        ).intersection(
-            vin[indici_val]
-        )
-
-        y_train = y[indici_train]
-
-        y_val = y[indici_val]
-
-        print(
-            f"Vendite addestramento: {len(y_train)}"
-        )
-
-        print(
-            f"Vendite validazione: {len(y_val)}"
-        )
-
-        # Esegue il preprocessing una sola volta
-        # per ciascun fold.
-        #
-        # Tutti i regressori utilizzano esattamente
-        # le stesse matrici.
-        dati_fold = prepara_fold_dati(dati, indici_train, indici_val)
-
-        # Valuta separatamente AY e BO.
-        for configurazione, matrici in (
-            dati_fold.items()
-        ):
-
-            for nome_modello, modello in (
-                modelli.items()
-            ):
-
-                print(
-                    f"\n{nome_modello} - "
-                    f"{configurazione}"
-                )
-
-                print("-" * 75)
-
-                # Addestra il modello sul training
-                # e genera le previsioni di validazione.
-                (
-                    previsioni,
-                    tempo_addestramento,
-                    tempo_previsione
-                ) = addestra_modello(
-                    modello,
-                    matrici["train"],
-                    matrici["val"],
-                    y_train
-                )
-
-                chiave = (
-                    nome_modello,
-                    configurazione
-                )
-
-                # Conserva le previsioni e le metriche.
-                registra_fold(
-                    risultati[chiave],
-                    numero_fold,
-                    indici_val,
-                    y_val,
-                    previsioni,
-                    matrici,
-                    tempo_addestramento,
-                    tempo_previsione
-                )
-
-                del previsioni
-
-        # Libera le matrici prima di preparare
-        # il fold successivo.
-        del matrici
-        del dati_fold
-
-    return risultati
-
-
-# =========================================================
-# 7. METRICHE AGGREGATE OUT-OF-FOLD
-# =========================================================
-
-def calcola_riepilogo(risultati, y):
-    """Calcola le metriche OOF complessive."""
-
-    riepilogo = {}
-
-    for chiave, risultato in (
-        risultati.items()
-    ):
-
-        # Verifica che ogni osservazione sia stata
-        # validata esattamente una volta.
-        assert (
-            risultato["copertura"] == 1
-        ).all()
-
-        assert len(
-            risultato["fold"]
-        ) == NUMERO_FOLD
-
-        previsioni = risultato["previsioni"]
-
-        assert np.isfinite(previsioni).all()
-
-        # Calcola le metriche sulle previsioni OOF
-        # complessive, non sulla media dei fold.
-        metriche = calcola_metriche(
-            y,
-            previsioni
-        )
-
-        fold = risultato["fold"]
-
-        riepilogo[chiave] = {
-
-            **metriche,
-
-            # Deviazione standard del MAE tra i fold.
-            "deviazione_mae": float(
-                np.std([
-                    r["mae"]
-                    for r in fold
-                ])
-            ),
-
-            # Numero medio di caratteristiche.
-            "feature_medie": float(
-                np.mean([
-                    r["numero_feature"]
-                    for r in fold
-                ])
-            ),
-
-            # Tempi complessivi delle operazioni.
-            "tempo_preprocessing": sum(
-                r["tempo_preprocessing"]
-                for r in fold
-            ),
-
-            "tempo_addestramento": sum(
-                r["tempo_addestramento"]
-                for r in fold
-            ),
-
-            "tempo_previsione": sum(
-                r["tempo_previsione"]
-                for r in fold
-            ),
-
-            "tempo_totale": sum(
-                r["tempo_totale"]
-                for r in fold
-            )
-        }
-
-    return riepilogo
-
-
-# =========================================================
-# 8. VISUALIZZAZIONE DEI RISULTATI
-# =========================================================
-
-def mostra_riepilogo(riepilogo):
-    """Stampa il confronto complessivo dei regressori."""
-
-    print("\nCONFRONTO COMPLESSIVO DEI REGRESSORI")
-
-    print("-" * 140)
-
-    print(
-        f"{'Modello':<25}"
-        f"{'Config.':>10}"
-        f"{'Feature':>12}"
-        f"{'MAE':>13}"
-        f"{'RMSE':>13}"
-        f"{'R2':>12}"
-        f"{'Dev. MAE':>13}"
-        f"{'Negative':>12}"
-        f"{'Tempo (s)':>14}"
-    )
-
-    for (
-        nome,
-        configurazione
-    ), metriche in riepilogo.items():
-
-        print(
-            f"{nome:<25}"
-            f"{configurazione:>10}"
-            f"{metriche['feature_medie']:>12.2f}"
-            f"{metriche['mae']:>13.2f}"
-            f"{metriche['rmse']:>13.2f}"
-            f"{metriche['r2']:>12.6f}"
-            f"{metriche['deviazione_mae']:>13.2f}"
-            f"{metriche['negative']:>12}"
-            f"{metriche['tempo_totale']:>14.2f}"
-        )
-
-
-# =========================================================
-# 9. SALVATAGGIO GENERICO DEI FILE CSV
-# =========================================================
-
-def salva_csv(percorso, righe):
-    archivio.salva_csv(percorso, righe)
-    print(percorso)
-
-
-# =========================================================
-# 10. SALVATAGGIO DELLE VALUTAZIONI
-# =========================================================
-
-def salva_valutazioni(
-    risultati,
-    riepilogo,
-    cartella,
-    suffisso
-):
-    """Salva metriche complessive e risultati dei fold."""
-
-    righe_riepilogo = []
-
-    for (
-        nome,
-        configurazione
-    ), metriche in riepilogo.items():
-
-        righe_riepilogo.append({
-
-            "modello": nome,
-
-            "configurazione":
-                configurazione,
-
-            **metriche
-        })
-
-    # Salva le metriche aggregate.
-    salva_csv(
-        cartella / f"risultati_{suffisso}.csv",
-        righe_riepilogo
-    )
-
-    righe_fold = []
-
-    for (
-        nome,
-        configurazione
-    ), risultato in risultati.items():
-
-        for fold in risultato["fold"]:
-
-            righe_fold.append({
-
-                "modello": nome,
-
-                "configurazione":
-                    configurazione,
-
-                **fold
-            })
-
-    # Salva i risultati dettagliati dei singoli fold.
-    salva_csv(
-        cartella / f"fold_{suffisso}.csv",
-        righe_fold
-    )
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+LIMITI = [0,5000,10000,20000,30000,50000,np.inf]
+FASCE = ['0-5k','5-10k','10-20k','20-30k','30-50k','50k+']
+
+
+def leggi_csv(path):
+    with Path(path).open(encoding='utf-8-sig', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def salva_csv(path, righe):
+    if not righe:
+        raise ValueError(f'Tabella vuota: {path}')
+    with Path(path).open('w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=list(righe[0]))
+        w.writeheader(); w.writerows(righe)
+
+
+def metriche(y, p):
+    """Il residuo è il prezzo osservato meno quello previsto."""
+    y, p = np.asarray(y), np.asarray(p)
+    assert y.shape == p.shape and np.isfinite(y).all() and np.isfinite(p).all()
+    e = y - p
+    return dict(mae=float(mean_absolute_error(y,p)), rmse=float(np.sqrt(mean_squared_error(y,p))),
+                r2=float(r2_score(y,p)), negative=int((p<0).sum()), errore_medio=float(e.mean()),
+                errore_mediano=float(np.median(e)),
+                **{f'entro_{s}':float(100*(np.abs(e)<=s).mean()) for s in (500,1000,2000,5000)})
+
+
+def righe_oof(predizioni, fase, nomi, y, fold):
+    """Aggrega le previsioni OOF, non le medie delle metriche dei singoli fold."""
+    righe = []
+    for c in ('AY','BO'):
+        for n,nome in nomi.items():
+            p = predizioni[f'{n}_{c}']
+            varianti = [('originale',p)] if fase=='iniziale' else [('originale',p),('clipping_1',np.maximum(1.,p))]
+            for strategia,v in varianti:
+                sd = np.std([mean_absolute_error(y[fold==f],v[fold==f]) for f in np.unique(fold)], ddof=0)
+                righe.append(dict(fase=fase, modello=nome, configurazione=c, strategia=strategia,
+                                  n=len(y), **metriche(y,v), deviazione_mae=float(sd)))
+    return righe
+
+
+def righe_test(nomi, y, mmr, previsioni, tempi, dimensioni):
+    """Conserva sia le previsioni grezze sia la correzione positiva fissata a 1 USD."""
+    righe = []
+    for c in ('AY','BO'):
+        for n,nome in nomi.items():
+            p = previsioni[f'{n}_{c}_originale']
+            for strategia,v in [('originale',p),('clipping_1',np.maximum(1.,p))]:
+                righe.append(dict(modello=nome, configurazione=c, strategia=strategia, n=len(y),
+                    numero_feature=dimensioni[c], tempo_addestramento=tempi[n,c][0],
+                    tempo_previsione=tempi[n,c][1], modificate=int((v!=p).sum()), **metriche(y,v),
+                    p90=float(np.quantile(np.abs(y-v),.9)), p95=float(np.quantile(np.abs(y-v),.95))))
+    righe.append(dict(modello='MMR diretto',configurazione='BO',strategia='originale',n=len(y),
+                      numero_feature=1,tempo_addestramento='',tempo_previsione='',modificate=0,
+                      **metriche(y,mmr),p90=float(np.quantile(np.abs(y-mmr),.9)),
+                      p95=float(np.quantile(np.abs(y-mmr),.95))))
+    return righe
+
+
+def diagnostica_errori(oof, test):
+    """Solo i due GB principali e il benchmark: fasce e coda dell'errore.
+    Gli errori estremi non sono esclusi da alcuna metrica ufficiale.
+    """
+    fasce, code = [], []
+    for insieme,z in [('OOF',oof),('test',test)]:
+        y = z['y']
+        for nome,c,key in [('Gradient Boosting','AY','gb_AY'),('Gradient Boosting','BO','gb_BO'),('MMR diretto','BO','mmr')]:
+            p = z[key] if key=='mmr' else np.maximum(1.,z[key])
+            e = y-p; q=e**2; a=np.abs(e); sse=q.sum()
+            for f,l,h in zip(FASCE,LIMITI,LIMITI[1:]):
+                mask = (y>=l)&(y<h)
+                if not mask.any():
+                    continue
+                fasce.append(dict(modello=nome, configurazione=c, insieme=insieme, fascia=f,
+                    n=int(mask.sum()), percentuale=100*mask.mean(), mae=float(a[mask].mean()),
+                    rmse=float(np.sqrt(q[mask].mean())), errore_medio=float(e[mask].mean()),
+                    quota_sse=float(100*q[mask].sum()/sse) if sse else 0.,
+                    contributo_mse=float(q[mask].sum()/len(y))))
+            n_coda=max(1,int(np.ceil(.01*len(y))))
+            ordinati=np.sort(q)
+            code.append(dict(modello=nome,configurazione=c,insieme=insieme,n=len(y),
+                p90=float(np.quantile(a,.9)),p95=float(np.quantile(a,.95)),p99=float(np.quantile(a,.99)),
+                errore_massimo=float(a.max()),top_1_percento_n=n_coda,
+                top_1_percento_quota_sse=float(100*ordinati[-n_coda:].sum()/sse) if sse else 0.,
+                rmse_senza_top_1_percento=float(np.sqrt(ordinati[:-n_coda].mean())),
+                sottostime_percentuale=100*(e>0).mean(),sovrastime_percentuale=100*(e<0).mean()))
+    return fasce,code
+
+
+def salva_fig(fig, path):
+    fig.tight_layout(); fig.savefig(path,dpi=160); plt.close(fig)
+
+
+def grafici_regressione(out):
+    """Tre figure sintetiche, generate dai medesimi CSV della relazione."""
+    test=leggi_csv(out/'risultati_test_finale.csv')
+    oof=leggi_csv(out/'regressione_oof.csv')
+    fasce=leggi_csv(out/'fasce_oof_test.csv')
+    nomi=['Linear Regression','Ridge','Decision Tree','Random Forest','Gradient Boosting']
+    etichette=['Lineare','Ridge','Albero','Forest','Boosting']
+    fig,ax=plt.subplots(1,2,figsize=(11,4.7),sharey=True)
+    for c,a in zip(('AY','BO'),ax):
+        iniz=[next(float(r['mae']) for r in oof if r['fase']=='iniziale' and r['configurazione']==c and r['modello']==n) for n in nomi]
+        finali=[next(float(r['mae']) for r in oof if r['fase']=='ottimizzato' and r['configurazione']==c and r['modello']==n and r['strategia']=='clipping_1') for n in nomi]
+        x=np.arange(len(nomi)); a.bar(x-.18,iniz,.36,label='Iniziale');a.bar(x+.18,finali,.36,label='Finale + clipping')
+        a.set(title=f'OOF – {c}',xticks=x,xticklabels=etichette);a.tick_params(axis='x',rotation=30);a.legend()
+    ax[0].set_ylabel('MAE (USD)');salva_fig(fig,out/'regressione_oof_mae.png')
+    fig,ax=plt.subplots(1,2,figsize=(11,4.7),sharey=True)
+    for c,a in zip(('AY','BO'),ax):
+        nms=nomi+(['MMR diretto'] if c=='BO' else [])
+        v=[next(float(r['mae']) for r in test if r['configurazione']==c and r['modello']==n and r['strategia']==('originale' if n=='MMR diretto' else 'clipping_1')) for n in nms]
+        a.bar(range(len(v)),v);a.set(title=f'Test – {c}',xticks=range(len(v)),xticklabels=etichette+(['MMR'] if c=='BO' else []));a.tick_params(axis='x',rotation=30)
+    ax[0].set_ylabel('MAE (USD)');salva_fig(fig,out/'regressione_test_mae.png')
+    fig,ax=plt.subplots(figsize=(9,4.8))
+    for nome,c,et in [('Gradient Boosting','AY','GB AY'),('Gradient Boosting','BO','GB BO'),('MMR diretto','BO','MMR diretto')]:
+        r=[v for v in fasce if v['insieme']=='test' and v['modello']==nome and v['configurazione']==c]
+        ax.plot([v['fascia'] for v in r],[float(v['mae']) for v in r],'o-',label=et)
+    ax.set(title='Errore assoluto medio per fascia di prezzo – Test',xlabel='Fascia del prezzo osservato (USD)',ylabel='MAE (USD)');ax.legend()
+    salva_fig(fig,out/'regressione_fasce_mae.png')

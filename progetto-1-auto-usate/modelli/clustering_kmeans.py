@@ -18,12 +18,9 @@ NOMI = ('eta', 'odometer', 'condition_score')
 
 # 1. Lettura: riutilizza le conversioni gia' validate nel progetto.
 def leggi_vendite(percorso):
-    sys.path.insert(0, str(ROOT / 'feature_engineering'))
-    sys.path.insert(0, str(ROOT / 'analisi'))
-    sys.path.insert(0, str(ROOT / 'modelli'))
-    from gestione_percorrenze import (numero_o_nan, converti_condition,
-                                      individua_percorrenze_sospette)
-    from verifica_nuove_feature import estrai_anno_vendita
+    sys.path.insert(0, str(ROOT))
+    from feature_engineering.preprocessing_auto import (
+        numero_o_nan, converti_condition, individua_percorrenze_sospette, estrai_anno_vendita)
 
     righe, prezzi = [], []
     with percorso.open(encoding='utf-8-sig', newline='') as file:

@@ -1,0 +1,35 @@
+modello,configurazione,feature,valore
+Linear Regression,AY,eta_veicolo,-6924.137187993903
+Linear Regression,AY,log_odometer,-681.5218454602526
+Linear Regression,AY,condition_score,1134.6697109355641
+Linear Regression,AY,odometer_sospetto,-158.0831185757201
+Linear Regression,AY,condition_mancante,-270.60138738932164
+Linear Regression,AY,percorrenza_annua,-1062.917101058188
+Linear Regression,AY,eta_quadrato,1720.5480253869107
+Linear Regression,AY,eta_condizione,-302.43763780152415
+Ridge,AY,eta_veicolo,-6924.192049495102
+Ridge,AY,log_odometer,-681.83974209191
+Ridge,AY,condition_score,1134.6732664392707
+Ridge,AY,odometer_sospetto,-158.08778017374078
+Ridge,AY,condition_mancante,-270.5485673969271
+Ridge,AY,percorrenza_annua,-1062.8929212649612
+Ridge,AY,eta_quadrato,1720.274601186145
+Ridge,AY,eta_condizione,-302.6073652161571
+Linear Regression,BO,eta_veicolo,105.70130621427904
+Linear Regression,BO,log_odometer,101.29637212424312
+Linear Regression,BO,condition_score,952.4212948265051
+Linear Regression,BO,odometer_sospetto,-182.77581083751525
+Linear Regression,BO,condition_mancante,-136.63441687296455
+Linear Regression,BO,percorrenza_annua,-84.97050867354645
+Linear Regression,BO,eta_quadrato,-94.45658316647035
+Linear Regression,BO,eta_condizione,-161.2165769266917
+Linear Regression,BO,mmr,9041.24406592274
+Ridge,BO,eta_veicolo,236.93384976998558
+Ridge,BO,log_odometer,117.47754608083856
+Ridge,BO,condition_score,946.2424840145104
+Ridge,BO,odometer_sospetto,-183.04898909139936
+Ridge,BO,condition_mancante,-132.97222407212075
+Ridge,BO,percorrenza_annua,-66.582594675198
+Ridge,BO,eta_quadrato,-129.0513953610197
+Ridge,BO,eta_condizione,-160.80473623101526
+Ridge,BO,mmr,9227.854396810873
