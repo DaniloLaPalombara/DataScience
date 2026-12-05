@@ -5506,6 +5506,259 @@ I grafici della fase (nomi PNG nel progetto, copie WEBP disponibili per verifica
 Le tabelle sono derivate dai CSV disponibili. Le previsioni individuali e i checkpoint effettivi sul PC non sono stati rieseguiti durante questo aggiornamento. Prima di ogni commit verificare git status e aggiungere soltanto i file pertinenti.
 
 
+#### 2.3.4 – Gradient Boosting Regressor
+
+La ricerca degli iperparametri è stata svolta sui fold 1 e 2 del training, separati per VIN (89.406 osservazioni di validazione per fold). AY usa le caratteristiche del veicolo; BO aggiunge MMR, la cui disponibilità prima della vendita non è accertata. Il test set non è stato usato in questa fase di selezione. Si è adottata una ricerca sequenziale, non una griglia cartesiana esaustiva, privilegiando il MAE e considerando RMSE, gap e costo computazionale.
+
+##### 2.3.4.a.1 – Screening della profondità
+
+| Config. | max_depth | MAE (USD) | RMSE (USD) | Gap MAE (USD) | Tempo equivalente (s) |
+| --- | --- | --- | --- | --- | --- |
+| AY | 4 | 3.467,15 | 5.246,87 | 2,59 | 25,10 |
+| AY | 6 | 3.021,66 | 4.574,55 | 6,66 | 37,30 |
+| AY | 8 | 2.686,53 | 4.089,90 | 12,88 | 55,19 |
+| AY | 10 | 2.390,01 | 3.689,15 | 22,91 | 78,35 |
+| BO | 4 | 1.200,31 | 1.814,86 | 1,99 | 27,63 |
+| BO | 2 | 1.818,52 | 2.723,03 | -3,30 | 16,78 |
+| BO | 6 | 1.029,29 | 1.617,81 | 6,08 | 48,57 |
+| BO | 8 | 973,31 | 1.556,53 | 14,85 | 79,02 |
+
+Scelta: AY: 10; BO: 8, da approfondire.
+
+Fonte: `risultati/screening_struttura_gradient_boosting.csv`. I tempi sono equivalenti per due fold, non la durata effettiva di ogni sessione. Le righe di riferimento sono riutilizzate, quindi non sommare i tempi delle tabelle per stimare il costo della ricerca.
+
+##### 2.3.4.a.2 – Affinamento della profondità
+
+| Config. | max_depth | MAE (USD) | RMSE (USD) | Gap MAE (USD) | Tempo equivalente (s) |
+| --- | --- | --- | --- | --- | --- |
+| AY | 10 | 2.390,01 | 3.689,15 | 22,91 | 78,35 |
+| AY | 12 | 2.185,71 | 3.432,69 | 36,02 | 103,92 |
+| AY | 15 | 1.955,66 | 3.149,14 | 57,51 | 157,62 |
+| AY | 20 | 1.715,33 | 2.876,77 | 94,64 | 238,82 |
+| BO | 8 | 973,31 | 1.556,53 | 14,85 | 79,02 |
+| BO | 10 | 940,51 | 1.519,64 | 26,16 | 125,86 |
+| BO | 12 | 923,29 | 1.498,88 | 42,29 | 192,81 |
+| BO | 15 | 914,25 | 1.491,47 | 76,21 | 310,40 |
+
+Scelta: AY: 20; BO: 12, preferito a 15 per il costo inferiore.
+
+Fonte: `risultati/screening_affinamento_profondita_gradient_boosting.csv`. I tempi sono equivalenti per due fold, non la durata effettiva di ogni sessione. Le righe di riferimento sono riutilizzate, quindi non sommare i tempi delle tabelle per stimare il costo della ricerca.
+
+##### 2.3.4.a.3 – Dimensione delle foglie
+
+| Config. | min_samples_leaf | min_samples_split | MAE (USD) | RMSE (USD) | Gap MAE (USD) | Tempo equivalente (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| AY | 10 | 20 | 1.715,33 | 2.876,77 | 94,64 | 238,82 |
+| AY | 5 | 10 | 1.652,68 | 2.612,38 | 127,01 | 269,69 |
+| AY | 20 | 40 | 1.789,54 | 3.047,33 | 65,33 | 205,95 |
+| AY | 50 | 100 | 1.927,77 | 3.466,04 | 43,38 | 173,94 |
+| BO | 10 | 20 | 923,29 | 1.498,88 | 42,29 | 192,81 |
+| BO | 5 | 10 | 921,03 | 1.490,50 | 50,84 | 199,33 |
+| BO | 20 | 40 | 924,84 | 1.505,44 | 35,80 | 186,62 |
+| BO | 50 | 100 | 933,48 | 1.540,41 | 26,42 | 171,49 |
+
+Scelta: AY: 5/10; BO: 10/20, per il beneficio marginale delle foglie più piccole.
+
+Fonte: `risultati/screening_foglie_gradient_boosting.csv`. I tempi sono equivalenti per due fold, non la durata effettiva di ogni sessione. Le righe di riferimento sono riutilizzate, quindi non sommare i tempi delle tabelle per stimare il costo della ricerca.
+
+##### 2.3.4.b.1 – Selezione delle feature per split
+
+| Config. | max_features | MAE (USD) | RMSE (USD) | Gap MAE (USD) | Tempo equivalente (s) |
+| --- | --- | --- | --- | --- | --- |
+| AY | 0.3 | 1.652,68 | 2.612,38 | 127,01 | 269,69 |
+| AY | 0.1 | 1.813,07 | 2.822,60 | 64,87 | 98,79 |
+| AY | 0.5 | 1.611,41 | 2.552,87 | 148,08 | 397,92 |
+| AY | 1.0 | 1.586,17 | 2.515,60 | 166,93 | 678,20 |
+| BO | 0.3 | 923,29 | 1.498,88 | 42,29 | 192,81 |
+| BO | 0.1 | 1.146,01 | 1.797,23 | 18,39 | 52,11 |
+| BO | 0.5 | 910,17 | 1.478,21 | 53,25 | 340,47 |
+| BO | 1.0 | 915,45 | 1.487,27 | 58,76 | 654,38 |
+
+Scelta: 0,5 per entrambi: compromesso per AY, migliore MAE per BO.
+
+Fonte: `risultati/screening_feature_gradient_boosting.csv`. I tempi sono equivalenti per due fold, non la durata effettiva di ogni sessione. Le righe di riferimento sono riutilizzate, quindi non sommare i tempi delle tabelle per stimare il costo della ricerca.
+
+##### 2.3.4.b.2 – Campionamento delle osservazioni
+
+| Config. | subsample | MAE (USD) | RMSE (USD) | Gap MAE (USD) | Tempo equivalente (s) |
+| --- | --- | --- | --- | --- | --- |
+| AY | 0.5 | 1.611,41 | 2.552,87 | 148,08 | 397,92 |
+| AY | 0.8 | 1.558,29 | 2.468,17 | 199,99 | 537,93 |
+| AY | 1.0 | 1.544,72 | 2.457,08 | 228,43 | 567,78 |
+| BO | 0.5 | 910,17 | 1.478,21 | 53,25 | 340,47 |
+| BO | 0.8 | 908,23 | 1.475,46 | 65,77 | 428,05 |
+| BO | 1.0 | 908,34 | 1.477,11 | 73,49 | 424,51 |
+
+Scelta: AY: 1,0; BO: 0,5, per il risparmio di tempo a fronte di una differenza minima di MAE.
+
+Fonte: `risultati/screening_subsample_gradient_boosting.csv`. I tempi sono equivalenti per due fold, non la durata effettiva di ogni sessione. Le righe di riferimento sono riutilizzate, quindi non sommare i tempi delle tabelle per stimare il costo della ricerca.
+
+##### 2.3.4.c.1 – Numero di alberi
+
+| Config. | n_estimators | MAE (USD) | RMSE (USD) | Gap MAE (USD) | Tempo equivalente (s) |
+| --- | --- | --- | --- | --- | --- |
+| AY | 50 | 1.544,72 | 2.457,08 | 228,43 | 586,68 |
+| AY | 75 | 1.414,90 | 2.289,32 | 253,12 | 718,05 |
+| AY | 100 | 1.357,49 | 2.215,65 | 269,26 | 841,25 |
+| AY | 150 | 1.295,88 | 2.140,11 | 294,55 | 1.076,35 |
+| BO | 50 | 910,17 | 1.478,21 | 53,25 | 337,09 |
+| BO | 75 | 904,30 | 1.471,72 | 56,71 | 392,17 |
+| BO | 100 | 903,38 | 1.471,18 | 58,55 | 439,08 |
+| BO | 150 | 901,55 | 1.469,00 | 61,66 | 529,04 |
+
+Scelta: 150 alberi come riferimento per entrambi; miglioramento ancora significativo per AY.
+
+Fonte: `risultati/screening_estimators_gradient_boosting.csv`. I tempi sono equivalenti per due fold, non la durata effettiva di ogni sessione. Le righe di riferimento sono riutilizzate, quindi non sommare i tempi delle tabelle per stimare il costo della ricerca.
+
+##### 2.3.4.c.2.a – Learning rate 0,20
+
+| Config. | learning_rate | n_estimators | MAE (USD) | RMSE (USD) | Gap MAE (USD) | Tempo equivalente (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| AY | 0.1 | 50 | 1.544,72 | 2.457,08 | 228,43 | 586,68 |
+| AY | 0.1 | 75 | 1.414,90 | 2.289,32 | 253,12 | 718,05 |
+| AY | 0.1 | 100 | 1.357,49 | 2.215,65 | 269,26 | 841,25 |
+| AY | 0.1 | 150 | 1.295,88 | 2.140,11 | 294,55 | 1.076,35 |
+| AY | 0.2 | 25 | 1.556,59 | 2.471,75 | 230,83 | 286,12 |
+| AY | 0.2 | 50 | 1.384,12 | 2.250,06 | 276,56 | 412,31 |
+| AY | 0.2 | 75 | 1.320,47 | 2.172,90 | 305,73 | 531,32 |
+| BO | 0.1 | 50 | 910,17 | 1.478,21 | 53,25 | 337,09 |
+| BO | 0.1 | 75 | 904,30 | 1.471,72 | 56,71 | 392,17 |
+| BO | 0.1 | 100 | 903,38 | 1.471,18 | 58,55 | 439,08 |
+| BO | 0.1 | 150 | 901,55 | 1.469,00 | 61,66 | 529,04 |
+| BO | 0.2 | 25 | 921,16 | 1.493,51 | 52,18 | 165,00 |
+| BO | 0.2 | 50 | 916,67 | 1.489,00 | 56,91 | 209,20 |
+| BO | 0.2 | 75 | 914,88 | 1.485,99 | 61,03 | 253,70 |
+
+Scelta: 0,20 non supera il riferimento 0,10 con 150 alberi.
+
+Fonte: `risultati/screening_learning_rate_020_gradient_boosting.csv`. I tempi sono equivalenti per due fold, non la durata effettiva di ogni sessione. Le righe di riferimento sono riutilizzate, quindi non sommare i tempi delle tabelle per stimare il costo della ricerca.
+
+##### 2.3.4.c.2.b – Learning rate 0,05
+
+| Config. | learning_rate | n_estimators | MAE (USD) | RMSE (USD) | Gap MAE (USD) | Tempo equivalente (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| AY | 0.1 | 50 | 1.544,72 | 2.457,08 | 228,43 | 586,68 |
+| AY | 0.1 | 75 | 1.414,90 | 2.289,32 | 253,12 | 718,05 |
+| AY | 0.1 | 100 | 1.357,49 | 2.215,65 | 269,26 | 841,25 |
+| AY | 0.1 | 150 | 1.295,88 | 2.140,11 | 294,55 | 1.076,35 |
+| AY | 0.2 | 25 | 1.556,59 | 2.471,75 | 230,83 | 286,12 |
+| AY | 0.2 | 50 | 1.384,12 | 2.250,06 | 276,56 | 412,31 |
+| AY | 0.2 | 75 | 1.320,47 | 2.172,90 | 305,73 | 531,32 |
+| AY | 0.05 | 100 | 1.536,01 | 2.442,29 | 223,70 | 1.176,36 |
+| AY | 0.05 | 150 | 1.410,19 | 2.281,73 | 246,22 | 1.436,05 |
+| AY | 0.05 | 200 | 1.346,18 | 2.200,45 | 263,78 | 1.684,22 |
+| BO | 0.1 | 50 | 910,17 | 1.478,21 | 53,25 | 337,09 |
+| BO | 0.1 | 75 | 904,30 | 1.471,72 | 56,71 | 392,17 |
+| BO | 0.1 | 100 | 903,38 | 1.471,18 | 58,55 | 439,08 |
+| BO | 0.1 | 150 | 901,55 | 1.469,00 | 61,66 | 529,04 |
+| BO | 0.2 | 25 | 921,16 | 1.493,51 | 52,18 | 165,00 |
+| BO | 0.2 | 50 | 916,67 | 1.489,00 | 56,91 | 209,20 |
+| BO | 0.2 | 75 | 914,88 | 1.485,99 | 61,03 | 253,70 |
+| BO | 0.05 | 100 | 907,53 | 1.478,34 | 54,98 | 666,32 |
+| BO | 0.05 | 150 | 900,97 | 1.470,04 | 58,74 | 780,75 |
+| BO | 0.05 | 200 | 899,21 | 1.467,43 | 60,66 | 878,44 |
+
+Scelta: 0,10 mantenuto per entrambi: BO a 0,05/200 migliora di soli 2,34 USD ma richiede il 66% di tempo in più.
+
+Fonte: `risultati/screening_learning_rate_005_gradient_boosting.csv`. I tempi sono equivalenti per due fold, non la durata effettiva di ogni sessione. Le righe di riferimento sono riutilizzate, quindi non sommare i tempi delle tabelle per stimare il costo della ricerca.
+
+##### 2.3.4.c.3 – Affinamento conclusivo AY
+
+| Config. | n_estimators | MAE (USD) | RMSE (USD) | Gap MAE (USD) | Tempo equivalente (s) |
+| --- | --- | --- | --- | --- | --- |
+| AY | 150 | 1.295,88 | 2.140,11 | 294,55 | 1.076,35 |
+| AY | 200 | 1.261,97 | 2.100,01 | 314,19 | 1.307,93 |
+| AY | 250 | 1.240,68 | 2.075,29 | 329,78 | 1.537,13 |
+
+Scelta: AY: 250 alberi. Il beneficio marginale decresce; non si dimostra un ottimo assoluto.
+
+Fonte: `risultati/screening_affinamento_estimators_gradient_boosting_AY.csv`. I tempi sono equivalenti per due fold, non la durata effettiva di ogni sessione. Le righe di riferimento sono riutilizzate, quindi non sommare i tempi delle tabelle per stimare il costo della ricerca.
+
+##### 2.3.4.d – Validazione OOF completa
+
+Sono stati fissati loss=squared_error, learning_rate=0,1, max_features=0,5 e random_state=42. AY usa profondità 20, leaf 5, split 10, subsample 1,0 e 250 alberi; BO profondità 12, leaf 10, split 20, subsample 0,5 e 150 alberi. I quattro modelli dei primi due fold sono recuperati; per i restanti tre fold per configurazione sono stati costruiti 1.200 nuovi alberi. Ogni configurazione copre 447.030 osservazioni OOF.
+
+| Indicatore | AY | BO |
+| --- | --- | --- |
+| mae | 1.240,64 | 903,06 |
+| rmse | 2.061,47 | 1.453,06 |
+| r2 | 0,955181 | 0,977732 |
+| negative | 78 | 4 |
+| errore_medio | 14,59 | -0,21 |
+| errore_mediano | -51,11 | -7,43 |
+| entro_500 | 33,40 | 43,00 |
+| entro_1000 | 57,89 | 69,39 |
+| entro_2000 | 83,04 | 90,53 |
+| entro_5000 | 97,59 | 99,05 |
+| deviazione_mae | 2,52 | 1,93 |
+| feature_medie | 3.543,20 | 3.544,20 |
+| mae_training | 910,47 | 840,43 |
+| gap_mae | 330,17 | 62,63 |
+| foglie_medie_albero | 1.688,56 | 343,66 |
+| profondita_media_albero | 20,00 | 12,00 |
+| tempo_preprocessing | 12,16 | 12,52 |
+| tempo_addestramento | 3.695,04 | 1.283,07 |
+| tempo_previsione | 17,06 | 7,93 |
+| tempo_diagnostica | 66,83 | 31,08 |
+| tempo_totale | 3.724,26 | 1.303,53 |
+
+| Fold | MAE AY | MAE BO |
+| --- | --- | --- |
+| 1 | 1.241,84 | 900,25 |
+| 2 | 1.239,52 | 902,85 |
+| 3 | 1.243,80 | 902,01 |
+| 4 | 1.241,64 | 904,28 |
+| 5 | 1.236,40 | 905,91 |
+
+| Config. | Metrica | Iniziale | Ottimizzato | Variazione % |
+| --- | --- | --- | --- | --- |
+| AY | mae | 3.453,45 | 1.240,64 | -64,08 |
+| AY | rmse | 5.228,52 | 2.061,47 | -60,57 |
+| AY | r2 | 0,711687 | 0,955181 | 34,21 |
+| AY | negative | 5,00 | 78,00 | 1.460,00 |
+| AY | tempo_totale | 62,53 | 3.724,26 | 5.855,64 |
+| BO | mae | 1.229,53 | 903,06 | -26,55 |
+| BO | rmse | 1.843,37 | 1.453,06 | -21,17 |
+| BO | r2 | 0,964163 | 0,977732 | 1,41 |
+| BO | negative | 1,00 | 4,00 | 300,00 |
+| BO | tempo_totale | 70,62 | 1.303,53 | 1.745,72 |
+
+Il Gradient Boosting ottiene il MAE più basso dei cinque regressori valutati finora. Rispetto alla Random Forest (1.450,98 USD AY e 932,05 USD BO), il MAE cala rispettivamente del 14,50% e del 3,11%. BO migliora anche il benchmark MMR diretto (1.085,96 USD) del 16,84%. Il gap AY è maggiore di quello BO; la bassa dispersione tra fold non esclude overfitting. I primi due fold sono stati usati per il tuning e gli altri condividono parte dei dati di addestramento: la valutazione non è indipendente. Il test era stato consultato nelle regressioni preliminari, perciò non va descritto come completamente incontaminato. Le 78 previsioni negative AY e le 4 BO saranno analizzate nella fase 2.3.5.
+
+Il costo equivalente è la somma di preprocessing, fit e previsione, senza diagnostica, e include i tempi storici dei modelli recuperati. Dai timestamp del PC si ricostruiscono circa 51 min 34 s per la sessione finale; non è disponibile il tempo effettivo stampato prima dello spegnimento. Le differenze temporali tra regressori non sono un benchmark controllato.
+
+![Validazione Gradient Boosting – mae](risultati/mae_validazione_gradient_boosting.png)
+
+![Validazione Gradient Boosting – rmse](risultati/rmse_validazione_gradient_boosting.png)
+
+![Validazione Gradient Boosting – tempo_totale](risultati/tempo_totale_validazione_gradient_boosting.png)
+
+![Validazione Gradient Boosting – mae_fold](risultati/mae_fold_validazione_gradient_boosting.png)
+
+![Validazione Gradient Boosting – gap](risultati/gap_validazione_gradient_boosting.png)
+
+##### Riproducibilità e checkpoint
+
+Dalla cartella del progetto, con la venv Windows originale, eseguire nell’ordine seguente (gli script richiedono i risultati precedenti):
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py .\modelli\screening_struttura_gradient_boosting.py
+& $py .\modelli\affinamento_profondita_gradient_boosting.py
+& $py .\modelli\screening_foglie_gradient_boosting.py
+& $py .\modelli\screening_feature_gradient_boosting.py
+& $py .\modelli\screening_subsample_gradient_boosting.py
+& $py .\modelli\screening_estimators_gradient_boosting.py --massimo 150
+& $py .\modelli\screening_learning_rate_gradient_boosting.py
+& $py .\modelli\screening_learning_rate_005_gradient_boosting.py
+& $py .\modelli\affinamento_estimators_gradient_boosting_AY.py
+& $py .\modelli\validazione_gradient_boosting.py
+```
+
+Il warm_start è applicato soltanto a parità di learning rate e degli altri parametri. La validazione verifica i riferimenti storici, gli indici e la copertura OOF esattamente una volta per osservazione. I nuovi checkpoint sono salvati atomicamente in `risultati/.cache_blocco2/checkpoint_validazione_gradient_boosting/`, con manifest e lock. Il file `oof.npz` contiene `indici`, `y`, `AY`, `BO`. Non eliminare i checkpoint locali e non aggiungerli a Git.
+
+Verifica documentale: i tre CSV finali hanno rispettivamente 2×25, 10×33 e 10×6 righe/colonne; nessun valore mancante o duplicato. Sono stati controllati i fold, le dimensioni, MAE, RMSE e conteggio negativo aggregati. La presenza dei sei joblib, dei cinque PNG e di oof.npz è confermata dall’elenco PowerShell del 5 dicembre. L’integrità interna di oof.npz e dei joblib non è stata verificata in questo aggiornamento: effettuare un controllo in sola lettura prima di procedere. Non sono stati ripetuti fit.
+
 ## 8. Clustering dei veicoli
 
 `clustering_auto.py` usa una riga per vendita e tre caratteristiche: anno del modello, lettura del contachilometri e punteggio di conservazione. Il prezzo viene conservato separatamente e utilizzato per descrivere i gruppi dopo la loro formazione.
