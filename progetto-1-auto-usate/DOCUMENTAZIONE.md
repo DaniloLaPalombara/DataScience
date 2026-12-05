@@ -5998,6 +5998,142 @@ Input: archivio locale `risultati/.cache_blocco2/previsioni_oof_unificate/oof.np
 
 Verifica sui quattro CSV allegati: nessun duplicato; unici mancanti nelle tre colonne temporali del MMR diretto (non misurate). Le aggregazioni pesate per fold e fascia ricostruiscono MAE e RMSE globali con scarti inferiori a 1e-12 USD; ciascuna combinazione copre 447.030 osservazioni. I 14 grafici sono stati esaminati: nel grafico costo AY le etichette Ridge e Linear Regression si sovrappongono, e alcune etichette di Gradient Boosting oltrepassano gli assi. Difetto grafico, non numerico. Nessun fit eseguito in questa fase; l'archivio OOF resta locale.
 
+
+### 2.4 – Valutazione finale sul test set
+
+#### 2.4.a–b – Preparazione e preprocessing
+
+La suddivisione storica per VIN è stata riprodotta: 447.030 vendite e 440.227 VIN nel training, 111.769 vendite e 110.057 VIN nel test, nessun VIN condiviso. Tutti i valori MMR del test sono finiti e positivi. Il preprocessing è appreso solo sul training completo e applicato al test; le matrici AY sono state confrontate esattamente con il percorso storico. AY contiene 3.713 feature (8 numeriche, 55 make, 725 marca-modello, 43 body, 37 state, 2.845 marca-modello-trim); BO aggiunge MMR standardizzato. AB elimina nove colonne e AY elimina le due colonne residue della trasmissione. L'aumento rispetto alla media dei fold (3.543,2 e 3.544,2) è coerente con la maggiore numerosità del training. Le quattro matrici CSR occupano rispettivamente 64,10, 16,03, 69,22 e 17,30 MiB. Preparazione e audit: 24,31 s.
+
+#### 2.4.c–e – Addestramento definitivo
+
+Dieci fit sul training completo, con iperparametri già selezionati, nessun nuovo tuning. Tutti i modelli sono stati salvati prima della valutazione. Clipping a 1 USD come stabilito in precedenza. Sessione effettiva 2.323,93 s. Il test era stato consultato nelle regressioni preliminari: non è un holdout completamente incontaminato; inoltre alcuni fold OOF erano usati per il tuning. BO è utilizzabile in previsione solo se MMR è disponibile prima della vendita, condizione non verificabile per ogni record.
+
+| Modello | Config. | MAE OOF | MAE test | RMSE OOF | RMSE test | R² test | Fit (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Linear Regression | AY | 1.852,11 | 1.862,99 | 2.998,35 | 3.085,09 | 0,900867 | 24,20 |
+| Ridge | AY | 1.852,07 | 1.862,96 | 2.998,14 | 3.085,11 | 0,900867 | 23,87 |
+| Decision Tree | AY | 1.679,74 | 1.633,01 | 2.912,88 | 2.926,30 | 0,910809 | 90,79 |
+| Random Forest | AY | 1.450,98 | 1.405,31 | 2.550,54 | 2.589,39 | 0,930165 | 655,71 |
+| Gradient Boosting | AY | 1.240,56 | 1.230,19 | 2.061,42 | 2.166,49 | 0,951113 | 929,59 |
+| Linear Regression | BO | 965,12 | 964,43 | 1.529,16 | 1.640,62 | 0,971965 | 20,42 |
+| Ridge | BO | 959,82 | 959,51 | 1.524,05 | 1.636,73 | 0,972098 | 2,08 |
+| Decision Tree | BO | 975,20 | 975,04 | 1.558,66 | 1.663,27 | 0,971186 | 9,98 |
+| Random Forest | BO | 932,05 | 930,18 | 1.519,97 | 1.618,42 | 0,972719 | 225,60 |
+| Gradient Boosting | BO | 903,06 | 901,06 | 1.453,06 | 1.566,80 | 0,974432 | 321,34 |
+| MMR diretto | BO | 1.085,96 | 1.088,77 | 1.744,80 | 1.848,46 | 0,964412 | — |
+
+#### 2.4.f–g – Generalizzazione e analisi degli errori
+
+Gradient Boosting mantiene il miglior MAE, RMSE e R² in entrambe le configurazioni; la classifica MAE resta invariata. Il MAE scende in otto configurazioni su dieci, ma il RMSE cresce in tutte. I fit finali usano più osservazioni dei fit dei fold, quindi le differenze non isolano un singolo effetto. Ridge BO è un'alternativa veloce (2,08 s contro 321,34 s di fit, MAE superiore del 6,49%); i tempi sono misure di una singola sessione, non benchmark replicati.
+
+| Fascia USD | N training | N test | % training | % test |
+| --- | --- | --- | --- | --- |
+| 0-5k | 81932 | 20412 | 18,33 | 18,26 |
+| 5-10k | 87847 | 22067 | 19,65 | 19,74 |
+| 10-20k | 186080 | 46626 | 41,63 | 41,72 |
+| 20-30k | 66575 | 16514 | 14,89 | 14,78 |
+| 30-50k | 21804 | 5404 | 4,88 | 4,83 |
+| 50k+ | 2792 | 746 | 0,62 | 0,67 |
+
+Le frequenze delle sei fasce sono simili. Non si può dedurre da questo l'identità delle distribuzioni delle altre variabili. Con MSE = somma dei contributi (n_k/n) MSE_k, la differenza test meno OOF è scomposta per fascia. La fascia da 50.000 USD domina l'incremento per tutti i regressori e MMR; le altre cinque fasce hanno contributi negativi per entrambi i Gradient Boosting.
+
+| Fascia | Δ MSE AY (USD²) | Δ MSE BO (USD²) |
+| --- | --- | --- |
+| 0-5k | -12.008,98 | -7.843,96 |
+| 5-10k | -39.258,10 | -10.182,65 |
+| 10-20k | -237,57 | -686,17 |
+| 20-30k | -41.933,09 | -18.791,70 |
+| 30-50k | -14.701,04 | -10.870,77 |
+| 50k+ | 552.382,00 | 391.843,44 |
+
+| Modello | Insieme | P90 | P95 | P99 | Quota SSE top 1% (%) | RMSE senza top 1% |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gradient Boosting AY | OOF | 2.657,55 | 3.668,06 | 7.227,45 | 41,09 | 1.590,17 |
+| Gradient Boosting AY | test | 2.634,56 | 3.615,79 | 7.131,94 | 48,08 | 1.568,91 |
+| Gradient Boosting BO | OOF | 1.951,33 | 2.640,46 | 4.906,50 | 37,92 | 1.150,66 |
+| Gradient Boosting BO | test | 1.955,26 | 2.643,60 | 4.850,63 | 46,92 | 1.147,21 |
+| MMR diretto BO | OOF | 2.350,00 | 3.200,00 | 6.200,00 | 36,29 | 1.399,72 |
+| MMR diretto BO | test | 2.350,00 | 3.225,00 | 6.150,00 | 43,18 | 1.400,41 |
+
+L'1% peggiore (1.118 vendite nel test per modello) concentra il 48,08% e 46,92% della SSE dei due GB. Il RMSE diagnostico senza tale quota diminuisce rispetto a OOF; non è una metrica ufficiale e nessuna vendita viene rimossa. I massimi errori assoluti superano 207.000 USD nel test per GB e MMR; non si è verificato se corrispondano alla stessa vendita o a un errore nei dati. La fascia alta comprende 746 vendite (0,67%) e rappresenta il 26,30% della SSE di GB AY e il 23,46% di GB BO. La scomposizione combina variazioni di frequenza e MSE interno alla fascia; non stabilisce un nesso causale.
+
+| Fascia | MAE GB AY | MAE GB BO | MAE MMR |
+| --- | --- | --- | --- |
+| 0-5k | 845,61 | 684,90 | 930,18 |
+| 5-10k | 1.059,05 | 849,30 | 1.109,08 |
+| 10-20k | 1.090,56 | 809,40 | 971,50 |
+| 20-30k | 1.616,09 | 1.136,49 | 1.284,89 |
+| 30-50k | 2.597,32 | 1.627,30 | 1.692,34 |
+| 50k+ | 7.095,51 | 3.603,06 | 3.443,09 |
+
+I residui sono definiti come reale meno predetto. Per GB AY il residuo medio è +18,16 USD, mediano −48,40; per BO +2,88 e −7,49. Medie vicine a zero non escludono errori sistematici per sottogruppi: nelle fasce basse si osserva sovrastima media, nelle fasce alte sottostima media. I grafici hexbin mostrano tutte le vendite, con conteggi in scala logaritmica; gli estremi comprimono la zona centrale.
+
+| Modello | Riduzione MAE AY→BO (%) | Riduzione vs MMR (%) | BO migliore di AY (%) | BO peggiore di AY (%) | BO migliore di MMR (%) |
+| --- | --- | --- | --- | --- | --- |
+| Linear Regression | 48,23 | 11,42 | 70,49 | 29,31 | 54,39 |
+| Ridge | 48,50 | 11,87 | 70,30 | 29,52 | 54,77 |
+| Decision Tree | 40,29 | 10,45 | 63,59 | 36,41 | 55,51 |
+| Random Forest | 33,81 | 14,57 | 62,25 | 37,75 | 58,62 |
+| Gradient Boosting | 26,75 | 17,24 | 60,85 | 39,15 | 59,35 |
+
+GB BO migliora il MAE del MMR del 17,24%, ma non ogni vendita (59,35% di miglioramenti rispetto al benchmark). Nella fascia da 50.000 USD il suo MAE è superiore a MMR; Ridge BO ha MAE 3.436,53 USD, marginalmente inferiore a MMR. Non si cambia la selezione in base al test né si costruisce una regola basata sul prezzo reale, ignoto in previsione. AY e BO sono ottimizzati separatamente, dunque il confronto non isola causalmente il contributo di MMR. Si mantengono GB AY e GB BO come modelli selezionati e Ridge BO come alternativa a basso costo.
+
+![concentrazione sse](risultati/test_finale_concentrazione_sse.png)
+
+![costo AY](risultati/test_finale_costo_AY.png)
+
+![costo BO](risultati/test_finale_costo_BO.png)
+
+![delta mse AY](risultati/test_finale_delta_mse_AY.png)
+
+![delta mse BO](risultati/test_finale_delta_mse_BO.png)
+
+![distribuzione prezzi](risultati/test_finale_distribuzione_prezzi.png)
+
+![fasce AY](risultati/test_finale_fasce_AY.png)
+
+![fasce BO](risultati/test_finale_fasce_BO.png)
+
+![mae AY](risultati/test_finale_mae_AY.png)
+
+![mae BO](risultati/test_finale_mae_BO.png)
+
+![reali predetti AY](risultati/test_finale_reali_predetti_AY.png)
+
+![reali predetti BO](risultati/test_finale_reali_predetti_BO.png)
+
+![residui AY](risultati/test_finale_residui_AY.png)
+
+![residui BO](risultati/test_finale_residui_BO.png)
+
+![rmse AY](risultati/test_finale_rmse_AY.png)
+
+![rmse BO](risultati/test_finale_rmse_BO.png)
+
+
+#### 2.4.h – Riproducibilità e archiviazione
+
+Eseguire dalla radice del progetto con l'ambiente virtuale attivo:
+
+```powershell
+& .\.venv\Scripts\python.exe .\modelli\prepara_test_finale.py
+& .\.venv\Scripts\python.exe .\modelli\valutazione_test_finale.py
+& .\.venv\Scripts\python.exe .\modelli\analisi_test_finale.py
+```
+
+La preparazione conserva matrici, dati, manifest e preprocessore in `risultati/.cache_blocco2/preparazione_test_finale/`. I dieci modelli Joblib e `previsioni_test.npz` sono in `risultati/.cache_blocco2/checkpoint_test_finale/`. Conservare queste cartelle localmente e non includerle in Git. I checkpoint completi consentono la ripresa senza ripetere i fit già completati. L'analisi usa gli archivi OOF e test in sola lettura, senza nuovi fit. Il CSV `risultati_test_finale.csv` contiene 21 righe (10 originali, 10 clipping, 1 benchmark).
+
+| CSV | Righe dati | Colonne |
+| --- | --- | --- |
+| confronto_oof_test.csv | 11 | 40 |
+| fasce_oof_test.csv | 132 | 11 |
+| code_errori_oof_test.csv | 22 | 13 |
+| distribuzione_prezzi_oof_test.csv | 12 | 6 |
+| contributo_mmr_test.csv | 5 | 10 |
+
+Audit dei CSV ricevuti: zero righe duplicate; aggregazione ponderata MAE e quadratica RMSE dalle fasce coerente entro 7e-13 USD; somma dei contributi Δ MSE coerente entro 1e-9 USD². Verificata la presenza dei 16 grafici. Non sono stati ricalcolati i risultati direttamente dagli NPZ locali in questa sessione. I grafici mantengono gli estremi e non costituiscono prova di anomalie del dato. Le analisi per fascia utilizzano prezzi reali solo a fini diagnostici.
+
 ## 8. Clustering dei veicoli
 
 `clustering_auto.py` usa una riga per vendita e tre caratteristiche: anno del modello, lettura del contachilometri e punteggio di conservazione. Il prezzo viene conservato separatamente e utilizzato per descrivere i gruppi dopo la loro formazione.
