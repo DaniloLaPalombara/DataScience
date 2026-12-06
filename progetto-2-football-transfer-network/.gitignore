@@ -1,0 +1,21 @@
+﻿# Ambiente virtuale Python
+.venv/
+
+# File temporanei Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Configurazioni locali VS Code
+.vscode/
+
+# Dataset originale
+dati/football_transfers_data.csv
+
+# File temporanei
+*.tmp
+*.log
+
+# File di sistema
+.DS_Store
+Thumbs.db
