@@ -372,3 +372,305 @@ L'applicazione deve funzionare anche senza immagini.
 
 L'acquisizione delle immagini non e' ancora completata.
 
+
+---
+
+# Sviluppo sperimentale delle dashboard
+
+## Obiettivo
+
+Realizzare due dashboard interattive per analizzare
+le prestazioni dei piloti e delle scuderie di Formula 1
+durante la stagione 2024.
+
+Lo sviluppo e stato condotto mediante tecniche
+di Prompt Engineering, utilizzando GPT-6 Medium
+per la generazione del codice.
+
+## Tecnologie utilizzate
+
+- Python 3.12.10
+- Pandas 3.1.2
+- Streamlit 1.68.0
+- Plotly 7.2.0
+- Visual Studio Code
+- Git e GitHub
+
+## Esperimenti di generazione del codice
+
+| Esperimento | Tecnica | Soddisfatti | Parziali |
+|---|---|---:|---:|
+| DASH-01 | Zero-shot prompting | 5 | 5 |
+| DASH-02 | Contestualizzazione | 9 | 1 |
+| DASH-03 | Feedback iterativo | 9 | 1 |
+| DASH-03b | Feedback correttivo | 9 | 1 |
+| DASH-04 | Ottimizzazione grafica | 10 | 0 |
+
+I prompt, le risposte e le valutazioni sono
+conservati nella cartella prompt/parte_a.
+
+La versione definitiva deriva da DASH-04.
+
+## Architettura dell'applicazione
+
+L'applicazione e suddivisa in quattro moduli:
+
+### app.py
+
+Punto di ingresso dell'applicazione.
+Gestisce la navigazione, i filtri globali
+e gli indicatori generali.
+
+### gestione_dati.py
+
+Gestisce il caricamento dei CSV, le relazioni
+tra le tabelle, i filtri, le aggregazioni,
+le classifiche e il calcolo degli indicatori.
+
+### dashboard_piloti.py
+
+Gestisce i profili dei piloti, le classifiche,
+i grafici comparativi e le funzioni grafiche
+condivise con la dashboard scuderie.
+
+### dashboard_scuderie.py
+
+Gestisce i profili delle scuderie,
+le classifiche, i confronti e i contributi
+individuali dei piloti.
+
+## Funzionalita della dashboard piloti
+
+- Profilo individuale.
+- Classifica generale.
+- Confronti multipli.
+- Punti totali.
+- Vittorie GP.
+- Podi GP.
+- Pole position GP.
+- Posizione media GP.
+- Ritiri GP.
+- Andamento cumulativo dei punti.
+- Distribuzione dei punti GP e Sprint.
+- Confronto tra posizione di partenza e arrivo.
+- Gestione dei piloti multi-scuderia.
+
+## Funzionalita della dashboard scuderie
+
+- Profilo individuale.
+- Classifica generale.
+- Confronti multipli.
+- Punti totali.
+- Posizione nella classifica per punti.
+- Vittorie GP.
+- Podi GP.
+- Pole position GP.
+- Ritiri GP.
+- Andamento cumulativo dei punti.
+- Distribuzione dei punti GP e Sprint.
+- Contributi individuali dei piloti.
+
+## Filtri
+
+Le dashboard consentono di selezionare:
+
+- Intervallo dei round.
+- Gran Premi.
+- Sprint.
+- Entrambe le tipologie di sessione.
+- Pilota o scuderia del profilo.
+- Soggetti aggiuntivi per i confronti.
+
+Il soggetto del profilo viene incluso
+automaticamente nei confronti multipli.
+
+Le classifiche generali sono indipendenti
+dalla selezione dei soggetti da confrontare.
+
+## Convenzioni analitiche
+
+I punti mancanti vengono interpretati come zero
+esclusivamente durante le aggregazioni.
+
+Le posizioni medie vengono calcolate utilizzando
+le posizioni numeriche disponibili dei GP.
+
+I KPI specifici dei GP risultano non disponibili
+quando vengono selezionate soltanto le Sprint.
+
+Le classifiche adottano un ordinamento per punti
+con posizioni competitive in caso di parita,
+senza replicare i criteri ufficiali di spareggio FIA.
+
+I contributi dei piloti vengono attribuiti
+alla scuderia effettivamente rappresentata
+nella singola sessione.
+
+Le percentuali dei contributi non sono definite
+quando la scuderia ha ottenuto zero punti.
+
+---
+
+# Preparazione degli assets grafici
+
+## Composizione
+
+Sono stati predisposti 64 assets:
+
+- 20 bandiere nazionali.
+- 10 loghi delle scuderie.
+- 10 rappresentazioni delle monoposto.
+- 24 ritratti dei piloti.
+
+## Bandiere
+
+Fonte: Flagpedia.
+Formato PNG.
+Identificativi coerenti con F1DB.
+
+## Loghi
+
+Fonte archivio: SportsDataverse SDV Assets.
+Fonte originale indicata: Formula1.com.
+
+Sono state selezionate le varianti del 2024
+destinate agli sfondi scuri.
+
+Gli SVG scaricati sono stati verificati
+mediante SHA-256 e convertiti in PNG
+di dimensioni 400 x 400 pixel.
+
+Sono stati utilizzati resvg-py e Pillow
+per la preparazione delle immagini.
+
+## Immagini originali
+
+Sono state scaricate 10 immagini delle monoposto
+e 24 immagini dei piloti dal repository:
+
+https://github.com/toUpperCase78/formula1-datasets
+
+Le immagini sono state controllate mediante
+dimensione del file, hash Git Blob e validazione PNG.
+
+Gli originali presentavano sfondi opachi.
+
+L'analisi di immagini campione ha evidenziato
+la presenza di elementi grafici promozionali.
+
+Si e quindi scelto di utilizzare rappresentazioni
+sintetiche generate tramite intelligenza artificiale.
+
+## Generazione delle monoposto
+
+Le rappresentazioni definitive adottano:
+
+- Vista laterale.
+- Orientamento verso destra.
+- Sfondo sfumato nei colori della livrea.
+- Assenza prevista dei numeri dei piloti.
+- Stile grafico uniforme.
+
+## Generazione dei ritratti
+
+I ritratti adottano:
+
+- Inquadrature prevalentemente frontali.
+- Tute ispirate alla stagione 2024.
+- Sfondi coordinati con i colori delle scuderie.
+- Loghi delle scuderie sullo sfondo.
+
+Durante la generazione sono stati osservati
+soggetti duplicati, associazioni errate
+e somiglianze non sempre soddisfacenti.
+
+Il feedback umano ha guidato le correzioni
+e la selezione degli output definitivi.
+
+## Limitazioni degli assets
+
+Le immagini generate sono rappresentazioni
+illustrative e non fotografie ufficiali.
+
+La precisione dei volti, delle livree
+e degli sponsor non e garantita.
+
+Gli assets non vengono utilizzati
+per il calcolo degli indicatori.
+
+I diritti di redistribuzione dei loghi
+e delle immagini contenenti marchi
+non sono stati verificati definitivamente.
+
+---
+
+# Validazione finale della Parte A
+
+Data: 06/12/2026
+
+## Controlli di integrazione
+
+- Copia dei quattro moduli definitivi.
+- Corrispondenza SHA-256 dei quattro moduli.
+- Presenza di tutti i 64 assets.
+- Compilazione dei moduli Python.
+- Verifica delle dipendenze mediante pip check.
+- Esecuzione dello script indipendente verifica_kpi.py.
+- Avvio dell'applicazione Streamlit.
+- Test funzionali e grafici confermati dall'operatore.
+
+## Valori numerici di riferimento
+
+| Indicatore | Valore |
+|---|---:|
+| Weekend | 24 |
+| Sessioni GP | 24 |
+| Sessioni Sprint | 6 |
+| Piloti | 24 |
+| Scuderie | 10 |
+| Risultati GP | 479 |
+| Risultati Sprint | 120 |
+| Risultati complessivi | 599 |
+| Punti GP | 2443 |
+| Punti Sprint | 216 |
+| Punti complessivi | 2659 |
+
+## Casi di test
+
+| Caso | Risultati | Punti |
+|---|---:|---:|
+| Round 1 | 20 | 102 |
+| Round 1-6 | 159 | 683 |
+| Solo Sprint | 120 | 216 |
+
+## Gestione delle versioni
+
+La versione originale DASH-03 e stata inizialmente
+sovrascritta durante le successive ottimizzazioni.
+
+La versione definitiva e stata archiviata
+nella cartella DASH-04.
+
+Il codice intermedio DASH-03b non e stato
+conservato come versione autonoma.
+
+I quattro moduli definitivi sono stati integrati
+nella cartella principale parte_a_dashboard.
+
+## Comando di avvio
+
+python -m streamlit run parte_a_dashboard/app.py
+
+## Considerazioni metodologiche
+
+La valutazione degli esperimenti e qualitativa.
+
+Gli esperimenti sono sequenziali e non indipendenti.
+
+Non e possibile attribuire quantitativamente
+il miglioramento a una singola tecnica di prompting.
+
+La valutazione finale positiva riguarda
+i criteri progettuali definiti e i test effettuati,
+non una garanzia di assenza assoluta di errori.
+

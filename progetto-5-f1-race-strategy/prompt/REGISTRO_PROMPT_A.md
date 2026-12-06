@@ -182,3 +182,164 @@ Le evidenze sono disponibili nelle cartelle:
 Il modello utilizzato per tutti gli esperimenti e'
 GPT-6 con livello di ragionamento Medium.
 
+
+---
+
+# Esperimenti di generazione delle dashboard
+
+Data: 06/12/2026
+Modello: GPT-6 Medium
+Strumenti: Python, Pandas, Streamlit, Plotly
+
+## Metodologia sperimentale
+
+Gli esperimenti sono stati svolti mediante richieste
+progressivamente piu dettagliate e feedback iterativo.
+
+Il codice generato e stato sottoposto a verifiche
+numeriche e funzionali, confrontando i risultati
+con lo script indipendente verifica_kpi.py.
+
+## Criteri di valutazione
+
+- V1: Eseguibilita del codice.
+- V2: Compatibilita con i CSV.
+- V3: Correttezza e completezza dei KPI.
+- V4: Gestione dei GP e delle Sprint.
+- V5: Gestione dei valori mancanti.
+- V6: Funzionamento dei filtri.
+- V7: Completezza dei grafici.
+- V8: Chiarezza e usabilita.
+- V9: Leggibilita e commenti del codice.
+- V10: Semplicita della soluzione.
+
+## DASH-01 - Zero-shot prompting
+
+Richiesta iniziale generica di generazione
+di due dashboard.
+
+Risultato:
+- Applicazione funzionante.
+- Calcoli principali corretti.
+- Funzionalita analitiche incomplete.
+- Filtri e grafici migliorabili.
+
+Valutazione: 5 soddisfatti, 5 parziali.
+
+## DASH-02 - Contestualizzazione
+
+Introduzione dello schema dei dati, delle formule,
+dei vincoli tecnici e dei requisiti funzionali.
+
+Risultato:
+- KPI completi.
+- Gestione distinta di GP e Sprint.
+- Supporto ai piloti multi-scuderia.
+- Filtri e confronti multipli.
+- Predisposizione degli assets grafici.
+
+Valutazione: 9 soddisfatti, 1 parziale.
+
+## DASH-03 - Feedback iterativo
+
+Utilizzo degli screenshot della versione precedente
+per migliorare l'organizzazione dell'interfaccia.
+
+Risultato:
+- Navigazione in tre schede.
+- Profili individuali integrati.
+- Quattro KPI generali dinamici.
+- Supporto alle bandiere nazionali.
+- Traduzione delle nazionalita.
+- Miglioramento della disposizione dei grafici.
+
+Valutazione: 9 soddisfatti, 1 parziale.
+
+## DASH-03b - Feedback correttivo mirato
+
+Correzione di due criticita rilevate durante
+l'esecuzione locale.
+
+Risultato:
+- Inclusione automatica del profilo nei confronti.
+- Eliminazione dei duplicati.
+- GP rappresentati in viola.
+- Sprint rappresentate in giallo ambra.
+
+Valutazione: 9 soddisfatti, 1 parziale.
+
+Il codice intermedio non e stato conservato
+come versione autonoma.
+
+## DASH-04 - Ottimizzazione grafica finale
+
+Feedback basato sugli screenshot della dashboard
+completa dei 64 assets.
+
+Risultato:
+- Ritratti ingranditi.
+- Loghi e monoposto maggiormente visibili.
+- Disposizione adattiva dei KPI.
+- Conservazione delle funzionalita analitiche.
+
+Valutazione finale: 10 soddisfatti, 0 parziali.
+
+I test locali sono stati confermati dall'operatore.
+
+## Tabella comparativa
+
+| Esperimento | Soddisfatti | Parziali | Non soddisfatti |
+|---|---:|---:|---:|
+| DASH-01 | 5 | 5 | 0 |
+| DASH-02 | 9 | 1 | 0 |
+| DASH-03 | 9 | 1 | 0 |
+| DASH-03b | 9 | 1 | 0 |
+| DASH-04 | 10 | 0 | 0 |
+
+## Generazione delle immagini
+
+### IMG-01 - Monoposto
+
+Generazione di dieci rappresentazioni sintetiche
+delle monoposto della stagione 2024.
+
+Tecnica: feedback iterativo.
+
+Principali correzioni:
+- Vista laterale.
+- Orientamento verso destra.
+- Sfondo sfumato nei colori della livrea.
+- Eliminazione dei numeri dei piloti.
+- Gestione delle generazioni duplicate.
+
+### IMG-02 - Ritratti dei piloti
+
+Generazione di 24 ritratti sintetici.
+
+Tecnica: generazione mediante esempio stilistico
+e feedback iterativo.
+
+Principali correzioni:
+- Uniformazione delle inquadrature.
+- Correzione dei soggetti duplicati.
+- Correzione delle associazioni pilota-scuderia.
+- Introduzione dei loghi sullo sfondo.
+
+## Considerazioni metodologiche
+
+La maggiore specificita delle richieste e il feedback
+umano hanno contribuito al miglioramento degli output.
+
+La valutazione e qualitativa e non rappresenta
+una misura statistica dell'accuratezza del modello.
+
+Gli esperimenti sono sequenziali e non indipendenti.
+Non consentono di isolare quantitativamente
+l'effetto delle singole tecniche di prompting.
+
+Le immagini generate possono contenere imprecisioni
+nei volti, nelle livree e negli sponsor.
+
+Gli assets grafici hanno finalita illustrative
+e non intervengono nei calcoli analitici.
+

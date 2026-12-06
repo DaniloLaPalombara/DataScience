@@ -1,0 +1,62 @@
+Ho eseguito la versione 3.0 dell'applicazione sul mio computer. Tutte le funzionalità testate funzionano correttamente e la nuova organizzazione grafica è soddisfacente.
+
+
+
+Ho individuato soltanto due aspetti da migliorare.
+
+## 1. Inclusione automatica del soggetto del profilo nei confronti
+
+Attualmente, selezionando Oliver Bearman come profilo individuale, il pilota non compare nei grafici comparativi se non viene aggiunto manualmente alla selezione multipla.
+
+
+
+Modifica il comportamento affinché il pilota del profilo individuale sia automaticamente incluso in tutti i grafici comparativi, oltre agli eventuali piloti aggiuntivi selezionati.
+
+
+
+Evita duplicazioni qualora il pilota sia già presente nella selezione multipla.
+
+
+
+Aggiorna dinamicamente i confronti quando cambia il profilo individuale.
+
+
+
+Utilizza un'etichetta che chiarisca che la selezione multipla riguarda i piloti aggiuntivi da confrontare.
+
+
+
+Applica lo stesso comportamento alla dashboard scuderie.
+
+
+
+Non modificare la classifica generale.
+
+## 2. Colori del grafico di distribuzione GP e Sprint
+
+Il colore rosso utilizzato per rappresentare i punti GP è troppo simile al colore identificativo della Ferrari.
+
+
+
+Utilizza la seguente palette dedicata alle tipologie di sessione:
+
+- GP: viola #A78BFA.
+- Sprint: giallo ambra #FBBF24.
+
+Applica la palette a entrambe le dashboard, mantenendo invariati i colori identificativi delle scuderie negli altri grafici.
+
+## Vincoli
+
+- Non modificare gestione_dati.py.
+- Non modificare i CSV.
+- Non modificare le formule dei KPI.
+- Non introdurre nuove dipendenze.
+- Non modificare il tema generale o la navigazione.
+- Conserva tutte le funzionalità già validate.
+- Mantieni il supporto alle fotografie, alle monoposto, ai loghi e alle bandiere.
+
+Fornisci esclusivamente i file Python completi modificati e una breve spiegazione delle modifiche.
+
+
+
+Verifica la compilazione e, per quanto possibile, l'assenza di regressioni. Distingui le verifiche effettivamente svolte da quelle che richiedono l'esecuzione locale.
