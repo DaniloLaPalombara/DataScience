@@ -1,4 +1,4 @@
-# Used Car Market Analysis
+﻿# Used Car Market Analysis
 
 Progetto 1 – Data Science. Studio del mercato delle auto usate mediante regressione, clustering e analisi di serie temporali.
 
@@ -57,3 +57,4 @@ Clustering e serie temporali:
 ```
 
 I moduli di supporto sono importati dagli script principali, non sono ulteriori esperimenti. Le configurazioni e le trasformazioni finali sono fissate prima del confronto conclusivo; la ricerca storica dei parametri è conservata nel branch `progetto1-versione-integrale` (commit `224faad`). I risultati inclusi derivano dagli esperimenti originali; consultare la documentazione per distinguere verifica, riproduzione e limiti metodologici. Dati, ambiente virtuale e cache rimangono in locale.
+
