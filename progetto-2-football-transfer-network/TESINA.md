@@ -167,9 +167,79 @@ Tutte le correlazioni sono positive, comprese tra 0,7838 e 0,9935 escludendo la 
 ### 5.6 Sintesi e limiti
 Emergono tre profili: Udinese per ampiezza, vicinanza e intermediazione strutturale; Genoa per intensità dei movimenti e PageRank; Chelsea per centralità ricorsiva non pesata. Olympiacos compare nelle prime cinque posizioni di tutte le otto misure. La concordanza generale delle graduatorie non elimina le differenze tra le prime posizioni. Le misure descrivono il mercato rappresentato dal dataset, non la qualità sportiva, la ricchezza dei club o la causalità dei trasferimenti. Le verifiche sui CSV confermano la coerenza dei gradi, la normalizzazione e la matrice delle correlazioni.
 
+## 6. Strutture locali e comunità
+
+### 6.1 Censimento delle triadi
+Il censimento esatto sul grafo orientato distingue 16 configurazioni di sottografi indotti da tre nodi. Su 596.929.245 terne, 528.027.345 sono di tipo 003, 35.352.256 di tipo 012 e 29.310.026 di tipo 102; le restanti 4.239.618 (0,71%) sono debolmente connesse.
+
+| Tipo connesso | Frequenza |
+|---|---:|
+| 021D | 325.863 |
+| 021U | 263.234 |
+| 021C | 565.292 |
+| 111D | 855.100 |
+| 111U | 1.006.133 |
+| 030T | 30.800 |
+| 030C | 8.755 |
+| 201 | 771.686 |
+| 120D | 31.178 |
+| 120U | 35.644 |
+| 120C | 58.951 |
+| 210 | 159.677 |
+| 300 | 127.305 |
+
+![Triadi connesse](risultati/triadi.png)
+
+*Figura 9 – Frequenze delle 13 configurazioni debolmente connesse.*
+
+Le configurazioni 111U, 111D e 201, tutte contenenti almeno una diade reciproca, costituiscono il 62,10% delle triadi connesse. Le triadi 300 sono 127.305. Non è stato applicato un modello nullo: le frequenze non dimostrano una sovrarappresentazione statistica di motivi.
+
+### 6.2 K-core
+La decomposizione sulla proiezione non orientata individua un core massimo di ordine 55, con 291 nodi (19,01%) e 13.078 archi. Ogni nodo ha almeno 55 vicini all'interno del nucleo. La densità del nucleo è 0,30994, contro 0,04110 della proiezione completa. 
+
+![Distribuzione dei core number](risultati/distribuzione_core.png)
+
+*Figura 10 – Distribuzione del core number.*
+
+### 6.3 Clique
+L'enumerazione delle clique massimali sulla proiezione non orientata è stata interrotta dopo 100.000 risultati. La maggiore dimensione osservata è 29; il limite superiore dato dalla degeneracy più uno è 56. Pertanto 29 ≤ ω(G) ≤ 56, senza certificazione del massimo globale. La clique osservata comprende 29 società del sistema calcistico inglese (incluso Cardiff City), con 406 coppie collegate. La ricerca è parziale e dipende dall'ordine di enumerazione: le frequenze delle clique osservate non sono stime rappresentative della rete.
+
+### 6.4 Community detection
+Louvain è applicato al grafo orientato e pesato con resolution=1 e seed=42. L'algoritmo ottimizza euristicamente la modularità, senza garanzia di ottimo globale. La partizione comprende 14 comunità, con modularità 0,62992280. I trasferimenti interni sono 101.806 (71,93%), quelli esterni 39.731 (28,07%).
+
+| Comunità | Club | Paese più rappresentato | Quota | Paesi | Movimenti interni |
+|---|---:|---|---:|---:|---:|
+| C1 | 249 | Romania | 20.48% | 9 | 9007 |
+| C2 | 156 | Norway | 36.54% | 6 | 5636 |
+| C3 | 151 | England | 63.58% | 5 | 18853 |
+| C4 | 146 | United States | 21.23% | 5 | 10139 |
+| C5 | 144 | France | 44.44% | 5 | 7955 |
+| C6 | 113 | Germany | 79.65% | 3 | 7823 |
+| C7 | 93 | Poland | 38.71% | 5 | 4685 |
+| C8 | 86 | Russia | 100.00% | 1 | 5415 |
+| C9 | 83 | Italy | 98.80% | 2 | 11741 |
+| C10 | 81 | Brazil | 51.85% | 3 | 5258 |
+| C11 | 81 | Spain | 100.00% | 1 | 5935 |
+| C12 | 63 | Ukraine | 63.49% | 3 | 2072 |
+| C13 | 47 | Netherlands | 93.62% | 4 | 4634 |
+| C14 | 38 | Switzerland | 100.00% | 1 | 2653 |
+
+![Dimensione delle comunità](risultati/dimensione_comunita.png)
+
+*Figura 11 – Dimensione delle 14 comunità; il paese indicato è quello più rappresentato, non necessariamente maggioritario.*
+
+I paesi sono associati ai club a posteriori sulla base delle osservazioni del dataset; nessun club risulta senza paese o con più paesi osservati. La quota aggregata dei paesi più rappresentati è 838/1.531 = 54,74%. Russia, Spagna e Svizzera hanno comunità interamente nazionali; C9 include 82 club italiani e ND Gorica (Slovenia). C1 raggruppa 249 club di nove paesi, soprattutto dell'Europa orientale e balcanica. C4 comprende Stati Uniti e Uruguay (31 club ciascuno), Colombia (30), Messico (28) e Cile (26); l'etichetta Stati Uniti risolve una parità, non indica una maggioranza. La categoria geografica è quella riportata dal dataset, non una verifica indipendente.
+
+![Flussi tra comunità](risultati/rete_comunita.png)
+
+*Figura 12 – Visualizzazione aggregata delle comunità e dei 25 archi intercomunitari selezionati per peso. L'assenza di un arco nel grafico non implica assenza di trasferimenti.*
+
+### 6.5 Collegamento con le centralità
+Udinese, Genoa e Chelsea appartengono al 55-core; le prime due sono nella C9, Chelsea nella C3. Sette società della top 10 per betweenness appartengono alla C1: CSKA-Sofia, Red Star, Levski Sofia, Olympiacos, CFR Cluj, FC Dinamo 1948 e Partizan. Questo dato mostra una concentrazione di nodi con elevata intermediazione nella comunità, ma non dimostra che i loro cammini minimi attraversino prevalentemente confini comunitari. La partizione rivela la coesistenza di gruppi nazionali e regionali internazionali.
+
 ## Riferimenti preliminari
 - Domenico Ursino, *Corso di Data Science – Parte IX: Social Network Analysis*, A.A. 2025/2026.
 - Consegna ufficiale dei progetti del corso di Data Science.
 - Dataset selezionato: https://doi.org/10.5281/zenodo.17921143 (metadati bibliografici da verificare).
 
-I capitoli relativi a strutture locali, comunità e conclusioni saranno completati dopo le rispettive verifiche.
+Le conclusioni complessive e la revisione bibliografica saranno completate nella fase successiva.

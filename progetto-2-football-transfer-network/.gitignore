@@ -32,3 +32,6 @@ risultati/metriche_strutturali_club.csv
 
 # Metriche di centralita rigenerabili
 risultati/centralita_club.csv
+
+# Metriche delle strutture e comunita rigenerabili
+risultati/strutture_club.csv

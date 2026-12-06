@@ -1,0 +1,119 @@
+Nodi: 1531
+Archi orientati: 70069
+Archi non orientati: 48132
+Somma pesi: 141537
+
+TRIADI
+Terne totali: 596929245
+Triadi connesse: 4239618
+003: 528027345
+012: 35352256
+102: 29310026
+021D: 325863
+021U: 263234
+021C: 565292
+111D: 855100
+111U: 1006133
+030T: 30800
+030C: 8755
+201: 771686
+120D: 31178
+120U: 35644
+120C: 58951
+210: 159677
+300: 127305
+
+K-CORE
+Core massimo: 55
+Nodi nel core massimo: 291
+Archi nel core massimo: 13078
+
+CLIQUE
+Enumerazione completa: False
+Clique massimali esaminate: 100000
+Maggiore dimensione osservata: 29
+Limite superiore teorico (core massimo + 1): 56
+Massimo globale certificato: False
+Distribuzione dimensioni (solo clique esaminate):
+2: 29
+3: 169
+4: 480
+5: 1213
+6: 1436
+7: 1597
+8: 1440
+9: 1433
+10: 1264
+11: 952
+12: 545
+13: 448
+14: 411
+15: 571
+16: 791
+17: 752
+18: 1151
+19: 1220
+20: 1368
+21: 2331
+22: 3220
+23: 5500
+24: 12994
+25: 20723
+26: 17528
+27: 11842
+28: 6648
+29: 1944
+Club di una clique di maggiore dimensione osservata:
+Leicester City [1003]
+Watford FC [1010]
+Portsmouth [1020]
+Millwall FC [1028]
+Queens Park Rangers [1039]
+Peterborough United [1072]
+Huddersfield Town [1110]
+Norwich City [1123]
+Blackpool FC [1181]
+Rotherham United [1194]
+Brighton [1237]
+Blackburn Rovers [164]
+Derby County [22]
+Doncaster Rovers [2454]
+Sunderland [289]
+Birmingham City [337]
+Barnsley FC [349]
+Sheffield United [350]
+Bolton Wanderers [355]
+Charlton Athletic [358]
+West Ham [379]
+Leeds United [399]
+Preston North End [466]
+Wolverhampton Wanderers [543]
+Cardiff City [603]
+Middlesbrough FC [641]
+Nottingham Forest [703]
+Coventry City [990]
+MK Dons [991]
+
+COMUNITÀ
+Numero comunità: 14
+Modularità: 0.62992280
+Trasferimenti interni: 101806 (71.93%)
+Trasferimenti esterni: 39731
+Club con più paesi osservati: 0
+Club senza paese: 0
+Quota aggregata del paese prevalente per comunità: 54.74%
+ comunita  club paese_prevalente  club_paese_prevalente  paesi_distinti  quota_paese_prevalente  trasferimenti_interni
+        1   249          Romania                     51               9                0.204819                   9007
+        2   156           Norway                     57               6                0.365385                   5636
+        3   151          England                     96               5                0.635762                  18853
+        4   146    United States                     31               5                0.212329                  10139
+        5   144           France                     64               5                0.444444                   7955
+        6   113          Germany                     90               3                0.796460                   7823
+        7    93           Poland                     36               5                0.387097                   4685
+        8    86           Russia                     86               1                1.000000                   5415
+        9    83            Italy                     82               2                0.987952                  11741
+       10    81           Brazil                     42               3                0.518519                   5258
+       11    81            Spain                     81               1                1.000000                   5935
+       12    63          Ukraine                     40               3                0.634921                   2072
+       13    47      Netherlands                     44               4                0.936170                   4634
+       14    38      Switzerland                     38               1                1.000000                   2653

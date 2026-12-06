@@ -80,5 +80,14 @@ Commit della fase strutturale: `89f8331`, pubblicato su main. Lo script `analisi
 - Udinese prima per degree in/out/totale (0,14575163; 0,14183007; 0,28758170), closeness in/out (0,49601748; 0,50547459) e betweenness (0,01184202). Chelsea primo per eigenvector (0,10037812), Genoa primo per PageRank (0,00321981). Olympiacos nelle prime cinque posizioni di tutte le otto graduatorie.
 - Output: `centralita_club.csv`, `correlazioni_centralita.csv`, `analisi_centralita.txt`, `closeness.png`, `centralita_avanzate.png`, `correlazioni_centralita.png`, tutti in `risultati/`. Grafici controllati visivamente; curare la leggibilità della figura a tre pannelli nell'impaginazione finale. Escludere il CSV per club, conservare matrice aggregata, report e figure.
 
-## 12. Prossimo passo
-Consolidare la fase 6 e analizzare triadi, clique, k-core e comunità. Non è stato svolto un test formale small-world o di legge di potenza. Metadati e licenza della fonte restano da verificare. Le centralità sono state controllate sui CSV e sul codice; non sono state ricalcolate indipendentemente sul GraphML reale.
+## 12. Strutture e comunità – fase 7
+- Script `analisi/analizza_comunita.py`: censimento esatto delle 16 triadi sul grafo orientato, core_number e clique sulla proiezione non orientata, Louvain orientato e pesato (resolution=1, seed=42).
+- Triadi: 596.929.245 totali, 4.239.618 debolmente connesse; somma delle frequenze verificata. Core massimo 55, 291 nodi, 13.078 archi.
+- Clique: 100.000 massimali esaminate, distribuzione delle frequenze verificata; maggiore dimensione osservata 29, limite superiore 56, massimo globale non certificato. Risultati parziali non rappresentativi.
+- Louvain: 14 comunità, modularità 0,62992280, 101.806 trasferimenti interni e 39.731 esterni. Quota aggregata dei paesi prevalenti 838/1531; C4 presenta parità Stati Uniti/Uruguay.
+- Controlli sui CSV: 1.531 ID distinti, cinque colonne in strutture_club.csv, nessun mancante, 291 core number pari a 55; dimensioni e composizione geografica di tutte le comunità coerenti con sintesi_comunita.csv; somma trasferimenti interni coerente con report.
+- Output in risultati/: analisi_comunita.txt, strutture_club.csv, sintesi_comunita.csv, triadi.png, distribuzione_core.png, dimensione_comunita.png, rete_comunita.png. Il grafico aggregato mostra solo 25 archi; i nodi apparentemente isolati non sono necessariamente isolati nella rete aggregata completa.
+- Escludere strutture_club.csv da Git; conservare sintesi aggregata, report e figure. Corretto spazio finale superfluo nel README.
+
+## 13. Prossimo passo
+Revisione e completamento della tesina, verifica della fonte e della licenza, test di riproducibilità. Non sono stati ricalcolati indipendentemente modularità, clique o core sul GraphML reale; sono stati verificati report, CSV e grafici.
