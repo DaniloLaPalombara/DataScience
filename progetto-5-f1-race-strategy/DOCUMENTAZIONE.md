@@ -41,7 +41,107 @@ corrente.
 
 ## 4. Dataset
 
-Da definire.
+### 4.1 Selezione della fonte
+
+E' stato selezionato F1DB, un database contenente
+informazioni storiche sulla Formula 1.
+
+La stagione 2024 e' stata scelta per lavorare su
+un campionato completo e mantenere il progetto
+proporzionato agli obiettivi del Prompt Engineering.
+
+### 4.2 Struttura dei dati originali
+
+L'archivio contiene 47 file CSV.
+
+Sono stati utilizzati otto file relativi a piloti,
+scuderie, gare, risultati e classifiche.
+
+### 4.3 Preparazione dei dati
+
+Lo script parte_a_dashboard/verifica_dati.py
+utilizza esclusivamente la libreria standard Python.
+
+Le operazioni effettuate comprendono:
+
+- Lettura dei CSV originali.
+- Selezione della stagione 2024.
+- Verifica delle chiavi identificative.
+- Verifica dell'integrita' referenziale.
+- Analisi dei valori mancanti.
+- Unione dei risultati GP e Sprint.
+- Verifica dei punti rispetto alle classifiche F1DB.
+- Esportazione dei CSV elaborati.
+
+La chiave univoca dei risultati elaborati e':
+
+(raceId, driverId, sessionType)
+
+### 4.4 Gestione dei valori mancanti
+
+I valori mancanti vengono conservati nei file esportati.
+
+Durante le aggregazioni, i punti mancanti sono
+considerati pari a zero.
+
+Le posizioni finali mancanti non vengono sostituite
+con zero, poiche' possono corrispondere a stati
+quali DNF, DNS e DSQ.
+
+I pit stop mancanti nelle Sprint non vengono
+interpretati automaticamente come zero.
+
+### 4.5 Risultati delle verifiche
+
+- Piloti: 24.
+- Scuderie: 10.
+- Gran Premi: 24.
+- Sprint: 6.
+- Risultati GP: 479.
+- Risultati Sprint: 120.
+- Risultati complessivi: 599.
+- Punti GP: 2443.
+- Punti Sprint: 216.
+- Punti complessivi: 2659.
+- Integrita' referenziale: verificata.
+- Classifica piloti: 24/24 corrispondenze.
+- Classifica scuderie: 10/10 corrispondenze.
+
+La verifica riguarda la coerenza interna di F1DB
+e non costituisce una validazione indipendente
+rispetto alle classifiche ufficiali FIA.
+
+### 4.6 File elaborati
+
+- piloti.csv
+- scuderie.csv
+- gare.csv
+- risultati.csv
+- classifica_piloti.csv
+- classifica_scuderie.csv
+
+Dimensione complessiva: 42705 byte.
+
+### 4.7 Riproducibilita'
+
+L'esecuzione dello script sul computer della Persona A
+ha confermato tutti i risultati attesi.
+
+La provenienza e la licenza dei dati sono documentate
+nel file dati/FONTE_DATI.md.
+
+I dati originali sono esclusi dal versionamento.
+I CSV elaborati sono conservati nel repository.
+
+### 4.8 Ruolo dell'intelligenza artificiale
+
+Lo script di preparazione e verifica e' stato generato
+con il supporto dell'intelligenza artificiale.
+
+Questa attivita' costituisce una fase preparatoria,
+distinta dagli esperimenti formali di Prompt Engineering
+relativi allo schema E-R e alle dashboard.
+
 
 ## 5. Schema E-R
 
@@ -54,3 +154,4 @@ Da sviluppare.
 ## 7. Simulatore Python
 
 Da sviluppare a cura della Persona B.
+
