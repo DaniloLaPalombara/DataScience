@@ -55,3 +55,8 @@ L'analisi delle strutture e comunità genera `analisi_comunita.txt`, `strutture_
 ## Fonte e attribuzione
 Tiago Cumetti, *Football Transfers Dataset (2005–2024)*, Zenodo, DOI: https://doi.org/10.5281/zenodo.17921143. Documentazione dell’autore: https://github.com/TiagoCumetti/football_transfers_dataset (consultata il 6 dicembre 2026). Il README dichiara licenza CC BY 4.0, 50 campionati nazionali, 41.734 calciatori e dati raccolti da Transfermarkt. La scheda Zenodo non è stata consultabile direttamente durante questa verifica.
 I dati originali e i derivati rigenerabili restano esclusi dal versionamento.
+
+## Relazione del progetto
+
+- [Tesina in formato PDF](relazione/Tesina_Progetto2.pdf)
+- [Tesina in formato Word](relazione/Tesina_Progetto2.docx)
