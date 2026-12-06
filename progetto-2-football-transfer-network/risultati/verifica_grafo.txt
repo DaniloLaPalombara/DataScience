@@ -1,0 +1,10 @@
+Nodi: 1531
+Archi: 70069
+Somma pesi: 141537
+Self-loop: 0
+Componenti debolmente connesse: 1
+Componenti fortemente connesse: 38
+Peso minimo: 1
+Peso massimo: 102
+Verifica salvataggio e rilettura GraphML: OK
+File prodotto: rete/rete_trasferimenti.graphml

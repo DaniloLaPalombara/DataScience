@@ -29,8 +29,8 @@ Grafo `nx.DiGraph()` con ID dei club come chiavi e nomi come attributi. Un arco 
 - [x] Definizione preliminare degli obiettivi e delle metodologie.
 - [x] Verifica ambiente, dipendenze, presenza CSV e regole Git.
 - [x] Salvataggio documenti iniziali e commit di configurazione (a037a64).
-- [x] Analisi esplorativa e preprocessing: risultati numerici e produzione file verificati; controllo visivo PNG ancora aperto.
-- [ ] Costruzione e verifica del grafo.
+- [x] Analisi esplorativa e preprocessing: risultati numerici e controllo visivo PNG verificati; commit e0b576b.
+- [x] Costruzione e verifica del grafo (esecuzione locale e rilettura GraphML).
 - [ ] Proprietà strutturali: gradi, densità, componenti, distanze, reciprocità, clustering.
 - [ ] Centralità: grado, closeness, betweenness, eigenvector, PageRank.
 - [ ] Triadi, clique, k-core e comunità, previa verifica di fattibilità e utilità.
@@ -53,7 +53,12 @@ Esecuzioni locali comunicate dall'utente: `preparazione/verifica_dataset.py` e `
 - Tipologie: gratuiti 40.987; prestiti 33.104; rientri 31.629; altro/importo non classificato 35.804; mancanti 13. La classificazione è euristica, non una certificazione del tipo contrattuale.
 - Correzione tecnica: `set_xticks` e `tick_params` separati per la rotazione delle etichette; nuova esecuzione conclusa senza errori.
 
-Output: `dati/trasferimenti_puliti.csv` (20.569.249 byte), `dati/club.csv` (28.926 byte), `risultati/verifica_dataset.txt`, `risultati/trasferimenti_per_anno.png`, `risultati/tipologie_trasferimenti.png`. I PNG risultano generati; controllo visivo ancora da effettuare. Si propone di escludere entrambi i CSV derivati da Git perché riproducibili e in attesa di verifica della licenza.
+Output: `dati/trasferimenti_puliti.csv` (20.569.249 byte), `dati/club.csv` (28.926 byte), `risultati/verifica_dataset.txt`, `risultati/trasferimenti_per_anno.png`, `risultati/tipologie_trasferimenti.png`. I PNG sono stati controllati visivamente. Entrambi i CSV derivati sono esclusi da Git perché riproducibili e in attesa di verifica della licenza.
 
-## 9. Prossimo passo
-Verificare visivamente i PNG, consolidare il commit della fase, poi costruire il grafo definitivo e verificare nodi, archi, pesi e componenti. Fonte bibliografica e licenza ancora da confermare.
+## 9. Costruzione e verifica della rete (06/12/2026)
+Lo script `rete/costruisci_grafo.py` carica gli estremi dei trasferimenti validi e l'anagrafica, controlla valori mancanti, duplicati degli ID anagrafici, assenza di autoarchi e coincidenza degli insiemi di ID. Aggrega le coppie ordinate mediante `groupby().size()` e crea un `nx.DiGraph` con ID stringa, attributo nodale `nome` e peso intero `weight`.
+
+Risultati dell'esecuzione locale: 1.531 nodi, 70.069 archi, somma pesi 141.537, zero autoarchi, una WCC, 38 SCC, peso minimo 1 e massimo 102. La rilettura del GraphML ha preservato orientamento, attributi nodali e pesi di tutte le coppie ordinate. File generato: `rete/rete_trasferimenti.graphml` (5.725.586 byte); report: `risultati/verifica_grafo.txt`. Il GraphML è rigenerabile e viene proposto per l'esclusione da Git in attesa della verifica della licenza.
+
+## 10. Prossimo passo
+Consolidare il commit della Fase 4 e analizzare proprietà strutturali, componenti, distanze, reciprocità e clustering. Metadati e licenza ancora da confermare.

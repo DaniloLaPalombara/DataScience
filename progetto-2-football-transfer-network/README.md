@@ -36,8 +36,9 @@ Dalla cartella del progetto, dopo aver collocato il CSV originale in `dati/`:
 ```powershell
 .\.venv\Scripts\python.exe .\preparazione\verifica_dataset.py
 .\.venv\Scripts\python.exe .\preparazione\prepara_dataset.py
+.\.venv\Scripts\python.exe .\rete\costruisci_grafo.py
 ```
 
 Il primo script genera `risultati/verifica_dataset.txt`; il secondo genera `dati/trasferimenti_puliti.csv`, `dati/club.csv` e due grafici in `risultati/`. I CSV derivati sono rigenerabili e non devono essere pubblicati finché la licenza non è verificata.
 
-Risultati verificati il 6 dicembre 2026: 141.538 record originali, 141.537 validi, 1.531 ID di club e 70.069 coppie orientate distinte dopo l'esclusione di un autoarco. La costruzione definitiva del grafo è la fase successiva.
+Risultati verificati il 6 dicembre 2026: 141.538 record originali, 141.537 validi, 1.531 ID di club e 70.069 coppie orientate distinte dopo l'esclusione di un autoarco. Il grafo definitivo è stato costruito e verificato: 1 WCC, 38 SCC, pesi da 1 a 102, nessun autoarco. Lo script salva `rete/rete_trasferimenti.graphml` (rigenerabile, escluso da Git in attesa di verifica della licenza) e `risultati/verifica_grafo.txt`. La fase successiva riguarda le proprietà strutturali.

@@ -4,7 +4,7 @@ Università Politecnica delle Marche – Corso di Data Science
 
 Progetto 2 – Social Network Analysis
 
-*Bozza aggiornata dopo il preprocessing, 6 dicembre 2026*
+*Bozza aggiornata dopo la costruzione del grafo, 6 dicembre 2026*
 
 ## 1. Introduzione
 La Social Network Analysis (SNA) studia le relazioni tra entità attraverso gli strumenti della teoria dei grafi. Nel mercato calcistico, il trasferimento di un calciatore stabilisce una relazione direzionale tra la società di provenienza e quella di destinazione. L'aggregazione di queste relazioni permette di studiare il mercato non soltanto attraverso le singole operazioni, ma anche attraverso la struttura complessiva delle connessioni tra società.
@@ -14,7 +14,7 @@ L'obiettivo del progetto è individuare le società maggiormente centrali, disti
 ## 2. Dataset
 Il dataset selezionato è contenuto nel file `football_transfers_data.csv`, di dimensione pari a 60.222.838 byte. L'intestazione comprende 48 variabili, relative ai calciatori, alle società di provenienza e destinazione, ai campionati, alle informazioni temporali e alle caratteristiche economiche dei trasferimenti.
 
-Per la costruzione della rete assumono particolare importanza gli identificativi delle società (`source_club_id`, `target_club_id`), accompagnati dalle rispettive denominazioni. I campi temporali e la chiave del trasferimento saranno utilizzati per i controlli di qualità. I primi record mostrano trasferimenti gratuiti, prestiti e rientri da prestiti: la loro gestione sarà definita nella fase di preprocessing.
+Per la costruzione della rete assumono particolare importanza gli identificativi delle società (`source_club_id`, `target_club_id`), accompagnati dalle rispettive denominazioni. I campi temporali e la chiave del trasferimento saranno utilizzati per i controlli di qualità. I primi record mostrano trasferimenti gratuiti, prestiti e rientri da prestiti: la loro gestione è descritta nella fase di preprocessing.
 
 La fonte di acquisizione indicata è Zenodo (https://doi.org/10.5281/zenodo.17921143). La copertura temporale e il numero di osservazioni sono verificati nel seguito; metadati bibliografici e licenza rimangono da confermare.
 
@@ -51,14 +51,30 @@ Il numero di osservazioni cresce da 3.862 nel 2005 a 8.241 nel 2024, raggiungend
 
 Prestiti e rientri costituiscono complessivamente il 45,74% delle osservazioni valide. Le categorie sono ricavate mediante regole testuali sul campo `fee`; la categoria residuale comprende anche valori economici ignoti e non può essere interpretata come insieme di sole cessioni a pagamento.
 
-## 3. Metodologia proposta
-La rete sarà rappresentata come un grafo orientato e pesato $G=(V,E,w)$, dove $V$ rappresenta le società calcistiche, $E$ le coppie ordinate di società collegate da almeno un trasferimento valido e $w(i,j)$ il numero di tali trasferimenti dalla società $i$ alla società $j$. Gli identificativi dei club consentiranno di distinguere le entità indipendentemente da eventuali variazioni nelle denominazioni, previa verifica della loro coerenza.
+## 3. Costruzione della rete
+La rete è rappresentata come un grafo orientato e pesato $G=(V,E,w)$, dove $V$ rappresenta le società calcistiche, $E$ le coppie ordinate di società collegate da almeno un trasferimento valido e $w(i,j)$ il numero di tali trasferimenti dalla società $i$ alla società $j$. Gli identificativi dei club consentono di distinguere le entità indipendentemente da eventuali variazioni nelle denominazioni, previa verifica della loro coerenza.
 
 Il numero di archi rappresenta quindi il numero di relazioni direzionali distinte, mentre la somma dei pesi rappresenta il numero di trasferimenti inclusi nella rete. La scelta delle metriche terrà conto della differenza tra frequenza e distanza.
+
+### 3.1 Implementazione e verifica
+La rete è stata costruita con `nx.DiGraph`, aggregando i trasferimenti per coppia ordinata di identificativi. Ogni nodo possiede una denominazione rappresentativa (`nome`); ogni arco ha un peso intero positivo (`weight`). Il grafo è stato salvato in formato GraphML e riletto, verificando orientamento, attributi nodali e pesi degli archi.
+
+| Indicatore | Valore |
+|---|---:|
+| Nodi | 1.531 |
+| Archi | 70.069 |
+| Somma dei pesi | 141.537 |
+| Autoarchi | 0 |
+| Componenti debolmente connesse | 1 |
+| Componenti fortemente connesse | 38 |
+| Peso minimo | 1 |
+| Peso massimo | 102 |
+
+La somma dei pesi coincide con il numero delle osservazioni valide, confermando la conservazione dei trasferimenti nell'aggregazione. L'unica componente debolmente connessa comprende tutti i nodi, ma la presenza di 38 componenti fortemente connesse mostra che la raggiungibilità reciproca non vale per l'intera rete. I cammini nel grafo aggregato rappresentano collegamenti strutturali e non necessariamente sequenze cronologiche di trasferimenti dello stesso calciatore.
 
 ## Riferimenti preliminari
 - Domenico Ursino, *Corso di Data Science – Parte IX: Social Network Analysis*, A.A. 2025/2026.
 - Consegna ufficiale dei progetti del corso di Data Science.
 - Dataset selezionato: https://doi.org/10.5281/zenodo.17921143 (metadati bibliografici da verificare).
 
-I capitoli relativi ai risultati strutturali, centralità, comunità e conclusioni saranno completati dopo le rispettive elaborazioni e verifiche. Le figure del capitolo 2 risultano prodotte; la loro resa visiva deve ancora essere controllata.
+I capitoli relativi ai risultati strutturali, centralità, comunità e conclusioni saranno completati dopo le rispettive elaborazioni e verifiche. Le figure del capitolo 2 sono state controllate visivamente.

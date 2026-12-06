@@ -23,3 +23,6 @@ Thumbs.db
 # Dataset derivati riproducibili
 dati/trasferimenti_puliti.csv
 dati/club.csv
+
+# Grafo derivato dal dataset
+rete/rete_trasferimenti.graphml
