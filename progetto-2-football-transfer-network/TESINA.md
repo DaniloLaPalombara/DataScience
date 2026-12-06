@@ -4,7 +4,7 @@ Università Politecnica delle Marche – Corso di Data Science
 
 Progetto 2 – Social Network Analysis
 
-*Bozza aggiornata dopo la costruzione del grafo, 6 dicembre 2026*
+*Bozza aggiornata dopo l’analisi strutturale, 6 dicembre 2026*
 
 ## 1. Introduzione
 La Social Network Analysis (SNA) studia le relazioni tra entità attraverso gli strumenti della teoria dei grafi. Nel mercato calcistico, il trasferimento di un calciatore stabilisce una relazione direzionale tra la società di provenienza e quella di destinazione. L'aggregazione di queste relazioni permette di studiare il mercato non soltanto attraverso le singole operazioni, ma anche attraverso la struttura complessiva delle connessioni tra società.
@@ -72,9 +72,55 @@ La rete è stata costruita con `nx.DiGraph`, aggregando i trasferimenti per copp
 
 La somma dei pesi coincide con il numero delle osservazioni valide, confermando la conservazione dei trasferimenti nell'aggregazione. L'unica componente debolmente connessa comprende tutti i nodi, ma la presenza di 38 componenti fortemente connesse mostra che la raggiungibilità reciproca non vale per l'intera rete. I cammini nel grafo aggregato rappresentano collegamenti strutturali e non necessariamente sequenze cronologiche di trasferimenti dello stesso calciatore.
 
+## 4. Analisi delle proprietà strutturali
+### 4.1 Dimensione e densità
+La densità del grafo orientato privo di autoarchi è $D=m/[n(n-1)]$. Con 1.531 nodi e 70.069 archi, si ottiene 0,02991295 (2,99%). La rete è relativamente sparsa rispetto al grafo completo. La proiezione non orientata contiene 48.132 archi e ha densità 0,04109579.
+
+### 4.2 Grado e intensità dei trasferimenti
+Il grado entrante e quello uscente misurano il numero di società distinte rispettivamente di provenienza e destinazione; il grado totale è la loro somma e può contare due volte un vicino reciproco. La strength è invece la somma dei pesi degli archi incidenti nella direzione considerata.
+
+| Statistica | Grado in | Grado out | Grado totale | Strength in | Strength out |
+|---|---:|---:|---:|---:|---:|
+| Media | 45,77 | 45,77 | 91,53 | 92,45 | 92,45 |
+| Mediana | 34 | 31 | 66 | 60 | 56 |
+| Deviazione standard campionaria | 39,78 | 43,22 | 82,58 | 94,49 | 101,70 |
+| Massimo | 223 | 217 | 440 | 656 | 701 |
+
+![Distribuzione dei gradi](risultati/distribuzione_gradi.png)
+
+*Figura 3 – Distribuzione dei gradi entranti e uscenti.*
+
+Le distribuzioni sono asimmetriche a destra, con numerose società a basso grado e pochi club molto connessi. L'Udinese Calcio presenta i massimi gradi entrante (223) e uscente (217), seguita per grado totale da SL Benfica (416) e Olympiacos (405). Il Genoa detiene invece le massime strength entrante (656) e uscente (701). I risultati distinguono l'ampiezza delle relazioni dall'intensità dei movimenti, che includono prestiti e rientri. La somma dei gradi entranti e quella degli uscenti coincidono entrambe con il numero di archi; le due somme delle strength coincidono con il numero di trasferimenti.
+
+### 4.3 Distribuzione dei pesi
+![Distribuzione dei pesi](risultati/distribuzione_pesi.png)
+
+*Figura 4 – Frequenze dei pesi degli archi, asse verticale logaritmico.*
+
+Il peso medio è 2,0200, la mediana è 1 e il massimo è 102. Sono presenti 43.281 archi di peso unitario (61,77%). I collegamenti più intensi sono NK Lokomotiva → GNK Dinamo Zagreb (102), GNK Dinamo Zagreb → NK Lokomotiva (87), Udinese Calcio → Watford FC (52) e Watford FC → Udinese Calcio (44). La concentrazione degli scambi suggerisce relazioni preferenziali, senza permettere di identificarne le cause. La forma della distribuzione non costituisce una prova di legge di potenza.
+
+### 4.4 Componenti connesse e distanze
+![Componenti fortemente connesse](risultati/componenti_forti.png)
+
+*Figura 5 – Dimensioni delle componenti fortemente connesse, asse verticale logaritmico.*
+
+L'unica WCC comprende tutti i 1.531 nodi. Le 38 SCC sono costituite da una componente dominante di 1.494 club (97,58%) e 37 componenti singole. Queste ultime non sono nodi isolati: tre club hanno grado entrante nullo e 34 grado uscente nullo, ma tutti hanno grado totale positivo. La raggiungibilità è strutturale, non cronologica.
+
+| Ambito del calcolo | Nodi | Distanza media | Diametro |
+|---|---:|---:|---:|
+| Maggiore SCC orientata | 1.494 | 2,567993 | 6 |
+| Proiezione non orientata della WCC | 1.531 | 2,409122 | 5 |
+
+Le distanze minime sono calcolate esattamente tramite BFS senza pesi, poiché una frequenza non è una distanza. La maggiore SCC consente di considerare tutte le coppie ordinate al suo interno, escludendo le distanze da un nodo a se stesso. Il diametro è la massima distanza minima. Nella proiezione non orientata i cammini non devono rispettare il verso degli archi; il confronto è descrittivo, in quanto gli insiemi di nodi differiscono.
+
+### 4.5 Reciprocità e clustering
+La reciprocità è la quota di archi per cui esiste l'arco inverso. Si rilevano 43.874 archi reciproci, equivalenti a 21.937 coppie bidirezionali, e una reciprocità del 62,62%. L'inclusione dei prestiti e dei rientri potrebbe contribuire al risultato, ma non ne dimostra la causa.
+
+Il clustering medio non pesato vale 0,359267 nel grafo orientato e 0,380584 nella proiezione non orientata. Quest'ultimo misura, per ogni nodo, la frazione di collegamenti esistenti tra i suoi vicini rispetto a quelli possibili, con valore zero per meno di due vicini; il risultato globale riportato è la media dei coefficienti locali. La variante orientata tiene conto delle configurazioni direzionali dei triangoli. La combinazione di distanze brevi e clustering apprezzabile motiva l'analisi delle strutture locali e delle comunità, ma non dimostra formalmente la proprietà small-world senza un confronto con reti di riferimento.
+
 ## Riferimenti preliminari
 - Domenico Ursino, *Corso di Data Science – Parte IX: Social Network Analysis*, A.A. 2025/2026.
 - Consegna ufficiale dei progetti del corso di Data Science.
 - Dataset selezionato: https://doi.org/10.5281/zenodo.17921143 (metadati bibliografici da verificare).
 
-I capitoli relativi ai risultati strutturali, centralità, comunità e conclusioni saranno completati dopo le rispettive elaborazioni e verifiche. Le figure del capitolo 2 sono state controllate visivamente.
+I capitoli relativi a centralità, comunità e conclusioni saranno completati dopo le rispettive elaborazioni e verifiche. Le figure del capitolo 2 sono state controllate visivamente.

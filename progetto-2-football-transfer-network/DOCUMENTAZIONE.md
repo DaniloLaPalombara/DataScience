@@ -31,7 +31,7 @@ Grafo `nx.DiGraph()` con ID dei club come chiavi e nomi come attributi. Un arco 
 - [x] Salvataggio documenti iniziali e commit di configurazione (a037a64).
 - [x] Analisi esplorativa e preprocessing: risultati numerici e controllo visivo PNG verificati; commit e0b576b.
 - [x] Costruzione e verifica del grafo (esecuzione locale e rilettura GraphML).
-- [ ] Proprietà strutturali: gradi, densità, componenti, distanze, reciprocità, clustering.
+- [x] Proprietà strutturali: gradi, densità, componenti, distanze, reciprocità, clustering.
 - [ ] Centralità: grado, closeness, betweenness, eigenvector, PageRank.
 - [ ] Triadi, clique, k-core e comunità, previa verifica di fattibilità e utilità.
 - [ ] Revisione tesina, riproducibilità e orale.
@@ -58,7 +58,19 @@ Output: `dati/trasferimenti_puliti.csv` (20.569.249 byte), `dati/club.csv` (28.9
 ## 9. Costruzione e verifica della rete (06/12/2026)
 Lo script `rete/costruisci_grafo.py` carica gli estremi dei trasferimenti validi e l'anagrafica, controlla valori mancanti, duplicati degli ID anagrafici, assenza di autoarchi e coincidenza degli insiemi di ID. Aggrega le coppie ordinate mediante `groupby().size()` e crea un `nx.DiGraph` con ID stringa, attributo nodale `nome` e peso intero `weight`.
 
-Risultati dell'esecuzione locale: 1.531 nodi, 70.069 archi, somma pesi 141.537, zero autoarchi, una WCC, 38 SCC, peso minimo 1 e massimo 102. La rilettura del GraphML ha preservato orientamento, attributi nodali e pesi di tutte le coppie ordinate. File generato: `rete/rete_trasferimenti.graphml` (5.725.586 byte); report: `risultati/verifica_grafo.txt`. Il GraphML è rigenerabile e viene proposto per l'esclusione da Git in attesa della verifica della licenza.
+Risultati dell'esecuzione locale: 1.531 nodi, 70.069 archi, somma pesi 141.537, zero autoarchi, una WCC, 38 SCC, peso minimo 1 e massimo 102. La rilettura del GraphML ha preservato orientamento, attributi nodali e pesi di tutte le coppie ordinate. File generato: `rete/rete_trasferimenti.graphml` (5.725.586 byte); report: `risultati/verifica_grafo.txt`. Il GraphML è rigenerabile ed è escluso da Git in attesa della verifica della licenza.
 
-## 10. Prossimo passo
-Consolidare il commit della Fase 4 e analizzare proprietà strutturali, componenti, distanze, reciprocità e clustering. Metadati e licenza ancora da confermare.
+## 10. Analisi strutturale (06/12/2026)
+Commit della costruzione del grafo: `24e73c2`, pubblicato su main. Lo script `analisi/analizza_struttura.py` legge il GraphML e calcola gradi, strength, componenti, reciprocità, clustering non pesato e distanze esatte tramite BFS. Le distanze orientate si riferiscono alla maggiore SCC; quelle non orientate alla proiezione dell’intera WCC. Le frequenze non vengono trattate come distanze.
+
+- Densità orientata 0,02991295; proiezione non orientata con 48.132 archi e densità 0,04109579.
+- 43.281 archi con peso unitario (61,77%); peso medio 2,0200, mediano 1, massimo 102.
+- 1 WCC, 38 SCC: 1.494 nodi nella maggiore (97,58%), 37 componenti singole. Tre nodi hanno in-degree zero e 34 out-degree zero; nessun isolato.
+- Distanza media e diametro maggiore SCC: 2,567993 e 6; proiezione non orientata: 2,409122 e 5. Le popolazioni non coincidono.
+- 43.874 archi reciproci, 21.937 coppie bidirezionali; reciprocità 0,626154. Clustering medio orientato 0,359267 e non orientato 0,380584.
+- Verifica indipendente del CSV allegato: 1.531 righe, 9 colonne, ID univoci, nessun mancante; grado totale uguale alla somma dei gradi entrante e uscente per ogni nodo. Somme dei gradi in/out pari ciascuna a 70.069; somme delle strength in/out pari ciascuna a 141.537; medie dei clustering coerenti con il report.
+- Udinese: grado in 223, out 217, totale 440. Genoa: strength in 656, out 701. Arco massimo NK Lokomotiva → GNK Dinamo Zagreb (102), inverso 87.
+- Output: `risultati/analisi_strutturale.txt`, `risultati/metriche_strutturali_club.csv`, `risultati/distribuzione_gradi.png`, `risultati/distribuzione_pesi.png`, `risultati/componenti_forti.png`. Tre grafici controllati visivamente. Il CSV delle metriche per club è rigenerabile: se ne propone l’esclusione da Git in attesa della verifica della licenza; conservare report e grafici aggregati secondo il criterio già adottato.
+
+## 11. Prossimo passo
+Consolidare la fase 5 e calcolare le centralità. Non è stato svolto un test formale small-world o di legge di potenza. Metadati e licenza della fonte restano da verificare; i risultati derivano dall’esecuzione locale e dai controlli sul CSV, non da una rilettura indipendente del GraphML reale.

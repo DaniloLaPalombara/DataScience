@@ -1,0 +1,43 @@
+Nodi: 1531
+Archi: 70069
+Densita: 0.02991295
+Somma pesi: 141537
+Peso medio: 2.0200
+Peso mediano: 1
+Peso massimo: 102
+Archi con peso 1: 43281 (61.77%)
+WCC: 1; dimensioni: [1531]
+SCC: 38; dimensioni: [1494, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+Maggiore SCC: 1494 nodi (97.58%)
+Distanza media SCC orientata: 2.567993
+Diametro SCC orientata: 6
+Archi proiezione non orientata: 48132
+Distanza media maggiore WCC non orientata: 2.409122
+Diametro maggiore WCC non orientata: 5
+Archi reciproci: 43874; coppie bidirezionali: 21937
+Reciprocita: 0.626154
+Clustering medio orientato: 0.359267
+Clustering medio non orientato: 0.380584
+
+Statistiche dei gradi e delle strength:
+          grado_in    grado_out  grado_totale  strength_in  strength_out
+count  1531.000000  1531.000000   1531.000000  1531.000000   1531.000000
+mean     45.766819    45.766819     91.533638    92.447420     92.447420
+std      39.781378    43.216810     82.576782    94.487073    101.698486
+min       0.000000     0.000000      1.000000     0.000000      0.000000
+25%      13.000000    11.000000     24.000000    18.000000     15.000000
+50%      34.000000    31.000000     66.000000    60.000000     56.000000
+75%      68.000000    69.000000    138.500000   139.000000    139.000000
+max     223.000000   217.000000    440.000000   656.000000    701.000000
+
+Dieci relazioni di peso maggiore:
+NK Lokomotiva [11194] -> GNK Dinamo Zagreb [419]: 102
+GNK Dinamo Zagreb [419] -> NK Lokomotiva [11194]: 87
+Udinese Calcio [410] -> Watford FC [1010]: 52
+Watford FC [1010] -> Udinese Calcio [410]: 44
+Slovan Liberec [697] -> SK Slavia Prague [62]: 43
+Granada CF [16795] -> Udinese Calcio [410]: 42
+Dnipro Dnipropetrovsk (- 2020) [339] -> Kryvbas [3592]: 40
+Salernitana [380] -> Lazio [398]: 40
+SK Slavia Prague [62] -> Slovan Liberec [697]: 40
+Illichivets [6993] -> Shakhtar Donetsk [660]: 40

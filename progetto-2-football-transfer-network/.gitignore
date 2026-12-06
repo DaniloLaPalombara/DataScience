@@ -26,3 +26,6 @@ dati/club.csv
 
 # Grafo derivato dal dataset
 rete/rete_trasferimenti.graphml
+
+# Metriche strutturali rigenerabili
+risultati/metriche_strutturali_club.csv
