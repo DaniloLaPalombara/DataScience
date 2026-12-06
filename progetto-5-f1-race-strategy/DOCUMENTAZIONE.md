@@ -145,7 +145,85 @@ relativi allo schema E-R e alle dashboard.
 
 ## 5. Schema E-R
 
-Da sviluppare.
+### 5.1 Struttura definitiva
+
+Lo schema ER-03 comprende tre entita fondamentali:
+
+- PILOTA.
+- SCUDERIA.
+- GARA.
+
+E una entita associativa:
+
+- RISULTATO.
+
+Il modello comprende complessivamente 30 attributi
+e tre relazioni binarie di tipo 1:N.
+
+Le cardinalita delle entita fondamentali sono (0,N).
+Le cardinalita di RISULTATO sono (1,1).
+
+### 5.2 Chiavi primarie
+
+- PILOTA: id.
+- SCUDERIA: id.
+- GARA: id.
+- RISULTATO: (raceId, driverId, sessionType).
+
+### 5.3 Chiavi esterne
+
+- RISULTATO.raceId -> GARA.id.
+- RISULTATO.driverId -> PILOTA.id.
+- RISULTATO.constructorId -> SCUDERIA.id.
+
+### 5.4 Esperimenti di Prompt Engineering
+
+Sono state effettuate tre iterazioni:
+
+- ER-01: zero-shot prompting.
+- ER-02: contestualizzazione e specificita.
+- ER-03: raffinamento mediante feedback correttivo.
+
+La valutazione ha evidenziato un passaggio da
+4 criteri soddisfatti su 8 a 8 criteri su 8.
+
+Il registro dettagliato e' disponibile in:
+
+prompt/REGISTRO_PROMPT_A.md
+
+### 5.5 Validazione definitiva
+
+Le verifiche eseguite sul dataset elaborato hanno
+prodotto i seguenti risultati:
+
+- Attributi obbligatori mancanti: 0.
+- Round duplicati: 0.
+- Weekend con Sprint: 6.
+- Weekend con risultati Sprint: 6.
+- Coerenza delle Sprint: verificata.
+- Dominio year: 2024.
+- Dominio sessionType: GP, SPRINT.
+- Attributi complessivi: 30.
+- Integrita referenziale: verificata.
+- Unicita della chiave composta: verificata.
+
+### 5.6 Diagrammi definitivi
+
+I diagrammi concettuale e relazionale sono conservati
+nella cartella risultati/schema_er.
+
+Sono rielaborazioni grafiche dello schema ER-03,
+distinte dagli output originali degli esperimenti.
+
+### 5.7 Regole per le dashboard
+
+- Punti mancanti interpretati come zero nelle aggregazioni.
+- Altri valori mancanti conservati.
+- Pole position, giri veloci e pit stop analizzati nei GP.
+- Distinzione tra risultati GP e SPRINT.
+- Statistiche aggregate calcolate dinamicamente.
+- Scuderia associata alla singola prestazione del pilota.
+
 
 ## 6. Dashboard
 
@@ -154,4 +232,5 @@ Da sviluppare.
 ## 7. Simulatore Python
 
 Da sviluppare a cura della Persona B.
+
 

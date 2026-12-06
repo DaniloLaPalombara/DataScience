@@ -76,6 +76,102 @@ Fonte: https://github.com/f1db/f1db
 
 ### 4.2 Progettazione dello schema E-R
 
+La progettazione dello schema Entita-Relazione
+e' stata affrontata attraverso un processo iterativo
+di Prompt Engineering.
+
+L'obiettivo non era soltanto ottenere un modello
+concettuale corretto, ma anche valutare l'influenza
+della formulazione delle istruzioni sulla qualita
+degli output generativi.
+
+Sono stati realizzati tre esperimenti sequenziali.
+
+Nel primo esperimento, denominato ER-01, e' stato
+utilizzato un prompt zero-shot contenente una
+descrizione generale dell'obiettivo.
+
+Il modello ha prodotto uno schema composto da cinque
+entita, individuando correttamente piloti, scuderie,
+gare e risultati.
+
+Tuttavia, la soluzione non rappresentava le Sprint
+e introduceva alcuni attributi non presenti nei dati
+elaborati.
+
+Nel secondo esperimento, ER-02, il prompt e' stato
+arricchito con la struttura effettiva dei CSV,
+i requisiti applicativi e i vincoli progettuali.
+
+Il modello ha eliminato l'entita STAGIONE e ha
+individuato autonomamente una chiave composta
+in grado di distinguere i risultati dei Gran Premi
+da quelli delle Sprint.
+
+Sono rimaste alcune imprecisioni relative alla
+codifica delle sessioni, al significato degli
+attributi e alla gestione dei valori mancanti.
+
+Nel terzo esperimento, ER-03, sono state comunicate
+al modello le criticita riscontrate mediante la
+verifica dei dati.
+
+Il feedback correttivo ha permesso di ottenere
+uno schema coerente con i requisiti stabiliti.
+
+Il modello definitivo comprende tre entita
+fondamentali, PILOTA, SCUDERIA e GARA, e una
+entita associativa, RISULTATO.
+
+Quest'ultima rappresenta la prestazione di un
+pilota, per una determinata scuderia, durante
+una specifica sessione di gara.
+
+L'identificativo composto e' costituito dagli
+attributi raceId, driverId e sessionType.
+
+La presenza dell'attributo sessionType permette
+di distinguere un Gran Premio dalla relativa Sprint.
+
+L'associazione della scuderia al singolo risultato
+consente inoltre di rappresentare correttamente
+eventuali cambi di squadra durante la stagione.
+
+![Schema E-R concettuale](risultati/schema_er/schema_concettuale.png)
+
+![Schema relazionale](risultati/schema_er/schema_relazionale.png)
+
+Lo schema e' stato verificato rispetto ai dati
+effettivamente disponibili, controllando unicita
+degli identificativi, integrita referenziale,
+attributi obbligatori e coerenza delle Sprint.
+
+### Valutazione degli esperimenti E-R
+
+| Esperimento | Soddisfatti | Parziali | Non soddisfatti |
+|---|---:|---:|---:|
+| ER-01 | 4 | 3 | 1 |
+| ER-02 | 6 | 2 | 0 |
+| ER-03 | 8 | 0 | 0 |
+
+Gli esperimenti evidenziano come la progressiva
+introduzione del contesto e del feedback umano
+abbia migliorato l'aderenza degli output ai
+requisiti del progetto.
+
+La valutazione e' di natura qualitativa e non
+rappresenta una misura generale dell'accuratezza
+del modello generativo.
+
+Inoltre, trattandosi di esperimenti sequenziali,
+non e' possibile isolare il contributo delle
+singole modifiche apportate ai prompt.
+
+Il processo conferma l'importanza della verifica
+umana nella progettazione assistita dalla
+Generative AI.
+
+
 ### 4.3 Definizione delle dashboard
 
 ### 4.4 Tecniche di Prompt Engineering
@@ -107,4 +203,5 @@ Fonte: https://github.com/f1db/f1db
 ## 7. Conclusioni
 
 ## 8. Bibliografia e sitografia
+
 
