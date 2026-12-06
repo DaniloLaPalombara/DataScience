@@ -20,16 +20,16 @@ File `dati/football_transfers_data.csv`, 60.222.838 byte (57,43 MiB). L'intestaz
 
 Campi principali: source_club_id, target_club_id, source_club, target_club, source_country, target_country, source_league, target_league, player_id, transfer_key, year, season, fee. Nei primi cinque record compaiono trasferimenti gratuiti, prestiti e rientri. Alcuni caratteri sono visualizzati in forma anomala nel terminale; verificare la codifica leggendo il file in Python prima di correggere dati.
 
-Valori preliminari da riprodurre: 1.531 nodi, 70.069 archi, una componente debolmente connessa. Non sono risultati verificati in questa fase.
+Valori preliminari da riprodurre: 1.531 nodi, 70.069 archi, una componente debolmente connessa. Il controllo successivo è riportato nella sezione 8.
 
 ## 5. Modellazione proposta
-Grafo `nx.DiGraph()` con ID dei club come chiavi e nomi come attributi. Un arco orientato dalla provenienza alla destinazione; peso pari al numero di trasferimenti validi aggregati. Controllare identità dei club, duplicati, chiavi mancanti, autoarchi, eventuali entità non societarie e coerenza dei metadati. L'inclusione di prestiti e rientri è proposta, non ancora definitiva. Per i cammini minimi usare inizialmente distanze non pesate: la frequenza non è direttamente una distanza. Distinguere componenti forti e deboli e dichiarare eventuali proiezioni non orientate.
+Grafo `nx.DiGraph()` con ID dei club come chiavi e nomi come attributi. Un arco orientato dalla provenienza alla destinazione; peso pari al numero di trasferimenti validi aggregati. Controllare identità dei club, duplicati, chiavi mancanti, autoarchi, eventuali entità non societarie e coerenza dei metadati. Prestiti e rientri sono inclusi, coerentemente con lo studio della mobilità. Per i cammini minimi usare inizialmente distanze non pesate: la frequenza non è direttamente una distanza. Distinguere componenti forti e deboli e dichiarare eventuali proiezioni non orientate.
 
 ## 6. Roadmap
 - [x] Definizione preliminare degli obiettivi e delle metodologie.
 - [x] Verifica ambiente, dipendenze, presenza CSV e regole Git.
-- [ ] Salvataggio documenti iniziali e commit di configurazione.
-- [ ] Analisi esplorativa e preprocessing.
+- [x] Salvataggio documenti iniziali e commit di configurazione (a037a64).
+- [x] Analisi esplorativa e preprocessing: risultati numerici e produzione file verificati; controllo visivo PNG ancora aperto.
 - [ ] Costruzione e verifica del grafo.
 - [ ] Proprietà strutturali: gradi, densità, componenti, distanze, reciprocità, clustering.
 - [ ] Centralità: grado, closeness, betweenness, eigenvector, PageRank.
@@ -41,5 +41,19 @@ Analisi temporali, ego-network e omofilia restano facoltative. Evitare configura
 ## 7. Riproducibilità e orale
 Seguire i comandi del README. Prima dei commit aggiungere esplicitamente i file del Progetto 2 e controllare lo staging. Per l'orale: saper distinguere nodi, archi, pesi, numero di trasferimenti e numero di relazioni, grado entrante e uscente, componente debole e forte. Le altre metriche saranno documentate dopo l'implementazione.
 
-## 8. Prossimo passo
-Verificare il CSV con uno script dedicato senza alterarlo. Nessun risultato scientifico definitivo è stato ancora ottenuto.
+## 8. Analisi esplorativa e preprocessing (06/12/2026)
+Esecuzioni locali comunicate dall'utente: `preparazione/verifica_dataset.py` e `preparazione/prepara_dataset.py`. Il primo legge il CSV in UTF-8-sig e produce un report diagnostico; il secondo seleziona 14 colonne, valida le chiavi e gli estremi, elimina gli autoarchi, costruisce l'anagrafica dei club e genera due grafici.
+
+- 141.538 record, 48 colonne, anni 2005–2024 senza anni mancanti; nessun duplicato integrale né chiave ripetuta o mancante.
+- Mancanti: fee 13, fee_cleaned 75.472. Nessuna imputazione o esclusione per informazioni economiche: il peso è la frequenza.
+- 1.531 ID di club; 938 ID con più nomi, 10 nomi associati a più ID. ID trattati come stringhe. Nome rappresentativo: più frequente tra entrambi gli estremi dei record validi, poi lunghezza decrescente e ordine alfabetico.
+- Nessuna possibile entità non societaria segnalata dal controllo euristico; non equivale a verifica esaustiva. Nessuna anomalia di codifica segnalata per source_club e target_club; current_club e last_club contengono sequenze sospette e non sono usate.
+- Grafo diagnostico: 70.070 archi, 1 WCC, 38 SCC, un self-loop. Rimosso esclusivamente il record 1041958_2023_s_40_40 (G. Bordeaux → FC Girondins Bordeaux, ID 40, estate 2023).
+- Dopo pulizia: 141.537 record, 1.531 ID, 70.069 coppie orientate, somma frequenze 141.537, nessun self-loop. I conteggi per anno e per categoria sommano entrambi a 141.537.
+- Tipologie: gratuiti 40.987; prestiti 33.104; rientri 31.629; altro/importo non classificato 35.804; mancanti 13. La classificazione è euristica, non una certificazione del tipo contrattuale.
+- Correzione tecnica: `set_xticks` e `tick_params` separati per la rotazione delle etichette; nuova esecuzione conclusa senza errori.
+
+Output: `dati/trasferimenti_puliti.csv` (20.569.249 byte), `dati/club.csv` (28.926 byte), `risultati/verifica_dataset.txt`, `risultati/trasferimenti_per_anno.png`, `risultati/tipologie_trasferimenti.png`. I PNG risultano generati; controllo visivo ancora da effettuare. Si propone di escludere entrambi i CSV derivati da Git perché riproducibili e in attesa di verifica della licenza.
+
+## 9. Prossimo passo
+Verificare visivamente i PNG, consolidare il commit della fase, poi costruire il grafo definitivo e verificare nodi, archi, pesi e componenti. Fonte bibliografica e licenza ancora da confermare.

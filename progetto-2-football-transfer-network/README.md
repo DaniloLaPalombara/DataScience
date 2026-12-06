@@ -31,4 +31,13 @@ L'attivazione è facoltativa; per attivare in PowerShell, se necessario, usare `
 - `TESINA.md`: relazione accademica in sviluppo.
 
 ## Esecuzione e risultati
-Configurazione iniziale verificata il 6 dicembre 2026. Non sono ancora disponibili script di analisi o risultati riprodotti. L'ordine di esecuzione sarà aggiornato dopo la verifica di ogni fase.
+Dalla cartella del progetto, dopo aver collocato il CSV originale in `dati/`:
+
+```powershell
+.\.venv\Scripts\python.exe .\preparazione\verifica_dataset.py
+.\.venv\Scripts\python.exe .\preparazione\prepara_dataset.py
+```
+
+Il primo script genera `risultati/verifica_dataset.txt`; il secondo genera `dati/trasferimenti_puliti.csv`, `dati/club.csv` e due grafici in `risultati/`. I CSV derivati sono rigenerabili e non devono essere pubblicati finché la licenza non è verificata.
+
+Risultati verificati il 6 dicembre 2026: 141.538 record originali, 141.537 validi, 1.531 ID di club e 70.069 coppie orientate distinte dopo l'esclusione di un autoarco. La costruzione definitiva del grafo è la fase successiva.

@@ -19,3 +19,7 @@ dati/football_transfers_data.csv
 # File di sistema
 .DS_Store
 Thumbs.db
+
+# Dataset derivati riproducibili
+dati/trasferimenti_puliti.csv
+dati/club.csv

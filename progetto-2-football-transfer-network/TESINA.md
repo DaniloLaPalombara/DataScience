@@ -4,7 +4,7 @@ Università Politecnica delle Marche – Corso di Data Science
 
 Progetto 2 – Social Network Analysis
 
-*Bozza iniziale, 6 dicembre 2026*
+*Bozza aggiornata dopo il preprocessing, 6 dicembre 2026*
 
 ## 1. Introduzione
 La Social Network Analysis (SNA) studia le relazioni tra entità attraverso gli strumenti della teoria dei grafi. Nel mercato calcistico, il trasferimento di un calciatore stabilisce una relazione direzionale tra la società di provenienza e quella di destinazione. L'aggregazione di queste relazioni permette di studiare il mercato non soltanto attraverso le singole operazioni, ma anche attraverso la struttura complessiva delle connessioni tra società.
@@ -16,7 +16,40 @@ Il dataset selezionato è contenuto nel file `football_transfers_data.csv`, di d
 
 Per la costruzione della rete assumono particolare importanza gli identificativi delle società (`source_club_id`, `target_club_id`), accompagnati dalle rispettive denominazioni. I campi temporali e la chiave del trasferimento saranno utilizzati per i controlli di qualità. I primi record mostrano trasferimenti gratuiti, prestiti e rientri da prestiti: la loro gestione sarà definita nella fase di preprocessing.
 
-La fonte di acquisizione indicata è Zenodo (https://doi.org/10.5281/zenodo.17921143). La descrizione completa della fonte, la copertura temporale, il numero di osservazioni e la licenza saranno verificati prima di consolidare il capitolo.
+La fonte di acquisizione indicata è Zenodo (https://doi.org/10.5281/zenodo.17921143). La copertura temporale e il numero di osservazioni sono verificati nel seguito; metadati bibliografici e licenza rimangono da confermare.
+
+### 2.1 Analisi esplorativa
+Il dataset comprende 141.538 osservazioni e 48 variabili, distribuite nei venti anni dal 2005 al 2024. Non sono presenti duplicati integrali né chiavi di trasferimento duplicate o mancanti. Gli identificativi delle società e le relative denominazioni sono completi. I soli campi con valori mancanti sono `fee` (13) e `fee_cleaned` (75.472, 53,32%). Poiché il peso degli archi rappresenta la frequenza dei trasferimenti, tali lacune non richiedono imputazione né eliminazione delle osservazioni.
+
+La verifica degli identificativi ha rilevato 1.531 ID distinti, di cui 938 associati a più denominazioni; inoltre dieci denominazioni sono associate a più ID. Si utilizzano pertanto gli identificativi come chiavi dei nodi, evitando la frammentazione dovuta alle varianti dei nomi e la fusione dovuta alle omonimie.
+
+### 2.2 Preprocessing
+Sono state selezionate 14 variabili pertinenti. L'unico record escluso riguarda un movimento dalla società G. Bordeaux a FC Girondins Bordeaux, entrambe identificate dall'ID 40, nell'estate 2023. Tale osservazione genererebbe un autoarco e non rappresenta una relazione fra club distinti. Restano 141.537 trasferimenti, 1.531 ID e 70.069 coppie ordinate distinte. Per ciascun club viene selezionata la denominazione più frequente tra gli estremi delle osservazioni valide; le parità sono risolte privilegiando la lunghezza e quindi l'ordine alfabetico. Il file originale non viene modificato.
+
+Sono mantenuti anche prestiti e rientri, poiché l'obiettivo è la mobilità tra società, non la sola compravendita. I controlli euristici non hanno segnalato entità non societarie o anomalie di codifica nelle denominazioni agli estremi, senza tuttavia garantire una validazione esaustiva.
+
+### 2.3 Distribuzione dei trasferimenti
+
+![Trasferimenti registrati per anno](risultati/trasferimenti_per_anno.png)
+
+*Figura 1 – Numero di trasferimenti validi per anno.*
+
+Il numero di osservazioni cresce da 3.862 nel 2005 a 8.241 nel 2024, raggiungendo il massimo nel 2022 (8.435). Nel 2020 si rileva una diminuzione rispetto al 2019. La distribuzione descrive i trasferimenti registrati nella fonte: non consente di separare l'evoluzione effettiva del mercato da eventuali variazioni nella copertura dei dati.
+
+![Tipologie di trasferimento](risultati/tipologie_trasferimenti.png)
+
+*Figura 2 – Distribuzione delle categorie ricavate dal campo fee.*
+
+| Categoria | Numero |
+|---|---:|
+| Trasferimenti gratuiti | 40.987 |
+| Altro / importo non classificato | 35.804 |
+| Prestiti | 33.104 |
+| Rientri da prestito | 31.629 |
+| Mancante | 13 |
+| Totale | 141.537 |
+
+Prestiti e rientri costituiscono complessivamente il 45,74% delle osservazioni valide. Le categorie sono ricavate mediante regole testuali sul campo `fee`; la categoria residuale comprende anche valori economici ignoti e non può essere interpretata come insieme di sole cessioni a pagamento.
 
 ## 3. Metodologia proposta
 La rete sarà rappresentata come un grafo orientato e pesato $G=(V,E,w)$, dove $V$ rappresenta le società calcistiche, $E$ le coppie ordinate di società collegate da almeno un trasferimento valido e $w(i,j)$ il numero di tali trasferimenti dalla società $i$ alla società $j$. Gli identificativi dei club consentiranno di distinguere le entità indipendentemente da eventuali variazioni nelle denominazioni, previa verifica della loro coerenza.
@@ -28,4 +61,4 @@ Il numero di archi rappresenta quindi il numero di relazioni direzionali distint
 - Consegna ufficiale dei progetti del corso di Data Science.
 - Dataset selezionato: https://doi.org/10.5281/zenodo.17921143 (metadati bibliografici da verificare).
 
-I capitoli relativi a preprocessing, risultati strutturali, centralità, comunità e conclusioni saranno completati dopo le rispettive elaborazioni e verifiche.
+I capitoli relativi ai risultati strutturali, centralità, comunità e conclusioni saranno completati dopo le rispettive elaborazioni e verifiche. Le figure del capitolo 2 risultano prodotte; la loro resa visiva deve ancora essere controllata.
