@@ -4,19 +4,19 @@ Università Politecnica delle Marche – Corso di Data Science
 
 Progetto 2 – Social Network Analysis
 
-*Bozza aggiornata dopo l’analisi strutturale, 6 dicembre 2026*
+*Versione per revisione finale, 6 dicembre 2026*
 
 ## 1. Introduzione
 La Social Network Analysis (SNA) studia le relazioni tra entità attraverso gli strumenti della teoria dei grafi. Nel mercato calcistico, il trasferimento di un calciatore stabilisce una relazione direzionale tra la società di provenienza e quella di destinazione. L'aggregazione di queste relazioni permette di studiare il mercato non soltanto attraverso le singole operazioni, ma anche attraverso la struttura complessiva delle connessioni tra società.
 
-L'obiettivo del progetto è individuare le società maggiormente centrali, distinguere l'ampiezza delle loro relazioni dall'intensità dei trasferimenti e studiare le strutture e le comunità della rete. L'analisi sarà realizzata in Python mediante NetworkX, utilizzando una sola tipologia di nodi e una sola tipologia di archi.
+L'obiettivo del progetto è individuare le società maggiormente centrali, distinguere l'ampiezza delle loro relazioni dall'intensità dei trasferimenti e studiare le strutture e le comunità della rete. L'analisi è stata realizzata in Python mediante NetworkX, utilizzando una sola tipologia di nodi e una sola tipologia di archi.
 
 ## 2. Dataset
 Il dataset selezionato è contenuto nel file `football_transfers_data.csv`, di dimensione pari a 60.222.838 byte. L'intestazione comprende 48 variabili, relative ai calciatori, alle società di provenienza e destinazione, ai campionati, alle informazioni temporali e alle caratteristiche economiche dei trasferimenti.
 
 Per la costruzione della rete assumono particolare importanza gli identificativi delle società (`source_club_id`, `target_club_id`), accompagnati dalle rispettive denominazioni. I campi temporali e la chiave del trasferimento saranno utilizzati per i controlli di qualità. I primi record mostrano trasferimenti gratuiti, prestiti e rientri da prestiti: la loro gestione è descritta nella fase di preprocessing.
 
-La fonte di acquisizione indicata è Zenodo (https://doi.org/10.5281/zenodo.17921143). La copertura temporale e il numero di osservazioni sono verificati nel seguito; metadati bibliografici e licenza rimangono da confermare.
+La fonte di acquisizione indicata è Zenodo (https://doi.org/10.5281/zenodo.17921143). La copertura temporale e il numero di osservazioni sono verificati nel seguito; la documentazione dell’autore conferma la provenienza da Transfermarkt e dichiara la licenza CC BY 4.0. Il nome locale del CSV differisce da quello indicato nel README; la corrispondenza dei conteggi è verificata, non quella dell’impronta digitale.
 
 ### 2.1 Analisi esplorativa
 Il dataset comprende 141.538 osservazioni e 48 variabili, distribuite nei venti anni dal 2005 al 2024. Non sono presenti duplicati integrali né chiavi di trasferimento duplicate o mancanti. Gli identificativi delle società e le relative denominazioni sono completi. I soli campi con valori mancanti sono `fee` (13) e `fee_cleaned` (75.472, 53,32%). Poiché il peso degli archi rappresenta la frequenza dei trasferimenti, tali lacune non richiedono imputazione né eliminazione delle osservazioni.
@@ -195,7 +195,7 @@ Il censimento esatto sul grafo orientato distingue 16 configurazioni di sottogra
 Le configurazioni 111U, 111D e 201, tutte contenenti almeno una diade reciproca, costituiscono il 62,10% delle triadi connesse. Le triadi 300 sono 127.305. Non è stato applicato un modello nullo: le frequenze non dimostrano una sovrarappresentazione statistica di motivi.
 
 ### 6.2 K-core
-La decomposizione sulla proiezione non orientata individua un core massimo di ordine 55, con 291 nodi (19,01%) e 13.078 archi. Ogni nodo ha almeno 55 vicini all'interno del nucleo. La densità del nucleo è 0,30994, contro 0,04110 della proiezione completa. 
+La decomposizione sulla proiezione non orientata individua un core massimo di ordine 55, con 291 nodi (19,01%) e 13.078 archi. Ogni nodo ha almeno 55 vicini all'interno del nucleo. La densità del nucleo è 0,30994, contro 0,04110 della proiezione completa.
 
 ![Distribuzione dei core number](risultati/distribuzione_core.png)
 
@@ -237,9 +237,96 @@ I paesi sono associati ai club a posteriori sulla base delle osservazioni del da
 ### 6.5 Collegamento con le centralità
 Udinese, Genoa e Chelsea appartengono al 55-core; le prime due sono nella C9, Chelsea nella C3. Sette società della top 10 per betweenness appartengono alla C1: CSKA-Sofia, Red Star, Levski Sofia, Olympiacos, CFR Cluj, FC Dinamo 1948 e Partizan. Questo dato mostra una concentrazione di nodi con elevata intermediazione nella comunità, ma non dimostra che i loro cammini minimi attraversino prevalentemente confini comunitari. La partizione rivela la coesistenza di gruppi nazionali e regionali internazionali.
 
-## Riferimenti preliminari
+## 7. Approfondimenti comparativi
+
+### 7.1 Ego network
+Le tre società selezionate (Juventus, Real Madrid e Manchester City) sono confrontate mediante sottografi indotti dal nodo centrale e dall'unione dei suoi predecessori e successori. Le metriche riguardano tutti i vicini; le figure mostrano soltanto i 12 partner più frequenti, ordinati per somma dei pesi nelle due direzioni, con parità risolte per ID. Il colore distingue la comunità dell'ego dalle altre; lo spessore degli archi incidenti cresce con la frequenza, con normalizzazione separata per figura.
+
+| Metrica | Juventus | Real Madrid | Man City |
+|---|---:|---:|---:|
+| Vicini distinti | 195 | 99 | 194 |
+| Archi del sottografo | 8547 | 4006 | 9833 |
+| Densità | 0,223626 | 0,404646 | 0,259926 |
+| Densità tra vicini | 0,217235 | 0,396207 | 0,253913 |
+| Vicini reciproci | 134 | 63 | 132 |
+| Vicini della stessa comunità | 32,82% | 35,35% | 30,41% |
+| Movimenti entranti / uscenti | 528 / 572 | 194 / 224 | 344 / 374 |
+
+La Juventus presenta 1100 movimenti, contro 418 del Real Madrid e 718 del Manchester City. I partner più frequenti sono rispettivamente Genoa (49), Getafe (24) e Girona (32). Il Real Madrid ha meno vicini ma una rete locale più densa; la densità dipende anche dalla dimensione del sottografo. Tutti i 12 partner mostrati della Juventus appartengono alla stessa comunità, ma ciò vale solo per il 32,82% dei suoi vicini complessivi. I grafici non consentono di dedurre rapporti proprietari o causali.
+
+![Ego network Juventus](risultati/ego_506.png)
+
+*Figura 13 – Juventus e i 12 partner principali.*
+
+![Ego network Real Madrid](risultati/ego_418.png)
+
+*Figura 14 – Real Madrid e i 12 partner principali.*
+
+![Ego network Manchester City](risultati/ego_281.png)
+
+*Figura 15 – Manchester City e i 12 partner principali.*
+
+### 7.2 Confronto delle reti quinquennali
+Quattro grafi orientati e pesati sono ricostruiti separatamente, considerando i club attivi nel periodo. Le definizioni delle metriche sono quelle della rete completa; Louvain usa resolution 1 e seed 42, PageRank pesato usa alpha 0,85.
+
+| Periodo | Club | Archi | Movimenti | Densità | Reciprocità | Clustering | Quota SCC | Comunità | Modularità |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2005–09 | 1022 | 17504 | 25352 | 0,016775 | 0,519081 | 0,221353 | 0,931507 | 14 | 0,653929 |
+| 2010–14 | 1060 | 23093 | 35978 | 0,020572 | 0,558524 | 0,271695 | 0,969811 | 15 | 0,669416 |
+| 2015–19 | 1041 | 26140 | 39666 | 0,024145 | 0,559296 | 0,267241 | 0,979827 | 12 | 0,629254 |
+| 2020–24 | 1047 | 27746 | 40541 | 0,025335 | 0,564189 | 0,246305 | 0,987584 | 12 | 0,585594 |
+
+La rete osservata diventa più densa e raggiungibile; la modularità diminuisce dopo il secondo periodo, suggerendo una separazione meno marcata dei gruppi, senza dimostrare maggiore internazionalizzazione. Le variazioni della copertura e dei club attivi limitano la comparabilità.
+
+![Confronto temporale](risultati/confronto_temporale.png)
+
+*Figura 16 – Indicatori strutturali nei quattro quinquenni.*
+
+Per confrontare le posizioni PageRank si usa il rango relativo 100(n-r)/(n-1), con r rango decrescente medio in caso di parità e n numero di club attivi. Non è il punteggio PageRank.
+
+| Club | 2005–09 | 2010–14 | 2015–19 | 2020–24 |
+|---|---:|---:|---:|---:|
+| Juventus | 98,43 | 99,53 | 99,81 | 89,39 |
+| Real Madrid | 77,77 | 43,53 | 56,54 | 43,69 |
+| Man City | 89,81 | 93,01 | 95,00 | 91,30 |
+
+La Juventus scende nell'ultimo periodo, mentre il Manchester City mantiene ranghi relativamente elevati. Il Real Madrid mostra ranghi inferiori e più variabili; non si tratta di una misura del successo sportivo.
+
+![Ranghi PageRank](risultati/pagerank_temporale.png)
+
+*Figura 17 – Posizione relativa dei tre club.*
+
+### 7.3 Sensibilità ai prestiti
+Si escludono i movimenti la cui dicitura fee contiene loan, inclusi i rientri identificati; importi ignoti e non classificati restano. Sono rimossi 64.733 record (45,74%).
+
+| Metrica | Completa | Senza prestiti identificati |
+|---|---:|---:|
+| Club | 1531 | 1527 |
+| Archi | 70069 | 49208 |
+| Movimenti | 141537 | 76804 |
+| Densità | 0,029913 | 0,021117 |
+| Reciprocità | 0,626154 | 0,380954 |
+| Clustering | 0,359267 | 0,280736 |
+| Quota SCC | 0,975833 | 0,946300 |
+| Comunità | 14 | 12 |
+| Modularità | 0,629923 | 0,615412 |
+
+La reciprocità diminuisce di 24,52 punti percentuali; anche clustering e densità diminuiscono, mentre la modularità varia meno. La struttura è quindi sensibile all'inclusione dei prestiti identificati. Il confronto non identifica effetti causali e cambia anche l'insieme dei club attivi.
+
+![Confronto prestiti](risultati/confronto_prestiti.png)
+
+*Figura 18 – Sensibilità degli indicatori all'esclusione dei prestiti identificati.*
+
+## 8. Conclusioni e limiti
+
+La rete aggregata dei trasferimenti 2005–2024 comprende 1.531 società, 70.069 archi orientati e 141.537 movimenti. La densità del 2,99% coesiste con una componente fortemente connessa che comprende il 97,58% dei nodi, distanze medie contenute e una reciprocità del 62,62%. Le frequenze dei trasferimenti sono eterogenee: il 61,77% degli archi ha peso unitario.
+
+Le centralità distinguono tre ruoli: Udinese per ampiezza delle relazioni e intermediazione strutturale, Genoa per intensità dei movimenti e PageRank pesato, Chelsea per eigenvector non pesata. Il 55-core comprende 291 club; la ricerca parziale delle clique individua un gruppo di 29 società senza certificare il massimo globale. Louvain identifica 14 comunità con modularità 0,6299 e il 71,93% dei movimenti interni. I raggruppamenti comprendono sia sistemi nazionali sia aggregazioni internazionali.
+
+I risultati dipendono dalla copertura della fonte: l’autore seleziona 50 campionati ed esclude osservazioni prive di informazioni essenziali, tra cui il valore di mercato. Non rappresentano dunque necessariamente tutti i trasferimenti mondiali. Il campo country indica il paese del campionato secondo il dizionario dell’autore, non necessariamente la sede geografica del club. Le etichette nazionali delle comunità vanno interpretate in questo senso. L’esclusione dei prestiti e rientri identificati riduce la reciprocità dal 62,62% al 38,10%; l’aggregazione ventennale non conserva la successione cronologica degli eventi. Le centralità non misurano il successo sportivo né dimostrano causalità. Louvain è euristico e l’enumerazione parziale delle clique dipende dall’ordine di visita. Il confronto quinquennale evidenzia maggiore densità e raggiungibilità della rete osservata; le ego network mostrano differenze locali tra i tre club selezionati. Non sono state valutate scelte alternative dei pesi né la stabilità di Louvain al variare del seed.
+
+## Riferimenti
 - Domenico Ursino, *Corso di Data Science – Parte IX: Social Network Analysis*, A.A. 2025/2026.
 - Consegna ufficiale dei progetti del corso di Data Science.
-- Dataset selezionato: https://doi.org/10.5281/zenodo.17921143 (metadati bibliografici da verificare).
-
-Le conclusioni complessive e la revisione bibliografica saranno completate nella fase successiva.
+- Tiago Cumetti, *Football Transfers Dataset (2005–2024)*, Zenodo, DOI: https://doi.org/10.5281/zenodo.17921143. Documentazione dell’autore: https://github.com/TiagoCumetti/football_transfers_dataset (consultata il 6 dicembre 2026). Il README dichiara licenza CC BY 4.0, 50 campionati nazionali, 41.734 calciatori e dati raccolti da Transfermarkt. La scheda Zenodo non è stata consultabile direttamente durante questa verifica.
+- NetworkX, documentazione: https://networkx.org/documentation/stable/

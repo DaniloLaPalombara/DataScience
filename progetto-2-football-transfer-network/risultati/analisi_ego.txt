@@ -1,0 +1,47 @@
+Juventus [506]
+Vicini distinti: 195
+Archi ego network: 8547
+Densita ego network: 0.223626
+Densita tra soli vicini: 0.217235
+Vicini reciproci: 134
+Quota vicini della stessa comunita: 32.8205%
+Trasferimenti entranti: 528
+Trasferimenti uscenti: 572
+Principali partner (totale nelle due direzioni):
+  Genoa [252]: 49
+  FC Empoli [749]: 34
+  Atalanta BC [800]: 31
+  AC Siena [1387]: 30
+  Pescara [2921]: 29
+
+Real Madrid [418]
+Vicini distinti: 99
+Archi ego network: 4006
+Densita ego network: 0.404646
+Densita tra soli vicini: 0.396207
+Vicini reciproci: 63
+Quota vicini della stessa comunita: 35.3535%
+Trasferimenti entranti: 194
+Trasferimenti uscenti: 224
+Principali partner (totale nelle due direzioni):
+  Getafe [3709]: 24
+  Chelsea [631]: 13
+  Real Zaragoza [142]: 12
+  Sevilla FC [368]: 12
+  Espanyol [714]: 12
+
+Man City [281]
+Vicini distinti: 194
+Archi ego network: 9833
+Densita ego network: 0.259926
+Densita tra soli vicini: 0.253913
+Vicini reciproci: 132
+Quota vicini della stessa comunita: 30.4124%
+Trasferimenti entranti: 344
+Trasferimenti uscenti: 374
+Principali partner (totale nelle due direzioni):
+  Girona FC [12321]: 32
+  Sunderland [289]: 14
+  Aston Villa [405]: 14
+  Troyes [1095]: 13
+  Celtic [371]: 13

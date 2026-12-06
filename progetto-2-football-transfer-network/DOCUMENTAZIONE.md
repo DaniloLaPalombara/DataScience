@@ -32,11 +32,12 @@ Grafo `nx.DiGraph()` con ID dei club come chiavi e nomi come attributi. Un arco 
 - [x] Analisi esplorativa e preprocessing: risultati numerici e controllo visivo PNG verificati; commit e0b576b.
 - [x] Costruzione e verifica del grafo (esecuzione locale e rilettura GraphML).
 - [x] Proprietà strutturali: gradi, densità, componenti, distanze, reciprocità, clustering.
-- [ ] Centralità: grado, closeness, betweenness, eigenvector, PageRank.
-- [ ] Triadi, clique, k-core e comunità, previa verifica di fattibilità e utilità.
+- [x] Centralità: grado, closeness, betweenness, eigenvector, PageRank.
+- [x] Triadi, clique, k-core e comunità.
+- [x] Ego network, confronto temporale e sensibilità ai prestiti.
 - [ ] Revisione tesina, riproducibilità e orale.
 
-Analisi temporali, ego-network e omofilia restano facoltative. Evitare configurazioni ridondanti; non introdurre approfondimenti significativi senza approvazione.
+Le integrazioni concordate sono concluse; non sono previste ulteriori analisi. Evitare configurazioni ridondanti; non introdurre approfondimenti significativi senza approvazione.
 
 ## 7. Riproducibilità e orale
 Seguire i comandi del README. Prima dei commit aggiungere esplicitamente i file del Progetto 2 e controllare lo staging. Per l'orale: saper distinguere nodi, archi, pesi, numero di trasferimenti e numero di relazioni, grado entrante e uscente, componente debole e forte. Le altre metriche saranno documentate dopo l'implementazione.
@@ -91,3 +92,15 @@ Commit della fase strutturale: `89f8331`, pubblicato su main. Lo script `analisi
 
 ## 13. Prossimo passo
 Revisione e completamento della tesina, verifica della fonte e della licenza, test di riproducibilità. Non sono stati ricalcolati indipendentemente modularità, clique o core sul GraphML reale; sono stati verificati report, CSV e grafici.
+
+## 14. Revisione finale – fase 8
+Tiago Cumetti, *Football Transfers Dataset (2005–2024)*, Zenodo, DOI: https://doi.org/10.5281/zenodo.17921143. Documentazione dell’autore: https://github.com/TiagoCumetti/football_transfers_dataset (consultata il 6 dicembre 2026). Il README dichiara licenza CC BY 4.0, 50 campionati nazionali, 41.734 calciatori e dati raccolti da Transfermarkt. La scheda Zenodo non è stata consultabile direttamente durante questa verifica.
+Il campo country indica il paese del campionato. La verifica di riproducibilità in ambiente separato resta da eseguire. La ricerca parziale delle clique può variare con l’ordine di enumerazione e il seed di hash Python; non è richiesta identità byte per byte dei report o PNG.
+
+## 15. Integrazioni comparative (06/12/2026)
+Commit delle centralità `f4613a1`; commit strutture e comunità `efa76cb`. Dopo il confronto con le tesine di esempio sono stati aggiunti soltanto due script, senza nuove dipendenze.
+
+- `analisi/analizza_ego.py`: legge GraphML e `risultati/strutture_club.csv` (richiede quindi l'esecuzione di analizza_comunita.py). Ego ID 506, 418, 281; sottografo indotto da ego e vicini entranti/uscenti; figure limitate ai 12 partner per peso totale. Output `analisi_ego.txt`, `ego_506.png`, `ego_418.png`, `ego_281.png`.
+- `analisi/analizza_scenari.py`: legge il CSV pulito, verifica nodi e pesi contro GraphML, ricostruisce quattro grafi quinquennali e uno scenario senza diciture fee contenenti loan; mantiene i fee ignoti. Louvain orientato pesato seed 42 resolution 1, PageRank alpha 0,85, rango relativo con parità medie. Output `analisi_scenari.txt`, `confronto_temporale.png`, `pagerank_temporale.png`, `confronto_prestiti.png`.
+- Esecuzioni locali concluse senza errori; report e sei grafici controllati. I quattro periodi conservano 141.537 movimenti; lo scenario ridotto ne conserva 76.804. Reciprocità 0,626154 → 0,380954. Nessun nuovo CSV. Le metriche non sono state ricalcolate indipendentemente sul GraphML reale.
+- Pipeline definitiva: gli otto script nell'ordine riportato nel README. Verifica da clone pulito ancora da eseguire; confrontare report numerici tenendo conto delle possibili variazioni di enumerazione delle clique e delle partizioni euristiche.

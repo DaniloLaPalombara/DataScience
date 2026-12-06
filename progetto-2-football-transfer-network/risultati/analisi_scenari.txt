@@ -1,0 +1,25 @@
+CONFRONTO TEMPORALE (club attivi per periodo)
+           club  archi  trasferimenti  densita  reciprocita  clustering  quota_scc  comunita  modularita
+periodo                                                                                                 
+2005-2009  1022  17504          25352 0.016775     0.519081    0.221353   0.931507        14    0.653929
+2010-2014  1060  23093          35978 0.020572     0.558524    0.271695   0.969811        15    0.669416
+2015-2019  1041  26140          39666 0.024145     0.559296    0.267241   0.979827        12    0.629254
+2020-2024  1047  27746          40541 0.025335     0.564189    0.246305   0.987584        12    0.585594
+
+PAGERANK: rango relativo da 0 a 100 (NaN = club assente)
+           Juventus  Real Madrid  Man City
+periodo                                   
+2005-2009   98.4329      77.7669   89.8139
+2010-2014   99.5279      43.5316   93.0123
+2015-2019   99.8077      56.5385   95.0000
+2020-2024   89.3881      43.6902   91.3002
+
+SENSIBILITA AI PRESTITI
+Movimenti esclusi: 64733 (45.74%)
+                             club  archi  trasferimenti  densita  reciprocita  clustering  quota_scc  comunita  modularita
+Completa                     1531  70069         141537 0.029913     0.626154    0.359267   0.975833        14    0.629923
+Senza prestiti identificati  1527  49208          76804 0.021117     0.380954    0.280736   0.946300        12    0.615412
+
+Nota: cambiano anche i club attivi; il confronto non identifica effetti causali.
+Prestiti e rientri identificati tramite fee; importi ignoti conservati.
+Louvain orientato pesato, seed 42, resolution 1; PageRank pesato, alpha 0.85.
