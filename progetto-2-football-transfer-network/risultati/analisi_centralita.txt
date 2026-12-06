@@ -1,0 +1,136 @@
+Nodi: 1531
+Archi: 70069
+Eigenvector: 1494 nodi; non calcolata per 37
+Somma PageRank: 1.000000000000
+Norma eigenvector: 1.000000000000
+
+Primi 10: degree_in
+Udinese Calcio [410]: 0.14575163
+SL Benfica [294]: 0.13333333
+Olympiacos [683]: 0.12810458
+Chelsea [631]: 0.12156863
+Genoa [252]: 0.12091503
+Sporting CP [336]: 0.12026144
+Fiorentina [430]: 0.11633987
+Fulham [931]: 0.11568627
+Watford FC [1010]: 0.11437908
+Inter [46]: 0.11372549
+
+Primi 10: degree_out
+Udinese Calcio [410]: 0.14183007
+SL Benfica [294]: 0.13856209
+Olympiacos [683]: 0.13660131
+Sporting CP [336]: 0.13137255
+Genoa [252]: 0.12810458
+Inter [46]: 0.12222222
+AS Monaco [162]: 0.12156863
+RSC Anderlecht [58]: 0.12156863
+Chelsea [631]: 0.11960784
+AS Roma [12]: 0.11830065
+
+Primi 10: degree_totale
+Udinese Calcio [410]: 0.28758170
+SL Benfica [294]: 0.27189542
+Olympiacos [683]: 0.26470588
+Sporting CP [336]: 0.25163399
+Genoa [252]: 0.24901961
+Chelsea [631]: 0.24117647
+Inter [46]: 0.23594771
+Fulham [931]: 0.23398693
+Fiorentina [430]: 0.23137255
+RSC Anderlecht [58]: 0.23137255
+
+Primi 10: closeness_in
+Udinese Calcio [410]: 0.49601748
+SL Benfica [294]: 0.47959199
+Genoa [252]: 0.47927770
+Club Brugge KV [2282]: 0.47771246
+Olympiacos [683]: 0.47740064
+Fiorentina [430]: 0.47677821
+Sporting CP [336]: 0.47507488
+PAOK Salonika [1091]: 0.47261892
+Chelsea [631]: 0.47033941
+RSC Anderlecht [58]: 0.46988614
+
+Primi 10: closeness_out
+Udinese Calcio [410]: 0.50547459
+Olympiacos [683]: 0.49804114
+Standard Liège [3057]: 0.49658061
+SL Benfica [294]: 0.49528953
+RSC Anderlecht [58]: 0.49272741
+Genoa [252]: 0.49161480
+Sporting CP [336]: 0.49113950
+Club Brugge KV [2282]: 0.48846342
+GNK Dinamo Zagreb [419]: 0.48799420
+FC Schalke 04 [33]: 0.48752587
+
+Primi 10: betweenness
+Udinese Calcio [410]: 0.01184202
+CSKA-Sofia [208]: 0.01061107
+Red Star [159]: 0.00956471
+Levski Sofia [156]: 0.00909733
+Olympiacos [683]: 0.00905123
+CFR Cluj [7769]: 0.00896322
+FC Dinamo 1948 [312]: 0.00798691
+Partizan [669]: 0.00779073
+Rostov [1083]: 0.00764867
+Genoa [252]: 0.00760255
+
+Primi 10: eigenvector
+Chelsea [631]: 0.10037812
+Fulham [931]: 0.09360909
+SL Benfica [294]: 0.09335111
+Man City [281]: 0.09008990
+Olympiacos [683]: 0.08894895
+Watford FC [1010]: 0.08880275
+Sporting CP [336]: 0.08854755
+Wolverhampton Wanderers [543]: 0.08681636
+Udinese Calcio [410]: 0.08662571
+AS Monaco [162]: 0.08531525
+
+Primi 10: pagerank
+Genoa [252]: 0.00321981
+Udinese Calcio [410]: 0.00293559
+Olympiacos [683]: 0.00292978
+Atalanta BC [800]: 0.00271818
+Parma [130]: 0.00258245
+Inter [46]: 0.00252811
+Sampdoria [1038]: 0.00249917
+Juventus [506]: 0.00247104
+Steaua Bucharest [301]: 0.00246436
+SL Benfica [294]: 0.00241639
+
+Primi 10: strength_in
+Genoa [252]: 656.00000000
+Udinese Calcio [410]: 576.00000000
+Juventus [506]: 528.00000000
+Atalanta BC [800]: 527.00000000
+Inter [46]: 524.00000000
+Parma [130]: 517.00000000
+Sampdoria [1038]: 507.00000000
+AS Roma [12]: 470.00000000
+Fiorentina [430]: 454.00000000
+Olympiacos [683]: 452.00000000
+
+Primi 10: strength_out
+Genoa [252]: 701.00000000
+Udinese Calcio [410]: 630.00000000
+Inter [46]: 580.00000000
+Juventus [506]: 572.00000000
+Atalanta BC [800]: 561.00000000
+Sampdoria [1038]: 539.00000000
+Parma [130]: 535.00000000
+AS Roma [12]: 515.00000000
+SL Benfica [294]: 507.00000000
+Fiorentina [430]: 505.00000000
+
+Spearman: 1494 nodi comuni
+               degree_in  degree_out  degree_totale  closeness_in  closeness_out  betweenness  eigenvector  pagerank
+degree_in         1.0000      0.9741         0.9932        0.9588         0.9463       0.9092       0.9490    0.9466
+degree_out        0.9741      1.0000         0.9935        0.9264         0.9654       0.9204       0.9155    0.9334
+degree_totale     0.9932      0.9935         1.0000        0.9489         0.9624       0.9209       0.9384    0.9457
+closeness_in      0.9588      0.9264         0.9489        1.0000         0.9612       0.8925       0.9336    0.8797
+closeness_out     0.9463      0.9654         0.9624        0.9612         1.0000       0.9061       0.9143    0.8737
+betweenness       0.9092      0.9204         0.9209        0.8925         0.9061       1.0000       0.7838    0.9305
+eigenvector       0.9490      0.9155         0.9384        0.9336         0.9143       0.7838       1.0000    0.8314
+pagerank          0.9466      0.9334         0.9457        0.8797         0.8737       0.9305       0.8314    1.0000

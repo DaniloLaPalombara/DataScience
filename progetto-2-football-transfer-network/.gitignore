@@ -29,3 +29,6 @@ rete/rete_trasferimenti.graphml
 
 # Metriche strutturali rigenerabili
 risultati/metriche_strutturali_club.csv
+
+# Metriche di centralita rigenerabili
+risultati/centralita_club.csv

@@ -38,8 +38,11 @@ Dalla cartella del progetto, dopo aver collocato il CSV originale in `dati/`:
 .\.venv\Scripts\python.exe .\preparazione\prepara_dataset.py
 .\.venv\Scripts\python.exe .\rete\costruisci_grafo.py
 .\.venv\Scripts\python.exe .\analisi\analizza_struttura.py
+.\.venv\Scripts\python.exe .\analisi\analizza_centralita.py
 ```
 
 Il primo script genera `risultati/verifica_dataset.txt`; il secondo genera `dati/trasferimenti_puliti.csv`, `dati/club.csv` e due grafici in `risultati/`. I CSV derivati sono rigenerabili e non devono essere pubblicati finché la licenza non è verificata.
 
-Risultati verificati il 6 dicembre 2026: 141.538 record originali, 141.537 validi, 1.531 ID di club e 70.069 coppie orientate distinte dopo l'esclusione di un autoarco. Il grafo definitivo è stato costruito e verificato: 1 WCC, 38 SCC, pesi da 1 a 102, nessun autoarco. Lo script salva `rete/rete_trasferimenti.graphml` (rigenerabile, escluso da Git in attesa di verifica della licenza) e `risultati/verifica_grafo.txt`. L’analisi strutturale produce `risultati/analisi_strutturale.txt`, `metriche_strutturali_club.csv` e tre PNG (`distribuzione_gradi`, `distribuzione_pesi`, `componenti_forti`). Risultati: densità 0,02991295, maggiore SCC di 1.494 nodi, distanza media orientata 2,567993, diametro 6, reciprocità 0,626154 e clustering orientato medio 0,359267. Prossima fase: misure di centralità.
+Risultati verificati il 6 dicembre 2026: 141.538 record originali, 141.537 validi, 1.531 ID di club e 70.069 coppie orientate distinte dopo l'esclusione di un autoarco. Il grafo definitivo è stato costruito e verificato: 1 WCC, 38 SCC, pesi da 1 a 102, nessun autoarco. Lo script salva `rete/rete_trasferimenti.graphml` (rigenerabile, escluso da Git in attesa di verifica della licenza) e `risultati/verifica_grafo.txt`. L’analisi strutturale produce `risultati/analisi_strutturale.txt`, `metriche_strutturali_club.csv` e tre PNG (`distribuzione_gradi`, `distribuzione_pesi`, `componenti_forti`). Risultati: densità 0,02991295, maggiore SCC di 1.494 nodi, distanza media orientata 2,567993, diametro 6, reciprocità 0,626154 e clustering orientato medio 0,359267. 
+
+L’analisi delle centralità genera `risultati/centralita_club.csv`, `risultati/correlazioni_centralita.csv`, `risultati/analisi_centralita.txt` e tre figure (`closeness.png`, `centralita_avanzate.png`, `correlazioni_centralita.png`). Udinese prima per grado, closeness e betweenness; Genoa primo per PageRank pesato e Chelsea primo per eigenvector non pesata sulla maggiore SCC. Prossima fase: triadi, clique, k-core e comunità.

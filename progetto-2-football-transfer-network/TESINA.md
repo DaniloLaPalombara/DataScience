@@ -118,9 +118,58 @@ La reciprocità è la quota di archi per cui esiste l'arco inverso. Si rilevano 
 
 Il clustering medio non pesato vale 0,359267 nel grafo orientato e 0,380584 nella proiezione non orientata. Quest'ultimo misura, per ogni nodo, la frazione di collegamenti esistenti tra i suoi vicini rispetto a quelli possibili, con valore zero per meno di due vicini; il risultato globale riportato è la media dei coefficienti locali. La variante orientata tiene conto delle configurazioni direzionali dei triangoli. La combinazione di distanze brevi e clustering apprezzabile motiva l'analisi delle strutture locali e delle comunità, ma non dimostra formalmente la proprietà small-world senza un confronto con reti di riferimento.
 
+## 5. Misure di centralità
+
+### 5.1 Impostazione metodologica
+Le misure di centralità consentono di distinguere ruoli differenti nella rete dei trasferimenti. Il grafo orientato completo è utilizzato per grado, closeness, betweenness e PageRank. Per l'eigenvector si considera la maggiore componente fortemente connessa, di 1.494 nodi, ottenendo una soluzione positiva univoca a meno della normalizzazione. Le altre 37 società non ricevono un punteggio eigenvector in questa configurazione. Il peso è una frequenza di trasferimenti e non viene utilizzato come distanza.
+
+### 5.2 Centralità di grado e strength
+Le centralità entrante e uscente sono rispettivamente $k_i^{in}/(n-1)$ e $k_i^{out}/(n-1)$; la centrale di grado totale è la loro somma e può teoricamente superare uno in un grafo orientato. La strength è invece la somma dei pesi degli archi incidenti nella direzione considerata. Udinese occupa la prima posizione per grado entrante (223), uscente (217) e totale (440). Genoa domina per strength entrante (656) e uscente (701). Si distingue così l'ampiezza delle relazioni dall'intensità dei movimenti.
+
+### 5.3 Closeness centrality
+La closeness entrante è calcolata sui cammini minimi verso il nodo; quella uscente sul grafo con archi invertiti. Indicando con r il numero di altri nodi raggiungibili nella direzione considerata, la correzione Wasserman-Faust è $(r/(n-1))(r/\sum_j d_j)$, con valore zero se r=0. L'Udinese risulta prima in entrambe le configurazioni (0,49601748 e 0,50547459), evidenziando la propria vicinanza strutturale agli altri club.
+
+![Closeness entrante e uscente](risultati/closeness.png)
+
+*Figura 6 – Prime dieci società per closeness nelle due direzioni.*
+
+### 5.4 Betweenness, eigenvector e PageRank
+La betweenness somma, per le coppie ordinate di nodi distinti dal nodo osservato, la quota dei cammini minimi che lo attraversano, assegnando contributo nullo alle coppie non raggiungibili. È calcolata esattamente con l'algoritmo di Brandes e normalizzata per $(n-1)(n-2)$. L'Udinese è prima (0,01184202), seguita da CSKA-Sofia (0,01061107) e Red Star (0,00956471). La presenza di società dell'Europa orientale nelle prime posizioni motiva l'approfondimento delle comunità, senza dimostrare un ruolo effettivo nelle trattative.
+
+L'eigenvector non pesata considera ricorsivamente la centralità dei predecessori, secondo $x_i=\lambda^{-1}\sum_j A_{ji}x_j$. Il Chelsea guida la graduatoria (0,10037812), seguito da Fulham e Benfica. Cinque club inglesi figurano nella top ten; Udinese è nona.
+
+Il PageRank pesato distribuisce il punteggio lungo gli archi in proporzione ai pesi uscenti, con fattore di damping 0,85 e gestione standard dei nodi senza uscite. Genoa è primo (0,00321981), seguito da Udinese (0,00293559) e Olympiacos (0,00292978). Sette club italiani figurano nella top ten. Il confronto con eigenvector risente sia dei pesi sia della diversa formulazione e dell'insieme dei nodi considerato: non è un esperimento che isola l'effetto dei pesi.
+
+![Centralità avanzate](risultati/centralita_avanzate.png)
+
+*Figura 7 – Graduatorie di betweenness, eigenvector e PageRank pesato; le scale sono specifiche per ciascuna metrica.*
+
+| Metrica | Prima società | Punteggio |
+|---|---|---:|
+| Degree entrante | Udinese | 0,14575163 |
+| Degree uscente | Udinese | 0,14183007 |
+| Degree totale | Udinese | 0,28758170 |
+| Closeness entrante | Udinese | 0,49601748 |
+| Closeness uscente | Udinese | 0,50547459 |
+| Betweenness | Udinese | 0,01184202 |
+| Eigenvector | Chelsea | 0,10037812 |
+| PageRank | Genoa | 0,00321981 |
+
+### 5.5 Confronto delle graduatorie
+Il coefficiente di Spearman misura la concordanza monotona tra i ranghi. Il confronto è svolto sui 1.494 nodi con tutte le otto misure disponibili, senza ricalcolare le altre centralità sulla sola SCC.
+
+![Correlazioni delle centralità](risultati/correlazioni_centralita.png)
+
+*Figura 8 – Matrice di correlazione di Spearman sui nodi comuni.*
+
+Tutte le correlazioni sono positive, comprese tra 0,7838 e 0,9935 escludendo la diagonale. Le relazioni più forti riguardano il grado totale e le sue componenti, anche per la loro dipendenza algebrica. Closeness entrante e uscente presentano correlazione 0,9612; betweenness e PageRank 0,9305. Eigenvector e betweenness presentano la correlazione minore (0,7838), pur mantenendo una forte associazione positiva. Le parità teoriche dei gradi devono essere lette sui conteggi interi, poiché l'aritmetica in virgola mobile può introdurre minime differenze nei ranghi.
+
+### 5.6 Sintesi e limiti
+Emergono tre profili: Udinese per ampiezza, vicinanza e intermediazione strutturale; Genoa per intensità dei movimenti e PageRank; Chelsea per centralità ricorsiva non pesata. Olympiacos compare nelle prime cinque posizioni di tutte le otto misure. La concordanza generale delle graduatorie non elimina le differenze tra le prime posizioni. Le misure descrivono il mercato rappresentato dal dataset, non la qualità sportiva, la ricchezza dei club o la causalità dei trasferimenti. Le verifiche sui CSV confermano la coerenza dei gradi, la normalizzazione e la matrice delle correlazioni.
+
 ## Riferimenti preliminari
 - Domenico Ursino, *Corso di Data Science – Parte IX: Social Network Analysis*, A.A. 2025/2026.
 - Consegna ufficiale dei progetti del corso di Data Science.
 - Dataset selezionato: https://doi.org/10.5281/zenodo.17921143 (metadati bibliografici da verificare).
 
-I capitoli relativi a centralità, comunità e conclusioni saranno completati dopo le rispettive elaborazioni e verifiche. Le figure del capitolo 2 sono state controllate visivamente.
+I capitoli relativi a strutture locali, comunità e conclusioni saranno completati dopo le rispettive verifiche.
