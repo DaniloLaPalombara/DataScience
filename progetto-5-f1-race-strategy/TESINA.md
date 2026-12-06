@@ -205,3 +205,44 @@ Generative AI.
 ## 8. Bibliografia e sitografia
 
 
+
+### Progettazione delle dashboard e validazione preliminare
+
+Prima della generazione del codice mediante
+Prompt Engineering sono stati definiti i requisiti
+funzionali e grafici delle due dashboard.
+
+La prima dashboard e' dedicata alle prestazioni
+dei piloti, mentre la seconda analizza i risultati
+delle scuderie e il contributo dei singoli piloti.
+
+Per entrambe sono previsti filtri interattivi,
+indicatori prestazionali e grafici comparativi.
+
+Sono state selezionate le librerie Pandas,
+Streamlit e Plotly, rispettivamente per
+l'elaborazione dei dati, la realizzazione
+dell'interfaccia e la visualizzazione interattiva.
+
+Prima della generazione delle dashboard e' stato
+realizzato uno script indipendente di verifica
+numerica basato sulla libreria standard Python.
+
+Questo approccio permette di confrontare i risultati
+prodotti dal codice generato dall'AI con valori
+di riferimento ottenuti attraverso una diversa
+implementazione.
+
+Sono stati inoltre stabiliti dieci criteri
+qualitativi di valutazione, riguardanti la
+correttezza, la funzionalita, la completezza
+e la leggibilita del software generato.
+
+Dal punto di vista grafico si prevede l'integrazione
+delle fotografie dei piloti, dei loghi delle
+scuderie e delle immagini delle monoposto 2024.
+
+L'acquisizione delle immagini e la verifica dei
+relativi diritti di riutilizzo costituiscono
+attivita ancora da completare.
+

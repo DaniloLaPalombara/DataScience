@@ -234,3 +234,141 @@ Da sviluppare.
 Da sviluppare a cura della Persona B.
 
 
+
+## Requisiti grafici delle dashboard
+
+Le dashboard devono integrare:
+
+- 24 fotografie dei piloti della stagione 2024.
+- 10 loghi delle scuderie.
+- 10 immagini delle monoposto della stagione 2024.
+
+Le immagini vengono archiviate localmente nelle
+cartelle assets/drivers, assets/constructors e assets/cars.
+
+I nomi dei file corrispondono agli identificativi F1DB.
+
+Le immagini devono aggiornarsi dinamicamente in base
+ai filtri applicati dall'utente.
+
+Nel caso di piloti associati a piu scuderie,
+le immagini delle monoposto devono essere coerenti
+con le scuderie rappresentate nel periodo selezionato.
+
+L'assenza di un'immagine non deve impedire
+il funzionamento della dashboard.
+
+Le fonti, gli autori e le licenze delle immagini
+devono essere documentati.
+
+Le immagini hanno una funzione esclusivamente visiva
+e non intervengono nel calcolo delle metriche.
+
+
+## Progettazione delle dashboard - Fase 3
+
+### Tecnologie utilizzate
+
+- Python 3.12.10.
+- Pandas 3.1.2.
+- Streamlit 1.68.0.
+- Plotly 7.2.0.
+
+### Dashboard piloti
+
+Indicatori:
+- Punti totali.
+- Vittorie GP.
+- Podi GP.
+- Pole position GP.
+- Posizione media di arrivo GP.
+- Ritiri GP (DNF).
+
+Grafici:
+- Classifica per punti.
+- Andamento cumulativo dei punti.
+- Posizioni di partenza e arrivo.
+- Distribuzione dei punti GP e Sprint.
+- Confronto tra piloti.
+
+### Dashboard scuderie
+
+Indicatori:
+- Punti totali.
+- Posizione nella classifica per punti.
+- Vittorie GP.
+- Podi GP.
+- Pole position GP.
+- Ritiri GP (DNF).
+
+Grafici:
+- Classifica per punti.
+- Andamento cumulativo dei punti.
+- Contributo individuale dei piloti.
+- Distribuzione dei punti GP e Sprint.
+- Confronto tra scuderie.
+
+### Filtri
+
+- Selezione multipla di piloti o scuderie.
+- Intervallo di round.
+- GP, SPRINT oppure entrambe le sessioni.
+
+I KPI esclusivi dei GP risultano non applicabili
+quando vengono selezionate solamente le Sprint.
+
+Le parita di punti ricevono la stessa posizione
+nella classifica dinamica per punti.
+
+In assenza di risultati viene mostrato un messaggio
+informativo.
+
+### Validazione numerica indipendente
+
+Lo script parte_a_dashboard/verifica_kpi.py
+calcola i KPI mediante la libreria standard Python,
+senza utilizzare Pandas.
+
+I risultati sono conservati nel file:
+
+risultati/kpi_riferimento.txt
+
+Il controllo e' stato eseguito sul computer
+della Persona A con esito positivo.
+
+### Criteri di valutazione degli output generativi
+
+V1 - Eseguibilita del codice.
+V2 - Compatibilita con i CSV.
+V3 - Correttezza numerica dei KPI.
+V4 - Gestione GP e Sprint.
+V5 - Gestione dei valori mancanti.
+V6 - Funzionamento dei filtri.
+V7 - Completezza dei grafici.
+V8 - Chiarezza e usabilita dell'interfaccia.
+V9 - Leggibilita e commenti del codice.
+V10 - Semplicita implementativa.
+
+La valutazione utilizza tre livelli:
+soddisfatto, parzialmente soddisfatto,
+non soddisfatto.
+
+### Integrazione grafica
+
+Sono previste 44 immagini:
+- 24 fotografie dei piloti.
+- 10 loghi delle scuderie.
+- 10 immagini delle monoposto 2024.
+
+Si privilegiano immagini con sfondo trasparente,
+inquadrature e proporzioni uniformi.
+
+Le immagini non devono alterare i soggetti originali.
+
+Gli assets grafici non ancora autorizzati alla
+redistribuzione sono esclusi dal versionamento.
+
+L'applicazione deve funzionare anche senza immagini.
+
+L'acquisizione delle immagini non e' ancora completata.
+

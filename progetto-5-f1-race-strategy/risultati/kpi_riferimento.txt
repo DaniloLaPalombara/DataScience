@@ -1,0 +1,56 @@
+﻿Nome | Punti | GP | Sprint | Vittorie GP | Podi GP | Pole GP | Pos. media GP | DNF GP
+
+driverId
+Max Verstappen | 437 | 399 | 38 | 9 | 14 | 8 | 2.9565 | 1
+Lando Norris | 374 | 344 | 30 | 4 | 13 | 8 | 4.2917 | 0
+Charles Leclerc | 356 | 327 | 29 | 3 | 13 | 3 | 3.9130 | 1
+Oscar Piastri | 292 | 265 | 27 | 2 | 8 | 0 | 5.1250 | 0
+Carlos Sainz Jr. | 290 | 262 | 28 | 2 | 9 | 1 | 4.7143 | 2
+George Russell | 245 | 226 | 19 | 2 | 4 | 4 | 5.5909 | 1
+Lewis Hamilton | 223 | 207 | 16 | 2 | 5 | 0 | 5.8636 | 2
+Sergio PÚrez | 152 | 138 | 14 | 0 | 4 | 0 | 7.9000 | 4
+Fernando Alonso | 70 | 70 | 0 | 0 | 0 | 0 | 9.8261 | 1
+Pierre Gasly | 42 | 40 | 2 | 0 | 1 | 0 | 11.4500 | 3
+Nico H³lkenberg | 41 | 36 | 5 | 0 | 0 | 0 | 10.6667 | 2
+Yuki Tsunoda | 30 | 29 | 1 | 0 | 0 | 0 | 11.8500 | 4
+Lance Stroll | 24 | 24 | 0 | 0 | 0 | 0 | 12.6190 | 2
+Esteban Ocon | 23 | 23 | 0 | 0 | 1 | 0 | 13.2381 | 2
+Kevin Magnussen | 16 | 14 | 2 | 0 | 0 | 0 | 13.0476 | 1
+Alexander Albon | 12 | 12 | 0 | 0 | 0 | 0 | 12.7059 | 6
+Daniel Ricciardo | 12 | 7 | 5 | 0 | 0 | 0 | 12.7500 | 2
+Oliver Bearman | 7 | 7 | 0 | 0 | 0 | 0 | 9.6667 | 0
+Franco Colapinto | 5 | 5 | 0 | 0 | 0 | 0 | 11.1667 | 3
+Guanyu Zhou | 4 | 4 | 0 | 0 | 0 | 0 | 15.2273 | 2
+Liam Lawson | 4 | 4 | 0 | 0 | 0 | 0 | 13.5000 | 0
+Jack Doohan | 0 | 0 | 0 | 0 | 0 | 0 | 15.0000 | 0
+Logan Sargeant | 0 | 0 | 0 | 0 | 0 | 0 | 16.6667 | 2
+Valtteri Bottas | 0 | 0 | 0 | 0 | 0 | 0 | 15.5455 | 2
+
+constructorId
+McLaren | 666 | 609 | 57 | 6 | 21 | 8 | 4.7083 | 0
+Ferrari | 652 | 595 | 57 | 5 | 22 | 4 | 4.3556 | 3
+Red Bull | 589 | 537 | 52 | 9 | 18 | 8 | 5.2558 | 5
+Mercedes | 468 | 433 | 35 | 4 | 9 | 4 | 5.7273 | 3
+Aston Martin | 94 | 94 | 0 | 0 | 0 | 0 | 11.1591 | 3
+Alpine | 65 | 63 | 2 | 0 | 2 | 0 | 12.4286 | 5
+Haas | 58 | 51 | 7 | 0 | 0 | 0 | 11.8182 | 3
+RB | 46 | 40 | 6 | 0 | 0 | 0 | 12.4286 | 6
+Williams | 17 | 17 | 0 | 0 | 0 | 0 | 13.8000 | 11
+Kick Sauber | 4 | 4 | 0 | 0 | 0 | 0 | 15.3864 | 4
+
+Contributi per scuderia (punti):
+Alpine : Pierre Gasly=42, Esteban Ocon=23, Jack Doohan=0
+Aston Martin : Fernando Alonso=70, Lance Stroll=24
+Ferrari : Charles Leclerc=356, Carlos Sainz Jr.=290, Oliver Bearman=6
+Haas : Nico H³lkenberg=41, Kevin Magnussen=16, Oliver Bearman=1
+Kick Sauber : Guanyu Zhou=4, Valtteri Bottas=0
+McLaren : Lando Norris=374, Oscar Piastri=292
+Mercedes : George Russell=245, Lewis Hamilton=223
+RB : Yuki Tsunoda=30, Daniel Ricciardo=12, Liam Lawson=4
+Red Bull : Max Verstappen=437, Sergio PÚrez=152
+Williams : Alexander Albon=12, Franco Colapinto=5, Logan Sargeant=0
+
+Casi di test:
+Round 1 : 20 record, 102 punti
+Round 1-6 : 159 record, 683 punti
+Solo Sprint : 120 record, 216 punti

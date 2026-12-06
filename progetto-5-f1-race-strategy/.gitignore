@@ -5,3 +5,13 @@ __pycache__/
 .ipynb_checkpoints/
 
 dati/originali/
+
+# Immagini locali con diritti di riutilizzo da verificare
+assets/drivers/
+assets/constructors/
+assets/cars/
+
+# Immagini locali con diritti da verificare
+assets/drivers/
+assets/constructors/
+assets/cars/
