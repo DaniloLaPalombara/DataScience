@@ -1,7 +1,10 @@
-
 version: "3.1"
 
 stories:
+
+  # ==========================================================
+  # CONVERSAZIONI GENERALI
+  # ==========================================================
 
   # L'utente saluta e chiede quali operazioni puo svolgere.
   - story: Saluto e richiesta di aiuto
@@ -27,3 +30,211 @@ stories:
       - action: utter_out_of_scope
       - intent: help
       - action: utter_help
+
+
+  # ==========================================================
+  # REGISTRAZIONE E MONITORAGGIO DEGLI ALLENAMENTI
+  # ==========================================================
+
+  # L'utente registra un allenamento, analizza i progressi
+  # e richiede un suggerimento per il prossimo allenamento.
+  - story: Registrazione e monitoraggio delle prestazioni
+    steps:
+
+      - intent: log_workout
+      - action: workout_form
+      - active_loop: workout_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_confirm_workout
+      - slot_was_set:
+          - awaiting_workout_confirmation: true
+
+      - intent: affirm
+      - action: action_save_workout
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+
+      - intent: get_progress
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_execute_consultation
+
+      - intent: suggest_weight
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_execute_consultation
+
+
+  # ==========================================================
+  # GESTIONE DEGLI OBIETTIVI
+  # ==========================================================
+
+  # L'utente consulta il proprio record, imposta un nuovo
+  # obiettivo e successivamente ne verifica lo stato.
+  - story: Dal record personale al nuovo obiettivo
+    steps:
+
+      - intent: get_personal_record
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_execute_consultation
+
+      - intent: set_goal
+      - action: goal_form
+      - active_loop: goal_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_confirm_goal
+      - slot_was_set:
+          - awaiting_goal_confirmation: true
+
+      - intent: affirm
+      - action: action_save_goal
+      - slot_was_set:
+          - awaiting_goal_confirmation: false
+
+      - intent: get_goal
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_execute_consultation
+
+
+  # ==========================================================
+  # ANALISI DELLE PRESTAZIONI
+  # ==========================================================
+
+  # L'utente consulta diverse informazioni relative
+  # alle proprie prestazioni prima di analizzare i progressi.
+  - story: Analisi completa delle prestazioni
+    steps:
+
+      - intent: get_history
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_execute_consultation
+
+      - intent: get_last_workout
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_execute_consultation
+
+      - intent: get_personal_record
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_execute_consultation
+
+      - intent: get_progress
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_execute_consultation
+
+
+  # ==========================================================
+  # INTERRUZIONI E ANNULLAMENTO
+  # ==========================================================
+
+  # Durante la registrazione l'utente richiede aiuto.
+  # Il chatbot riprende il form, che viene poi annullato.
+  - story: Richiesta di aiuto durante la registrazione
+    steps:
+
+      - intent: log_workout
+      - action: workout_form
+      - active_loop: workout_form
+
+      - intent: help
+      - action: utter_help_in_form
+
+      - action: workout_form
+      - active_loop: workout_form
+
+      - intent: cancel
+      - action: action_deactivate_loop
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_cancel_workout
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+
+      - intent: get_history
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_execute_consultation
+
+
+  # ==========================================================
+  # RECUPERO DAGLI ERRORI
+  # ==========================================================
+
+  # Dopo due richieste non comprese, l'utente riformula
+  # correttamente la richiesta e consulta il proprio storico.
+  - story: Recupero da fallback consecutivi
+    steps:
+
+      - intent: nlu_fallback
+      - action: action_handle_fallback
+
+      - intent: nlu_fallback
+      - action: action_handle_fallback
+
+      - intent: get_history
+      - action: action_prepare_consultation
+      - action: exercise_form
+      - active_loop: exercise_form
+      - active_loop: null
+      - slot_was_set:
+          - requested_slot: null
+
+      - action: action_execute_consultation

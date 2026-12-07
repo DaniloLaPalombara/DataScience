@@ -138,3 +138,60 @@ le successive fasi di sviluppo.
 I risultati riguardano test preliminari di sviluppo.
 La valutazione su un dataset indipendente verrà effettuata
 successivamente.
+
+## Giorno 4 – 07/12/2026
+
+### Attività svolte
+
+- Analisi delle criticità nella gestione delle interruzioni durante i form.
+- Individuazione degli errori di classificazione tra gli intent `log_workout` e `set_goal`.
+- Ampliamento del dataset NLU con 30 nuovi esempi di addestramento.
+- Addestramento e confronto delle versioni del modello.
+- Protezione delle mappature degli slot durante la compilazione dei form.
+- Introduzione delle regole di interruzione e ripresa dei form.
+- Implementazione del fallback progressivo su tre livelli attraverso la custom action `ActionHandleFallback`.
+- Gestione degli intent isolati in assenza di operazioni attive.
+- Ampliamento delle stories conversazionali da 3 a 8.
+- Introduzione dei pulsanti interattivi per il menu principale, l'assistenza, le conferme e la selezione degli esercizi ambigui.
+
+### File modificati
+
+- `data/nlu.yml`
+- `domain.yml`
+- `data/rules.yml`
+- `data/stories.yml`
+- `actions/actions.py`
+
+### Risultati dei test
+
+| Test | Risultato |
+|---|---|
+| Classificazione NLU prima della correzione | 8/10 |
+| Classificazione NLU dopo la correzione | 10/10 |
+| Classificazione di nuove formulazioni | 7/8 |
+| Protezione e ripresa dei form | 6/6 |
+| Fallback progressivo controllato | 6/6 |
+| Stories conversazionali | 5/5 |
+| Pulsanti interattivi | 7/7 |
+
+I risultati si riferiscono ai test effettuati durante lo sviluppo e non costituiscono una valutazione indipendente del modello.
+
+### Stato del progetto
+
+Versione attuale: `coach_v13`.
+
+Tutte le modifiche funzionali previste per la quarta giornata sono state implementate e sottoposte a test mirati.
+
+### Criticità riscontrate
+
+- Alcuni messaggi incomprensibili vengono ancora classificati erroneamente come intent validi.
+- L'interazione con i pulsanti attraverso il terminale risulta poco intuitiva.
+- La visualizzazione e il comportamento dei pulsanti su Telegram devono ancora essere verificati.
+
+### Attività rimandate alla quinta giornata
+
+- Test di regressione complessivi.
+- Verifica dell'integrità dei database.
+- Integrazione con Telegram.
+- Valutazione e miglioramento dell'interfaccia conversazionale.
+- Verifica della sicurezza dell'accesso e delle conferme tramite pulsanti.

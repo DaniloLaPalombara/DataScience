@@ -74,6 +74,26 @@ nlu:
     - Con [40](weight) kg ho fatto [5](sets)x[10](reps) di [Lat Machine presa stretta](exercise)
     - [Ieri](date) alla [Leg Extension](exercise) ho eseguito [3](sets)x[14](reps) con [50](weight) kg
     - [Oggi](date) ho fatto [4](sets)x[7](reps) con [85](weight) kg di [Hack Squat](exercise)
+    - Voglio registrare un allenamento
+    - Vorrei registrare un allenamento
+    - Voglio salvare un allenamento
+    - Vorrei salvare un allenamento
+    - Voglio inserire un nuovo allenamento
+    - Vorrei aggiungere un allenamento
+    - Voglio annotare il mio allenamento
+    - Vorrei segnare quello che ho fatto in palestra
+    - Voglio registrare le mie serie
+    - Vorrei registrare una prestazione
+    - Voglio salvare una prestazione
+    - Vorrei memorizzare la mia sessione
+    - Voglio aggiungere una sessione al diario
+    - Vorrei registrare gli esercizi svolti
+    - Voglio inserire i dati del mio allenamento
+    - Voglio registrare un allenamento di [oggi](date)
+    - Vorrei salvare l'allenamento di [ieri](date)
+    - Voglio registrare un allenamento di [Low Row](exercise)
+    - Vorrei registrare le serie di [Face Pull](exercise)
+    - Voglio salvare la mia prestazione di [Leg Extension](exercise)
 
 - intent: get_history
   examples: |
@@ -185,6 +205,16 @@ nlu:
     - Per la [Pec Deck](exercise) il mio obiettivo è [13](reps) ripetizioni con [55](weight) kg
     - Il mio carico obiettivo per [Hack Squat](exercise) è [87.5](weight) kg
     - Voglio impostare un traguardo di [20](reps) ripetizioni per [Dip parallele](exercise)
+    - Voglio registrare un obiettivo
+    - Vorrei registrare un obiettivo
+    - Voglio salvare un obiettivo
+    - Vorrei salvare un obiettivo
+    - Voglio inserire un nuovo obiettivo
+    - Vorrei aggiungere un obiettivo
+    - Voglio definire un nuovo traguardo
+    - Vorrei inserire un target personale
+    - Voglio registrare un obiettivo per [Low Row](exercise)
+    - Vorrei impostare un obiettivo per [Face Pull](exercise)
 
 - intent: get_goal
   examples: |

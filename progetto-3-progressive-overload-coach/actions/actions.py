@@ -1,3 +1,4 @@
+import json
 import math
 import re
 
@@ -331,22 +332,46 @@ class ValidateWorkoutForm(FormValidationAction):
         # Cerca l'esercizio tramite il resolver.
         matches = resolve_exercise(slot_value)
 
+        # Nessun esercizio trovato.
         if len(matches) == 0:
-            dispatcher.utter_message(text="Non ho trovato questo esercizio " "nel tuo storico.")
-
+            dispatcher.utter_message(
+                text="Non ho trovato questo esercizio "
+                     "nel tuo storico."
+            )
             return {"exercise": None}
 
-        # Gestisce gli esercizi ambigui.
+        # Gestisce gli esercizi con più varianti.
         if len(matches) > 1:
             options = "\n".join(f"- {exercise}" for exercise in matches)
+            buttons = []
 
+            for exercise in matches:
+                # Trasmette l'intent inform e il nome canonico.
+                payload = "/inform" + json.dumps(
+                    {"exercise": exercise},
+                    ensure_ascii=False,
+                    separators=(",", ":")
+                )
+
+                # Telegram limita le callback dei pulsanti inline a 64 byte.
+                if len(payload.encode("utf-8")) <= 64:
+                    buttons.append({
+                        "title": exercise,
+                        "payload": payload
+                    })
+
+            # Conserva l'elenco testuale anche per le varianti
+            # il cui payload supera il limite di Telegram.
             dispatcher.utter_message(
-                text="Ho trovato più varianti. "
-                     "Quale intendi?\n\n" + options
+                text=(
+                    "Ho trovato più varianti. "
+                    "Quale intendi?\n\n" + options
+                ),
+                buttons=buttons
             )
-
             return {"exercise": None}
 
+        # Restituisce il nome canonico dell'esercizio.
         return {"exercise": matches[0]}
 
     def validate_weight(
@@ -465,7 +490,11 @@ class ActionConfirmWorkout(Action):
                 f"Ripetizioni per serie: {reps}\n"
                 f"Data: {workout_date}\n\n"
                 "Rispondi sì oppure no."
-            )
+            ),
+            buttons=[
+                {"title": "Conferma", "payload": "/affirm"},
+                {"title": "Annulla", "payload": "/deny"}
+            ]
         )
 
         return [
@@ -870,7 +899,11 @@ class ActionConfirmGoal(Action):
                 "Confermi questo obiettivo?\n\n"
                 + description
                 + "\n\nRispondi sì oppure no."
-            )
+            ),
+            buttons=[
+                {"title": "Conferma", "payload": "/affirm"},
+                {"title": "Annulla", "payload": "/deny"}
+            ]
         )
 
         return [
@@ -1406,3 +1439,92 @@ class ActionExecuteConsultation(Action):
             )
 
         return reset_consultation_slots()
+
+
+# ============================================================
+# GESTIONE DEL FALLBACK
+# ============================================================
+
+class ActionHandleFallback(Action):
+    """Gestisce progressivamente i fallback NLU consecutivi."""
+
+    def name(self) -> Text:
+        return "action_handle_fallback"
+
+    def run(self, dispatcher, tracker, domain):
+        fallback_count = 0
+
+        # Analizza gli eventi della conversazione dal più recente.
+        for event in reversed(tracker.events):
+            # Non considera gli eventi precedenti a un riavvio,
+            # una nuova sessione o un annullamento di eventi.
+            if event.get("event") in (
+                "restart", "session_started", "rewind", "undo"
+            ):
+                break
+
+            # Considera esclusivamente i messaggi dell'utente.
+            if event.get("event") != "user":
+                continue
+
+            intent = (
+                event.get("parse_data", {})
+                .get("intent", {})
+                .get("name")
+            )
+
+            # Conta soltanto i fallback consecutivi.
+            if intent == "nlu_fallback":
+                fallback_count += 1
+            else:
+                break
+
+        # Recupera l'eventuale form attivo.
+        active_form = tracker.active_loop.get("name")
+
+        # Verifica se è in corso una conferma.
+        awaiting_confirmation = (
+            tracker.get_slot("awaiting_workout_confirmation")
+            or tracker.get_slot("awaiting_goal_confirmation")
+        )
+
+        # Primo fallback: richiede di riformulare.
+        if fallback_count <= 1:
+            dispatcher.utter_message(response="utter_fallback")
+
+        # Secondo fallback: fornisce indicazioni contestuali.
+        elif fallback_count == 2:
+            if active_form:
+                dispatcher.utter_message(
+                    text="Prova a rispondere soltanto "
+                         "alla domanda che ti ho posto."
+                )
+            elif awaiting_confirmation:
+                dispatcher.utter_message(response="utter_confirmation_required")
+            else:
+                dispatcher.utter_message(
+                    text="Prova a formulare una richiesta "
+                         "più precisa, ad esempio: "
+                         "mostrami lo storico di Low Row."
+                )
+
+        # Terzo fallback e successivi: offre assistenza.
+        else:
+            if active_form:
+                dispatcher.utter_message(
+                    text="Non riesco ancora a comprendere "
+                         "la risposta. Puoi riprovare oppure "
+                         "scrivere annulla per interrompere "
+                         "l'operazione."
+                )
+            elif awaiting_confirmation:
+                dispatcher.utter_message(response="utter_confirmation_required")
+            else:
+                dispatcher.utter_message(
+                    text="Non riesco ancora a comprendere "
+                         "la tua richiesta."
+                )
+                dispatcher.utter_message(response="utter_help")
+
+        # Non modifica gli slot né interrompe l'operazione.
+        return []

@@ -47,13 +47,25 @@ slots:
     type: text
     influence_conversation: false
     mappings:
+      # Una nuova operazione puo' indicare l'esercizio solo fuori dai form.
       - type: from_entity
         entity: exercise
+        intent:
+          - log_workout
+          - get_history
+          - get_last_workout
+          - get_progress
+          - get_personal_record
+          - set_goal
+          - get_goal
+          - suggest_weight
         conditions:
           - active_loop: null
 
+      # Nel form, acquisisce l'esercizio solo da una risposta informativa.
       - type: from_entity
         entity: exercise
+        intent: inform
         conditions:
           - active_loop: workout_form
             requested_slot: exercise
@@ -166,9 +178,7 @@ slots:
 
       - type: from_entity
         entity: weight
-        intent:
-          - inform
-          - set_goal
+        intent: inform
         conditions:
           - active_loop: goal_form
 
@@ -185,9 +195,7 @@ slots:
 
       - type: from_entity
         entity: reps
-        intent:
-          - inform
-          - set_goal
+        intent: inform
         conditions:
           - active_loop: goal_form
 
@@ -214,9 +222,7 @@ slots:
     influence_conversation: false
     mappings:
       - type: from_text
-        intent:
-          - inform
-          - set_goal
+        intent: inform
         conditions:
           - active_loop: goal_form
             requested_slot: goal_target
@@ -258,24 +264,84 @@ slots:
 # Messaggi predefiniti utilizzati dal chatbot.
 responses:
 
+  # Saluto iniziale con menu delle funzionalità.
   utter_greet:
     - text: "Ciao! Sono il tuo Progressive Overload Coach. Come posso aiutarti?"
-    - text: "Ciao! Vuoi registrare un allenamento o consultare i tuoi progressi?"
+      buttons:
+        - title: "Registra allenamento"
+          payload: "/log_workout"
+
+        - title: "Consulta storico"
+          payload: "/get_history"
+
+        - title: "Ultimo allenamento"
+          payload: "/get_last_workout"
+
+        - title: "Analizza progressi"
+          payload: "/get_progress"
+
+        - title: "Record personali"
+          payload: "/get_personal_record"
+
+        - title: "Imposta obiettivo"
+          payload: "/set_goal"
+
+        - title: "Controlla obiettivi"
+          payload: "/get_goal"
+
+        - title: "Suggerisci carico"
+          payload: "/suggest_weight"
 
   utter_goodbye:
     - text: "Alla prossima! Buon allenamento!"
     - text: "A presto! Continua a monitorare i tuoi progressi."
 
+  # Elenco delle funzionalità disponibili.
   utter_help:
-    - text: |
-        Posso aiutarti a:
-        - Registrare nuovi allenamenti.
-        - Consultare lo storico.
-        - Recuperare l'ultimo allenamento.
-        - Monitorare i progressi.
-        - Cercare i record personali.
-        - Registrare e controllare gli obiettivi.
-        - Suggerire una progressione dei carichi.
+    - text: "Posso aiutarti con le seguenti operazioni. Selezionane una oppure scrivi la tua richiesta."
+      buttons:
+        - title: "Registra allenamento"
+          payload: "/log_workout"
+
+        - title: "Consulta storico"
+          payload: "/get_history"
+
+        - title: "Ultimo allenamento"
+          payload: "/get_last_workout"
+
+        - title: "Analizza progressi"
+          payload: "/get_progress"
+
+        - title: "Record personali"
+          payload: "/get_personal_record"
+
+        - title: "Imposta obiettivo"
+          payload: "/set_goal"
+
+        - title: "Controlla obiettivi"
+          payload: "/get_goal"
+
+        - title: "Suggerisci carico"
+          payload: "/suggest_weight"
+
+  # Assistenza durante la compilazione di un form.
+  utter_help_in_form:
+    - text: "Completa l'operazione rispondendo alla domanda che ti ho posto. Se vuoi interromperla, scrivi annulla."
+      buttons:
+        - title: "Annulla operazione"
+          payload: "/cancel"
+
+  # Gestione delle informazioni prive di contesto.
+  utter_unexpected_information:
+    - text: "Non ho capito a quale operazione ti riferisci. Vuoi registrare un allenamento, consultare i tuoi dati oppure impostare un obiettivo?"
+
+  # Conferma o rifiuto senza un'operazione in sospeso.
+  utter_no_pending_confirmation:
+    - text: "Non ci sono operazioni da confermare."
+
+  # Annullamento senza un'operazione in corso.
+  utter_no_active_operation:
+    - text: "Non ci sono operazioni da annullare."
 
   utter_out_of_scope:
     - text: "Posso aiutarti soltanto con gli allenamenti, i progressi e gli obiettivi."
@@ -312,6 +378,10 @@ responses:
 
   utter_ask_exercise_form_exercise:
     - text: "Di quale esercizio vuoi consultare i dati?"
+
+  # Messaggio condiviso quando l'utente interrompe un form.
+  utter_form_in_progress:
+    - text: "C'è già un'operazione in corso. Rispondi alla domanda oppure scrivi annulla per interromperla."
 
   utter_confirmation_required:
     - text: "Prima di effettuare una nuova richiesta, conferma o annulla l'operazione in corso. Rispondi sì oppure no."
@@ -373,6 +443,9 @@ actions:
   - action_confirm_goal
   - action_save_goal
   - action_cancel_goal
+
+  # Gestione delle incomprensioni consecutive.
+  - action_handle_fallback
 
 # CONFIGURAZIONE DELLA SESSIONE
 session_config:

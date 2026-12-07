@@ -8,29 +8,39 @@ rules:
   # ==========================================================
 
   - rule: Saluto
+    condition:
+      - active_loop: null
     steps:
       - intent: greet
       - action: utter_greet
 
   - rule: Arrivederci
+    condition:
+      - active_loop: null
     steps:
       - intent: goodbye
       - action: utter_goodbye
 
   - rule: Richiesta di aiuto
+    condition:
+      - active_loop: null
     steps:
       - intent: help
       - action: utter_help
 
   - rule: Richiesta fuori contesto
+    condition:
+      - active_loop: null
     steps:
       - intent: out_of_scope
       - action: utter_out_of_scope
 
   - rule: Gestione fallback
+    condition:
+      - active_loop: null
     steps:
       - intent: nlu_fallback
-      - action: utter_fallback
+      - action: action_handle_fallback
 
 
   # ==========================================================
@@ -464,3 +474,468 @@ rules:
       - action: action_prepare_consultation
       - action: exercise_form
       - active_loop: exercise_form
+
+
+  # ==========================================================
+  # INTERRUZIONI DURANTE WORKOUT_FORM
+  # ==========================================================
+
+  - rule: workout_form - interruzione log_workout
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: log_workout
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione get_history
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: get_history
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione get_last_workout
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: get_last_workout
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione get_progress
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: get_progress
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione get_personal_record
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: get_personal_record
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione set_goal
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: set_goal
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione get_goal
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: get_goal
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione suggest_weight
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: suggest_weight
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione greet
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: greet
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione goodbye
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: goodbye
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione affirm
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: affirm
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione deny
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: deny
+      - action: utter_form_in_progress
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione help
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: help
+      - action: utter_help_in_form
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione out_of_scope
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: out_of_scope
+      - action: utter_out_of_scope
+      - action: workout_form
+      - active_loop: workout_form
+
+  - rule: workout_form - interruzione nlu_fallback
+    condition:
+      - active_loop: workout_form
+    steps:
+      - intent: nlu_fallback
+      - action: action_handle_fallback
+      - action: workout_form
+      - active_loop: workout_form
+
+
+  # ==========================================================
+  # INTERRUZIONI DURANTE GOAL_FORM
+  # ==========================================================
+
+  - rule: goal_form - interruzione log_workout
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: log_workout
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione get_history
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: get_history
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione get_last_workout
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: get_last_workout
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione get_progress
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: get_progress
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione get_personal_record
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: get_personal_record
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione set_goal
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: set_goal
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione get_goal
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: get_goal
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione suggest_weight
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: suggest_weight
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione greet
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: greet
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione goodbye
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: goodbye
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione affirm
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: affirm
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione deny
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: deny
+      - action: utter_form_in_progress
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione help
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: help
+      - action: utter_help_in_form
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione out_of_scope
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: out_of_scope
+      - action: utter_out_of_scope
+      - action: goal_form
+      - active_loop: goal_form
+
+  - rule: goal_form - interruzione nlu_fallback
+    condition:
+      - active_loop: goal_form
+    steps:
+      - intent: nlu_fallback
+      - action: action_handle_fallback
+      - action: goal_form
+      - active_loop: goal_form
+
+
+  # ==========================================================
+  # INTERRUZIONI DURANTE EXERCISE_FORM
+  # ==========================================================
+
+  - rule: exercise_form - interruzione log_workout
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: log_workout
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione get_history
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: get_history
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione get_last_workout
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: get_last_workout
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione get_progress
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: get_progress
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione get_personal_record
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: get_personal_record
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione set_goal
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: set_goal
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione get_goal
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: get_goal
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione suggest_weight
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: suggest_weight
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione greet
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: greet
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione goodbye
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: goodbye
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione affirm
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: affirm
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione deny
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: deny
+      - action: utter_form_in_progress
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione help
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: help
+      - action: utter_help_in_form
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione out_of_scope
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: out_of_scope
+      - action: utter_out_of_scope
+      - action: exercise_form
+      - active_loop: exercise_form
+
+  - rule: exercise_form - interruzione nlu_fallback
+    condition:
+      - active_loop: exercise_form
+    steps:
+      - intent: nlu_fallback
+      - action: action_handle_fallback
+      - action: exercise_form
+      - active_loop: exercise_form
+
+
+  # ==========================================================
+  # GESTIONE DEGLI INTENT PRIVI DI CONTESTO
+  # ==========================================================
+
+  - rule: Informazione senza operazione attiva
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+          - awaiting_goal_confirmation: false
+    steps:
+      - intent: inform
+      - action: utter_unexpected_information
+
+  - rule: Conferma senza operazione attiva
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+          - awaiting_goal_confirmation: false
+    steps:
+      - intent: affirm
+      - action: utter_no_pending_confirmation
+
+  - rule: Rifiuto senza operazione attiva
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+          - awaiting_goal_confirmation: false
+    steps:
+      - intent: deny
+      - action: utter_no_pending_confirmation
+
+  - rule: Annullamento senza operazione attiva
+    condition:
+      - active_loop: null
+      - slot_was_set:
+          - awaiting_workout_confirmation: false
+          - awaiting_goal_confirmation: false
+    steps:
+      - intent: cancel
+      - action: utter_no_active_operation
