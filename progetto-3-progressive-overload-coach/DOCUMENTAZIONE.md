@@ -195,3 +195,65 @@ Tutte le modifiche funzionali previste per la quarta giornata sono state impleme
 - Integrazione con Telegram.
 - Valutazione e miglioramento dell'interfaccia conversazionale.
 - Verifica della sicurezza dell'accesso e delle conferme tramite pulsanti.
+
+## Giorno 5 – 09/12/2026
+
+### Attività svolte
+
+- Sincronizzazione del repository GitHub.
+- Esecuzione dei test di regressione delle otto funzionalità principali del modello V13.
+- Verifica dell'integrità dei database SQLite e della protezione dei dati privati.
+- Creazione del bot Telegram Progressive Overload Coach tramite BotFather.
+- Implementazione del connettore Telegram personalizzato.
+- Introduzione dell'autenticazione del webhook mediante codice segreto.
+- Implementazione del controllo degli utenti autorizzati.
+- Configurazione del tunnel HTTPS mediante ngrok.
+- Collegamento del modello V13 a Telegram.
+- Miglioramento della disposizione dei pulsanti sui dispositivi mobili.
+- Introduzione del controllo delle conferme scadute e dei pulsanti già utilizzati.
+- Esecuzione dei test funzionali e di sicurezza attraverso Telegram.
+
+### File creati e modificati
+
+- `telegram_channel.py`: nuovo connettore Telegram personalizzato.
+- `credentials.yml`: configurazione locale del canale Telegram, esclusa dal repository.
+
+### Risultati dei test
+
+| Test | Risultato |
+|---|---|
+| Regressione V13 | 8/8 |
+| Sicurezza del connettore | 7/7 |
+| Sicurezza delle conferme | 6/6 |
+| Funzionalità su Telegram | 11/11 |
+| Accesso da account non autorizzato | 1/1 |
+| Totale | 33/33 |
+
+### Verifica dei database
+
+| Indicatore | Database originale | Database di test |
+|---|---|---|
+| Serie registrate | 1170 | 1182 |
+| Obiettivi | 0 | 9 |
+| Integrità | OK | OK |
+
+### Stato del progetto
+
+Versione attuale: `coach_v13`.
+
+Il chatbot è funzionante sia attraverso il terminale sia attraverso Telegram. Tutte le otto funzionalità principali sono state verificate.
+
+### Limiti riscontrati
+
+- La formattazione dei messaggi può essere ulteriormente migliorata.
+- Il funzionamento tramite Telegram dipende dalla disponibilità dei server locali e del tunnel ngrok.
+- La gestione delle conferme utilizza una memoria temporanea.
+- I controlli di sicurezza effettuati riguardano gli scenari di test previsti e non costituiscono una verifica esaustiva.
+
+### Attività successive
+
+- Implementazione dei test automatici.
+- Costruzione di un dataset di valutazione NLU indipendente.
+- Valutazione quantitativa del riconoscimento degli intent e delle entità.
+- Analisi degli errori e confronto delle prestazioni.
+- Preparazione dei risultati per la tesina.
