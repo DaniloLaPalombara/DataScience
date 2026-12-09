@@ -44,7 +44,7 @@ Nel progetto sono stati adottati tre approcci principali:
 
 - **Zero-shot prompting:** richiesta diretta iniziale, senza esempi di soluzione; utilizzata in ER-01 e DASH-01 per osservare la risposta spontanea del modello.
 - **Prompting contestualizzato:** introduzione della struttura effettiva dei dati, dei vincoli applicativi, delle definizioni dei KPI e del formato desiderato. È l'approccio adottato in ER-02 e DASH-02.
-- **Feedback iterativo:** utilizzo delle criticità osservate in una risposta precedente per formulare una richiesta correttiva, come in ER-03, DASH-03, DASH-03b e DASH-04.
+- **Feedback iterativo:** utilizzo delle criticità osservate in una risposta precedente per formulare una richiesta correttiva, come in ER-03, DASH-03, DASH-03b, DASH-04 e DASH-05. Quest’ultimo esperimento utilizza il feedback emerso dall’uso effettivo dell’applicazione già validata.
 
 Le slide distinguono il prompting zero-shot da one-shot, few-shot e multi-shot, che prevedono esempi di coppie input-output [1, p. 97]. La sola fornitura dei CSV non costituisce un esperimento few-shot. Per le immagini è stato invece utilizzato un riferimento stilistico approvato, seguito da richieste correttive; tale pratica è descritta come generazione guidata da esempi visivi, non come una prova controllata di few-shot prompting.
 
@@ -87,7 +87,7 @@ Particolare attenzione è stata dedicata ai valori mancanti. Una posizione final
 | laps | 2 | 0 |
 | pitStops | 0 | 120 |
 
-I punti mancanti sono interpretati come zero esclusivamente durante le aggregazioni; i CSV mantengono i valori originali. Le medie delle posizioni escludono le posizioni non numeriche. I pit stop mancanti delle Sprint non vengono interpretati come assenza di soste. Nei GP si rilevano 43 DNF, 3 DNS e 2 DSQ.
+I punti mancanti sono interpretati come zero durante le aggregazioni e, in DASH-05, nella visualizzazione dei risultati individuali; i CSV mantengono i valori originali. Le medie delle posizioni escludono le posizioni non numeriche. I pit stop mancanti delle Sprint non vengono interpretati come assenza di soste. Nei GP si rilevano 43 DNF, 3 DNS e 2 DSQ.
 
 Le aggregazioni dei punti sono state confrontate con le classifiche stagionali presenti nella stessa fonte: 24 corrispondenze su 24 per i piloti e 10 su 10 per le scuderie. Tale confronto verifica la coerenza interna con F1DB, non costituisce una certificazione indipendente dei dati FIA.
 
@@ -162,7 +162,7 @@ I grafici cumulativi sommano progressivamente i punti delle sessioni in ordine c
 
 ### 4.4 Generazione sperimentale delle dashboard
 
-Sono stati condotti cinque esperimenti di generazione e revisione del codice, mantenendo GPT-6 Medium per le richieste testuali. I prompt originali, le risposte e le valutazioni sono archiviati in `prompt/parte_a/`.
+Sono stati condotti sei esperimenti di generazione e revisione del codice, mantenendo GPT-6 Medium per le richieste testuali. I prompt originali, le risposte e le valutazioni sono archiviati in `prompt/parte_a/`.
 
 **DASH-01 – Zero-shot.** Una richiesta generale ha prodotto un'applicazione eseguibile, con classifiche e aggregazioni principali corrette. Mancavano però filtri per tipologia di sessione, alcuni KPI, la gestione completa delle parità e alcuni grafici richiesti. La soluzione iniziale è stata utilizzata come riferimento per individuare le informazioni da specificare.
 
@@ -172,7 +172,9 @@ Sono stati condotti cinque esperimenti di generazione e revisione del codice, ma
 
 **DASH-03b – Correzione mirata.** Il prompt ha richiesto la sola correzione di questi due aspetti, conservando il resto del programma. Il modello ha dichiarato di aver modificato due funzioni condivise in `dashboard_piloti.py`. La verifica locale ha confermato il comportamento corretto. La nuova palette distingue GP (viola `#A78BFA`) e Sprint (ambra `#FBBF24`). Il codice intermedio non è stato conservato come versione autonoma.
 
-**DASH-04 – Ottimizzazione grafica.** Dopo l'inserimento dei 64 assets, gli screenshot hanno evidenziato riquadri delle immagini troppo piccoli e una disposizione sbilanciata dei sei KPI. Il prompt ha richiesto ritratti, loghi e monoposto più visibili e una griglia adattiva, senza modificare le funzionalità analitiche. La versione definitiva è stata verificata localmente, archiviata in DASH-04 e integrata nella cartella principale. DASH-03 era stata inizialmente sovrascritta durante le revisioni; il recupero della versione originale è stato previsto a partire dallo ZIP conservato.
+**DASH-04 – Ottimizzazione grafica.** Dopo l'inserimento dei 64 assets, gli screenshot hanno evidenziato riquadri delle immagini troppo piccoli e una disposizione sbilanciata dei sei KPI. Il prompt ha richiesto ritratti, loghi e monoposto più visibili e una griglia adattiva, senza modificare le funzionalità analitiche. La versione è stata verificata localmente, archiviata in DASH-04 e integrata nella cartella principale come prima versione completa. DASH-03 era stata inizialmente sovrascritta durante le revisioni; il recupero della versione originale è stato effettuato a partire dallo ZIP conservato.
+
+**DASH-05 – Feedback basato sull’utilizzo e ottimizzazione dell’usabilità.** L’utilizzo di DASH-04 ha evidenziato valori mancanti visualizzati come `None`, decimali superflui, motivi di ritiro in inglese, caselle booleane per le pole position e controlli mostrati anche nelle sezioni in cui non erano necessari. Una prima prototipazione è stata svolta nella chat di progetto; successivamente è stato formulato un prompt ufficiale nella chat sperimentale, con GPT-6 Medium, allegando la base DASH-04 e gli screenshot. La richiesta specificava i 19 motivi di ritiro e le relative traduzioni, i formati numerici, la rappresentazione delle pole con la scritta POLE in viola, la navigazione mediante pulsanti, i menu dei round con il nome del Gran Premio e il ripristino dei filtri. L’output comprende tre moduli Python aggiornati. La separazione delle chiavi permanenti dello stato dai widget consente di mantenere il soggetto di riferimento e le selezioni aggiuntive passando da una sezione all’altra. Il rendering condizionale sostituisce le precedenti schede e mostra soltanto i controlli pertinenti. Il collaudo locale è stato confermato dall’operatore; DASH-05 è stata archiviata separatamente e integrata nel progetto principale il 9 dicembre 2026. Non sono state introdotte nuove formule o dipendenze.
 
 ### 4.5 Valutazione delle tecniche di prompting
 
@@ -198,10 +200,11 @@ Per confrontare le dashboard sono stati stabiliti dieci criteri qualitativi.
 | DASH-03 | 9 | 1 | 0 |
 | DASH-03b | 9 | 1 | 0 |
 | DASH-04 | 10 | 0 | 0 |
+| DASH-05 | 10 | 0 | 0 |
 
-L'incremento più evidente si osserva tra DASH-01 e DASH-02, quando la richiesta viene arricchita con informazioni specifiche sul dataset e sui risultati attesi. Le successive revisioni si concentrano principalmente sull'usabilità, criterio rimasto parzialmente soddisfatto fino alla versione finale. La valutazione conclusiva di 10/10 indica che i dieci criteri definiti sono stati giudicati soddisfatti sulla base dei controlli e delle prove locali confermate dall'operatore; non equivale a una garanzia assoluta di correttezza né a una misura di accuratezza statistica.
+L'incremento più evidente si osserva tra DASH-01 e DASH-02, quando la richiesta viene arricchita con informazioni specifiche sul dataset e sui risultati attesi. Le successive revisioni si concentrano principalmente sull'usabilità, criterio rimasto parzialmente soddisfatto fino a DASH-03b. DASH-04 raggiunge tutti i criteri e DASH-05 mantiene la medesima valutazione, introducendo ulteriori miglioramenti richiesti durante l’utilizzo. Il punteggio non distingue il grado di miglioramento tra due versioni che soddisfano entrambe tutti i criteri. La valutazione conclusiva di 10/10 indica che i dieci criteri definiti sono stati giudicati soddisfatti sulla base dei controlli e delle prove locali confermate dall'operatore; non equivale a una garanzia assoluta di correttezza né a una misura di accuratezza statistica.
 
-Le risposte del modello comprendono anche verifiche dichiarate in ambienti diversi da quello locale. Ad esempio, DASH-03 dichiara 42 combinazioni di regressione e 85 grafici serializzati mediante simulazione di Streamlit, ma non un'esecuzione reale nel browser. Tali dichiarazioni sono conservate negli output originali e distinte dai test effettuati sul computer dell'operatore.
+Le risposte del modello comprendono anche verifiche dichiarate in ambienti diversi da quello locale. Ad esempio, DASH-03 dichiara 42 combinazioni di regressione e 85 grafici serializzati mediante simulazione di Streamlit, ma non un'esecuzione reale nel browser. Per DASH-05 il modello dichiara 88 passaggi simulati dell’interfaccia, 163 grafici Plotly serializzati e 19 traduzioni verificate. Anche in questo caso Streamlit non era installato nell’ambiente di generazione e le versioni di Python, Pandas e Plotly differivano da quelle locali. Tali dichiarazioni sono conservate negli output originali e distinte dai test effettuati sul computer dell'operatore. La valutazione finale di DASH-05 si basa anche sul collaudo locale confermato dall’operatore e sulla successiva esecuzione del verificatore indipendente.
 
 ### 4.6 Generazione degli assets grafici
 
@@ -226,7 +229,7 @@ L'ambiente locale utilizzato comprende Python 3.12.10, Pandas 3.1.2, Streamlit 1
 | dashboard_piloti.py | Profili, grafici e funzioni grafiche condivise |
 | dashboard_scuderie.py | Profili delle scuderie, confronti e contributi individuali |
 
-L'applicazione è suddivisa nelle schede Profilo individuale, Classifica generale e Confronti multipli. I quattro indicatori generali mostrano weekend, piloti, scuderie e punti del periodo filtrato. Il numero di weekend è distinto dal numero di sessioni.
+La versione attuale DASH-05 suddivide l’applicazione nelle sezioni Profilo individuale, Classifica generale e Confronti multipli, selezionabili mediante un controllo segmentato di Streamlit. Viene eseguito soltanto il codice della sezione attiva. Il selettore dei soggetti aggiuntivi compare esclusivamente nei confronti; la classifica non mostra selettori individuali. La barra laterale utilizza pulsanti per dashboard e sessioni, due menu per delimitare l’intervallo dei round e un comando di ripristino dei filtri. I quattro indicatori generali mostrano weekend, piloti, scuderie e punti del periodo filtrato. Il numero di weekend è distinto dal numero di sessioni. Le tabelle presentano interi senza decimali superflui, medie e percentuali a due decimali, trattini per i dati non disponibili e motivi di ritiro tradotti. Le trasformazioni sono limitate alle copie destinate alla visualizzazione.
 
 La dashboard piloti presenta i sei KPI individuali, la classifica, i punti cumulativi, la distribuzione GP/Sprint e il confronto tra partenza e arrivo. La dashboard scuderie presenta i sei KPI collettivi, la classifica, le visualizzazioni comparative e il contributo dei singoli piloti. I profili integrano immagini, bandiere e colori delle scuderie; per un pilota multi-scuderia il colore può essere neutro.
 
@@ -236,7 +239,7 @@ L'applicazione si avvia dalla cartella principale tramite:
 python -m streamlit run parte_a_dashboard/app.py
 ```
 
-Gli screenshot finali sono da consultare nell'archivio locale DASH-04; non sono incorporati nella presente versione Markdown destinata al repository pubblico, poiché contengono assets con diritti di redistribuzione non accertati.
+Gli screenshot finali sono da consultare nell’archivio locale `prompt/parte_a/DASH-05/` (`dashboard_scuderie.png` e `dashboard_confronti_piloti.png`). Sono stati recuperati anche screenshot di DASH-02, DASH-03 e DASH-04; DASH-03b non dispone di schermate dedicate attribuibili con certezza. Le immagini non sono incorporate nella presente versione Markdown destinata al repository pubblico, poiché possono contenere assets con diritti di redistribuzione non accertati.
 
 ### 4.8 Validazione numerica e funzionale
 
@@ -275,17 +278,19 @@ Per McLaren, i 374 punti di Norris e i 292 di Piastri corrispondono rispettivame
 
 La verifica locale ha incluso il comportamento dei filtri, i confronti multipli, la gestione dei soggetti multi-scuderia, le percentuali non disponibili e la resa grafica. L'operatore ha confermato il superamento dei test finali. Dopo l'integrazione nel progetto principale, il confronto SHA-256 ha restituito quattro corrispondenze su quattro tra i moduli copiati e la versione DASH-04. Sono stati verificati anche la presenza dei 64 assets, la compilazione dei moduli, la compatibilità delle dipendenze tramite `pip check`, l'esecuzione dello script indipendente e l'avvio di Streamlit. I quattro hash confrontati attestano l'identità delle copie, non da soli l'assenza di regressioni rispetto alle versioni precedenti.
 
+Per DASH-05 è stato effettuato un ulteriore collaudo locale delle tabelle, della navigazione, della persistenza delle selezioni e dei filtri. Dopo l’integrazione dei tre moduli aggiornati nella cartella principale, il 9 dicembre 2026 la compilazione non ha restituito errori, `pip check` ha riportato l’assenza di dipendenze incompatibili e `verifica_kpi.py` ha restituito gli stessi valori di riferimento per i 24 piloti, le 10 scuderie, i contributi e i tre casi di filtro. Questo ultimo script verifica i dati e i risultati attesi in modo indipendente, non direttamente l’interfaccia: per quest’ultima si fa riferimento al collaudo locale e agli screenshot. Il confronto degli hash relativo a DASH-04 non viene attribuito a DASH-05.
+
 ### 4.9 Supervisione umana e limitazioni
 
 Gli esperimenti hanno evidenziato la necessità di distinguere una risposta plausibile da un risultato verificato. Gli attributi ipotetici dello schema iniziale, la mancata distinzione GP/Sprint, le funzionalità omesse e le immagini duplicate sono esempi concreti di output non pienamente aderenti alle richieste. Non tutti questi casi costituiscono allucinazioni in senso stretto: alcuni sono omissioni o problemi di usabilità.
 
 L'operatore ha svolto un ruolo human-in-the-loop, controllando le risposte rispetto ai CSV, definendo i criteri di valutazione, eseguendo le applicazioni e indicando le correzioni. Non è stato modificato l'addestramento del modello. Gli esperimenti sono stati svolti con richieste sequenziali, senza ripetizioni sistematiche o gruppi di controllo, e la valutazione dipende dalle rubriche progettuali adottate.
 
-La riproducibilità numerica è favorita dai CSV elaborati, dagli script di controllo, dalle dipendenze dichiarate e dai prompt conservati. La riproduzione esatta degli output generativi non è garantita, e non è disponibile una copia autonoma del codice intermedio DASH-03b. I dati sono limitati alla stagione 2024 e la verifica delle classifiche usa la stessa fonte F1DB. Le immagini restano illustrative, con diritti di redistribuzione non definitivamente accertati.
+La riproducibilità numerica è favorita dai CSV elaborati, dagli script di controllo, dalle dipendenze dichiarate e dai prompt conservati. La riproduzione esatta degli output generativi non è garantita, e non è disponibile una copia autonoma del codice intermedio DASH-03b. I dati sono limitati alla stagione 2024 e la verifica delle classifiche usa la stessa fonte F1DB. Le immagini restano illustrative, con diritti di redistribuzione non definitivamente accertati. In DASH-05 alcune colonne numeriche contenenti valori mancanti sono convertite in testo nella copia di visualizzazione per mostrare i trattini; l’ordinamento interattivo di tali colonne può quindi essere lessicografico. Non sono state misurate quantitativamente le prestazioni dell’interfaccia dopo il passaggio al rendering condizionale.
 
 ### 4.10 Considerazioni conclusive della Parte A
 
-La Parte A ha prodotto uno schema coerente con i dati e un'applicazione interattiva per l'analisi delle prestazioni di piloti e scuderie. I tre esperimenti E-R e i cinque esperimenti sulle dashboard documentano un progressivo miglioramento dell'aderenza ai requisiti, accompagnato da due percorsi di generazione grafica.
+La Parte A ha prodotto uno schema coerente con i dati e un'applicazione interattiva per l'analisi delle prestazioni di piloti e scuderie. I tre esperimenti E-R e i sei esperimenti sulle dashboard documentano un progressivo miglioramento dell'aderenza ai requisiti, accompagnato da due percorsi di generazione grafica. Complessivamente si distinguono nove esperimenti testuali e due percorsi grafici, questi ultimi comprendenti più iterazioni. DASH-05 evidenzia inoltre che il feedback dell’utente può migliorare la fruibilità di una soluzione già giudicata adeguata ai requisiti analitici.
 
 Il risultato principale è la dimostrazione, nel contesto specifico del progetto, dell'utilità di combinare istruzioni contestualizzate, feedback e controlli indipendenti. La Generative AI ha supportato la produzione degli artefatti; la loro accettazione è dipesa dalle verifiche condotte dall'operatore. La qualità del prodotto non viene quindi attribuita esclusivamente al modello, ma al processo di interazione e validazione.
 

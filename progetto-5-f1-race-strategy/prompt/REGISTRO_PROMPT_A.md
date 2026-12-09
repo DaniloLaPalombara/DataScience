@@ -343,3 +343,66 @@ nei volti, nelle livree e negli sponsor.
 Gli assets grafici hanno finalita illustrative
 e non intervengono nei calcoli analitici.
 
+
+## DASH-05 - Ottimizzazione dell'interfaccia e dell'esperienza utente
+
+- Data: 09/12/2026.
+- Modello: GPT-6 Medium.
+- Versione di partenza: DASH-04.
+- Tecnica: feedback iterativo basato sull'utilizzo reale.
+- Input: codice DASH-04, screenshot e requisiti correttivi.
+- Output: tre moduli Python aggiornati.
+
+### Obiettivo
+
+Migliorare la leggibilita delle tabelle, la localizzazione
+e l'organizzazione dei controlli, preservando la logica
+analitica gia validata.
+
+### Metodologia
+
+Prima prototipazione nella chat di progetto, seguita
+dalla formulazione di un prompt ufficiale nella chat
+sperimentale, utilizzando DASH-04 come base.
+
+### Risultato
+
+- Traduzione dei 19 motivi di ritiro.
+- Gestione grafica dei valori mancanti.
+- Formattazione numerica.
+- Pole position testuali.
+- Navigazione mediante pulsanti.
+- Selettori contestuali alle sezioni.
+- Persistenza delle selezioni.
+- Nuovi filtri temporali e pulsante di ripristino.
+
+### Valutazione
+
+V1-V10: tutti soddisfatti.
+
+Il modello ha dichiarato 88 passaggi simulati
+dell'interfaccia e 163 grafici Plotly serializzati.
+
+Il collaudo locale e la successiva esecuzione del
+verificatore indipendente hanno confermato il mantenimento
+dei risultati numerici di riferimento.
+
+La valutazione e qualitativa, non statistica.
+
+### Limitazioni
+
+Possibile ordinamento lessicografico delle colonne
+numeriche convertite in testo per mostrare i trattini.
+Nessuna misurazione quantitativa delle prestazioni.
+
+### Materiale archiviato
+
+- parte_a/DASH-05/prompt.txt
+- parte_a/DASH-05/output.md
+- parte_a/DASH-05/valutazione.md
+- parte_a/DASH-05/codice/
+- parte_a/DASH-05/dashboard_scuderie.png
+- parte_a/DASH-05/dashboard_confronti_piloti.png
+
+Versione approvata e integrata nel progetto principale.
+

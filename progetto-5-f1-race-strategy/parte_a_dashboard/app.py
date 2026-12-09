@@ -60,11 +60,86 @@ st.markdown('''<style>
 .f1-person strong {font-size:1rem;} .f1-person .f1-value {font-size:1.45rem;}
 .f1-track {height:7px; border-radius:5px; background:#343946; overflow:hidden; margin-top:6px;}
 .f1-fill {height:100%; border-radius:5px; background:var(--accent);}
+/* Pulsanti nativi: solo il selezionato ha il colore della sessione. */
+.f1-sidebar-title {border-left:4px solid #E10600; padding-left:12px; margin:4px 0 18px;}
+.f1-sidebar-title strong {font-size:1.35rem; letter-spacing:-.03em;}
+.f1-sidebar-title span {font-size:.75rem; color:#B5BDC9; letter-spacing:.12em;}
+[data-testid="stSidebar"] button[kind="primary"] {font-weight:700;}
+[data-testid="stSidebar"] .st-key-f1_gp button[kind="primary"] {background:#A78BFA; border-color:#A78BFA; color:#101218;}
+[data-testid="stSidebar"] .st-key-f1_sprint button[kind="primary"] {background:#FBBF24; border-color:#FBBF24; color:#101218;}
+[data-testid="stSidebar"] .st-key-f1_both button[kind="primary"] {background:#E10600; border-color:#E10600; color:white;}
 </style><div class="f1-header"><p>DATA SCIENCE / STAGIONE 2024</p><h1>FORMULA 1 ANALYTICS</h1><p>ANALISI DELLE PRESTAZIONI · PILOTI E SCUDERIE</p></div>''', unsafe_allow_html=True)
 
 @st.cache_data
 def dati():
     return carica_dati()
+
+
+SESSIONI = {'Entrambe le sessioni': ['GP','SPRINT'], 'Solo GP': ['GP'], 'Solo Sprint': ['SPRINT']}
+
+
+def imposta(chiave, valore):
+    st.session_state[chiave] = valore
+
+
+def aggiorna_inizio():
+    """Il cambio del round iniziale non può lasciare la fine prima dell'inizio."""
+    stato = st.session_state
+    stato['f1_dal'] = stato['_widget_f1_dal']
+    stato['f1_al'] = max(stato['f1_dal'], stato['f1_al'])
+
+
+def ripristina_filtri(minimo, massimo):
+    st.session_state.update({'f1_dal': minimo, 'f1_al': massimo,
+                             'f1_sessione': 'Entrambe le sessioni'})
+
+
+def barra_laterale(d):
+    # Calendario ricavato dai risultati integrati, indipendente dai filtri.
+    calendario = d[['round','grandPrixName']].drop_duplicates().sort_values('round')
+    nomi = dict(zip(calendario['round'].astype(int), calendario.grandPrixName))
+    rounds = list(nomi)
+    minimo, massimo = rounds[0], rounds[-1]
+    stato = st.session_state
+    if stato.get('f1_pagina') not in ('Piloti','Scuderie'):
+        stato['f1_pagina'] = 'Piloti'
+    if stato.get('f1_sessione') not in SESSIONI:
+        stato['f1_sessione'] = 'Entrambe le sessioni'
+    if stato.get('f1_dal') not in rounds:
+        stato['f1_dal'] = minimo
+    if stato.get('f1_al') not in rounds or stato['f1_al'] < stato['f1_dal']:
+        stato['f1_al'] = massimo
+    with st.sidebar:
+        st.markdown('<div class="f1-sidebar-title"><strong>F1 ANALYTICS</strong><br>'
+                    '<span>STAGIONE 2024</span></div>', unsafe_allow_html=True)
+        st.caption('DASHBOARD')
+        for pagina in ('Piloti','Scuderie'):
+            st.button(pagina, key=f'f1_nav_{pagina}', width='stretch',
+                      type='primary' if stato['f1_pagina']==pagina else 'secondary',
+                      on_click=imposta, args=('f1_pagina',pagina))
+        st.divider()
+        st.subheader('Filtri globali')
+        st.caption('TIPO DI SESSIONE')
+        for scelta, chiave in zip(SESSIONI, ('f1_both','f1_gp','f1_sprint')):
+            with st.container(key=chiave):
+                st.button(scelta, key=f'{chiave}_button', width='stretch',
+                          type='primary' if stato['f1_sessione']==scelta else 'secondary',
+                          on_click=imposta, args=('f1_sessione',scelta))
+        # Chiavi permanenti separate da quelle dei widget, come nelle dashboard.
+        stato['_widget_f1_dal'] = stato['f1_dal']
+        st.selectbox('Dal round', rounds, format_func=lambda r: f'{r} · {nomi[r]}',
+                     key='_widget_f1_dal', on_change=aggiorna_inizio)
+        finali = [r for r in rounds if r >= stato['f1_dal']]
+        dashboard_piloti.scelta_persistente('f1_al', finali, 'Al round',
+                                            format_func=lambda r: f'{r} · {nomi[r]}')
+        intervallo = (stato['f1_dal'], stato['f1_al'])
+        numero = sum(intervallo[0] <= r <= intervallo[1] for r in rounds)
+        st.caption(f'Round compresi nell’intervallo: {numero}')
+        st.button('Ripristina filtri', key='f1_reset', width='stretch',
+                  on_click=ripristina_filtri, args=(minimo,massimo))
+        st.caption('Fonte: F1DB · CSV locali · stagione 2024')
+    scelta = stato['f1_sessione']
+    return stato['f1_pagina'], intervallo, scelta, SESSIONI[scelta]
 
 
 def main():
@@ -76,16 +151,7 @@ def main():
     if d.empty:
         st.info('Nessun risultato della stagione 2024 disponibile.')
         return
-    with st.sidebar:
-        st.header('Controllo gara')
-        pagina = st.radio('Dashboard', ['Piloti', 'Scuderie'])
-        st.divider()
-        st.subheader('Filtri globali')
-        minimo, massimo = int(d['round'].min()), int(d['round'].max())
-        intervallo = st.slider('Intervallo di round', minimo, massimo, (minimo, massimo)) if minimo != massimo else (minimo, massimo)
-        scelta = st.radio('Sessioni', ['Entrambe le sessioni', 'Solo GP', 'Solo Sprint'])
-        sessioni = {'Entrambe le sessioni':['GP','SPRINT'], 'Solo GP':['GP'], 'Solo Sprint':['SPRINT']}[scelta]
-        st.caption('Fonte: quattro CSV locali · stagione 2024')
+    pagina, intervallo, scelta, sessioni = barra_laterale(d)
     filtrati = filtra(d, intervallo, sessioni)
     # Un weekend può contenere due sessioni: contiamo separatamente le chiavi.
     dashboard_piloti.schede({'Weekend':filtrati.raceId.nunique(), 'Piloti':filtrati.driverId.nunique(),

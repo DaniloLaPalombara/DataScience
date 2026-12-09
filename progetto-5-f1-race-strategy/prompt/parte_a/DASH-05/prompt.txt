@@ -1,0 +1,290 @@
+# DASH-05 – Ottimizzazione dell'interfaccia e dell'esperienza utente
+
+## 1. Contesto
+
+La versione DASH-04 dell'applicazione Formula 1 Analytics è stata completata, integrata nel progetto principale e sottoposta a verifiche numeriche, funzionali e grafiche.
+
+Durante il successivo utilizzo dell'applicazione sono emerse alcune criticità riguardanti la leggibilità delle tabelle, la localizzazione in italiano e l'organizzazione dei controlli dell'interfaccia.
+
+Ti allego il codice originale della versione DASH-04 e alcuni screenshot dell'applicazione.
+
+Alcuni screenshot possono mostrare modifiche preliminari già sperimentate. Utilizza come base effettiva del codice esclusivamente i file contenuti nello ZIP allegato.
+
+L'obiettivo è migliorare l'esperienza utente senza alterare la logica analitica già validata.
+
+## 2. Valori mancanti nelle tabelle
+
+Attualmente alcuni valori mancanti vengono visualizzati mediante la scritta None.
+
+Modifica la rappresentazione delle tabelle affinché:
+
+- None, NaN, pd.NA e stringhe vuote siano rappresentati mediante il trattino lungo "—".
+- I punti mancanti nei risultati individuali siano visualizzati come zero, coerentemente con le convenzioni analitiche adottate per il dataset.
+- Le posizioni finali non disponibili siano rappresentate con "—".
+- I pit stop non disponibili, in particolare nelle Sprint, siano rappresentati con "—".
+- Le sigle DNF, DNS e DSQ rimangano distinte e inalterate.
+- Le metriche non disponibili non vengano interpretate come zero.
+
+Introduci una breve legenda esplicativa sotto le tabelle.
+
+Effettua tutte le trasformazioni esclusivamente su una copia del DataFrame destinata alla visualizzazione.
+
+## 3. Localizzazione dei motivi di ritiro
+
+Traduci in italiano tutti i 19 motivi effettivamente presenti nel dataset 2024, utilizzando il seguente dizionario:
+
+- Accident: Incidente
+- Accident damage: Danni da incidente
+- Brakes: Freni
+- Car damaged in qualifying: Vettura danneggiata in qualifica
+- Car underweight: Vettura sottopeso
+- Clutch: Frizione
+- Collision: Collisione
+- Collision damage: Danni da collisione
+- Engine: Motore
+- Gearbox: Cambio
+- Hydraulics: Sistema idraulico
+- Overheating: Surriscaldamento
+- Power unit: Unità motrice
+- Puncture: Foratura
+- Received outside assistance: Assistenza esterna ricevuta
+- Spun off: Testacoda
+- Turbo: Turbocompressore
+- Water leak: Perdita d'acqua
+- Withdrew: Ritiro dalla competizione
+
+In caso di motivo non riconosciuto, conserva il testo originale.
+
+Non modificare il contenuto dei CSV.
+
+## 4. Visualizzazione delle pole position
+
+Elimina le caselle di spunta attualmente utilizzate nella colonna Pole position.
+
+Adotta la seguente rappresentazione:
+
+- Pole position ottenuta: scritta POLE in grassetto e colore viola #A78BFA.
+- Pole position non ottenuta: trattino "—".
+- Sessione Sprint: trattino "—", poiché il KPI delle pole position è riferito esclusivamente ai GP.
+
+La modifica deve essere esclusivamente grafica.
+
+Mantieni invariato il calcolo delle pole position e verifica la compatibilità della soluzione con Pandas e Streamlit.
+
+## 5. Formattazione numerica
+
+Elimina i decimali superflui dalle tabelle.
+
+Visualizza come numeri interi:
+
+- Round.
+- Posizione di partenza.
+- Posizione di arrivo.
+- Punti della stagione 2024.
+- Giri del pilota.
+- Giri della gara.
+- Pit stop.
+- Posizione in classifica.
+- Vittorie.
+- Podi.
+- Pole position.
+- Ritiri.
+
+Visualizza la posizione media con due decimali.
+
+Visualizza le percentuali con due decimali e il simbolo %.
+
+Mantieni il corretto ordinamento numerico delle colonne ove tecnicamente possibile. Se la rappresentazione dei valori mancanti mediante trattini comporta la conversione di una colonna numerica in testo, documenta tale limitazione e valuta soluzioni alternative compatibili con le dipendenze esistenti.
+
+Non arrotondare i dati utilizzati per i calcoli.
+
+## 6. Riorganizzazione delle sezioni
+
+Attualmente il selettore dei piloti o delle scuderie aggiuntive da confrontare viene mostrato anche durante la visualizzazione del profilo individuale e della classifica generale.
+
+Questo comportamento introduce controlli inutili.
+
+Mantieni le tre sezioni esistenti:
+
+- Profilo individuale.
+- Classifica generale.
+- Confronti multipli.
+
+### Profilo individuale
+
+Mostra esclusivamente il selettore del pilota o della scuderia del profilo.
+
+Mantieni immagini, informazioni anagrafiche, KPI e risultati dettagliati.
+
+### Classifica generale
+
+Non mostrare selettori individuali o selettori dei soggetti aggiuntivi.
+
+La classifica deve continuare a riferirsi all'intero insieme dei risultati determinato dai filtri globali.
+
+### Confronti multipli
+
+Mostra esclusivamente in questa sezione:
+
+- Selettore del soggetto di riferimento.
+- Selettore dei soggetti aggiuntivi.
+- Selettore dell'indicatore da confrontare.
+- Grafici comparativi esistenti.
+
+Il soggetto di riferimento deve coincidere con il soggetto selezionato nel profilo individuale e deve essere incluso automaticamente nei confronti.
+
+Evita duplicazioni.
+
+Mantieni le selezioni durante il passaggio tra le sezioni, utilizzando correttamente st.session_state.
+
+Quando i filtri globali rendono una selezione non più disponibile, gestisci automaticamente la situazione senza generare errori.
+
+Utilizza un meccanismo di navigazione che permetta di renderizzare soltanto la sezione attiva. Valuta l'utilizzo di st.segmented_control o di pulsanti nativi Streamlit al posto delle attuali st.tabs, se necessario.
+
+Applica la stessa logica a entrambe le dashboard.
+
+## 7. Riprogettazione della barra laterale
+
+Elimina i radio button circolari attualmente utilizzati per scegliere la dashboard e il tipo di sessione.
+
+Realizza una barra laterale moderna, coerente con il tema grafico della Formula 1.
+
+### Intestazione
+
+- F1 ANALYTICS
+- STAGIONE 2024
+
+### Navigazione
+
+Introduci due pulsanti:
+
+- Piloti.
+- Scuderie.
+
+Evidenzia chiaramente il pulsante relativo alla dashboard attiva.
+
+Utilizza icone soltanto se compatibili con Streamlit e con una resa grafica professionale.
+
+### Tipo di sessione
+
+Introduci tre pulsanti:
+
+- Entrambe le sessioni.
+- Solo GP.
+- Solo Sprint.
+
+Evidenzia chiaramente la selezione attiva.
+
+Mantieni la distinzione cromatica:
+
+- GP: viola #A78BFA.
+- Sprint: giallo ambra #FBBF24.
+- Entrambe le sessioni: rosso #E10600.
+
+### Intervallo dei round
+
+Sostituisci lo slider con due menu di selezione:
+
+- Dal round.
+- Al round.
+
+Ogni opzione deve mostrare il numero del round e il nome del Gran Premio corrispondente, ricavati dal dataset.
+
+Esempio:
+
+- 1 · Bahrain
+- 2 · Saudi Arabia
+- 24 · Abu Dhabi
+
+Non inserire manualmente un calendario diverso da quello presente nei dati.
+
+Impedisci intervalli non validi, garantendo che il round iniziale sia minore o uguale al round finale.
+
+Mostra il numero dei round compresi nell'intervallo selezionato.
+
+### Ripristino dei filtri
+
+Introduci un pulsante Ripristina filtri che riporti:
+
+- Round iniziale al minimo disponibile.
+- Round finale al massimo disponibile.
+- Tipo di sessione a entrambe le sessioni.
+
+Il ripristino non deve cambiare inutilmente la dashboard o la sezione attiva.
+
+### Fonte
+
+Mantieni un'indicazione sintetica della fonte F1DB e della stagione analizzata.
+
+## 8. Vincoli obbligatori
+
+- Non modificare gestione_dati.py.
+- Non modificare i CSV.
+- Non modificare gli assets grafici.
+- Non introdurre nuove dipendenze.
+- Non modificare le formule dei KPI.
+- Non alterare la logica delle aggregazioni.
+- Non modificare il significato dei valori mancanti.
+- Conserva la gestione dei piloti multi-scuderia.
+- Conserva i colori delle scuderie.
+- Conserva tutti i grafici esistenti.
+- Conserva la griglia adattiva dei KPI.
+- Conserva i profili grafici dei piloti e delle scuderie.
+- Conserva la gestione degli assets mancanti.
+- Mantieni la compatibilità con Python 3.12.10, Pandas 3.1.2, Streamlit 1.68.0 e Plotly 7.2.0.
+- Utilizza codice semplice, leggibile e opportunamente commentato.
+- Evita componenti esterni e soluzioni JavaScript non necessarie.
+
+## 9. Verifiche richieste
+
+Controlla:
+
+1. Correttezza sintattica dei file Python.
+2. Compatibilità con i moduli esistenti.
+3. Corretta gestione dello stato dei widget.
+4. Assenza di identificativi duplicati dei widget.
+5. Conservazione delle selezioni durante la navigazione.
+6. Gestione delle selezioni non più disponibili dopo un filtro.
+7. Funzionamento del ripristino dei filtri.
+8. Assenza dei selettori aggiuntivi nel profilo e nella classifica.
+9. Inclusione automatica del soggetto di riferimento nei confronti.
+10. Traduzione dei 19 motivi di ritiro.
+11. Corretta rappresentazione delle pole position.
+12. Formattazione dei numeri e dei valori mancanti.
+13. Conservazione delle funzionalità analitiche precedenti.
+
+Utilizza come riferimenti per la stagione completa:
+
+- 24 weekend.
+- 24 piloti.
+- 10 scuderie.
+- 599 risultati individuali.
+- 2.659 punti complessivi.
+- 2.443 punti GP.
+- 216 punti Sprint.
+- Max Verstappen: 437 punti, 9 vittorie, 14 podi, 8 pole position.
+- McLaren: 666 punti, 6 vittorie, 21 podi, 8 pole position.
+- Oliver Bearman: 6 punti Ferrari e 1 punto Haas.
+
+Non dichiarare superati test che non hai effettivamente eseguito.
+
+## 10. Output richiesto
+
+Fornisci:
+
+1. Un archivio ZIP denominato DASH-05.zip contenente esclusivamente i file Python completi modificati.
+2. La spiegazione delle modifiche apportate.
+3. La descrizione della nuova gestione dello stato dell'interfaccia.
+4. I test effettivamente eseguiti e i relativi risultati.
+5. Le eventuali limitazioni tecniche.
+6. Le istruzioni per verificare localmente l'applicazione.
+
+I file che prevedo debbano essere modificati sono:
+
+- app.py
+- dashboard_piloti.py
+- dashboard_scuderie.py
+
+Non rigenerare l'intero progetto.
+
+L'obiettivo dell'esperimento è valutare come il feedback basato sull'utilizzo reale dell'applicazione possa migliorare l'usabilità del software generato mediante Prompt Engineering, preservandone la correttezza analitica.

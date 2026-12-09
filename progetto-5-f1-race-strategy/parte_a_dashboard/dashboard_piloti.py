@@ -80,12 +80,77 @@ def grafico(fig, altezza=None):
     st.plotly_chart(fig, width='stretch', config={'displaylogo':False, 'responsive':True})
 
 
+# Traduzione dei motivi presenti nel dataset; i nuovi motivi restano leggibili.
+MOTIVI_RITIRO = {
+    'Accident': 'Incidente', 'Accident damage': 'Danni da incidente',
+    'Brakes': 'Freni', 'Car damaged in qualifying': 'Vettura danneggiata in qualifica',
+    'Car underweight': 'Vettura sottopeso', 'Clutch': 'Frizione',
+    'Collision': 'Collisione', 'Collision damage': 'Danni da collisione',
+    'Engine': 'Motore', 'Gearbox': 'Cambio', 'Hydraulics': 'Sistema idraulico',
+    'Overheating': 'Surriscaldamento', 'Power unit': 'Unità motrice',
+    'Puncture': 'Foratura', 'Received outside assistance': 'Assistenza esterna ricevuta',
+    'Spun off': 'Testacoda', 'Turbo': 'Turbocompressore',
+    'Water leak': "Perdita d'acqua", 'Withdrew': 'Ritiro dalla competizione',
+}
+INTERI = {'Round', 'Partenza', 'Arrivo', 'Punti', 'Punti totali', 'Giri pilota',
+          'Giri gara', 'Pit stop', 'Posizione', 'Vittorie GP', 'Podi GP',
+          'Pole position GP', 'Ritiri GP'}
+DECIMALI = {'Posizione media GP', 'Percentuale'}
+
+
+def mancante(v):
+    """Riconosce i valori nulli e le stringhe vuote (anche con soli spazi)."""
+    return bool(pd.isna(v)) or (isinstance(v, str) and not v.strip())
+
+
+def prepara_tabella(t):
+    """Copia di sola visualizzazione: conserva i numeri quando non ci sono nulli.
+
+    Streamlit non garantisce un segnaposto personalizzato per le celle numeriche
+    nulle. Solo le colonne numeriche con nulli diventano testo, in modo da
+    mostrare sempre il trattino. Nessun valore analitico viene modificato.
+    """
+    vista = t.copy(deep=True)
+    formati = {}
+    for c in vista.columns:
+        valori = vista[c]
+        nulli = valori.map(mancante)
+        # I punti mancanti dei singoli risultati sono l'unica eccezione.
+        if c == 'Punti' and 'Sessione' in vista.columns:
+            valori = valori.mask(nulli, 0)
+            nulli = valori.map(mancante)
+        if c in INTERI or c in DECIMALI:
+            numeri = pd.to_numeric(valori.mask(nulli), errors='raise')
+            if nulli.any():
+                def testo(v):
+                    if mancante(v):
+                        return '—'
+                    if c in INTERI:
+                        return f'{v:.0f}'
+                    return f'{v:.2f}'.replace('.', ',') + ('%' if c == 'Percentuale' else '')
+                vista[c] = numeri.map(testo)
+            else:
+                # Mantiene l'ordinamento numerico nativo di st.dataframe.
+                vista[c] = numeri.astype('int64') if c in INTERI else numeri.astype('float64')
+                formati[c] = '%d' if c in INTERI else ('%.2f%%' if c == 'Percentuale' else '%.2f')
+        else:
+            vista[c] = valori.astype(object).map(lambda v: '—' if mancante(v) else v)
+    return vista, formati
+
+
 def tabella(t):
-    # Mostriamo N/D per metriche non disponibili, senza modificare il dataframe.
-    st.dataframe(t, hide_index=True, width='stretch',
-                 column_config={c:st.column_config.NumberColumn(c,format='%.2f')
-                                for c in ['Posizione media GP','Percentuale'] if c in t and pd.api.types.is_numeric_dtype(t[c])})
-    st.caption('Le celle numeriche vuote indicano N/D.')
+    vista, formati = prepara_tabella(t)
+    # Styler applica solo lo stile della colonna testuale, senza alterare i dati.
+    presentazione = vista
+    if 'Pole position' in vista.columns:
+        presentazione = vista.style.map(
+            lambda v: 'color: #A78BFA; font-weight: bold' if v == 'POLE' else '',
+            subset=['Pole position'])
+    st.dataframe(presentazione, hide_index=True, width='stretch',
+                 column_config={c: st.column_config.NumberColumn(c, format=f)
+                                for c, f in formati.items()})
+    st.caption('— = dato non disponibile o non applicabile. Nelle tabelle con valori mancanti, '
+               'le colonne numeriche interessate sono visualizzate come testo.')
 
 
 def panoramica(d, entita, gp):
@@ -95,8 +160,6 @@ def panoramica(d, entita, gp):
     colonne = ['Posizione',entita,'Punti totali','Vittorie GP','Podi GP','Pole position GP','Ritiri GP']
     if entita=='pilota': colonne.insert(-1,'Posizione media GP')
     vista = t[colonne].rename(columns={entita:entita.capitalize()}).copy()
-    for c in vista.columns[3:]:
-        vista[c] = vista[c].map(formato)
     tabella(vista)
     fig = px.bar(t,x='Punti totali',y=entita,color=entita,orientation='h',
                  color_discrete_map=colori(d,entita),text='Punti totali',title=f'Punti per {entita}', labels={entita:entita.capitalize()})
@@ -108,30 +171,77 @@ def panoramica(d, entita, gp):
     return t
 
 
-def selezioni(t, entita):
-    ident = 'driverId' if entita=='pilota' else 'constructorId'
-    nomi = dict(zip(t[ident],t[entita]))
+SEZIONI = ['Profilo individuale', 'Classifica generale', 'Confronti multipli']
+
+
+def salva_scelta(chiave, widget):
+    """Copia lo stato del widget in una chiave indipendente dalla sua presenza.
+
+    Streamlit elimina le chiavi dei widget non renderizzati: la copia permanente
+    permette di ritrovare le selezioni quando si torna alla sezione o dashboard.
+    """
+    valore = st.session_state[widget]
+    if valore is not None:
+        st.session_state[chiave] = valore
+
+
+def scelta_persistente(chiave, opzioni, etichetta, *, multipla=False,
+                       iniziale=None, segmentata=False, **kwargs):
+    """Normalizza le selezioni prima di creare il widget, anche dopo un filtro."""
+    stato = st.session_state
+    widget = f'_widget_{chiave}'
+    if multipla:
+        valore = stato.get(chiave, iniziale if iniziale is not None else [])
+        valore = [x for x in valore if x in opzioni]
+    else:
+        valore = stato.get(chiave, iniziale)
+        if valore not in opzioni:
+            valore = opzioni[0]
+    stato[chiave] = valore
+    stato[widget] = valore
+    funzione = (st.multiselect if multipla else
+                st.segmented_control if segmentata else st.selectbox)
+    funzione(etichetta, opzioni, key=widget, on_change=salva_scelta,
+             args=(chiave, widget), **kwargs)
+    return stato[chiave]
+
+
+def sezione_attiva(entita):
+    return scelta_persistente(f'{entita}_sezione', SEZIONI, 'Sezione',
+                              segmentata=True, label_visibility='collapsed')
+
+
+def normalizza_selezioni(t, entita):
+    """Aggiorna anche le selezioni nascoste, senza renderizzare controlli."""
+    ident = 'driverId' if entita == 'pilota' else 'constructorId'
+    nomi = dict(zip(t[ident], t[entita]))
     opzioni = list(nomi)
-    # I widget possono conservare selezioni non più valide dopo un filtro.
+    stato = st.session_state
     pk, ck = f'{entita}_profilo', f'{entita}_confronto'
-    if pk in st.session_state and st.session_state[pk] not in opzioni:
-        del st.session_state[pk]
-    if ck in st.session_state:
-        validi = [x for x in st.session_state[ck] if x in opzioni]
-        if validi != st.session_state[ck]: st.session_state[ck] = validi
-    sinistra, destra = st.columns(2)
-    profilo = sinistra.selectbox('Profilo individuale',opzioni,format_func=nomi.get,key=pk)
+    if not opzioni:
+        return nomi
+    if stato.get(pk) not in opzioni:
+        stato[pk] = opzioni[0]
+    stato[ck] = [x for x in stato.get(ck, [x for x in opzioni[:3] if x != stato[pk]])
+                 if x in opzioni]
+    return nomi
+
+
+def selezioni(t, entita, confronto_attivo=False):
+    nomi = normalizza_selezioni(t, entita)
+    opzioni = list(nomi)
+    pk, ck = f'{entita}_profilo', f'{entita}_confronto'
+    profilo = scelta_persistente(pk, opzioni,
+                                 'Soggetto di riferimento' if confronto_attivo else 'Profilo individuale',
+                                 format_func=nomi.get)
+    if not confronto_attivo:
+        return profilo, [profilo]
     etichetta = ('Piloti aggiuntivi da confrontare' if entita == 'pilota'
                  else 'Scuderie aggiuntive da confrontare')
-    aggiuntivi = destra.multiselect(
-        etichetta, opzioni,
-        default=None if ck in st.session_state else [x for x in opzioni[:3] if x != profilo],
-        format_func=nomi.get, key=ck,
-        help='Il soggetto del profilo è incluso automaticamente, anche se non selezioni altri soggetti.')
-    # Ricalcola a ogni interazione: profilo sempre incluso, senza duplicati.
-    # Conserva le scelte aggiuntive anche quando cambia il profilo individuale.
-    confronto = list(dict.fromkeys([profilo, *aggiuntivi]))
-    return profilo, confronto
+    aggiuntivi = scelta_persistente(ck, opzioni, etichetta, multipla=True,
+                                   format_func=nomi.get,
+                                   help='Il soggetto di riferimento è incluso automaticamente.')
+    return profilo, list(dict.fromkeys([profilo, *aggiuntivi]))
 
 
 def confronti(d, selezionati, entita, gp):
@@ -145,9 +255,7 @@ def confronti(d, selezionati, entita, gp):
     if entita=='pilota': metriche.append('Posizione media GP')
     disponibili = metriche if gp else metriche[:1]
     chiave = f'{entita}_metrica'
-    if chiave in st.session_state and st.session_state[chiave] not in disponibili:
-        del st.session_state[chiave]
-    metrica = st.selectbox('Indicatore da confrontare', disponibili, key=chiave)
+    metrica = scelta_persistente(chiave, disponibili, 'Indicatore da confrontare')
     palette = colori(d,entita)
     fig = px.bar(t,x=entita,y=metrica,color=entita,color_discrete_map=palette,title=f'Confronto — {metrica}', labels={entita:entita.capitalize()})
     fig.update_layout(showlegend=False); grafico(fig)
@@ -181,12 +289,28 @@ def confronti(d, selezionati, entita, gp):
             st.caption('Solo risultati con entrambe le posizioni numeriche; la diagonale indica posizione invariata.')
 
 
+def vista_dettaglio(d):
+    """Localizzazione e pole position sulla sola copia destinata alla tabella."""
+    colonne = ['round','grandPrixName','sessionType','pilota','scuderia','gridPositionNumber',
+               'positionNumber','positionText','points','polePosition','laps','giri_gara','pitStops','reasonRetired']
+    vista = d[colonne].copy()
+    pole = vista.sessionType.eq('GP') & vista.polePosition.eq(True).fillna(False)
+    vista['polePosition'] = pole.map({True: 'POLE', False: '—'})
+    vista['reasonRetired'] = vista.reasonRetired.map(
+        lambda v: MOTIVI_RITIRO.get(v, v) if not mancante(v) else '—')
+    return vista.rename(columns={'round':'Round','grandPrixName':'Gran Premio','sessionType':'Sessione',
+                                 'pilota':'Pilota','scuderia':'Scuderia','gridPositionNumber':'Partenza',
+                                 'positionNumber':'Arrivo','positionText':'Stato','points':'Punti',
+                                 'polePosition':'Pole position','laps':'Giri pilota','giri_gara':'Giri gara',
+                                 'pitStops':'Pit stop','reasonRetired':'Motivo ritiro'})
+
+
 def dettaglio(d):
     with st.expander('Risultati dettagliati e stati di gara'):
-        colonne = ['round','grandPrixName','sessionType','pilota','scuderia','gridPositionNumber',
-                   'positionNumber','positionText','points','polePosition','laps','giri_gara','pitStops','reasonRetired']
-        tabella(d[colonne].rename(columns={'round':'Round','grandPrixName':'Gran Premio','sessionType':'Sessione','pilota':'Pilota','scuderia':'Scuderia','gridPositionNumber':'Partenza','positionNumber':'Arrivo','positionText':'Stato','points':'Punti','polePosition':'Pole position','laps':'Giri pilota','giri_gara':'Giri gara','pitStops':'Pit stop','reasonRetired':'Motivo ritiro'}))
-        st.caption('Giri gara = giri effettivi del GP; non indica la distanza della Sprint. DNF, DNS e DSQ restano distinti.')
+        tabella(vista_dettaglio(d))
+        st.caption('Punti mancanti: 0. POLE = pole position del GP; nelle Sprint non si applica. '
+                   'Giri gara = giri effettivi del GP, non distanza della Sprint. '
+                   'DNF = ritiro, DNS = mancata partenza, DSQ = squalifica.')
 
 
 def mostra(d,gp):
@@ -196,14 +320,20 @@ def mostra(d,gp):
     if t.empty:
         st.info('Nessun pilota disponibile.')
         return
-    profilo, confronto = selezioni(t, 'pilota')
-    p = d[d.driverId.eq(profilo)]
-    r = p.iloc[0]
-    accento = colori(d, 'pilota')[r.pilota]
-    teams = p[['constructorId','scuderia']].drop_duplicates()
-    cards = ''.join(squadra(team.constructorId, team.scuderia) for team in teams.itertuples())
-    tab_p, tab_c, tab_f = st.tabs(['Profilo individuale','Classifica generale','Confronti multipli'])
-    with tab_p:
+    normalizza_selezioni(t, 'pilota')
+    sezione = sezione_attiva('pilota')
+    if sezione == 'Classifica generale':
+        panoramica(d, 'pilota', gp)
+    elif sezione == 'Confronti multipli':
+        _, confronto = selezioni(t, 'pilota', confronto_attivo=True)
+        confronti(d, confronto, 'pilota', gp)
+    else:
+        profilo, _ = selezioni(t, 'pilota')
+        p = d[d.driverId.eq(profilo)]
+        r = p.iloc[0]
+        accento = colori(d, 'pilota')[r.pilota]
+        teams = p[['constructorId','scuderia']].drop_duplicates()
+        cards = ''.join(squadra(team.constructorId, team.scuderia) for team in teams.itertuples())
         st.markdown(f'<div class="f1-profile" style="--accent:{accento}">'
                     f'{immagine("drivers",profilo,r.pilota)}<div><div class="f1-label">PROFILO PILOTA</div>'
                     f'<h2>{escape(r.pilota)}</h2>{paese(r.nationalityCountryId)}'
@@ -211,7 +341,3 @@ def mostra(d,gp):
                     f'<div class="f1-teams">{cards}</div></div></div>', unsafe_allow_html=True)
         schede(indicatori(p,gp), accento)
         dettaglio(p)
-    with tab_c:
-        panoramica(d,'pilota',gp)
-    with tab_f:
-        confronti(d,confronto,'pilota',gp)

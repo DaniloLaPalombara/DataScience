@@ -5,13 +5,14 @@ import streamlit as st
 import plotly.express as px
 from gestione_dati import indicatori, contributi, COLORI, classifica
 from dashboard_piloti import (immagine, paese, schede, panoramica, selezioni,
-                               confronti, grafico, tabella, dettaglio, formato)
+                               confronti, grafico, tabella, dettaglio, formato,
+                               sezione_attiva, normalizza_selezioni)
 
 
 def scheda_pilota(p, nazionalita):
     """Percentuale già calcolata in gestione_dati; N/D senza barra se totale zero."""
     percentuale = p.Percentuale
-    quota = 'N/D' if pd.isna(percentuale) else formato(percentuale) + '%'
+    quota = 'N/D' if pd.isna(percentuale) else f'{percentuale:.2f}'.replace('.', ',') + '%'
     barra = '' if pd.isna(percentuale) else (
         f'<div class="f1-track"><div class="f1-fill" style="width:{max(0,min(100,percentuale))}%"></div></div>')
     return (f'<div class="f1-person">{immagine("drivers",p.driverId,p.pilota,True)}'
@@ -26,13 +27,19 @@ def mostra(d,gp):
     if t.empty:
         st.info('Nessuna scuderia disponibile.')
         return
-    profilo, confronto = selezioni(t,'scuderia')
-    s = d[d.constructorId.eq(profilo)]
-    r = s.iloc[0]
-    nome = r.scuderia
-    accento = COLORI.get(profilo,'#B6BABD')
-    tab_p, tab_c, tab_f = st.tabs(['Profilo individuale','Classifica generale','Confronti multipli'])
-    with tab_p:
+    normalizza_selezioni(t, 'scuderia')
+    sezione = sezione_attiva('scuderia')
+    if sezione == 'Classifica generale':
+        panoramica(d, 'scuderia', gp)
+    elif sezione == 'Confronti multipli':
+        _, confronto = selezioni(t, 'scuderia', confronto_attivo=True)
+        confronti(d, confronto, 'scuderia', gp)
+    else:
+        profilo, _ = selezioni(t, 'scuderia')
+        s = d[d.constructorId.eq(profilo)]
+        r = s.iloc[0]
+        nome = r.scuderia
+        accento = COLORI.get(profilo,'#B6BABD')
         st.markdown(f'<div class="f1-profile" style="--accent:{accento}">'
                     f'{immagine("constructors",profilo,nome)}<div><div class="f1-label">PROFILO SCUDERIA</div>'
                     f'<h2>{escape(nome)}</h2>{paese(r.countryId)}'
@@ -49,7 +56,6 @@ def mostra(d,gp):
         cards = ''.join(scheda_pilota(p,naz[p.driverId]) for p in c.itertuples())
         st.markdown(f'<div class="f1-roster" style="--accent:{accento}">{cards}</div>',unsafe_allow_html=True)
         vista = c[['pilota','points','Percentuale']].rename(columns={'pilota':'Pilota','points':'Punti'})
-        vista['Percentuale'] = vista.Percentuale.map(lambda v: formato(v)+'%' if formato(v)!='N/D' else 'N/D')
         a,b = st.columns(2)
         with a:
             tabella(vista)
@@ -63,7 +69,3 @@ def mostra(d,gp):
             grafico(fig,max(190,35*len(c)+95))
         st.caption('Percentuale = punti del pilota per questa scuderia / punti della scuderia. Se il totale è zero: N/D.')
         dettaglio(s)
-    with tab_c:
-        panoramica(d,'scuderia',gp)
-    with tab_f:
-        confronti(d,confronto,'scuderia',gp)

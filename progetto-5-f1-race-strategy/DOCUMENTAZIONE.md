@@ -674,3 +674,61 @@ La valutazione finale positiva riguarda
 i criteri progettuali definiti e i test effettuati,
 non una garanzia di assenza assoluta di errori.
 
+
+## Aggiornamento del 09/12/2026 - DASH-05
+
+### Motivazione
+
+L'utilizzo dell'applicazione DASH-04 ha evidenziato
+ulteriori possibilita di miglioramento dell'esperienza
+utente, pur in presenza di risultati analitici corretti.
+
+### Intervento
+
+Sono stati modificati esclusivamente:
+
+- parte_a_dashboard/app.py
+- parte_a_dashboard/dashboard_piloti.py
+- parte_a_dashboard/dashboard_scuderie.py
+
+La nuova versione introduce:
+
+- Navigazione mediante pulsanti.
+- Selezione dei round attraverso menu descrittivi.
+- Ripristino dei filtri globali.
+- Rendering della sola sezione attiva.
+- Persistenza delle selezioni mediante session_state.
+- Localizzazione italiana dei motivi di ritiro.
+- Formattazione delle tabelle e delle pole position.
+
+I CSV, gli assets, le dipendenze e il modulo analitico
+gestione_dati.py non sono stati modificati da DASH-05.
+
+### Validazione finale
+
+Il collaudo locale e stato completato dall'utente.
+
+La compilazione Python non ha restituito errori.
+Il controllo pip check non ha rilevato incompatibilita.
+
+Il verificatore indipendente ha confermato:
+
+- Verstappen: 437 punti, 9 vittorie, 14 podi, 8 pole.
+- McLaren: 666 punti, 6 vittorie, 21 podi, 8 pole.
+- Bearman: 6 punti Ferrari e 1 punto Haas.
+- Round 1: 20 risultati e 102 punti.
+- Round 1-6: 159 risultati e 683 punti.
+- Sprint: 120 risultati e 216 punti.
+
+### Conservazione degli esperimenti
+
+Sono stati recuperati e archiviati screenshot delle
+versioni DASH-02, DASH-03, DASH-04 e DASH-05.
+
+DASH-03b rimane documentato mediante prompt, output
+e valutazione, senza screenshot dedicati attribuibili
+con certezza a tale versione.
+
+DASH-05 costituisce la versione definitiva attuale
+della Parte A.
+
