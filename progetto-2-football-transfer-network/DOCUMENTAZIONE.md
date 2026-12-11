@@ -104,3 +104,28 @@ Commit delle centralità `f4613a1`; commit strutture e comunità `efa76cb`. Dopo
 - `analisi/analizza_scenari.py`: legge il CSV pulito, verifica nodi e pesi contro GraphML, ricostruisce quattro grafi quinquennali e uno scenario senza diciture fee contenenti loan; mantiene i fee ignoti. Louvain orientato pesato seed 42 resolution 1, PageRank alpha 0,85, rango relativo con parità medie. Output `analisi_scenari.txt`, `confronto_temporale.png`, `pagerank_temporale.png`, `confronto_prestiti.png`.
 - Esecuzioni locali concluse senza errori; report e sei grafici controllati. I quattro periodi conservano 141.537 movimenti; lo scenario ridotto ne conserva 76.804. Reciprocità 0,626154 → 0,380954. Nessun nuovo CSV. Le metriche non sono state ricalcolate indipendentemente sul GraphML reale.
 - Pipeline definitiva: gli otto script nell'ordine riportato nel README. Verifica da clone pulito ancora da eseguire; confrontare report numerici tenendo conto delle possibili variazioni di enumerazione delle clique e delle partizioni euristiche.
+
+## 16. Verifica di riproducibilità originaria (06/12/2026)
+La pipeline degli otto script è stata eseguita da una copia separata del repository con il solo CSV originale e le dipendenze fissate. Tempo rilevato nell'ambiente locale: 2 min 54 s. Sei report su sette coincidevano; la differenza riguardava l'ordine dell'enumerazione parziale delle clique. Non equivale a verifica byte per byte di tutti i PNG o a certificazione della clique massima. Questa sezione aggiorna lo stato storico delle verifiche rimaste aperte nei paragrafi precedenti.
+
+## 17. Revisione grafica e documentale (11/12/2026)
+La revisione ha aggiornato esclusivamente la presentazione delle elaborazioni scientifiche già svolte. Sono stati modificati `preparazione/prepara_dataset.py`, `analisi/analizza_struttura.py`, `analisi/analizza_centralita.py`, `analisi/analizza_comunita.py`, `analisi/analizza_ego.py` e `analisi/analizza_scenari.py`. Il nuovo modulo `stile_grafici.py` contiene palette, configurazione Matplotlib, titoli, note, formattazione e salvataggio a 220 dpi. Nessuna nuova dipendenza o metrica. `preparazione/verifica_dataset.py`, `rete/costruisci_grafo.py` e `requirements.txt` sono invariati.
+
+Le 18 figure sono state rigenerate in sei fasi in cartelle temporanee sul computer del gruppo, con backup fuori dal repository e installazione condizionata al confronto dei risultati. Le figure includono titoli contestuali, legende, annotazioni e note metodologiche. Le graduatorie delle centralità sono disposte verticalmente; le comunità mantengono colori coerenti nelle due figure; gli ego network distinguono archi entranti/uscenti e usano una scala comune degli spessori; gli indicatori degli scenari sono rappresentati su scale comparabili.
+
+### Controlli scientifici
+- Fase 1: i due CSV preparati e tutti i conteggi sono risultati identici byte per byte.
+- Fase 2: CSV strutturale e report identici; GraphML invariato.
+- Fase 3: due CSV e report delle centralità identici.
+- Fase 4: due CSV identici e report identico fuori dalla sezione clique. Il primo tentativo si è fermato perché la dimensione maggiore osservata era 30 anziché 29. Il controllo successivo valida completezza e massimalità delle clique riportate, coerenza del numero di clique esaminate e limite teorico, senza richiedere identità dell'enumerazione parziale. Nell'esecuzione conclusiva sono state validate le clique di 29 nodi originale e rigenerata. La clique di 30 nodi del primo tentativo non è stata verificata indipendentemente; non si assume un nuovo limite inferiore certificato. Il report originale è rimasto invariato.
+- Fase 5: report degli ego network identico.
+- Fase 6: report degli scenari identico.
+- Il confronto degli inventari pre/post-grafici conferma l'identità degli hash dei dataset, del GraphML, dei cinque CSV delle analisi e dei sette report. Il nuovo archivio documentale contiene 46 file (sono esclusi i tre file in `dati/` e il GraphML); i file omessi sono stati confrontati tramite i manifest locali, non ricalcolati in ambiente remoto.
+
+### Struttura e relazione
+Inventario iniziale: 49 file, 96.263.342 byte. Dopo la revisione grafica: 50 file, 98.662.276 byte, 42 versionati, 7 ignorati, 1 non versionato (`stile_grafici.py`). Nessun duplicato esatto SHA-256 o nome ripetuto rilevato. L'ambiente virtuale e le cache rigenerabili sono esclusi. Non è stata necessaria alcuna eliminazione o archiviazione di esperimenti storici. Restano una sola tesina Word e una sola PDF nella cartella `relazione/`.
+
+La relazione Markdown, Word e PDF è stata riorganizzata in nove capitoli, con numerazione delle figure e delle tabelle per capitolo, spiegazioni teoriche integrate, commenti specifici alle 18 figure e limiti delle interpretazioni. La tipografia riprende il PDF definitivo del Progetto 1 al commit `1be58a8` (Liberation Serif); il frontespizio conserva lo stemma e i dati istituzionali di riferimento, lasciando non compilati componenti e anno accademico. I documenti sostituiscono le versioni precedenti senza creare duplicati. README aggiornato con la struttura e il modulo condiviso; l'ordine degli otto script è invariato.
+
+### Verifiche ancora aperte
+Eseguire l'inventario dopo l'installazione documentale, la prova finale integrale in ambiente separato e la verifica Git prima del commit/push. Confermare frontespizio e approvazione del dataset; la scheda Zenodo non è stata consultata direttamente nella verifica originaria. Non considerare i risultati parziali delle clique un censimento esaustivo. Non modificare i file degli altri progetti e non aggiungere dataset voluminosi al repository.

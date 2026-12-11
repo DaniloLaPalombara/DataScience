@@ -1,6 +1,7 @@
 """Misure di centralita della rete orientata dei trasferimenti."""
 from pathlib import Path
 import math
+import sys
 import networkx as nx
 import pandas as pd
 import matplotlib
@@ -8,6 +9,63 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 RADICE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RADICE))
+
+
+def disegna_centralita(tab, corr, metriche, risultati):
+    """Tre figure basate esclusivamente sulle misure gia calcolate."""
+    from stile_grafici import COLORI, configura, intestazione, nota, salva
+    from matplotlib.ticker import FuncFormatter
+    configura()
+
+    def graduatorie(ms, titoli, colori, titolo, sottotitolo, note, file):
+        # Pannelli verticali per mantenere leggibili i nomi anche nel PDF A4.
+        fig, axs = plt.subplots(len(ms), 1, figsize=(10, 4.1*len(ms)+1.2))
+        fig.subplots_adjust(left=.30, right=.90, top=.86 if len(ms)==2 else .90,
+                            bottom=.15 if len(ms)==2 else .12, hspace=.65)
+        fig.text(.06,.97,titolo,fontsize=17,weight='bold',va='top')
+        fig.text(.06,.935 if len(ms)==2 else .945,sottotitolo,fontsize=10,color=COLORI['grigio'],va='top')
+        for ax, m, tit, colore in zip(axs, ms, titoli, colori):
+            t = tab.dropna(subset=[m]).sort_index().sort_values(m, ascending=False, kind='stable').head(10).iloc[::-1]
+            # Identificativi univoci anche se i nomi dei club coincidono.
+            labels = [f'{r.nome} [{v}]' for v,r in t.iterrows()]
+            bars = ax.barh(range(len(t)),t[m],color=[colore]*9+[COLORI['arancione']])
+            ax.set_yticks(range(len(t)),labels=labels,fontsize=9)
+            ax.set_title(tit,loc='left',weight='bold',fontsize=12)
+            ax.set_xlim(0,t[m].max()*1.23)
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda x,_: f'{x:.4f}'.replace('.',',')))
+            ax.set_xlabel('Punteggio di centralità (adimensionale)',fontsize=10)
+            ax.grid(axis='x')
+            for b,v in zip(bars,t[m]):
+                ax.text(v+t[m].max()*.015,b.get_y()+b.get_height()/2,f'{v:.5f}'.replace('.',','),va='center',fontsize=9)
+        nota(fig,note)
+        salva(fig,risultati/file)
+
+    graduatorie(['closeness_in','closeness_out'],
+        ['Entrante – facilità di essere raggiunti','Uscente – facilità di raggiungere altri club'],
+        [COLORI['blu'],COLORI['petrolio']], 'Quali club sono più vicini agli altri nella rete?',
+        '2005–2024 | Rete orientata non pesata, 1.531 club | Correzione Wasserman–Faust',
+        'Prime 10 società per direzione; in arancione il primo posto.\nDistanze misurate in numero di archi, non in numero di trasferimenti.', 'closeness.png')
+    graduatorie(['betweenness','eigenvector','pagerank'],
+        ['Betweenness – intermediazione nei cammini minimi','Eigenvector – connessioni entranti da nodi centrali','PageRank – importanza ricorsiva pesata'],
+        [COLORI['verde'],COLORI['petrolio'],COLORI['viola']], 'Tre prospettive sulla centralità dei club',
+        '2005–2024 | Prime 10 società per misura | Rete orientata dei trasferimenti',
+        'Betweenness: normalizzata, non pesata, 1.531 club. Eigenvector: norma L2 = 1, non pesata, SCC di 1.494 club.\nPageRank: somma = 1, peso = frequenza dei trasferimenti, α = 0,85, 1.531 club. Arancione: primo posto.', 'centralita_avanzate.png')
+    fig,ax=plt.subplots(figsize=(10.5,9))
+    fig.subplots_adjust(left=.23,right=.86,top=.81,bottom=.22)
+    im=ax.imshow(corr.to_numpy(),vmin=-1,vmax=1,cmap='RdBu_r')
+    nomi=['Degree in','Degree out','Degree totale','Closeness in','Closeness out','Betweenness','Eigenvector','PageRank']
+    ax.set_xticks(range(len(metriche)),labels=nomi,rotation=40,ha='right',fontsize=10)
+    ax.set_yticks(range(len(metriche)),labels=nomi,fontsize=10)
+    for i in range(len(metriche)):
+        for j in range(len(metriche)):
+            x=corr.iloc[i,j]
+            ax.text(j,i,f'{x:.2f}'.replace('.',','),ha='center',va='center',color='white' if abs(x)>.65 else 'black',fontsize=10)
+    fig.colorbar(im,ax=ax,label='Coefficiente di Spearman (ρ)',fraction=.045,pad=.035)
+    intestazione(fig,'Le centralità producono graduatorie simili?',
+        '2005–2024 | Correlazione dei ranghi | 1.494 club con tutte le otto misure disponibili')
+    nota(fig,'ρ = +1: concordanza perfetta dei ranghi; ρ = −1: ordinamento inverso.\nLe correlazioni non dimostrano causalità né equivalenza delle misure.')
+    salva(fig,risultati/'correlazioni_centralita.png')
 
 
 def main():
@@ -71,33 +129,7 @@ def main():
     report = '\n'.join(righe) + '\n'
     (risultati / 'analisi_centralita.txt').write_text(report, encoding='utf-8')
     print(report)
-    # Tre figure compatte: quattro misure di distanza/intermediazione e prestigio,
-    # due direzioni di closeness, e confronto complessivo delle graduatorie.
-    def grafico(ms, titoli, file):
-        fig, axs = plt.subplots(1, len(ms), figsize=(7*len(ms), 5.5), squeeze=False)
-        for ax, m, titolo in zip(axs[0], ms, titoli):
-            t = top(m).iloc[::-1]
-            ax.barh([f'{r.nome} [{v}]' for v, r in t.iterrows()], t[m], color='#3979b5')
-            ax.set_title(titolo)
-            ax.set_xlabel('Punteggio')
-        fig.tight_layout()
-        fig.savefig(risultati / file, dpi=180, bbox_inches='tight')
-        plt.close(fig)
-    grafico(['closeness_in', 'closeness_out'], ['Closeness entrante', 'Closeness uscente'], 'closeness.png')
-    grafico(['betweenness', 'eigenvector', 'pagerank'], ['Betweenness', 'Eigenvector (SCC)', 'PageRank pesato'], 'centralita_avanzate.png')
-    fig, ax = plt.subplots(figsize=(9, 8))
-    im = ax.imshow(corr.to_numpy(), vmin=-1, vmax=1, cmap='RdBu_r')
-    ax.set_xticks(range(len(metriche)), labels=metriche, rotation=45, ha='right')
-    ax.set_yticks(range(len(metriche)), labels=metriche)
-    for i in range(len(metriche)):
-        for j in range(len(metriche)):
-            x = corr.iloc[i, j]
-            ax.text(j, i, f'{x:.2f}', ha='center', va='center', color='white' if abs(x) > .65 else 'black', fontsize=9)
-    fig.colorbar(im, ax=ax, label='Spearman')
-    ax.set_title('Correlazione delle centralita (nodi comuni)')
-    fig.tight_layout()
-    fig.savefig(risultati / 'correlazioni_centralita.png', dpi=180)
-    plt.close(fig)
+    disegna_centralita(tab, corr, metriche, risultati)
     print('Analisi delle centralita completata.', flush=True)
 
 
