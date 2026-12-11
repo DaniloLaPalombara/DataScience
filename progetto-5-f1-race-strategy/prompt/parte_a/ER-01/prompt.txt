@@ -1,0 +1,3 @@
+Progetta uno schema Entità-Relazione semplice per un progetto universitario di Data Science sulla Formula 1, finalizzato alla realizzazione di dashboard per l'analisi delle prestazioni dei piloti e delle scuderie.
+
+Indica le entità, gli attributi, gli identificativi, le relazioni e le relative cardinalità. Fornisci anche una rappresentazione grafica dello schema.

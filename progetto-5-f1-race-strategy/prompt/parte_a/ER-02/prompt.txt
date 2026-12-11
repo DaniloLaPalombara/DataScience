@@ -1,0 +1,81 @@
+Rivedi lo schema Entità-Relazione precedentemente generato, adattandolo ai requisiti effettivi del progetto e alla struttura del dataset utilizzato.
+
+## Contesto
+
+Il progetto universitario riguarda l'analisi delle prestazioni dei piloti e delle scuderie di Formula 1 attraverso due dashboard. Il dataset deriva da F1DB ed è limitato alla stagione 2024.
+
+
+
+Sono disponibili quattro file CSV principali.
+
+
+
+**piloti.csv**
+
+- id
+- name
+- abbreviation
+- nationalityCountryId
+
+**scuderie.csv**
+
+- id
+- name
+- countryId
+
+**gare.csv**
+
+- id
+- year
+- round
+- date
+- grandPrixName
+- circuitId
+- laps
+- sprintRaceDate
+
+**risultati.csv**
+
+- raceId
+- driverId
+- constructorId
+- sessionType
+- positionNumber
+- positionText
+- gridPositionNumber
+- gridPositionText
+- points
+- laps
+- positionsGained
+- reasonRetired
+- pitStops
+- polePosition
+- fastestLap
+
+Il dataset comprende 24 piloti, 10 scuderie, 24 Gran Premi e 599 risultati, di cui 479 relativi ai Gran Premi e 120 alle Sprint.
+
+## Requisiti
+
+1. Mantieni lo schema semplice, privilegiando tre entità fondamentali ed eventuali entità associative soltanto se necessarie.
+2. Considera che uno stesso pilota può disputare sia il Gran Premio sia la Sprint durante lo stesso weekend.
+3. Ogni risultato deve essere identificato univocamente.
+4. Un pilota può gareggiare per scuderie differenti durante la stessa stagione.
+5. Le posizioni finali e altri attributi prestazionali possono contenere valori mancanti.
+6. Gli identificativi dei piloti e delle scuderie sono stringhe, mentre quelli delle gare sono numerici.
+7. Utilizza gli attributi effettivamente disponibili nei CSV.
+8. Evita entità, attributi e funzionalità non necessari alle due dashboard.
+9. Non memorizzare statistiche aggregate che possono essere calcolate a partire dai risultati.
+
+## Output richiesto
+
+Fornisci:
+
+- lo schema E-R concettuale;
+- gli attributi e gli identificativi delle entità;
+- le relazioni e le cardinalità minime e massime;
+- una rappresentazione grafica completa;
+- il corrispondente schema relazionale;
+- una spiegazione delle modifiche rispetto alla versione precedente;
+- una verifica della capacità dello schema di rappresentare correttamente Gran Premi, Sprint e cambi di scuderia.
+
+Motiva le principali scelte progettuali e segnala eventuali limiti dello schema proposto.

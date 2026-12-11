@@ -1,0 +1,25 @@
+id,year,round,date,grandPrixName,circuitId,laps,sprintRaceDate
+1102,2024,1,2024-03-02,Bahrain,bahrain,57,
+1103,2024,2,2024-03-09,Saudi Arabia,jeddah,50,
+1104,2024,3,2024-03-24,Australia,melbourne,58,
+1105,2024,4,2024-04-07,Japan,suzuka,53,
+1106,2024,5,2024-04-21,China,shanghai,56,2024-04-20
+1107,2024,6,2024-05-05,Miami,miami,57,2024-05-04
+1108,2024,7,2024-05-19,Emilia Romagna,imola,63,
+1109,2024,8,2024-05-26,Monaco,monaco,78,
+1110,2024,9,2024-06-09,Canada,montreal,70,
+1111,2024,10,2024-06-23,Spain,catalunya,66,
+1112,2024,11,2024-06-30,Austria,spielberg,71,2024-06-29
+1113,2024,12,2024-07-07,Great Britain,silverstone,52,
+1114,2024,13,2024-07-21,Hungary,hungaroring,70,
+1115,2024,14,2024-07-28,Belgium,spa-francorchamps,44,
+1116,2024,15,2024-08-25,Netherlands,zandvoort,72,
+1117,2024,16,2024-09-01,Italy,monza,53,
+1118,2024,17,2024-09-15,Azerbaijan,baku,51,
+1119,2024,18,2024-09-22,Singapore,marina-bay,62,
+1120,2024,19,2024-10-20,United States,austin,56,2024-10-19
+1121,2024,20,2024-10-27,Mexico,mexico-city,71,
+1122,2024,21,2024-11-03,São Paulo,interlagos,69,2024-11-02
+1123,2024,22,2024-11-24,Las Vegas,las-vegas,50,
+1124,2024,23,2024-12-01,Qatar,lusail,57,2024-11-30
+1125,2024,24,2024-12-08,Abu Dhabi,yas-marina,58,
