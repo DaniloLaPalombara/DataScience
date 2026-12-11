@@ -232,7 +232,7 @@ Inizialmente sono state acquisite 34 immagini di piloti e monoposto dal reposito
 
 **IMG-02 – Piloti.** Il ritratto di Max Verstappen ha costituito un riferimento stilistico, seguito da quello di Charles Leclerc. Le generazioni multiple hanno prodotto ripetizioni, somiglianze non sempre convincenti e associazioni errate, tra cui una duplicazione di Colapinto segnalata dall'operatore. Il feedback ha richiesto la correzione dei soggetti e l'inserimento dei loghi sullo sfondo. La raccolta selezionata comprende 24 ritratti, mantenendo le versioni individuali approvate di Verstappen e Leclerc e separando gli altri dalla griglia. Per Bearman è stata prevista la tuta Ferrari, pur avendo gareggiato anche per Haas.
 
-I ritratti e le rappresentazioni delle monoposto sono immagini illustrative generate dall'IA, non fotografie ufficiali; bandiere e loghi sono invece materiali acquisiti da fonti esterne. L'approvazione estetica non certifica la fedeltà dei volti, delle livree, dei numeri o degli sponsor. I ritagli hanno risoluzioni e proporzioni differenti. Gli assets non intervengono nei calcoli e l'applicazione dispone di segnaposto quando mancano. I loghi, le immagini sintetiche contenenti marchi, gli originali e gli screenshot sono mantenuti localmente in attesa di chiarire i diritti di redistribuzione. Le fonti dei materiali acquisiti e le valutazioni delle generazioni sono documentate nelle rispettive cartelle.
+I ritratti e le rappresentazioni delle monoposto sono immagini illustrative generate dall'IA, non fotografie ufficiali; bandiere e loghi sono invece materiali acquisiti da fonti esterne. L'approvazione estetica non certifica la fedeltà dei volti, delle livree, dei numeri o degli sponsor. I ritagli hanno risoluzioni e proporzioni differenti. Gli assets non intervengono nei calcoli e l'applicazione dispone di segnaposto quando mancano. Inizialmente i loghi, le immagini sintetiche contenenti marchi e gli screenshot erano esclusi dal versionamento. L'11 dicembre 2026 si è deciso di includere i 64 assets finali e gli screenshot sperimentali nel repository per favorire la riproducibilità del progetto universitario. Gli originali utilizzati come riferimento non sono inclusi. I diritti di redistribuzione di alcuni materiali rimangono non accertati. Le fonti dei materiali acquisiti e le valutazioni delle generazioni sono documentate nelle rispettive cartelle.
 
 ### 4.7 Architettura e applicazione definitiva
 
@@ -257,7 +257,7 @@ L'applicazione si avvia dalla cartella principale tramite:
 python -m streamlit run parte_a_dashboard/app.py
 ```
 
-Gli screenshot finali sono da consultare nell’archivio locale `prompt/parte_a/DASH-05b/` (`dashboard_allineamento_scuderia.png`, `dashboard_contributi_piloti.png` e `dashboard_logo_ferrari.png`). Le schermate di DASH-05 (`dashboard_scuderie.png` e `dashboard_confronti_piloti.png`) documentano la precedente revisione della navigazione. Sono stati recuperati anche screenshot di DASH-02, DASH-03 e DASH-04; DASH-03b non dispone di schermate dedicate attribuibili con certezza. Le immagini non sono incorporate nella presente versione Markdown destinata al repository pubblico, poiché possono contenere assets con diritti di redistribuzione non accertati.
+Gli screenshot finali sono da consultare nell’archivio `prompt/parte_a/DASH-05b/` (`dashboard_allineamento_scuderia.png`, `dashboard_contributi_piloti.png` e `dashboard_logo_ferrari.png`). Le schermate di DASH-05 (`dashboard_scuderie.png` e `dashboard_confronti_piloti.png`) documentano la precedente revisione della navigazione. Sono stati recuperati anche screenshot di DASH-02, DASH-03 e DASH-04; DASH-03b non dispone di schermate dedicate attribuibili con certezza. Gli screenshot sono disponibili nelle rispettive cartelle sperimentali del repository.
 
 ### 4.8 Validazione numerica e funzionale
 
@@ -334,7 +334,7 @@ Il risultato principale è la dimostrazione, nel contesto specifico del progetto
 
 ## 6. Limiti del progetto
 
-Per la Parte A valgono i limiti metodologici, informativi e grafici descritti nella sezione 4.9. La valutazione qualitativa non misura la prestazione generale del modello e non consente di isolare causalmente le singole tecniche di prompting. Le classifiche sono calcolate secondo le convenzioni definite per l'applicazione, senza replicare tutti i criteri FIA. La configurazione pubblica del repository può presentare segnaposto al posto degli assets mantenuti localmente.
+Per la Parte A valgono i limiti metodologici, informativi e grafici descritti nella sezione 4.9. La valutazione qualitativa non misura la prestazione generale del modello e non consente di isolare causalmente le singole tecniche di prompting. Le classifiche sono calcolate secondo le convenzioni definite per l'applicazione, senza replicare tutti i criteri FIA. Il repository include i 64 assets finali. La gestione dei segnaposto rimane disponibile in caso di immagini mancanti.
 
 *Da integrare con i limiti del simulatore dopo il completamento della Parte B.*
 

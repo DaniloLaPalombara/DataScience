@@ -1,4 +1,4 @@
-﻿# F1 Race Strategy & Performance Analyzer
+# F1 Race Strategy & Performance Analyzer
 
 ## Progetto 5 - Data Science
 
@@ -103,8 +103,7 @@ La configurazione locale completa comprende 64 immagini:
 - 10 rappresentazioni delle monoposto.
 - 24 ritratti dei piloti.
 
-Alcune immagini sono escluse dal repository in attesa
-della verifica dei diritti di redistribuzione.
+Il repository comprende tutti i 64 assets grafici e gli screenshot sperimentali. I diritti di redistribuzione di alcuni materiali non sono stati definitivamente accertati.
 
 L'applicazione gestisce gli assets mancanti mediante
 segnaposto.
@@ -126,3 +125,18 @@ Ulteriori informazioni sono disponibili in:
 - DOCUMENTAZIONE.md
 - TESINA.md
 - prompt/REGISTRO_PROMPT_A.md
+
+
+## Utilizzo dei marchi
+
+Il progetto ha finalita universitarie, didattiche e non commerciali.
+
+I loghi e i marchi appartengono ai rispettivi titolari.
+Il progetto non e affiliato, sponsorizzato o approvato
+dalla Formula 1 o dalle scuderie rappresentate.
+
+I ritratti dei piloti e le rappresentazioni delle monoposto
+sono immagini illustrative generate mediante IA.
+
+La presenza degli assets nel repository non implica
+una licenza di redistribuzione dei marchi.

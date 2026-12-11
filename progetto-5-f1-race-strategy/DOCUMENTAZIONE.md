@@ -761,3 +761,33 @@ La raccolta grafica continua a comprendere 64 assets.
 DASH-05b costituisce la versione definitiva attuale
 dell'applicazione della Parte A.
 
+
+## Aggiornamento del repository - 11/12/2026
+
+Per favorire la riproducibilita e la condivisione
+del progetto universitario, si e deciso di includere
+nel repository tutti gli assets grafici finali:
+
+- 24 ritratti dei piloti.
+- 10 rappresentazioni delle monoposto.
+- 10 loghi delle scuderie.
+- 20 bandiere.
+
+Sono inclusi anche i 17 screenshot sperimentali
+e gli assets delle versioni archiviate.
+
+La precedente politica di esclusione delle immagini
+e quindi superata per questi materiali.
+
+Sono state individuate dieci immagini duplicate
+nella sottocartella assets/cars/cars/.
+Dopo aver verificato la loro identita tramite SHA-256,
+la sottocartella e stata eliminata.
+
+Restano escluse le immagini originali utilizzate
+come riferimento, gli archivi ZIP, i dataset originali,
+l'ambiente virtuale e i file temporanei.
+
+Le fonti e le limitazioni relative ai diritti
+di redistribuzione rimangono documentate.
+

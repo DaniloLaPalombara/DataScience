@@ -127,4 +127,4 @@ il logo originario.
 
 Logo non generato mediante IA.
 Diritti di redistribuzione non accertati.
-Asset escluso dal repository pubblico.
+Asset inizialmente escluso dal repository e successivamente incluso per la condivisione del progetto universitario.

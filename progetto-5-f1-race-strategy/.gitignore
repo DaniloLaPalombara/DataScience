@@ -12,22 +12,8 @@ __pycache__/
 # Dataset originali
 dati/originali/
 
-# Assets con diritti di redistribuzione da verificare
-**/assets/drivers/
-**/assets/constructors/
-**/assets/cars/
-
 # Archivi locali
 *.zip
-
-# Screenshot delle dashboard contenenti assets grafici
-**/DASH-*/dashboard_*.png
-**/DASH-*/dashboard_*.webp
-**/DASH-*/contributi_piloti.png
-
-# Screenshot con denominazione automatica
-**/DASH-*/Screenshot*.png
-**/DASH-*/Screenshot*.webp
 
 # Assets residui della versione intermedia
 prompt/parte_a/DASH-03b/codice/

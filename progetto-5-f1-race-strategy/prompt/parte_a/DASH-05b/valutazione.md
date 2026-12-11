@@ -72,7 +72,7 @@ Non sono state effettuate misurazioni quantitative delle prestazioni.
 
 Lo screenshot del grafico dei contributi non mostra il tooltip aperto; la correttezza della sua visualizzazione è stata confermata dall'operatore durante il collaudo.
 
-I diritti di redistribuzione del logo Ferrari non sono stati definitivamente accertati. Il file rimane escluso dal repository pubblico.
+I diritti di redistribuzione del logo Ferrari non sono stati definitivamente accertati. Il file, inizialmente escluso dal versionamento, è stato successivamente incluso nel repository per finalità didattiche.
 
 ## Conclusioni
 
