@@ -126,17 +126,3 @@ Ulteriori informazioni sono disponibili in:
 - TESINA.md
 - prompt/REGISTRO_PROMPT_A.md
 
-
-## Utilizzo dei marchi
-
-Il progetto ha finalita universitarie, didattiche e non commerciali.
-
-I loghi e i marchi appartengono ai rispettivi titolari.
-Il progetto non e affiliato, sponsorizzato o approvato
-dalla Formula 1 o dalle scuderie rappresentate.
-
-I ritratti dei piloti e le rappresentazioni delle monoposto
-sono immagini illustrative generate mediante IA.
-
-La presenza degli assets nel repository non implica
-una licenza di redistribuzione dei marchi.
