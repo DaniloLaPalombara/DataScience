@@ -105,3 +105,26 @@ Conversione SVG-PNG con resvg-py e Pillow.
 - Variante: dark
 - Stagione: 2024
 - Diritti di redistribuzione: da verificare
+
+## Aggiornamento Ferrari - DASH-05b
+
+Data: 11/12/2026
+
+- Identificativo: ferrari
+- Variante: stemma a colori 2018-2024
+- Fonte: Brandlogos
+- Pagina: https://brandlogos.net/scuderia-ferrari-logo-105500.html
+- Download: https://brandlogos.net/svg/scuderia-ferrari-logo-svg-105500
+- SHA256 SVG: BCE1C56D9633A6C83AD15E4772A938C4C1DC32EF7F645E6565C9D1640CA2EE8D
+- SHA256 PNG: 0753F6E0951F5A6732A59381401C80EB1068A724263A1BCE3678FD432F3FED05
+- Formato finale: PNG RGBA, 400 x 400 pixel
+- Conversione: resvg-py e Pillow
+- Percorso: assets/constructors/ferrari.png
+
+Sostituisce la variante monocromatica nella versione
+DASH-05b. Le versioni sperimentali precedenti conservano
+il logo originario.
+
+Logo non generato mediante IA.
+Diritti di redistribuzione non accertati.
+Asset escluso dal repository pubblico.

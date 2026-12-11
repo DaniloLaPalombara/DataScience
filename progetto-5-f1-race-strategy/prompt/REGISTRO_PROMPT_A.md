@@ -406,3 +406,52 @@ Nessuna misurazione quantitativa delle prestazioni.
 
 Versione approvata e integrata nel progetto principale.
 
+
+## DASH-05b - Rifiniture grafiche finali
+
+- Data: 11/12/2026.
+- Modello: GPT-6 Medium.
+- Versione di partenza: DASH-05.
+- Tecnica: feedback iterativo correttivo.
+- Input: tre moduli Python e screenshot delle criticita.
+- Output: tre moduli Python aggiornati.
+
+### Requisiti
+
+1. Allineamento del nome e del logo della scuderia.
+2. Eliminazione della descrizione superflua.
+3. Formattazione dei tooltip con massimo due decimali.
+4. Sostituzione del logo Ferrari monocromatico.
+
+### Risultato sperimentale
+
+Tre requisiti su quattro soddisfatti dal modello.
+
+Il logo Ferrari non e stato reperito dal modello ed e
+stato acquisito mediante una successiva ricerca assistita
+e convertito in PNG dall'operatore.
+
+Risultato finale dopo supervisione umana: 4/4.
+
+### Validazione
+
+Collaudo locale completato.
+Compilazione Python senza errori.
+Nessuna incompatibilita rilevata da pip check.
+Risultati del verificatore indipendente invariati.
+
+Modifiche ai tre moduli principali:
+33 righe aggiunte e 15 rimosse.
+
+### Materiale archiviato
+
+- parte_a/DASH-05b/prompt.txt
+- parte_a/DASH-05b/output.md
+- parte_a/DASH-05b/valutazione.md
+- parte_a/DASH-05b/codice/
+- parte_a/DASH-05b/dashboard_allineamento_scuderia.png
+- parte_a/DASH-05b/dashboard_contributi_piloti.png
+- parte_a/DASH-05b/dashboard_logo_ferrari.png
+
+Versione approvata e integrata nel progetto principale.
+

@@ -732,3 +732,32 @@ con certezza a tale versione.
 DASH-05 costituisce la versione definitiva attuale
 della Parte A.
 
+
+## Aggiornamento del 11/12/2026 - DASH-05b
+
+L'utilizzo della versione DASH-05 ha evidenziato alcune
+criticita residue nella presentazione grafica.
+
+Sono stati effettuati i seguenti interventi:
+
+- Centratura del nome della scuderia sopra il logo.
+- Allineamento del blocco nome-logo alla monoposto.
+- Eliminazione della descrizione superflua.
+- Formattazione dei tooltip numerici.
+- Sostituzione del logo Ferrari con lo stemma a colori.
+
+Il modello ha soddisfatto tre dei quattro requisiti
+specifici. Il logo e stato acquisito separatamente
+mediante ricerca assistita e intervento dell'operatore.
+
+Il collaudo locale e la verifica numerica indipendente
+hanno confermato il mantenimento dei risultati precedenti.
+
+Nessuna modifica ai CSV, alle formule dei KPI o alle
+dipendenze dell'applicazione.
+
+La raccolta grafica continua a comprendere 64 assets.
+
+DASH-05b costituisce la versione definitiva attuale
+dell'applicazione della Parte A.
+

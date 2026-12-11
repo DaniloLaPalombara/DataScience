@@ -1,0 +1,220 @@
+# DASH-05b – Rifiniture grafiche finali
+
+## 1. Contesto
+
+La versione DASH-05 dell'applicazione Formula 1 Analytics è stata completata, verificata, integrata nel progetto principale e pubblicata su GitHub.
+
+Durante un ulteriore utilizzo sono emerse quattro criticità esclusivamente grafiche.
+
+Ti allego i tre moduli Python della versione attuale e gli screenshot che mostrano i problemi riscontrati.
+
+L'obiettivo è perfezionare la presentazione grafica dell'applicazione senza alterare le funzionalità analitiche precedentemente validate.
+
+## 2. Modifica 1 – Allineamento del nome della scuderia
+
+Nel profilo individuale del pilota, il nome della scuderia non è centrato rispetto al relativo logo.
+
+Modifica la struttura HTML e il CSS affinché:
+
+- Il nome della scuderia sia posizionato sopra il relativo logo.
+- Nome e logo siano centrati orizzontalmente rispetto allo stesso riquadro.
+- La monoposto rimanga a destra.
+- Il blocco contenente nome e logo sia centrato verticalmente rispetto alla monoposto.
+- Le proporzioni delle immagini siano conservate.
+- La disposizione rimanga adattiva rispetto alla larghezza disponibile.
+- Non siano presenti spazi vuoti eccessivi tra gli elementi.
+- Nel caso di piloti appartenenti a più scuderie, come Oliver Bearman, ogni scuderia mantenga il proprio riquadro indipendente con nome, logo e monoposto.
+
+Non modificare le dimensioni generali delle immagini già approvate, salvo gli adattamenti strettamente necessari all'allineamento.
+
+## 3. Modifica 2 – Eliminazione della scritta descrittiva
+
+Elimina completamente dal profilo individuale del pilota la scritta:
+
+"Scuderie rappresentate nel periodo · Monoposto 2024"
+
+Non sostituirla con altre scritte, intestazioni o descrizioni.
+
+Il nome della scuderia, il logo e la monoposto sono sufficienti a identificare il contenuto del riquadro.
+
+Evita di lasciare spazi verticali inutili dopo la rimozione.
+
+Mantieni invariati il nome del pilota, la bandiera e la nazionalità.
+
+## 4. Modifica 3 – Formattazione del tooltip dei contributi individuali
+
+Nella dashboard delle scuderie, passando il mouse sulle barre del grafico "Punti apportati alla scuderia", la percentuale del contributo individuale viene visualizzata con un numero eccessivo di cifre decimali.
+
+Modifica la formattazione del tooltip Plotly affinché mostri:
+
+- Nome del pilota.
+- Punti apportati, senza decimali.
+- Percentuale dei punti della scuderia, con due cifre decimali e simbolo %.
+
+Esempio per McLaren:
+
+**Lando Norris**
+
+Punti: 374
+
+Percentuale: 56,16%
+
+**Oscar Piastri**
+
+Punti: 292
+
+Percentuale: 43,84%
+
+Utilizza il separatore decimale italiano, coerentemente con il resto dell'applicazione.
+
+Se la percentuale non è disponibile perché la scuderia ha zero punti, visualizza N/D oppure un trattino, senza mostrare NaN, None o 0% in modo improprio.
+
+Non arrotondare o modificare i valori utilizzati nei calcoli. Intervieni esclusivamente sulla rappresentazione grafica.
+
+Controlla inoltre che negli altri tooltip dei grafici non siano presenti numeri con decimali inutilmente estesi.
+
+Per gli eventuali valori decimali utilizza al massimo due cifre dopo la virgola, mentre punti, posizioni, vittorie, podi, pole position, ritiri e giri devono continuare a essere visualizzati come numeri interi.
+
+Non modificare il contenuto informativo o la struttura dei grafici.
+
+## 5. Modifica 4 – Logo originale della Scuderia Ferrari
+
+Attualmente viene utilizzata una versione monocromatica bianca del logo Ferrari.
+
+Desidero sostituirla con lo stemma originale a colori della Scuderia Ferrari, coerente con la stagione 2024.
+
+Il logo deve presentare:
+
+- Scudetto giallo.
+- Cavallino rampante nero.
+- Tricolore italiano.
+- Eventuali lettere S e F presenti nello stemma originale.
+
+Utilizza un'immagine originale proveniente da una fonte attendibile, preferibilmente Formula1.com, Ferrari.com oppure l'archivio SportsDataverse SDV Assets, già utilizzato per gli altri loghi.
+
+Non generare artificialmente il logo mediante intelligenza artificiale e non utilizzare una semplice ricolorazione della versione bianca.
+
+### Requisiti tecnici
+
+- Formato PNG.
+- Sfondo esterno trasparente.
+- Dimensioni finali: 400 × 400 pixel.
+- Logo centrato nell'immagine.
+- Proporzioni originali conservate.
+- Nessun ritaglio o deformazione dello stemma.
+- Nome del file: `ferrari.png`.
+- Percorso di destinazione: `assets/constructors/ferrari.png`.
+
+Il nuovo logo deve essere visualizzato automaticamente in tutti i punti dell'applicazione in cui compare la Scuderia Ferrari, inclusi:
+
+- Profilo individuale di Charles Leclerc.
+- Profilo individuale di Carlos Sainz Jr.
+- Profilo individuale di Oliver Bearman, quando pertinente ai filtri selezionati.
+- Profilo della Scuderia Ferrari.
+
+Mantieni invariati tutti gli altri loghi, i ritratti dei piloti, le monoposto e le bandiere.
+
+Non inserire il logo direttamente nel codice Python e non utilizzare collegamenti remoti durante l'esecuzione dell'applicazione.
+
+Fornisci il nuovo file PNG separatamente dall'archivio dei moduli Python.
+
+Indica la fonte esatta, l'URL originale e le eventuali informazioni disponibili sui diritti di utilizzo e redistribuzione.
+
+Se non riesci a reperire o verificare uno stemma originale conforme, dichiaralo esplicitamente senza inventare fonti o sostituirlo con un'immagine generata.
+
+## 6. Vincoli obbligatori
+
+- Non modificare `gestione_dati.py`.
+- Non modificare i CSV.
+- Non modificare gli assets, ad eccezione del logo Ferrari.
+- Non introdurre nuove dipendenze nell'applicazione.
+- Non modificare le formule dei KPI.
+- Non modificare i valori numerici utilizzati nelle aggregazioni.
+- Non modificare i filtri.
+- Non modificare la barra laterale.
+- Non modificare la gestione dello stato dei widget.
+- Non modificare la navigazione tra le sezioni.
+- Conserva tutte le funzionalità introdotte in DASH-05.
+- Conserva la gestione dei valori mancanti.
+- Conserva la traduzione italiana dei motivi di ritiro.
+- Conserva la rappresentazione testuale delle pole position in viola.
+- Conserva la formattazione numerica delle tabelle.
+- Conserva la distinzione tra GP e Sprint.
+- Conserva la palette delle sessioni: GP viola e Sprint ambra.
+- Conserva i colori delle scuderie.
+- Conserva tutti i grafici esistenti.
+- Conserva la griglia adattiva dei KPI.
+- Conserva la gestione dei piloti multi-scuderia.
+- Conserva la gestione degli assets mancanti.
+- Non introdurre componenti esterni o soluzioni JavaScript non necessarie.
+
+Mantieni la compatibilità con l'ambiente di sviluppo già utilizzato:
+
+- Python 3.12.10.
+- Pandas 3.1.2.
+- Streamlit 1.68.0.
+- Plotly 7.2.0.
+
+Il codice deve rimanere semplice, leggibile e opportunamente commentato in italiano.
+
+## 7. Verifiche richieste
+
+Controlla la sintassi dei moduli modificati e verifica, per quanto consentito dall'ambiente disponibile:
+
+1. Allineamento strutturale del nome e del logo della scuderia.
+2. Centratura del blocco nome-logo rispetto alla monoposto.
+3. Assenza della scritta descrittiva eliminata.
+4. Assenza di spazi verticali inutili.
+5. Conservazione dei profili multi-scuderia.
+6. Formattazione delle percentuali nei tooltip.
+7. Formattazione degli altri eventuali valori decimali nei tooltip.
+8. Gestione delle percentuali non disponibili.
+9. Conservazione dei valori numerici originali.
+10. Correttezza del formato, delle dimensioni e della trasparenza del nuovo logo Ferrari, se reperito.
+11. Compatibilità del nuovo logo con il sistema di caricamento degli assets locali.
+12. Assenza di modifiche alle funzionalità precedenti.
+
+Utilizza come riferimenti numerici:
+
+- Max Verstappen: 437 punti, 9 vittorie, 14 podi, 8 pole position.
+- McLaren: 666 punti, 6 vittorie, 21 podi, 8 pole position.
+- Lando Norris: 374 punti, contributo McLaren del 56,16%.
+- Oscar Piastri: 292 punti, contributo McLaren del 43,84%.
+- Oliver Bearman: 7 punti complessivi, di cui 6 Ferrari e 1 Haas.
+- Punti complessivi della stagione: 2659.
+
+Distingui chiaramente le verifiche effettivamente eseguite da quelle che richiedono il collaudo locale nel browser.
+
+Non dichiarare superati test che non hai effettivamente eseguito.
+
+## 8. Output richiesto
+
+Fornisci:
+
+1. Un archivio ZIP denominato `DASH-05b.zip`, contenente esclusivamente i file Python completi modificati.
+2. Il file `ferrari.png` separato, se è stato possibile reperire e verificare lo stemma originale.
+3. Una descrizione sintetica delle modifiche apportate.
+4. L'indicazione delle funzioni e delle regole CSS interessate.
+5. La spiegazione della formattazione dei tooltip.
+6. Le informazioni sulla provenienza del logo Ferrari.
+7. Le verifiche effettivamente eseguite e i relativi risultati.
+8. Le eventuali limitazioni.
+9. Le istruzioni per il collaudo locale.
+
+I file Python che prevedo debbano essere modificati sono:
+
+- `app.py`
+- `dashboard_piloti.py`
+- `dashboard_scuderie.py`
+
+Fornisci soltanto i moduli effettivamente modificati, ma restituiscili nella loro versione completa, in modo che possano essere sostituiti direttamente nel progetto.
+
+Non rigenerare l'intera applicazione.
+
+## 9. Obiettivo sperimentale
+
+L'obiettivo dell'esperimento DASH-05b è documentare un ulteriore intervento mirato di Prompt Engineering basato sul feedback dell'utente dopo l'utilizzo reale dell'applicazione.
+
+L'intervento deve dimostrare la possibilità di migliorare aspetti specifici della presentazione grafica mediante istruzioni precise e circoscritte, preservando integralmente le funzionalità analitiche precedentemente validate.
+
+La nuova versione sarà accettata soltanto dopo il collaudo locale e il controllo dell'assenza di regressioni rispetto a DASH-05.

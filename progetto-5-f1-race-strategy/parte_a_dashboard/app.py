@@ -38,9 +38,11 @@ st.markdown('''<style>
 /* Per Bearman (o altri sostituti), le schede team si affiancano solo se capienti. */
 .f1-teams {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(470px,100%),1fr)); gap:10px; margin-top:10px;}
 .f1-team {background:#1C2029; border:1px solid #343946; border-radius:8px; padding:10px; display:flex; flex-wrap:wrap; align-items:center; gap:12px;}
-.f1-team > .f1-logo {flex:0 1 110px; margin:auto;}
-.f1-team > div:not(.f1-img) {flex:1 1 220px; min-width:0;}
-.f1-team strong {display:block; margin-bottom:5px;}
+/* Nome e logo formano un unico blocco centrato rispetto alla monoposto. */
+.f1-team > .f1-team-brand {flex:0 1 110px; min-width:0; max-width:100%; margin:0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; text-align:center;}
+.f1-team-brand strong {display:block; margin:0; overflow-wrap:anywhere;}
+.f1-team > .f1-car {flex:1 1 220px; min-width:0;}
+/* Se lo spazio è insufficiente, il blocco del marchio e la vettura vanno a capo. */
 /* Dimensioni massime dei riquadri, senza forzare le proporzioni dei PNG. */
 .f1-img {display:flex; align-items:center; justify-content:center; width:100%; min-width:0; border-radius:8px;}
 .f1-img img {display:block; width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain; object-position:center; border-radius:8px;}

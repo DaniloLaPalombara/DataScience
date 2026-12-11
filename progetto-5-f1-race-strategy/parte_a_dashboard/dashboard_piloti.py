@@ -51,8 +51,9 @@ def paese(ident):
 
 def squadra(ident, nome):
     """Logo e monoposto della stessa scuderia, in una scheda compatta."""
-    return (f'<div class="f1-team">{immagine("constructors", ident, nome)}'
-            f'<div><strong>{escape(nome)}</strong>{immagine("cars", ident, "Monoposto 2024")}</div></div>')
+    return (f'<div class="f1-team"><div class="f1-team-brand"><strong>{escape(nome)}</strong>'
+            f'{immagine("constructors", ident, nome)}</div>'
+            f'{immagine("cars", ident, "Monoposto 2024")}</div>')
 
 
 def formato(v):
@@ -72,7 +73,8 @@ def schede(k, accento='#E10600'):
 
 
 def grafico(fig, altezza=None):
-    fig.update_layout(template='plotly_dark', paper_bgcolor='#101218',
+    # Separatore decimale italiano nei formati numerici Plotly.
+    fig.update_layout(separators=',.', template='plotly_dark', paper_bgcolor='#101218',
                       plot_bgcolor='#171A22', margin=dict(l=12,r=24,t=48,b=35),
                       legend_title_text='', font=dict(color='#F1F3F5',size=13),
                       legend=dict(orientation='h',y=-.22),
@@ -162,8 +164,9 @@ def panoramica(d, entita, gp):
     vista = t[colonne].rename(columns={entita:entita.capitalize()}).copy()
     tabella(vista)
     fig = px.bar(t,x='Punti totali',y=entita,color=entita,orientation='h',
-                 color_discrete_map=colori(d,entita),text='Punti totali',title=f'Punti per {entita}', labels={entita:entita.capitalize()})
-    fig.update_traces(textposition='outside',cliponaxis=False)
+                 color_discrete_map=colori(d,entita),text='Punti totali',
+                 hover_data={'Punti totali':':.0f'},title=f'Punti per {entita}', labels={entita:entita.capitalize()})
+    fig.update_traces(textposition='outside',cliponaxis=False,texttemplate='%{x:.0f}')
     fig.update_xaxes(range=[0,max(1,t['Punti totali'].max()*1.12)])
     fig.update_yaxes(categoryorder='array',categoryarray=t[entita].tolist(),autorange='reversed',title=None)
     fig.update_layout(showlegend=False,height=max(220, 24*len(t)+85))
@@ -257,13 +260,15 @@ def confronti(d, selezionati, entita, gp):
     chiave = f'{entita}_metrica'
     metrica = scelta_persistente(chiave, disponibili, 'Indicatore da confrontare')
     palette = colori(d,entita)
-    fig = px.bar(t,x=entita,y=metrica,color=entita,color_discrete_map=palette,title=f'Confronto — {metrica}', labels={entita:entita.capitalize()})
+    fig = px.bar(t,x=entita,y=metrica,color=entita,color_discrete_map=palette,
+                 hover_data={metrica: ':.2f' if metrica == 'Posizione media GP' else ':.0f'},
+                 title=f'Confronto — {metrica}', labels={entita:entita.capitalize()})
     fig.update_layout(showlegend=False); grafico(fig)
     serie = cumulata(selezione,entita,calendario=d)
     ordine = serie.Sessione.drop_duplicates().tolist()
     fig = px.line(serie,x='Sessione',y='Cumulata',color=entita,markers=True,
                   color_discrete_map=palette,category_orders={'Sessione':ordine},
-                  hover_data=['grandPrixName','points'],title='Andamento cumulativo dei punti',
+                  hover_data={'grandPrixName':True,'points':':.0f','Cumulata':':.0f'},title='Andamento cumulativo dei punti',
                   labels={'Cumulata':'Punti cumulativi','grandPrixName':'Gran Premio','points':'Punti sessione',entita:entita.capitalize()})
     fig.update_xaxes(tickangle=-45, tickmode='array', tickvals=ordine[::max(1,len(ordine)//12)])
     # Tratteggi diversi distinguono anche compagni con lo stesso colore.
@@ -274,6 +279,7 @@ def confronti(d, selezionati, entita, gp):
     sessioni = distribuzione(selezione,entita)
     grafico(px.bar(sessioni,x=entita,y='points',color='sessionType',barmode='group',
                    color_discrete_map={'GP':'#A78BFA','SPRINT':'#FBBF24'},
+                   hover_data={'points':':.0f'},
                    labels={'points':'Punti','sessionType':'Sessione',entita:entita.capitalize()},title='Distribuzione punti GP e Sprint'))
     if entita=='pilota':
         arrivi = selezione[selezione.sessionType.eq('GP')].dropna(subset=['gridPositionNumber','positionNumber'])
@@ -281,7 +287,8 @@ def confronti(d, selezionati, entita, gp):
             st.info('Confronto partenza/arrivo non disponibile per i filtri selezionati.')
         else:
             fig = px.scatter(arrivi,x='gridPositionNumber',y='positionNumber',color='pilota',
-                             color_discrete_map=palette,hover_data=['grandPrixName','scuderia'],
+                             color_discrete_map=palette,hover_data={'grandPrixName':True,'scuderia':True,
+                                         'gridPositionNumber':':.0f','positionNumber':':.0f'},
                              labels={'gridPositionNumber':'Partenza','positionNumber':'Arrivo','grandPrixName':'Gran Premio','scuderia':'Scuderia','pilota':'Pilota'},title='Partenza e arrivo nei GP')
             massimo = max(arrivi.gridPositionNumber.max(),arrivi.positionNumber.max())
             fig.add_shape(type='line',x0=1,y0=1,x1=massimo,y1=massimo,line=dict(color='#999999',dash='dash'))
@@ -337,7 +344,6 @@ def mostra(d,gp):
         st.markdown(f'<div class="f1-profile" style="--accent:{accento}">'
                     f'{immagine("drivers",profilo,r.pilota)}<div><div class="f1-label">PROFILO PILOTA</div>'
                     f'<h2>{escape(r.pilota)}</h2>{paese(r.nationalityCountryId)}'
-                    f'<div class="f1-label">Scuderie rappresentate nel periodo · Monoposto 2024</div>'
                     f'<div class="f1-teams">{cards}</div></div></div>', unsafe_allow_html=True)
         schede(indicatori(p,gp), accento)
         dettaglio(p)
