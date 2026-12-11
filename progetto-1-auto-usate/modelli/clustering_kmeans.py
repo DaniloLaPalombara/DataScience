@@ -12,6 +12,8 @@ from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from stile_grafici import salva_grafico
 SEED = 42
 NOMI = ('eta', 'odometer', 'condition_score')
 
@@ -66,7 +68,7 @@ def salva_csv(path, righe):
 
 def salva_fig(fig, path):
     fig.tight_layout()
-    fig.savefig(path, dpi=160)
+    salva_grafico(fig, path, dpi=160)
     plt.close(fig)
 
 

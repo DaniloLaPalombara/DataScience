@@ -28,7 +28,9 @@ L'attivazione è facoltativa; per attivare in PowerShell, se necessario, usare `
 - `analisi/`: metriche e visualizzazioni.
 - `risultati/`: tabelle e grafici essenziali.
 - `DOCUMENTAZIONE.md`: dettagli tecnici.
-- `TESINA.md`: relazione accademica in revisione.
+- `TESINA.md`: sorgente della relazione accademica.
+- `stile_grafici.py`: configurazione condivisa delle 18 figure.
+- `relazione/`: relazione definitiva in formato Word e PDF.
 
 ## Esecuzione e risultati
 Dalla cartella del progetto, dopo aver collocato il CSV originale in `dati/`:
@@ -50,7 +52,7 @@ Risultati verificati il 6 dicembre 2026: 141.538 record originali, 141.537 valid
 
 L’analisi delle centralità genera `risultati/centralita_club.csv`, `risultati/correlazioni_centralita.csv`, `risultati/analisi_centralita.txt` e tre figure (`closeness.png`, `centralita_avanzate.png`, `correlazioni_centralita.png`). Udinese prima per grado, closeness e betweenness; Genoa primo per PageRank pesato e Chelsea primo per eigenvector non pesata sulla maggiore SCC.
 
-L'analisi delle strutture e comunità genera `analisi_comunita.txt`, `strutture_club.csv`, `sintesi_comunita.csv` e quattro figure in `risultati/`. Risultati: 14 comunità, modularità 0,62992280, core massimo 55, maggiore clique osservata 29 (ricerca parziale), 71,93% dei trasferimenti interni alle comunità. Le ego network di Juventus, Real Madrid e Manchester City producono `analisi_ego.txt` e tre figure (`ego_506.png`, `ego_418.png`, `ego_281.png`). Il confronto quinquennale e la sensibilità ai prestiti producono `analisi_scenari.txt`, `confronto_temporale.png`, `pagerank_temporale.png` e `confronto_prestiti.png`. La reciprocità scende dal 62,62% al 38,10% escludendo i prestiti identificati. Prossima fase: verifica della riproducibilità di tutti gli otto script in ambiente separato.
+L'analisi delle strutture e comunità genera `analisi_comunita.txt`, `strutture_club.csv`, `sintesi_comunita.csv` e quattro figure in `risultati/`. Risultati: 14 comunità, modularità 0,62992280, core massimo 55, maggiore clique osservata 29 (ricerca parziale), 71,93% dei trasferimenti interni alle comunità. Le ego network di Juventus, Real Madrid e Manchester City producono `analisi_ego.txt` e tre figure (`ego_506.png`, `ego_418.png`, `ego_281.png`). Il confronto quinquennale e la sensibilità ai prestiti producono `analisi_scenari.txt`, `confronto_temporale.png`, `pagerank_temporale.png` e `confronto_prestiti.png`. La reciprocità scende dal 62,62% al 38,10% escludendo i prestiti identificati. La pipeline originaria è stata verificata in ambiente separato; durante la revisione grafica tutte le sei elaborazioni interessate sono state rieseguite in cartelle temporanee. I CSV e i report conservati sono invariati (SHA-256); la ricerca parziale delle clique può restituire gruppi differenti e non certifica il massimo globale. La verifica integrale della versione revisionata è un controllo conclusivo distinto.
 
 ## Fonte e attribuzione
 Tiago Cumetti, *Football Transfers Dataset (2005–2024)*, Zenodo, DOI: https://doi.org/10.5281/zenodo.17921143. Documentazione dell’autore: https://github.com/TiagoCumetti/football_transfers_dataset (consultata il 6 dicembre 2026). Il README dichiara licenza CC BY 4.0, 50 campionati nazionali, 41.734 calciatori e dati raccolti da Transfermarkt. La scheda Zenodo non è stata consultabile direttamente durante questa verifica.
@@ -60,3 +62,5 @@ I dati originali e i derivati rigenerabili restano esclusi dal versionamento.
 
 - [Tesina in formato PDF](relazione/Tesina_Progetto2.pdf)
 - [Tesina in formato Word](relazione/Tesina_Progetto2.docx)
+
+La relazione contiene le 18 figure rigenerate e le relative interpretazioni. I grafici usano il modulo condiviso `stile_grafici.py`, senza nuove dipendenze. Non modificare la sequenza di esecuzione, perché alcuni script leggono artefatti prodotti dai precedenti.

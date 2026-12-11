@@ -1,0 +1,269 @@
+Migliora l'applicazione Formula 1 Performance Analytics 2024 che hai generato nella risposta precedente.
+
+La prima versione è stata eseguita correttamente. Ora devi realizzare una seconda versione rispettando i seguenti requisiti progettuali, funzionali e grafici.
+
+# 1. Ruolo e obiettivo
+
+Agisci come uno sviluppatore Python esperto di Data Science e visualizzazione interattiva dei dati.
+
+Realizza un'applicazione universitaria per l'analisi delle prestazioni dei piloti e delle scuderie di Formula 1 nella stagione 2024.
+
+Mantieni il software semplice, modulare, leggibile e proporzionato a un progetto universitario.
+
+# 2. Ambiente di sviluppo
+
+Utilizza esclusivamente le seguenti tecnologie principali:
+
+- Python 3.12.10.
+- Pandas 3.1.2.
+- Streamlit 1.68.0.
+- Plotly 7.2.0.
+
+Non introdurre database, framework aggiuntivi, servizi esterni o modelli di machine learning.
+
+# 3. Dataset e schema E-R
+
+Utilizza i quattro CSV già allegati.
+
+Lo schema E-R definitivo comprende tre entità fondamentali:
+
+- PILOTA.
+- SCUDERIA.
+- GARA.
+
+E un'entità associativa:
+
+- RISULTATO.
+
+Le chiavi primarie delle entità fondamentali sono rappresentate dal rispettivo attributo id.
+
+La chiave primaria composta di RISULTATO è:
+
+(raceId, driverId, sessionType)
+
+Le chiavi esterne di RISULTATO sono:
+
+- raceId verso GARA.
+- driverId verso PILOTA.
+- constructorId verso SCUDERIA.
+
+Ogni risultato appartiene esattamente a un pilota, una scuderia e una gara.
+
+Un pilota può avere risultati associati a scuderie differenti durante la stagione.
+
+Non associare quindi permanentemente un pilota a una sola scuderia.
+
+# 4. Regole di elaborazione
+
+- I valori di sessionType sono GP e SPRINT.
+- I punti totali comprendono GP e Sprint quando entrambe le sessioni sono selezionate.
+- I punti mancanti devono essere considerati zero esclusivamente durante le aggregazioni.
+- Non sostituire indiscriminatamente gli altri valori mancanti con zero.
+- Le vittorie GP corrispondono alla posizione numerica di arrivo uguale a 1 nei GP.
+- I podi GP corrispondono alle posizioni numeriche da 1 a 3 nei GP.
+- Le pole position devono essere calcolate tramite l'attributo polePosition esclusivamente nei GP.
+- I ritiri GP devono essere identificati mediante positionText uguale a DNF.
+- DNF, DNS e DSQ devono essere conservati come stati distinti.
+- La posizione media di arrivo deve utilizzare esclusivamente i risultati GP con positionNumber numerico.
+- L'attributo laps di GARA rappresenta i giri effettivi della gara.
+- Non interpretare i pit stop mancanti delle Sprint come zero.
+- I contributi individuali alle scuderie devono essere calcolati utilizzando constructorId presente nei singoli risultati.
+- Evita duplicazioni dei risultati durante i join.
+- Gestisci correttamente gli attributi booleani.
+
+# 5. Filtri
+
+Realizza una barra laterale che consenta di selezionare:
+
+- Intervallo di round.
+- Solo GP.
+- Solo Sprint.
+- Entrambe le sessioni.
+
+Prevedi inoltre selezioni individuali e multiple di piloti e scuderie nelle rispettive dashboard.
+
+Tutti i KPI e i grafici pertinenti devono aggiornarsi in base ai filtri applicati.
+
+Quando sono selezionate esclusivamente le Sprint, i KPI specifici dei GP devono essere indicati come N/D, non come zero.
+
+In assenza di risultati, mostra un messaggio informativo senza interrompere l'applicazione.
+
+Le classifiche generali devono comprendere tutti i soggetti pertinenti ai filtri temporali e di sessione. Le selezioni individuali e multiple devono agire sui profili e sui confronti, senza alterare impropriamente la posizione nella classifica generale.
+
+A parità di punti assegna la stessa posizione utilizzando il criterio della classifica competitiva, ad esempio 1, 2, 2, 4.
+
+Denomina tali classifiche "Classifica per punti", senza presentarle come classifiche ufficiali FIA con regole di spareggio complete.
+
+# 6. Dashboard piloti
+
+Prevedi un profilo individuale con:
+
+- Fotografia del pilota.
+- Nome e nazionalità.
+- Scuderia o scuderie rappresentate nel periodo selezionato.
+- Logo delle scuderie pertinenti.
+- Immagine delle monoposto 2024 pertinenti.
+
+Mostra i seguenti sei KPI:
+
+1. Punti totali.
+2. Vittorie GP.
+3. Podi GP.
+4. Pole position GP.
+5. Posizione media di arrivo GP.
+6. Ritiri GP.
+
+Realizza:
+
+- Classifica generale per punti.
+- Grafico dei punti per pilota.
+- Andamento cumulativo dei punti.
+- Confronto tra posizione di partenza e arrivo nei GP.
+- Distribuzione dei punti GP e Sprint.
+- Confronto interattivo tra più piloti.
+
+# 7. Dashboard scuderie
+
+Prevedi un profilo individuale della scuderia con:
+
+- Nome.
+- Logo.
+- Immagine della monoposto 2024.
+- Fotografie dei piloti che hanno rappresentato la scuderia nel periodo selezionato, inclusi eventuali sostituti.
+
+Mostra i seguenti sei KPI:
+
+1. Punti totali.
+2. Posizione nella classifica per punti.
+3. Vittorie GP.
+4. Podi GP.
+5. Pole position GP.
+6. Ritiri GP.
+
+Realizza:
+
+- Classifica generale per punti.
+- Grafico dei punti per scuderia.
+- Andamento cumulativo dei punti.
+- Contributi individuali dei piloti.
+- Distribuzione dei punti GP e Sprint.
+- Confronto interattivo tra più scuderie.
+
+Mostra i contributi individuali sia in punti assoluti sia come percentuale dei punti complessivi della scuderia.
+
+Se la scuderia ha zero punti, indica la percentuale come N/D.
+
+# 8. Grafici e confronti
+
+Utilizza Plotly per tutti i grafici interattivi.
+
+Ordina i grafici a barre delle classifiche in modo che il soggetto con il maggior numero di punti sia mostrato in alto.
+
+Utilizza colori coerenti con le scuderie della stagione 2024. Per un pilota associato a più scuderie nel periodo selezionato, evita di attribuirgli arbitrariamente un'unica scuderia.
+
+L'andamento cumulativo deve partire dall'inizio dell'intervallo selezionato, senza includere i punti dei round precedenti. Separa correttamente le sessioni e rispetta l'ordine cronologico Sprint-GP nei weekend Sprint.
+
+Non rappresentare le posizioni di arrivo o partenza mancanti come zero.
+
+Utilizza titoli, legende e descrizioni che rendano comprensibile il significato dei dati.
+
+# 9. Design grafico
+
+Mantieni il tema scuro della precedente applicazione, migliorandone l'organizzazione e la leggibilità.
+
+Utilizza:
+
+- Sfondo scuro.
+- Accenti rossi ispirati alla Formula 1.
+- Colori distintivi delle scuderie.
+- Schede KPI uniformi.
+- Profili individuali con immagini.
+- Tabelle sufficientemente larghe.
+- Grafici ordinati e leggibili.
+- Interfaccia prevalentemente in italiano.
+
+Le dashboard devono avere un aspetto professionale, simile a un'applicazione sportiva di analisi delle prestazioni.
+
+Evita effetti grafici eccessivi o elementi che non apportano informazioni utili.
+
+# 10. Gestione delle immagini
+
+Il progetto prevede 44 immagini locali:
+
+- 24 fotografie dei piloti.
+- 10 loghi delle scuderie.
+- 10 immagini delle monoposto 2024.
+
+Le immagini saranno disponibili nelle seguenti cartelle della directory principale del progetto:
+
+assets/drivers/
+assets/constructors/
+assets/cars/
+
+I nomi delle fotografie dei piloti corrispondono esattamente al driverId seguito dall'estensione .png.
+
+I nomi dei loghi e delle monoposto corrispondono esattamente al constructorId seguito dall'estensione .png.
+
+Ad esempio:
+
+assets/drivers/max-verstappen.png
+assets/constructors/red-bull.png
+assets/cars/red-bull.png
+
+Le immagini avranno preferibilmente sfondo trasparente.
+
+Non scaricare immagini da Internet, non generare immagini artificiali e non inventare URL.
+
+L'acquisizione degli assets sarà effettuata separatamente.
+
+Se un'immagine non è disponibile, utilizza un segnaposto grafico coerente con il layout.
+
+L'applicazione deve funzionare completamente anche in assenza di tutte le immagini.
+
+# 11. Organizzazione dei file
+
+La directory principale del progetto è:
+
+progetto-5-f1-race-strategy/
+
+I CSV elaborati sono contenuti in:
+
+dati/elaborati/
+
+Il codice applicativo deve essere organizzato in:
+
+parte_a_dashboard/app.py
+parte_a_dashboard/gestione_dati.py
+parte_a_dashboard/dashboard_piloti.py
+parte_a_dashboard/dashboard_scuderie.py
+
+Inserisci inoltre la configurazione del tema in:
+
+.streamlit/config.toml
+
+Utilizza pathlib per individuare i percorsi a partire dalla posizione dei file Python, evitando percorsi assoluti legati a uno specifico computer.
+
+Non modificare i CSV originali.
+
+Non sovrascrivere gli script indipendenti di verifica già presenti nel progetto.
+
+# 12. Output richiesto
+
+Fornisci:
+
+- Tutti i file Python completi e scaricabili.
+- Il file di configurazione Streamlit.
+- Un README con le istruzioni di esecuzione.
+- Uno ZIP contenente il codice e la struttura delle cartelle.
+- Una spiegazione delle principali funzioni.
+- Un riepilogo delle differenze rispetto alla prima versione.
+- Un elenco delle verifiche effettivamente eseguite.
+- Eventuali limitazioni o verifiche non effettuate.
+
+Commenta il codice in italiano, spiegando i passaggi principali.
+
+Non fornire pseudocodice o funzioni incomplete.
+
+Calcola autonomamente tutti i KPI a partire dai dati, senza inserire valori numerici predefiniti nel codice.
+
+Non dichiarare di aver eseguito verifiche che non hai realmente effettuato.

@@ -3,6 +3,7 @@ from pathlib import Path
 from collections import Counter
 from math import comb
 from itertools import islice
+import sys
 import pandas as pd
 import networkx as nx
 import matplotlib
@@ -10,16 +11,82 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 RADICE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RADICE))
 RIS = RADICE / 'risultati'
 LIMITE_CLIQUE = 100_000
 SEED = 42
 
 
-def salva(fig, nome):
-    # Salviamo e chiudiamo ogni figura per evitare accumulo di memoria.
-    fig.tight_layout()
-    fig.savefig(RIS / nome, dpi=160, bbox_inches='tight')
-    plt.close(fig)
+# Colori distinti per identificare le stesse comunità nelle due figure.
+PALETTE_COMUNITA = ['#4477AA', '#EE7733', '#228833', '#AA4499', '#007F86',
+                    '#CCBB44', '#667085', '#88CCEE', '#994455', '#44AA99',
+                    '#882255', '#999933', '#661100', '#6699CC']
+
+
+def disegna_triadi(connesse, cartella):
+    from stile_grafici import COLORI, configura, intestazione, nota, asse_interi, salva, intero
+    configura()
+    fig, ax = plt.subplots(figsize=(11.4, 6.5))
+    fig.subplots_adjust(left=.16, right=.92, top=.81, bottom=.18)
+    intestazione(fig, 'Quali configurazioni di tre club sono più frequenti?',
+                 f'Rete orientata non pesata · 2005–2024 · {intero(sum(connesse.values()))} triadi connesse')
+    items = sorted(connesse.items(), key=lambda x: -x[1])
+    bars = ax.barh([k for k,v in items], [v for k,v in items],
+                   color=[COLORI['petrolio'] if k in ('111D','111U','201') else COLORI['blu'] for k,v in items])
+    ax.invert_yaxis(); ax.set_xlim(0, max(connesse.values())*1.25)
+    ax.bar_label(bars, labels=[intero(v) for k,v in items], padding=4, fontsize=9)
+    ax.set_xlabel('Numero di triadi'); ax.set_ylabel('Codice MAN della configurazione')
+    asse_interi(ax,'x'); ax.grid(axis='x')
+    quota = sum(connesse[k] for k in ('111D','111U','201'))/sum(connesse.values())*100
+    nota(fig, f'Verde petrolio: 111D, 111U e 201, pari al {quota:.1f}% delle triadi connesse.\nEscluse dalla figura le tre configurazioni disconnesse; non è un test di significatività dei motivi.')
+    salva(fig, cartella/'triadi.png')
+
+
+def disegna_core(distribuzione, kmax, nucleo, cartella):
+    from stile_grafici import COLORI, configura, intestazione, nota, asse_interi, salva, intero
+    configura(); fig, ax = plt.subplots(figsize=(11.4,5.9))
+    fig.subplots_adjust(left=.11,right=.95,top=.79,bottom=.22)
+    intestazione(fig,'Quanto è coeso il nucleo della rete?',
+                 f'Proiezione non orientata e non pesata · 2005–2024 · {intero(sum(v for k,v in distribuzione))} club')
+    ax.bar([k for k,v in distribuzione],[v for k,v in distribuzione],
+           color=[COLORI['arancione'] if k==kmax else COLORI['blu'] for k,v in distribuzione])
+    ax.set_xlabel('Core number (massimo k-core di appartenenza)'); ax.set_ylabel('Numero di club')
+    ax.set_ylim(0,max(v for k,v in distribuzione)*1.24); ax.grid(axis='y'); asse_interi(ax)
+    ax.annotate(f'Core {kmax}: {intero(len(nucleo))} club',xy=(kmax,len(nucleo)),xytext=(-12,12),textcoords='offset points',ha='right',weight='bold',color=COLORI['testo'])
+    nota(fig,'Un k-core è un sottografo in cui ogni nodo ha almeno k vicini interni.\nIl core number non coincide con il grado del nodo nella rete completa.')
+    salva(fig, cartella/'distribuzione_core.png')
+
+
+def disegna_dimensioni(sintesi, cartella):
+    from stile_grafici import COLORI, configura, intestazione, nota, asse_interi, salva, intero
+    configura(); vis=sintesi.head(20); fig,ax=plt.subplots(figsize=(11.4,7.3))
+    fig.subplots_adjust(left=.27,right=.92,top=.82,bottom=.17)
+    intestazione(fig,'Le comunità del mercato dei trasferimenti',
+                 f'Louvain orientato e pesato · 2005–2024 · {len(sintesi)} comunità, {intero(sintesi.club.sum())} club')
+    bars=ax.barh([f'C{r.comunita} – {r.paese_prevalente}' for r in vis.itertuples()],vis.club,
+                 color=[PALETTE_COMUNITA[(int(j)-1)%len(PALETTE_COMUNITA)] for j in vis.comunita])
+    ax.invert_yaxis(); ax.set_xlim(0,vis.club.max()*1.25); ax.bar_label(bars,padding=4,fontsize=10)
+    ax.set_xlabel('Numero di club'); asse_interi(ax,'x'); ax.grid(axis='x')
+    nota(fig,'Il paese indicato è quello prevalente secondo le etichette del dataset, non un vincolo di Louvain.\nI colori identificano le comunità anche nel grafo aggregato dei flussi.')
+    salva(fig,cartella/'dimensione_comunita.png')
+
+
+def disegna_rete(h, legami, sintesi, cartella):
+    from stile_grafici import COLORI, configura, intestazione, nota, salva, intero
+    configura(); fig,ax=plt.subplots(figsize=(11.4,9.2))
+    fig.subplots_adjust(left=.06,right=.94,top=.83,bottom=.16)
+    intestazione(fig,'I flussi più intensi tra comunità',
+                 f'Louvain orientato e pesato · 2005–2024 · {len(h)} comunità e {len(legami)} archi visualizzati')
+    pos=nx.circular_layout(h); dimensioni=dict(zip(sintesi.comunita,sintesi.club))
+    sizes=[350+1600*dimensioni[i]/max(dimensioni.values()) for i in h]
+    nx.draw_networkx_nodes(h,pos,node_size=sizes,node_color=[PALETTE_COMUNITA[(int(i)-1)%len(PALETTE_COMUNITA)] for i in h],edgecolors='white',linewidths=1.5,ax=ax)
+    if legami:
+        nx.draw_networkx_edges(h,pos,width=[.5+3*d['weight']/legami[0][2] for _,_,d in h.edges(data=True)],node_size=sizes,arrows=True,arrowsize=15,connectionstyle='arc3,rad=0.12',edge_color=COLORI['grigio'],alpha=.68,ax=ax)
+    nx.draw_networkx_labels(h,pos,labels={i:f'C{i}' for i in h},font_color='white',font_weight='bold',font_size=10,ax=ax)
+    ax.set_aspect('equal'); ax.axis('off')
+    quota=sum(w for a,b,w in legami)
+    nota(fig,f'Nodi = comunità (dimensione proporzionale al numero di club, con base minima).\nFrecce = direzione dei trasferimenti; spessore crescente con il numero di trasferimenti aggregati.\nSolo i {len(legami)} flussi esterni più intensi tra le comunità selezionate: {intero(quota)} trasferimenti mostrati.\nUn nodo senza frecce visibili non è necessariamente isolato nella rete completa.')
+    salva(fig,cartella/'rete_comunita.png')
 
 
 def main():
@@ -47,10 +114,7 @@ def main():
     righe += ['\nTRIADI', f'Terne totali: {comb(n, 3)}',
               f'Triadi connesse: {sum(connesse.values())}']
     righe += [f'{k}: {v}' for k, v in triadi.items()]
-    fig, ax = plt.subplots(figsize=(11, 5))
-    ax.bar(connesse.keys(), connesse.values())
-    ax.set(title='Censimento delle triadi connesse', ylabel='Numero di triadi', xlabel='Configurazione')
-    salva(fig, 'triadi.png')
+    disegna_triadi(connesse, RIS)
 
     print('Decomposizione k-core...', flush=True)
     core = nx.core_number(u)
@@ -59,10 +123,7 @@ def main():
     righe += ['\nK-CORE', f'Core massimo: {kmax}', f'Nodi nel core massimo: {len(nucleo)}',
               f'Archi nel core massimo: {u.subgraph(nucleo).number_of_edges()}']
     distribuzione = sorted(Counter(core.values()).items())
-    fig, ax = plt.subplots(figsize=(10, 5))
-    ax.bar([k for k, _ in distribuzione], [v for _, v in distribuzione])
-    ax.set(title='Distribuzione dei core number', xlabel='Core number', ylabel='Numero di club')
-    salva(fig, 'distribuzione_core.png')
+    disegna_core(distribuzione, kmax, nucleo, RIS)
 
     print('Enumerazione delle clique massimali (limite esplicito)...', flush=True)
     # Limite di conteggio, non di tempo: il risultato parziale non è un censimento.
@@ -137,12 +198,7 @@ def main():
               f'Quota aggregata del paese prevalente per comunità: {sintesi.club_paese_prevalente.sum()/n:.2%}',
               sintesi.to_string(index=False)]
     # Rappresentiamo tutte le comunità; se molte, mostriamo le prime 20 nella figura.
-    vis = sintesi.head(20)
-    fig, ax = plt.subplots(figsize=(10, max(4, .36*len(vis)+2)))
-    ax.barh([f'C{r.comunita} – {r.paese_prevalente}' for r in vis.itertuples()], vis.club)
-    ax.invert_yaxis()
-    ax.set(title=f'Dimensione delle {len(vis)} maggiori comunità', xlabel='Numero di club')
-    salva(fig, 'dimensione_comunita.png')
+    disegna_dimensioni(sintesi, RIS)
     # Grafo aggregato delle comunità: non cambia il modello originale dei club.
     # Mostriamo solo flussi esterni fra le 15 maggiori comunità e i 25 più intensi.
     ids = list(sintesi.comunita.head(15))
@@ -151,18 +207,7 @@ def main():
     legami = sorted(((a,b,w) for (a,b),w in flussi.items() if a != b and a in ids and b in ids),
                     key=lambda x: (-x[2], x[0], x[1]))[:25]
     h.add_weighted_edges_from(legami)
-    fig, ax = plt.subplots(figsize=(10, 8))
-    pos = nx.circular_layout(h)
-    dimensioni = dict(zip(sintesi.comunita, sintesi.club))
-    sizes = [350 + 1600*dimensioni[i]/max(dimensioni.values()) for i in h]
-    nx.draw_networkx_nodes(h, pos, node_size=sizes, node_color='#3979b5', ax=ax)
-    nx.draw_networkx_labels(h, pos, labels={i:f'C{i}' for i in h}, font_color='white', ax=ax)
-    if legami:
-        nx.draw_networkx_edges(h, pos, width=[.5+3*d['weight']/legami[0][2] for _,_,d in h.edges(data=True)],
-                               node_size=sizes, arrows=True, connectionstyle='arc3,rad=0.12', alpha=.65, ax=ax)
-    ax.set_title(f'Flussi tra le {len(ids)} maggiori comunità ({len(legami)} archi mostrati)')
-    ax.axis('off')
-    salva(fig, 'rete_comunita.png')
+    disegna_rete(h, legami, sintesi, RIS)
     report = '\n'.join(righe) + '\n'
     (RIS / 'analisi_comunita.txt').write_text(report, encoding='utf-8')
     print(report)

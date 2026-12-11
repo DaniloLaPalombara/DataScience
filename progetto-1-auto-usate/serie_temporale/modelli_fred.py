@@ -4,6 +4,10 @@ import hashlib
 import json
 from datetime import date
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from stile_grafici import salva_grafico
+
 import warnings
 
 import matplotlib.pyplot as plt
@@ -107,14 +111,14 @@ def analizza_modelli(date_train, valori_train, risultati, cache):
                                     p_value=float(row['lb_pvalue'])))
         assi[i, 0].plot(date_train[inizio_comune:], residui, linewidth=.8)
         assi[i, 0].axhline(0, color='black', linewidth=.7)
-        assi[i, 0].set_title(f"{r['famiglia']}: innovazioni standardizzate")
+        assi[i, 0].set_title(r['modello'])
         plot_acf(residui, lags=24, zero=False, ax=assi[i, 1])
         assi[i, 1].set_title(f"{r['famiglia']}: ACF dei residui")
         print(f"SELEZIONATO {r['modello']}: AIC={r['aic']:.3f}; Ljung-Box p12={lb.iloc[0]['lb_pvalue']:.6g}, p24={lb.iloc[1]['lb_pvalue']:.6g}")
         # 6. Conserviamo i fit selezionati per il forecasting successivo.
         fit.save(str(cache / f"{r['famiglia'].lower()}.pkl"))
     fig.tight_layout()
-    fig.savefig(risultati / 'fred_residui_modelli.png', dpi=160)
+    salva_grafico(fig, risultati / 'fred_residui_modelli.png', dpi=160)
     plt.close(fig)
     salva_csv(risultati / 'fred_ljung_box.csv', diagnostica)
     # Identifica esattamente il training da cui provengono i modelli.

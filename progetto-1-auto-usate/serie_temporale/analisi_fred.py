@@ -2,6 +2,10 @@ import csv
 from datetime import date
 from math import isfinite, isnan
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from stile_grafici import salva_grafico as salva_figura_stile
+
 
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
@@ -185,9 +189,9 @@ def salva_grafico(date_serie, valori, percorso_grafico):
     figura.tight_layout(rect=(0, 0.10, 1, 1))
 
     percorso_grafico.parent.mkdir(exist_ok=True)
-    figura.savefig(percorso_grafico, dpi=180)
+    salva_figura_stile(figura, percorso_grafico, dpi=180)
     print("Grafico salvato in:", percorso_grafico)
-    plt.show()
+    plt.close(figura)
     plt.close(figura)
 
 

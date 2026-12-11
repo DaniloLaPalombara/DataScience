@@ -1,0 +1,30 @@
+Realizza un'applicazione Python per un progetto universitario di Data Science dedicato all'analisi delle prestazioni dei piloti e delle scuderie di Formula 1 nella stagione 2024.
+
+
+
+Utilizza i quattro file CSV allegati come fonte dei dati.
+
+
+
+L'applicazione deve comprendere due dashboard interattive:
+
+- una dedicata alle prestazioni dei piloti;
+- una dedicata alle prestazioni delle scuderie.
+
+Utilizza Pandas per l'elaborazione dei dati, Streamlit per l'interfaccia e Plotly per i grafici interattivi.
+
+
+
+Inserisci indicatori prestazionali, classifiche, grafici comparativi e filtri che consentano di esplorare i risultati della stagione.
+
+
+
+L'interfaccia deve essere moderna, intuitiva e coerente con il tema della Formula 1.
+
+
+
+Fornisci tutti i file Python necessari, completi e scaricabili, commentando il codice e spiegando la struttura dell'applicazione e la procedura di esecuzione.
+
+
+
+Mantieni il progetto semplice e proporzionato a un lavoro universitario.

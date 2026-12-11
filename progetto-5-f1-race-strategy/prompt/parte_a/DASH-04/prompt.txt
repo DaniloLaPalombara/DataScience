@@ -1,0 +1,97 @@
+Ho completato l'inserimento dei 64 assets grafici nella versione 3.1 di Formula 1 Analytics.
+
+
+
+L'applicazione funziona correttamente, ma dopo aver osservato la resa effettiva delle immagini negli screenshot allegati desidero effettuare un'ultima ottimizzazione esclusivamente grafica.
+
+## 1. Dashboard piloti
+
+- Aumenta la dimensione del ritratto principale da 155 a circa 250 px.
+- Aumenta la dimensione del logo della scuderia da 65 a circa 110 px.
+- Ingrandisci la monoposto, portando l'altezza massima a circa 180 px e sfruttando la larghezza disponibile.
+- Mantieni il nome del pilota, la bandiera e la nazionalità ben visibili.
+- Organizza il profilo riducendo gli spazi vuoti.
+- Applica bordi leggermente arrotondati alle immagini.
+- Gestisci correttamente i piloti che hanno rappresentato più scuderie, come Oliver Bearman.
+
+## 2. Dashboard scuderie
+
+- Ingrandisci il logo principale della scuderia.
+- Rendi la monoposto più evidente e proporzionata allo spazio disponibile.
+- Aumenta la dimensione dei ritratti nelle schede dei contributi individuali da 105 a circa 160 px.
+- Mantieni nome, bandiera, punti, percentuale e barra del contributo individuale.
+- Conserva la tabella e il grafico dei punti apportati.
+- Gestisci correttamente le scuderie con più di due piloti.
+
+## 3. Disposizione adattiva dei KPI
+
+Negli screenshot si osserva che i sei KPI della dashboard scuderie vengono disposti su una riga di cinque elementi e una seconda riga con un solo elemento.
+
+
+
+Evita questa disposizione sbilanciata.
+
+
+
+Utilizza una griglia adattiva:
+
+- Schermi grandi: 6 colonne.
+- Schermi medi: 3 colonne.
+- Schermi piccoli: 2 colonne.
+- Schermi molto stretti: 1 colonna.
+
+Mantieni i colori dinamici delle scuderie.
+
+## 4. Caratteristiche delle immagini
+
+Gli assets attualmente disponibili sono:
+
+- 24 ritratti dei piloti con sfondo personalizzato e logo della scuderia.
+- 10 monoposto in vista laterale, orientate verso destra, con sfondo sfumato nei colori della livrea.
+- 10 loghi delle scuderie con sfondo trasparente.
+- 20 bandiere nazionali.
+
+Le immagini delle monoposto e dei piloti sono ricostruzioni grafiche generate dall'intelligenza artificiale.
+
+
+
+Le immagini hanno proporzioni e risoluzioni differenti. Alcune monoposto hanno un formato particolarmente panoramico, mentre i ritratti possono essere quadrati o verticali.
+
+
+
+Utilizza object-fit: contain per evitare deformazioni o ritagli. Non imporre dimensioni che alterino le proporzioni originali.
+
+
+
+Non modificare, sostituire o rigenerare gli assets.
+
+## 5. Vincoli obbligatori
+
+- Non modificare gestione_dati.py.
+- Non modificare i CSV.
+- Non modificare le formule dei KPI.
+- Non introdurre nuove dipendenze.
+- Non modificare la logica dei filtri.
+- Conserva l'inclusione automatica del soggetto del profilo nei confronti multipli.
+- Conserva la palette GP viola #A78BFA e Sprint giallo ambra #FBBF24.
+- Mantieni le tre schede di navigazione per ciascuna dashboard.
+- Mantieni il tema scuro e i colori delle scuderie.
+- Conserva la gestione degli assets mancanti.
+- Non introdurre nuove funzionalità analitiche.
+
+L'obiettivo è ottenere un'interfaccia professionale, equilibrata e visivamente coinvolgente senza compromettere la correttezza dell'applicazione già validata.
+
+## 6. Output richiesto
+
+Fornisci esclusivamente:
+
+1. I file completi effettivamente modificati.
+2. Una spiegazione delle modifiche grafiche.
+3. Un riepilogo delle verifiche eseguite.
+4. Le eventuali limitazioni delle verifiche.
+
+Non rigenerare l'intero progetto.
+
+
+
+Verifica che tutte le funzionalità precedenti siano conservate e distingui chiaramente i test realmente effettuati da quelli che richiedono l'esecuzione locale nel browser.

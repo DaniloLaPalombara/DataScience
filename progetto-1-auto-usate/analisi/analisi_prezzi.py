@@ -1,7 +1,7 @@
 import csv
 from math import isfinite
 from pathlib import Path
-from statistics import mean, quantiles
+from statistics import mean, median, quantiles
 
 import matplotlib.pyplot as plt
 
@@ -83,6 +83,17 @@ def salva_istogramma(prezzi, massimo, percorso_grafico):
         fontweight="bold",
         pad=14,
     )
+    # Media e mediana calcolate sull'intero dataset, non solo sulla vista.
+    media, mediana = mean(prezzi), median(prezzi)
+    asse.axvline(media, color='#EE7733', linestyle='--', linewidth=2,
+                 label=f'Media: {intero_it(media)} USD')
+    asse.axvline(mediana, color='#AA4499', linestyle='-', linewidth=2,
+                 label=f'Mediana: {intero_it(mediana)} USD')
+    asse.set_ylim(0, max(conteggi)*1.16)
+    asse.annotate(f'{intero_it(numero)} vendite', ((inizio+fine)/2, numero),
+                  xytext=(0,8), textcoords='offset points', ha='center',
+                  color='#182B3D', fontweight='bold')
+    asse.legend(frameon=False)
     asse.set_xlabel("Prezzo di vendita (USD)")
     asse.set_ylabel("Numero di vendite")
     asse.set_xlim(0, limite_vista)

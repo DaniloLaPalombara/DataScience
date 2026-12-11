@@ -97,3 +97,31 @@ I sei CSV `fred_adf`, `fred_confronto_modelli`, `fred_ljung_box`, `fred_metriche
 ## 7. Limiti della verifica e archivio storico
 
 La versione di consegna non contiene gli esperimenti eliminati, i registri di refactoring, i grafici ripetitivi né i checkpoint intermedi. La versione integrale conserva la storia sperimentale, utile per documentare come sono stati scelti gli iperparametri e le feature. Non è necessario ripeterla per riprodurre le configurazioni selezionate. Gli script di analisi esplorativa, clustering e FRED conservati derivano da quelli già eseguiti; l'esecuzione integrale del nuovo repository sui dati reali non è sostituita dai test sintetici. La relazione conserva i limiti relativi al MMR, alla selezione sul training, alla consultazione preliminare dei test, alle dimensioni diverse dei campioni di clustering e alla diagnostica dei residui temporali.
+
+## Revisione finale del progetto - 11 dicembre 2026
+
+### Revisione grafica
+- Introduzione del modulo condiviso stile_grafici.py.
+- Aggiornamento dei 36 grafici.
+- Palette cromatica coerente.
+- Titoli, sottotitoli, metriche e annotazioni esplicative.
+- Verifica dei 20 CSV originali.
+- Nessuna modifica ai risultati scientifici.
+- Nessun nuovo addestramento dei regressori.
+
+### Revisione della tesina
+- Riorganizzazione secondo le tesine di esempio.
+- Approfondimento delle spiegazioni teoriche e metodologiche.
+- Interpretazione discorsiva dei 36 grafici.
+- Impaginazione accademica di 55 pagine.
+- Conservazione di una sola versione Word e PDF in relazione/.
+
+### Pulizia della struttura
+- Archiviazione esterna dei checkpoint storici.
+- Rimozione delle versioni ridondanti della tesina.
+- Conservazione dei modelli definitivi e delle cache necessarie.
+- Riduzione dei file censiti da 464 a 118.
+- Riduzione dello spazio censito da 1432,72 a 501,70 MiB.
+- Nessun duplicato esatto non vuoto rilevato.
+
+La versione scientifica del progetto rimane invariata.

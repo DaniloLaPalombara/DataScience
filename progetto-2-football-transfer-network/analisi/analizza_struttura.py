@@ -7,8 +7,11 @@ import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import sys
 
 RADICE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RADICE))
+from stile_grafici import COLORI, configura, intestazione, nota, asse_interi, intero, percentuale, salva
 
 
 def distanze(grafo):
@@ -25,10 +28,54 @@ def distanze(grafo):
     return totale / (n * (n - 1)), diametro
 
 
-def salva(fig, percorso):
-    fig.tight_layout()
-    fig.savefig(percorso, dpi=180, bbox_inches='tight')
-    plt.close(fig)
+def grafico_gradi(tab, risultati):
+    configura()
+    fig, ax = plt.subplots(figsize=(11.4, 5.9))
+    fig.subplots_adjust(left=.10, right=.96, top=.75, bottom=.22)
+    intestazione(fig, 'Quanti club sono collegati a ciascuna società?',
+                 f'Rete orientata 2005–2024 · {intero(len(tab))} club · gradi non pesati')
+    massimo = int(max(tab.grado_in.max(), tab.grado_out.max()))
+    bins = list(range(0, massimo + 21, 20))
+    ax.hist([tab.grado_in, tab.grado_out], bins=bins,
+            label=['Entrante: club di provenienza', 'Uscente: club di destinazione'],
+            color=[COLORI['blu'], COLORI['petrolio']], rwidth=.94)
+    ax.set(xlabel='Numero di club collegati (intervalli di 20)', ylabel='Numero di club')
+    ax.grid(axis='y'); asse_interi(ax); ax.legend(loc='upper right')
+    ax.text(.98, .73, f"Mediane: {intero(tab.grado_in.median())} in / {intero(tab.grado_out.median())} out\nMassimi: {intero(tab.grado_in.max())} in / {intero(tab.grado_out.max())} out", transform=ax.transAxes, ha='right', va='top')
+    nota(fig, 'Il grado conta partner distinti, non il numero di trasferimenti.\nOgni arco contribuisce una volta al grado entrante e una volta a quello uscente.')
+    salva(fig, risultati / 'distribuzione_gradi.png')
+
+
+def grafico_pesi(pesi, risultati):
+    configura()
+    frequenze = Counter(pesi)
+    fig, ax = plt.subplots(figsize=(11.4, 5.9))
+    fig.subplots_adjust(left=.11, right=.96, top=.75, bottom=.22)
+    intestazione(fig, 'La maggior parte delle relazioni ha un solo trasferimento',
+                 f'Rete orientata 2005–2024 · {intero(len(pesi))} archi · {intero(sum(pesi))} trasferimenti')
+    x = sorted(frequenze)
+    ax.bar(x, [frequenze[p] for p in x], color=[COLORI['arancione'] if p == 1 else COLORI['blu'] for p in x])
+    ax.set_yscale('log'); ax.grid(axis='y', which='major')
+    ax.set(xlabel='Numero di trasferimenti per arco orientato', ylabel='Numero di archi (scala logaritmica)')
+    ax.text(.97,.95, f"Peso 1: {intero(frequenze[1])} archi ({percentuale(100*frequenze[1]/len(pesi),2)})\nPeso mediano: {intero(median(pesi))} · massimo: {intero(max(pesi))}", transform=ax.transAxes, ha='right', va='top')
+    nota(fig, 'Il peso misura la frequenza dei trasferimenti, non la distanza tra club.\nLa scala logaritmica rende visibili anche le relazioni rare; i pesi assenti non sono disegnati.')
+    salva(fig, risultati / 'distribuzione_pesi.png')
+
+
+def grafico_componenti(forti, risultati):
+    configura()
+    dimensioni = [len(c) for c in forti]
+    n = sum(dimensioni)
+    fig, ax = plt.subplots(figsize=(11.4, 5.9))
+    fig.subplots_adjust(left=.11, right=.96, top=.75, bottom=.22)
+    intestazione(fig, 'Una componente forte raccoglie quasi tutti i club',
+                 f'Rete orientata 2005–2024 · {intero(n)} club · {len(dimensioni)} componenti forti')
+    ax.bar(range(1,len(dimensioni)+1), dimensioni, color=[COLORI['verde']]+[COLORI['grigio']]*(len(dimensioni)-1))
+    ax.set_yscale('log'); ax.set_ylim(.65,max(dimensioni)*2.8); ax.grid(axis='y')
+    ax.set(xlabel='Componente in ordine decrescente di dimensione', ylabel='Numero di club (scala logaritmica)')
+    ax.text(.97,.94, f"Componente maggiore: {intero(dimensioni[0])} club ({percentuale(100*dimensioni[0]/n,2)})\nComponenti con un solo club: {dimensioni.count(1)}", transform=ax.transAxes, ha='right', va='top')
+    nota(fig, 'In una componente forte ogni club può raggiungere ogni altro seguendo gli archi.\nUna componente di un solo nodo non implica che il club sia isolato nella rete.')
+    salva(fig, risultati / 'componenti_forti.png')
 
 
 def main():
@@ -92,26 +139,9 @@ def main():
     report = '\n'.join(righe) + '\n'
     (risultati / 'analisi_strutturale.txt').write_text(report, encoding='utf-8')
     print(report)
-    # Un unico grafico per confrontare i due gradi, con gli stessi intervalli.
-    fig, ax = plt.subplots(figsize=(10,5))
-    massimo = int(max(tab.grado_in.max(), tab.grado_out.max()))
-    bins = list(range(0, massimo + 21, 20))
-    ax.hist([tab.grado_in, tab.grado_out], bins=bins, label=['Entrante','Uscente'], alpha=.8)
-    ax.set(xlabel='Grado', ylabel='Numero di club', title='Distribuzione dei gradi entranti e uscenti')
-    ax.legend()
-    salva(fig, risultati / 'distribuzione_gradi.png')
-    # Scala logaritmica sulle frequenze per rendere visibili anche i pesi rari.
-    frequenze = Counter(pesi)
-    fig, ax = plt.subplots(figsize=(10,5))
-    ax.bar(sorted(frequenze), [frequenze[p] for p in sorted(frequenze)])
-    ax.set_yscale('log')
-    ax.set(xlabel='Numero di trasferimenti per arco', ylabel='Numero di archi (scala log)', title='Distribuzione dei pesi degli archi')
-    salva(fig, risultati / 'distribuzione_pesi.png')
-    fig, ax = plt.subplots(figsize=(9,5))
-    ax.bar(range(1,len(forti)+1), [len(c) for c in forti])
-    ax.set_yscale('log')
-    ax.set(xlabel='Componente (ordine decrescente di dimensione)', ylabel='Numero di nodi (scala log)', title='Dimensione delle componenti fortemente connesse')
-    salva(fig, risultati / 'componenti_forti.png')
+    grafico_gradi(tab, risultati)
+    grafico_pesi(pesi, risultati)
+    grafico_componenti(forti, risultati)
     print('Analisi strutturale completata.', flush=True)
 
 

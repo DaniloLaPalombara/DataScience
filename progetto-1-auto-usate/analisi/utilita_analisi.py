@@ -3,6 +3,11 @@ from statistics import mean, median, quantiles
 
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from stile_grafici import salva_grafico
+
 
 
 # 1. Formattazione e normalizzazione testuale.
@@ -143,7 +148,7 @@ def crea_grafico_barre(
     fig.tight_layout(rect=[0, 0.07, 1, 1])
 
     # Salva il grafico con una risoluzione di 200 DPI.
-    fig.savefig(
+    salva_grafico(fig,
         percorso,
         dpi=200,
         bbox_inches="tight"
@@ -167,10 +172,10 @@ def normalizza_condition(codice, mancante, messaggio_errore):
     raise ValueError(messaggio_errore.format(codice=codice))
 
 
-# 5. Pubblicazione delle figure con le opzioni grafiche originali.
+# 5. Pubblicazione delle figure con lo stile condiviso.
 def salva_figura(figura, percorso, **opzioni):
-    """Salva e chiude la figura; DPI e ritaglio rimangono quelli del chiamante."""
-    figura.savefig(percorso, **opzioni)
+    """Applica lo stile comune, salva la figura e libera la memoria."""
+    salva_grafico(figura, percorso, **opzioni)
     plt.close(figura)
 
 

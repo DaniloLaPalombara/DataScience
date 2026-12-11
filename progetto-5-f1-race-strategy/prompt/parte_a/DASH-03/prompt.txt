@@ -1,0 +1,252 @@
+Migliora la versione 2.0 dell'applicazione Formula 1 Performance Analytics 2024 che hai generato precedentemente.
+
+
+
+L'applicazione è stata eseguita sul computer dell'utente e i test funzionali hanno avuto esito positivo. I KPI, i filtri, le classifiche, le aggregazioni e i confronti funzionano correttamente.
+
+
+
+Gli screenshot allegati mostrano l'interfaccia realmente ottenuta.
+
+
+
+L'obiettivo della terza versione è migliorare l'organizzazione grafica, la leggibilità e l'esperienza utente, preservando tutte le funzionalità già validate.
+
+## 1. Vincoli fondamentali
+
+- Mantieni Python 3.12.10, Pandas 3.1.2, Streamlit 1.68.0 e Plotly 7.2.0.
+- Conserva lo schema E-R e le regole di elaborazione della versione precedente.
+- Non modificare i CSV.
+- Non alterare le formule dei KPI già validate.
+- Mantieni tutti i filtri, i grafici e i confronti implementati.
+- Non introdurre nuove dipendenze.
+- Mantieni i quattro moduli Python già definiti.
+- Non aumentare inutilmente la complessità del progetto.
+
+## 2. Intestazione generale
+
+Ripristina un'intestazione più riconoscibile, simile a quella della prima versione, con il titolo FORMULA 1 ANALYTICS e l'indicazione della stagione 2024.
+
+
+
+Ripristina quattro schede riepilogative generali:
+
+- Numero di weekend rappresentati nei risultati filtrati.
+- Numero di piloti.
+- Numero di scuderie.
+- Punti complessivamente assegnati.
+
+Tutti questi valori devono aggiornarsi in base ai filtri globali.
+
+
+
+Distingui chiaramente il numero di weekend dal numero di singole sessioni.
+
+## 3. Organizzazione dello spazio
+
+Dagli screenshot della seconda versione emerge un utilizzo non ottimale della larghezza dello schermo.
+
+- Sfrutta meglio lo spazio disponibile.
+- Riduci i margini laterali eccessivi.
+- Mantieni un layout responsive.
+- Evita grafici inutilmente alti.
+- Adatta l'altezza dei grafici a barre al numero di elementi rappresentati.
+- Mantieni le tabelle leggibili.
+- Organizza i contenuti evitando uno scorrimento verticale eccessivo.
+- Mantieni la barra laterale dedicata ai filtri.
+
+## 4. Profilo individuale dei piloti
+
+Realizza un profilo grafico compatto e professionale contenente:
+
+- Fotografia del pilota.
+- Nome completo.
+- Bandiera della nazionalità.
+- Nazionalità in italiano.
+- Nome e logo delle scuderie rappresentate nel periodo selezionato.
+- Immagini delle monoposto 2024 pertinenti.
+- Sei KPI già implementati.
+
+Utilizza il colore distintivo della scuderia come accento grafico delle schede KPI.
+
+
+
+Se un pilota ha rappresentato più scuderie nel periodo selezionato, mantieni una colorazione neutra e visualizza tutte le scuderie pertinenti.
+
+
+
+Conserva la gestione corretta dei piloti sostituti.
+
+## 5. Profilo individuale delle scuderie
+
+Realizza un profilo contenente:
+
+- Logo della scuderia.
+- Nome.
+- Bandiera del paese della scuderia.
+- Nome del paese in italiano.
+- Immagine della monoposto 2024.
+- Sei KPI già implementati.
+
+Utilizza il colore distintivo della scuderia come accento grafico.
+
+
+
+Integra le fotografie dei piloti e i loro contributi individuali nella stessa scheda grafica.
+
+
+
+Ogni scheda pilota deve contenere:
+
+- Fotografia.
+- Nome.
+- Bandiera della nazionalità.
+- Punti apportati alla scuderia.
+- Percentuale dei punti complessivi.
+
+Aggiungi una rappresentazione grafica compatta delle percentuali, mantenendo anche la tabella completa dei contributi.
+
+
+
+Gestisci correttamente le scuderie con zero punti e quelle che hanno utilizzato più di due piloti.
+
+## 6. Bandiere nazionali
+
+Aggiungi il supporto alle bandiere dei piloti e delle scuderie.
+
+
+
+Utilizza:
+
+- nationalityCountryId per i piloti.
+- countryId per le scuderie.
+
+Predisponi la directory:
+
+
+
+assets/flags/
+
+
+
+Ogni bandiera deve essere caricata attraverso il corrispondente identificativo del paese seguito dall'estensione .png.
+
+
+
+Ricava gli identificativi effettivi dai CSV.
+
+
+
+Utilizza file PNG locali anziché emoji Unicode per evitare problemi di visualizzazione su Windows.
+
+
+
+Predisponi una semplice associazione tra identificativo del paese e nome italiano.
+
+
+
+Fornisci l'elenco completo delle bandiere necessarie, ricavato dai dati reali, senza duplicati.
+
+
+
+In assenza della bandiera, mostra comunque il nome del paese.
+
+## 7. Gestione delle immagini
+
+Mantieni le cartelle:
+
+
+
+assets/drivers/\
+assets/constructors/\
+assets/cars/\
+assets/flags/
+
+
+
+Utilizza gli identificativi F1DB come nomi dei file.
+
+
+
+Le fotografie dei piloti avranno proporzioni uniformi e sfondo trasparente.
+
+
+
+Le immagini delle monoposto saranno preferibilmente laterali, con sfondo trasparente e livrea della stagione 2024.
+
+
+
+I loghi saranno centrati e avranno proporzioni uniformi.
+
+
+
+Le bandiere saranno piccole, rettangolari e proporzionate.
+
+
+
+Evita deformazioni, ritagli involontari e ingrandimenti eccessivi.
+
+
+
+Mantieni una buona organizzazione grafica anche in assenza delle immagini.
+
+
+
+Non scaricare immagini, non inventare URL e non generare immagini artificiali.
+
+## 8. Uniformità dell'interfaccia
+
+Utilizza una terminologia italiana coerente per titoli, filtri, indicatori, nazionalità, descrizioni e assi dei grafici.
+
+
+
+Mantieni i nomi propri originali dei piloti e delle scuderie.
+
+
+
+Distingui chiaramente la selezione del profilo individuale dalla selezione multipla per i confronti.
+
+
+
+Conserva il tema scuro, gli accenti rossi e i colori delle scuderie.
+
+## 9. Verifica delle regressioni
+
+Prima di consegnare la nuova versione, verifica che le modifiche grafiche non abbiano alterato:
+
+- Calcolo dei punti.
+- Vittorie, podi e pole position.
+- Posizione media.
+- Ritiri.
+- Classifiche competitive.
+- Filtri GP e Sprint.
+- Gestione dei valori mancanti.
+- Contributi individuali.
+- Percentuali con denominatore zero.
+- Andamenti cumulativi.
+- Gestione dei piloti multi-scuderia.
+- Gestione delle selezioni vuote.
+
+Non dichiarare di aver eseguito verifiche che non hai realmente effettuato.
+
+## 10. Output richiesto
+
+Fornisci uno ZIP completo della versione 3.0 contenente:
+
+- I quattro moduli Python.
+- La configurazione Streamlit.
+- Le directory degli assets.
+- I CSV originali.
+- Il file requirements.txt.
+- Un README aggiornato.
+- L'elenco degli identificativi e dei nomi dei file delle bandiere necessarie.
+
+Commenta il codice in italiano.
+
+
+
+Descrivi le modifiche rispetto alla versione 2.0, le decisioni progettuali, le verifiche effettivamente svolte e le eventuali limitazioni.
+
+
+
+L'obiettivo è ottenere la versione definitiva dell'applicazione, senza sacrificare semplicità, correttezza e leggibilità per migliorare l'estetica.

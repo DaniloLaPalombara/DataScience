@@ -35,10 +35,60 @@ def metriche(g):
                 comunita=len(comunita), modularita=nx.community.modularity(g, comunita, weight='weight')), ranghi
 
 
-def salva(fig, nome):
-    fig.tight_layout()
-    fig.savefig(RIS / nome, dpi=160, bbox_inches='tight')
-    plt.close(fig)
+# Il modulo condiviso si trova nella radice del progetto.
+import sys
+sys.path.insert(0, str(RADICE))
+from stile_grafici import COLORI, configura, intestazione, nota, salva, percentuale, intero
+from matplotlib.ticker import FuncFormatter
+
+
+def grafici(tempo, pos, scenari):
+    configura()
+    metriche_plot = [('reciprocita','Reciprocità','blu'), ('clustering','Clustering orientato','verde'),
+                     ('quota_scc','Club nella maggiore SCC','petrolio'), ('modularita','Modularità Louvain','viola')]
+    fig, axs = plt.subplots(2, 2, figsize=(11.4, 8.5))
+    intestazione(fig, 'Come cambia la struttura della rete nel tempo?',
+                  'Quattro reti quinquennali | 2005–2024 | Solo club attivi nel periodo')
+    fig.subplots_adjust(left=.10,right=.95,top=.79,bottom=.18,hspace=.65,wspace=.32)
+    for ax, (col, titolo, colore) in zip(axs.flat, metriche_plot):
+        y = tempo[col].to_numpy()
+        ax.plot(range(len(y)), y, color=COLORI[colore], marker='o', lw=2.3)
+        ax.set(title=titolo, ylim=(0,1.12), xticks=range(len(y)), xticklabels=tempo.index)
+        ax.set_yticks([0,.25,.5,.75,1]); ax.yaxis.set_major_formatter(FuncFormatter(lambda v,_: f'{v:.2f}'.replace('.',',')))
+        ax.tick_params(axis='x',labelsize=9); ax.grid(axis='y')
+        for i,v in enumerate(y): ax.annotate(f'{v:.3f}'.replace('.',','),(i,v),xytext=(0,7),textcoords='offset points',ha='center',fontsize=10)
+    nota(fig,'Reciprocità: quota di archi reciproci; clustering: chiusura locale; SCC: raggiungibilità reciproca.\nModularità: qualità della partizione pesata. Le reti hanno insiemi di club attivi differenti.')
+    salva(fig,RIS/'confronto_temporale.png')
+
+    fig, ax = plt.subplots(figsize=(11.4, 6.7))
+    intestazione(fig,'PageRank: posizione relativa dei tre club',
+                  'Reti quinquennali | PageRank orientato e pesato (α = 0,85) | Rango relativo 0–100')
+    fig.subplots_adjust(left=.10,right=.93,top=.72,bottom=.22)
+    for col, colore, marker, offset in [('Juventus','blu','o',10),('Real Madrid','arancione','s',-14),('Man City','petrolio','D',-15)]:
+        y=pos[col].to_numpy(); ax.plot(range(len(y)),y,label=col,color=COLORI[colore],marker=marker,lw=2.3)
+        for i,v in enumerate(y):
+            if pd.notna(v): ax.annotate(f'{v:.1f}'.replace('.',','),(i,v),xytext=(0,offset),textcoords='offset points',ha='center',fontsize=10,color=COLORI[colore])
+    ax.set(xticks=range(len(pos)),xticklabels=pos.index,ylim=(0,112),xlim=(-.2,3.2),ylabel='Rango relativo',xlabel='Periodo')
+    ax.set_yticks([0,25,50,75,100]); ax.grid(axis='y'); ax.legend(loc='lower center',bbox_to_anchor=(.5,1.01),ncol=3)
+    nota(fig,'100 = primo in graduatoria; 0 = ultimo (rango medio in caso di parità).\nLa posizione è relativa ai club attivi del periodo, non misura il valore sportivo o economico.')
+    salva(fig,RIS/'pagerank_temporale.png')
+
+    fig, ax = plt.subplots(figsize=(11.4, 6.9))
+    esclusi = scenari.iloc[0].trasferimenti - scenari.iloc[1].trasferimenti
+    quota = 100*esclusi/scenari.iloc[0].trasferimenti
+    intestazione(fig,'Quanto cambia la rete escludendo i prestiti?',
+                  f'2005–2024 | Esclusi {intero(esclusi)} prestiti e rientri ({percentuale(quota,2)})')
+    fig.subplots_adjust(left=.23,right=.92,top=.74,bottom=.20)
+    cols=['densita','reciprocita','clustering','modularita']; labels=['Densità','Reciprocità','Clustering orientato','Modularità']
+    for j,(label,colore) in enumerate([('Rete completa','blu'),('Senza prestiti identificati','arancione')]):
+        yy=[i+(j-.5)*.32 for i in range(4)]; vals=scenari.iloc[j][cols].to_numpy(dtype=float)
+        ax.barh(yy,vals,height=.29,color=COLORI[colore],label=label)
+        for y,v in zip(yy,vals): ax.text(v+.015,y,f'{v:.3f}'.replace('.',','),va='center',fontsize=10)
+    ax.set(yticks=range(4),yticklabels=labels,xlim=(0,1),xlabel='Indicatore (scala 0–1)'); ax.invert_yaxis(); ax.grid(axis='x')
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v,_:f'{v:.1f}'.replace('.',',')))
+    ax.legend(loc='lower center',bbox_to_anchor=(.5,1.02),ncol=2)
+    nota(fig,'Sono esclusi soltanto i movimenti identificati tramite fee; gli importi ignoti restano.\nCambiano anche i club attivi: il confronto è descrittivo, non causale.')
+    salva(fig,RIS/'confronto_prestiti.png')
 
 
 def main():
@@ -72,22 +122,7 @@ def main():
     base, _ = metriche(completo)
     senza, _ = metriche(ridotto)
     scenari = pd.DataFrame([base, senza], index=['Completa', 'Senza prestiti identificati'])
-    # Un grafico strutturale e uno dei ranghi relativi dei tre club.
-    fig, ax = plt.subplots(figsize=(9, 5))
-    tempo[['reciprocita', 'clustering', 'quota_scc', 'modularita']].plot(ax=ax, marker='o')
-    ax.set(title='Confronto delle reti quinquennali', xlabel='Periodo', ylabel='Indicatore', ylim=(0, 1))
-    ax.grid(alpha=.2)
-    salva(fig, 'confronto_temporale.png')
-    fig, ax = plt.subplots(figsize=(9, 5))
-    pos.plot(ax=ax, marker='o')
-    ax.set(title='PageRank: posizione relativa dei tre club', xlabel='Periodo', ylabel='Rango relativo (100 = primo)', ylim=(0, 101))
-    ax.grid(alpha=.2)
-    salva(fig, 'pagerank_temporale.png')
-    fig, ax = plt.subplots(figsize=(9, 5))
-    scenari[['densita', 'reciprocita', 'clustering', 'modularita']].T.plot.bar(ax=ax, rot=0)
-    ax.set(title='Sensibilità della rete ai prestiti identificati', ylabel='Indicatore', ylim=(0, 1))
-    ax.grid(axis='y', alpha=.2)
-    salva(fig, 'confronto_prestiti.png')
+    grafici(tempo, pos, scenari)
     report = '\n\n'.join([
         'CONFRONTO TEMPORALE (club attivi per periodo)\n' + tempo.to_string(float_format=lambda x: f'{x:.6f}'),
         'PAGERANK: rango relativo da 0 a 100 (NaN = club assente)\n' + pos.to_string(float_format=lambda x: f'{x:.4f}'),

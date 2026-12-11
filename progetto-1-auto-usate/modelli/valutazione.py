@@ -6,6 +6,13 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from stile_grafici import (salva_grafico, COLORI_MODELLI, NOMI_MODELLI, SCENARI,
+                          numero_it, ARANCIO, GRIGIO, TESTO)
+from matplotlib.patches import Patch
+from matplotlib.ticker import FuncFormatter
+
 
 LIMITI = [0,5000,10000,20000,30000,50000,np.inf]
 FASCE = ['0-5k','5-10k','10-20k','20-30k','30-50k','50k+']
@@ -98,32 +105,51 @@ def diagnostica_errori(oof, test):
 
 
 def salva_fig(fig, path):
-    fig.tight_layout(); fig.savefig(path,dpi=160); plt.close(fig)
+    salva_grafico(fig, path, dpi=160); plt.close(fig)
 
 
 def grafici_regressione(out):
-    """Tre figure sintetiche, generate dai medesimi CSV della relazione."""
+    """Tre figure dai CSV verificati; nessun addestramento o ricalcolo di metriche."""
     test=leggi_csv(out/'risultati_test_finale.csv')
     oof=leggi_csv(out/'regressione_oof.csv')
     fasce=leggi_csv(out/'fasce_oof_test.csv')
     nomi=['Linear Regression','Ridge','Decision Tree','Random Forest','Gradient Boosting']
-    etichette=['Lineare','Ridge','Albero','Forest','Boosting']
-    fig,ax=plt.subplots(1,2,figsize=(11,4.7),sharey=True)
+    etichette=['Lineare','Ridge','Decision\nTree','Random\nForest','Gradient\nBoosting']
+    colori=[COLORI_MODELLI[n] for n in nomi]
+    # 1. Stessa scala tra AY e BO. I colori distinguono gli algoritmi;
+    # la trama identifica il confronto iniziale/finale senza cambiare colore.
+    fig,ax=plt.subplots(1,2,figsize=(14,6.1),sharey=True)
     for c,a in zip(('AY','BO'),ax):
         iniz=[next(float(r['mae']) for r in oof if r['fase']=='iniziale' and r['configurazione']==c and r['modello']==n) for n in nomi]
         finali=[next(float(r['mae']) for r in oof if r['fase']=='ottimizzato' and r['configurazione']==c and r['modello']==n and r['strategia']=='clipping_1') for n in nomi]
-        x=np.arange(len(nomi)); a.bar(x-.18,iniz,.36,label='Iniziale');a.bar(x+.18,finali,.36,label='Finale + clipping')
-        a.set(title=f'OOF – {c}',xticks=x,xticklabels=etichette);a.tick_params(axis='x',rotation=30);a.legend()
+        x=np.arange(len(nomi))
+        b0=a.bar(x-.19,iniz,.36,color='white',edgecolor=colori,hatch='///',linewidth=1.4)
+        b1=a.bar(x+.19,finali,.36,color=colori,edgecolor='white')
+        for b in (b0,b1): a.bar_label(b,labels=[numero_it(p.get_height()) for p in b],padding=3,fontsize=8)
+        a.set(title=SCENARI[c],xticks=x,xticklabels=etichette)
+        a.yaxis.set_major_formatter(FuncFormatter(lambda v,p:numero_it(v)))
+        a.set_ylim(0, max(float(r['mae']) for r in oof if r['fase'] in ('iniziale','ottimizzato'))*1.17)
+        a.legend(handles=[Patch(facecolor='white',edgecolor=GRIGIO,hatch='///',label='Iniziale'),Patch(facecolor=GRIGIO,label='Finale + clipping')],frameon=False,fontsize=9,loc='upper left')
     ax[0].set_ylabel('MAE (USD)');salva_fig(fig,out/'regressione_oof_mae.png')
-    fig,ax=plt.subplots(1,2,figsize=(11,4.7),sharey=True)
+    # 2. MAE sul test: stessa scala, stesso colore per ciascun modello.
+    fig,ax=plt.subplots(1,2,figsize=(14,6.0),sharey=True)
     for c,a in zip(('AY','BO'),ax):
         nms=nomi+(['MMR diretto'] if c=='BO' else [])
         v=[next(float(r['mae']) for r in test if r['configurazione']==c and r['modello']==n and r['strategia']==('originale' if n=='MMR diretto' else 'clipping_1')) for n in nms]
-        a.bar(range(len(v)),v);a.set(title=f'Test – {c}',xticks=range(len(v)),xticklabels=etichette+(['MMR'] if c=='BO' else []));a.tick_params(axis='x',rotation=30)
+        b=a.bar(range(len(v)),v,color=[COLORI_MODELLI[n] for n in nms],edgecolor='white')
+        labels=[numero_it(x,2) for x in v]
+        for t in a.bar_label(b,labels=labels,padding=4,fontsize=9):t.set_color(TESTO)
+        b[int(np.argmin(v))].set_edgecolor(TESTO);b[int(np.argmin(v))].set_linewidth(1.7)
+        a.set(title=SCENARI[c],xticks=range(len(v)),xticklabels=etichette+(['MMR'] if c=='BO' else []))
+        a.yaxis.set_major_formatter(FuncFormatter(lambda v,p:numero_it(v)))
+        a.set_ylim(0, max(float(r['mae']) for r in test)*1.20)
     ax[0].set_ylabel('MAE (USD)');salva_fig(fig,out/'regressione_test_mae.png')
-    fig,ax=plt.subplots(figsize=(9,4.8))
-    for nome,c,et in [('Gradient Boosting','AY','GB AY'),('Gradient Boosting','BO','GB BO'),('MMR diretto','BO','MMR diretto')]:
+    # 3. Stesso algoritmo, due scenari: colore comune e tratteggio diverso.
+    fig,ax=plt.subplots(figsize=(11,6))
+    for nome,c,et,ls,m in [('Gradient Boosting','AY','Gradient Boosting AY (senza MMR)','-','o'),('Gradient Boosting','BO','Gradient Boosting BO (con MMR)','--','s'),('MMR diretto','BO','MMR diretto (benchmark)',':','D')]:
         r=[v for v in fasce if v['insieme']=='test' and v['modello']==nome and v['configurazione']==c]
-        ax.plot([v['fascia'] for v in r],[float(v['mae']) for v in r],'o-',label=et)
-    ax.set(title='Errore assoluto medio per fascia di prezzo – Test',xlabel='Fascia del prezzo osservato (USD)',ylabel='MAE (USD)');ax.legend()
+        ax.plot([v['fascia'] for v in r],[float(v['mae']) for v in r],color=COLORI_MODELLI[nome],linestyle=ls,marker=m,linewidth=2,label=et)
+    ax.set(xlabel='Fascia del prezzo osservato (USD)',ylabel='MAE (USD)')
+    ax.set_xticks(range(len(FASCE)),labels=['0–5.000','5.000–10.000','10.000–20.000','20.000–30.000','30.000–50.000','≥ 50.000'])
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v,p:numero_it(v)));ax.legend(frameon=False,loc='upper left')
     salva_fig(fig,out/'regressione_fasce_mae.png')

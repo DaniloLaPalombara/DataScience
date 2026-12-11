@@ -1,0 +1,38 @@
+Rivedi la versione ER-02 dello schema Entità-Relazione sulla base delle verifiche effettuate direttamente sul dataset F1DB elaborato.
+
+
+
+La struttura composta dalle tre entità fondamentali PILOTA, SCUDERIA e GARA e dall'entità associativa RISULTATO è stata giudicata corretta.
+
+
+
+Anche la chiave primaria composta da raceId, driverId e sessionType è stata verificata sul dataset.
+
+
+
+Sono state tuttavia riscontrate alcune imprecisioni.
+
+## Feedback derivante dalle verifiche
+
+1. I valori effettivi di sessionType sono GP e SPRINT, non RACE e SPRINT_RACE.
+2. Nel dataset 2024 i punti mancanti vengono conservati nei CSV originali ed elaborati, ma interpretati come zero durante le aggregazioni. Questa scelta è stata verificata confrontando i punti calcolati con le classifiche finali F1DB, ottenendo 24 corrispondenze su 24 per i piloti e 10 su 10 per le scuderie.
+3. L'attributo laps dell'entità GARA indica il numero di giri effettivi del Gran Premio, non necessariamente quello programmato. Ad esempio, per San Paolo 2024, laps vale 69 mentre scheduledLaps vale 71.
+4. Le statistiche relative a pole position, giri veloci e pit stop devono essere riferite ai Gran Premi. Nei risultati Sprint, polePosition e fastestLap sono sempre false e pitStops è sempre mancante. Non interpretare queste informazioni come prova dell'assenza di tali eventi nelle Sprint.
+5. Conserva i valori mancanti degli attributi prestazionali senza sostituirli indiscriminatamente con zero.
+6. Le verifiche di unicità della chiave composta, integrità referenziale, numerosità dei record e corrispondenza dei punti sono già state effettuate sul dataset.
+
+## Output richiesto
+
+Produci la versione definitiva dello schema E-R:
+
+- Mantieni le tre entità fondamentali e l'entità associativa.
+- Mantieni gli attributi effettivamente presenti nei quattro CSV.
+- Correggi le imprecisioni evidenziate.
+- Specifica identificativi, relazioni e cardinalità minime e massime.
+- Fornisci uno schema concettuale E-R e un diagramma Crow's Foot completo di attributi.
+- Fornisci il corrispondente schema relazionale, specificando chiavi primarie ed esterne.
+- Indica esplicitamente quali attributi obbligatori non possono assumere valori NULL.
+- Riassumi le modifiche rispetto a ER-02.
+- Distingui le verifiche effettivamente comunicate dal gruppo dagli eventuali esempi puramente illustrativi.
+
+Non aggiungere ulteriori entità, funzionalità o strumenti software non necessari. Non inventare verifiche o risultati. Mantieni la risposta proporzionata agli obiettivi del progetto universitario.

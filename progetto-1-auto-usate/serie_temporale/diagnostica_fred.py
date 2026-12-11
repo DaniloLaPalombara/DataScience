@@ -2,6 +2,10 @@
 import csv
 from datetime import date
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from stile_grafici import salva_grafico
+
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -35,7 +39,7 @@ def diagnostica(date_train, valori_train, risultati):
         ax.grid(alpha=.2)
     fig.suptitle('FRED: decomposizione STL del training (periodo 12)')
     fig.tight_layout()
-    fig.savefig(risultati / 'fred_stl.png', dpi=160)
+    salva_grafico(fig, risultati / 'fred_stl.png', dpi=160)
     plt.close(fig)
 
     # 3. ADF sui livelli e sulle differenze mensili, con intercetta.
@@ -54,12 +58,12 @@ def diagnostica(date_train, valori_train, risultati):
     fig, assi = plt.subplots(2, 1, figsize=(12, 6), sharex=True)
     assi[0].plot(date_train, y)
     assi[0].set_ylabel('Punti indice')
-    assi[0].set_title('Livelli del training')
+    assi[0].set_title(f"Livelli del training · ADF p-value = {righe[0]['p_value']:.3g}")
     assi[1].plot(date_train[1:], delta)
     assi[1].set_ylabel('Differenza mensile')
-    assi[1].set_title('Prima differenziazione')
+    assi[1].set_title(f"Prima differenziazione · ADF p-value = {righe[1]['p_value']:.3g}")
     fig.tight_layout()
-    fig.savefig(risultati / 'fred_differenziazione.png', dpi=160)
+    salva_grafico(fig, risultati / 'fred_differenziazione.png', dpi=160)
     plt.close(fig)
 
     # 4. Correlogrammi delle differenze, fino a due anni di ritardo.
@@ -70,7 +74,7 @@ def diagnostica(date_train, valori_train, risultati):
     assi[1].set_title('PACF delle differenze mensili')
     assi[1].set_xlabel('Ritardo (mesi)')
     fig.tight_layout()
-    fig.savefig(risultati / 'fred_acf_pacf.png', dpi=160)
+    salva_grafico(fig, risultati / 'fred_acf_pacf.png', dpi=160)
     plt.close(fig)
     print('OK: 1 CSV, 3 grafici. Nessun modello di forecasting addestrato.')
 

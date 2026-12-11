@@ -1,0 +1,19 @@
+﻿# Ambiente virtuale Python
+.venv/
+
+# File temporanei Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Configurazioni riservate
+.env
+
+# Dataset originali
+dati/originali/
+
+# Archivi locali
+*.zip
+
+# Assets residui della versione intermedia
+prompt/parte_a/DASH-03b/codice/

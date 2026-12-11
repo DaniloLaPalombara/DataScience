@@ -5,6 +5,10 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from valutazione import salva_csv, salva_fig
+from stile_grafici import (COLORI_MODELLI, COLORI_GRUPPI, NOMI_GRUPPI, NOMI_FEATURE,
+                          NOMI_MODELLI, numero_it, TESTO, GRIGIO)
+from matplotlib.ticker import FuncFormatter
+from matplotlib.colors import to_rgb
 
 BLOCCHI_CAT = ('make', 'marca_modello', 'body', 'state', 'marca_modello_trim')
 
@@ -83,15 +87,24 @@ def analizza(modello, X, y, riferimento, gruppi, ordini, c):
 
 # 4. Grafici con barre di variabilita' tra permutazioni (non IC).
 def grafici_permutazione(sintesi, destinazione):
+    # La scala orizzontale è comune ai due scenari per un confronto diretto.
+    limite=max(float(v['delta_mae_medio'])+float(v['delta_mae_std']) for v in sintesi)*1.24
     for c in ('AY','BO'):
-        r = sorted([v for v in sintesi if v['configurazione']==c], key=lambda v:v['delta_mae_medio'])
-        fig, ax = plt.subplots(figsize=(10,5))
-        ax.barh([v['gruppo'] for v in r], [v['delta_mae_medio'] for v in r],
-                xerr=[v['delta_mae_std'] for v in r], capsize=4)
-        ax.axvline(0,color='black',linewidth=.8)
-        ax.set_xlabel('Incremento medio del MAE (USD); barre: deviazione standard')
-        ax.set_title(f'Gradient Boosting {c} - Permutation importance raggruppata')
-        fig.tight_layout(); fig.savefig(destinazione/f'permutazione_importanza_{c}.png',dpi=150); plt.close(fig)
+        r=sorted([v for v in sintesi if v['configurazione']==c],key=lambda v:float(v['delta_mae_medio']))
+        valori=np.array([float(v['delta_mae_medio']) for v in r]); sd=np.array([float(v['delta_mae_std']) for v in r])
+        fig,ax=plt.subplots(figsize=(11,5.8))
+        x=np.arange(len(r))
+        ax.barh(x,valori,xerr=sd,capsize=4,color=[COLORI_GRUPPI[v['gruppo']] for v in r],height=.62,
+                error_kw={'ecolor':TESTO,'elinewidth':1.2})
+        ax.set_yticks(x,labels=[NOMI_GRUPPI[v['gruppo']] for v in r])
+        for i,(v,e) in enumerate(zip(valori,sd)):
+            ax.annotate(('+' if v>=0 else '')+numero_it(v,2),(v+e if v>=0 else v-e,i),xytext=(7 if v>=0 else -7,0),textcoords='offset points',ha='left' if v>=0 else 'right',va='center',fontsize=12,fontweight='bold',color=TESTO)
+        ax.set_xlim(min(0,float(np.min(valori-sd))*1.2),limite)
+        ax.axvline(0,color=GRIGIO,linewidth=.8)
+        ax.set_xlabel('Aumento medio dell’errore assoluto (ΔMAE, USD)')
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v,p:numero_it(v)))
+        fig.text(.035,.02,'MAE originale sul campione: '+numero_it(float(r[0]['mae_base']),2)+' USD.',fontsize=9)
+        salva_fig(fig,destinazione/f'permutazione_importanza_{c}.png')
 
 
 # 3. Le importanze MDI vengono sommate per blocco, i coefficienti invece
@@ -112,24 +125,36 @@ def importanze(modello, nomi, nome, c):
 
 
 def grafici_importanze(coef, mdi, out):
-    # Un grafico MDI e uno dei coefficienti per configurazione.
+    # MDI: composizione per modello, con quote e colori dei blocchi.
     for c in ('AY','BO'):
         dati=[r for r in mdi if r['configurazione']==c]
         gruppi=list(dict.fromkeys(r['blocco'] for r in dati)); modelli=list(dict.fromkeys(r['modello'] for r in dati))
-        fig,ax=plt.subplots(figsize=(10,5)); x=np.arange(len(gruppi)); w=.8/len(modelli)
-        for i,m in enumerate(modelli):
-            v={r['blocco']:float(r['quota_percentuale']) for r in dati if r['modello']==m}
-            ax.bar(x+(i-(len(modelli)-1)/2)*w,[v[g] for g in gruppi],w,label=m)
-        ax.set(title=f'{c} – Importanza MDI per blocco',ylabel='MDI (%)',xticks=x,xticklabels=gruppi)
-        ax.tick_params(axis='x',rotation=25);ax.legend();salva_fig(fig,out/f'interpretazione_blocchi_mdi_{c}.png')
+        fig,ax=plt.subplots(figsize=(11,6.4)); x=np.arange(len(modelli)); sinistra=np.zeros(len(modelli))
+        for g in gruppi:
+            v=np.array([next(float(r['quota_percentuale']) for r in dati if r['modello']==m and r['blocco']==g) for m in modelli])
+            colore=COLORI_GRUPPI[g]
+            ax.barh(x,v,left=sinistra,color=colore,edgecolor='white',height=.58,label=NOMI_GRUPPI[g])
+            rgb=to_rgb(colore); luminanza=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]
+            for i,z in enumerate(v):
+                if z>=6:ax.text(sinistra[i]+z/2,i,numero_it(z,1)+'%',ha='center',va='center',fontsize=10,color=TESTO if luminanza>.62 else 'white',fontweight='bold')
+            sinistra+=v
+        ax.set(yticks=x,yticklabels=[NOMI_MODELLI[m] for m in modelli],xlim=(0,100),xlabel='Quota di importanza MDI (%)')
+        ax.invert_yaxis();ax.legend(frameon=False,loc='lower center',bbox_to_anchor=(.5,1.02),ncol=3,fontsize=10)
+        fig.text(.035,.02,'Le quote minori del 6% restano rappresentate nelle barre ma non sono etichettate.',fontsize=9)
+        salva_fig(fig,out/f'interpretazione_blocchi_mdi_{c}.png')
+        # Coefficienti con segno e zero visibile; valori non confrontabili con MDI.
         dati=[r for r in coef if r['configurazione']==c]
-        gruppi=list(dict.fromkeys(r['feature'] for r in dati));modelli=list(dict.fromkeys(r['modello'] for r in dati))
-        fig,ax=plt.subplots(figsize=(11,5)); x=np.arange(len(gruppi));w=.8/len(modelli)
+        gruppi=list(dict.fromkeys(r['feature'] for r in dati)); modelli=list(dict.fromkeys(r['modello'] for r in dati))
+        fig,ax=plt.subplots(figsize=(12,7.8)); x=np.arange(len(gruppi));w=.75/len(modelli)
+        massimo=max(abs(float(r['valore'])) for r in dati)
         for i,m in enumerate(modelli):
             v={r['feature']:float(r['valore']) for r in dati if r['modello']==m}
-            ax.bar(x+(i-(len(modelli)-1)/2)*w,[v[g] for g in gruppi],w,label=m)
-        ax.axhline(0,color='black',linewidth=.8);ax.set(title=f'{c} – Coefficienti numerici',ylabel='USD per unità trasformata',xticks=x,xticklabels=gruppi)
-        ax.tick_params(axis='x',rotation=35);ax.legend();salva_fig(fig,out/f'interpretazione_numeriche_{c}.png')
+            b=ax.barh(x+(i-(len(modelli)-1)/2)*w,[v[g] for g in gruppi],w,color=COLORI_MODELLI[m],label=m)
+            ax.bar_label(b,labels=[numero_it(v[g],1) for g in gruppi],padding=3,fontsize=9)
+        ax.axvline(0,color=GRIGIO,linewidth=1)
+        ax.set(xlabel='Coefficiente (USD per unità trasformata)',yticks=x,yticklabels=[NOMI_FEATURE.get(g,g) for g in gruppi],xlim=(-massimo*1.24,massimo*1.24))
+        ax.invert_yaxis();ax.xaxis.set_major_formatter(FuncFormatter(lambda v,p:numero_it(v)))
+        ax.legend(frameon=False,loc='upper right');salva_fig(fig,out/f'interpretazione_numeriche_{c}.png')
 
 
 def campione_permutazioni(n):
