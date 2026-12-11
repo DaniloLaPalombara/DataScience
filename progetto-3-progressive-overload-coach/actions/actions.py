@@ -297,6 +297,32 @@ def format_weight(value):
     return f"{value:g} kg"
 
 
+def confirmation_buttons():
+    """Restituisce i pulsanti condivisi da allenamenti e obiettivi."""
+    return [
+        {"title": "Conferma", "payload": "/affirm"},
+        {"title": "Annulla", "payload": "/deny"}
+    ]
+
+
+def workout_description(exercise, weight, sets, reps, workout_date,
+                        *, saved=False):
+    """Costruisce il riepilogo prima e dopo il salvataggio.
+
+    Mantiene la distinzione tra serie previste e serie registrate.
+    """
+    weight_text = "Corpo libero" if weight == BODYWEIGHT else f"{weight} kg"
+    sets_label = "Serie registrate" if saved else "Serie"
+
+    return (
+        f"Esercizio: {exercise}\n"
+        f"Carico: {weight_text}\n"
+        f"{sets_label}: {sets}\n"
+        f"Ripetizioni per serie: {reps}\n"
+        f"Data: {workout_date}"
+    )
+
+
 def goal_description(exercise, target_weight, target_reps):
     """
     Costruisce il riepilogo di un obiettivo.
@@ -476,25 +502,13 @@ class ActionConfirmWorkout(Action):
             "date": workout_date
         }
 
-        if weight == BODYWEIGHT:
-            weight_text = "Corpo libero"
-        else:
-            weight_text = f"{weight} kg"
-
         dispatcher.utter_message(
             text=(
                 "Confermi la registrazione di questo allenamento?\n\n"
-                f"Esercizio: {exercise}\n"
-                f"Carico: {weight_text}\n"
-                f"Serie: {sets}\n"
-                f"Ripetizioni per serie: {reps}\n"
-                f"Data: {workout_date}\n\n"
-                "Rispondi sì oppure no."
+                + workout_description(exercise, weight, sets, reps, workout_date)
+                + "\n\nRispondi sì oppure no."
             ),
-            buttons=[
-                {"title": "Conferma", "payload": "/affirm"},
-                {"title": "Annulla", "payload": "/deny"}
-            ]
+            buttons=confirmation_buttons()
         )
 
         return [
@@ -581,19 +595,12 @@ class ActionSaveWorkout(Action):
 
             return reset_workout_slots()
 
-        if weight == BODYWEIGHT:
-            weight_text = "Corpo libero"
-        else:
-            weight_text = f"{weight} kg"
-
         dispatcher.utter_message(
             text=(
                 "Allenamento registrato correttamente!\n\n"
-                f"Esercizio: {exercise}\n"
-                f"Carico: {weight_text}\n"
-                f"Serie registrate: {sets}\n"
-                f"Ripetizioni per serie: {reps}\n"
-                f"Data: {workout_date}"
+                + workout_description(
+                    exercise, weight, sets, reps, workout_date, saved=True
+                )
             )
         )
 
@@ -870,10 +877,13 @@ class ActionConfirmGoal(Action):
         if validated is None:
             dispatcher.utter_message(
                 text="L'obiettivo non è valido. "
-                     "Nessun obiettivo è stato registrato."
+                     "Nessun obiettivo è stato registrato. "
+                     "Scrivi annulla per chiudere l'operazione e riprovare."
             )
 
-            # Non conserva dati non validi.
+            # Non conserva dati non validi. Mantiene lo stato di conferma
+            # previsto dalla regola di completamento del goal_form di V13.
+            # L'utente può uscire con annulla; anche un sì non salva nulla.
             return [
                 SlotSet("pending_goal", None),
                 SlotSet("exercise", None),
@@ -900,10 +910,7 @@ class ActionConfirmGoal(Action):
                 + description
                 + "\n\nRispondi sì oppure no."
             ),
-            buttons=[
-                {"title": "Conferma", "payload": "/affirm"},
-                {"title": "Annulla", "payload": "/deny"}
-            ]
+            buttons=confirmation_buttons()
         )
 
         return [
@@ -1214,7 +1221,8 @@ class ActionExecuteConsultation(Action):
 
                 # Confronta gli estremi del periodo.
                 if len(progress) >= 2:
-                    comparison = compare_progress(exercise, limit=limit)
+                    # Riutilizza gli stessi indicatori mostrati all'utente.
+                    comparison = compare_progress(exercise, limit=limit, progress=progress)
 
                     if comparison:
                         first_date = format_date(comparison["first_date"])

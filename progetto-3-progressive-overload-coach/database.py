@@ -2,6 +2,7 @@
 import csv
 import sqlite3
 import os
+from contextlib import closing
 from pathlib import Path
 from datetime import date as current_date
 from math import isfinite
@@ -25,12 +26,14 @@ DB_PATH = Path(
 )
 
 
+# closing chiude la connessione anche in caso di errore;
+# il context manager conn gestisce commit e rollback prima della chiusura.
 def create_database():
     """Crea il database e le tabelle, se non esistono."""
 
     # Apre una connessione al database SQLite.
     # Se il file non esiste, SQLite lo crea automaticamente.
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn, conn:
 
         # Crea la tabella delle singole serie di allenamento.
         conn.execute("""
@@ -80,7 +83,7 @@ def import_workouts():
     with open(CSV_PATH, encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
 
-        with sqlite3.connect(DB_PATH) as conn:
+        with closing(sqlite3.connect(DB_PATH)) as conn, conn:
 
             # Legge una serie di allenamento alla volta.
             for row in reader:
@@ -139,7 +142,7 @@ def import_workouts():
 def verify_database():
     """Mostra alcune statistiche del database."""
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn, conn:
 
         # Conta tutte le serie memorizzate.
         total = conn.execute(
@@ -179,7 +182,7 @@ def get_exercises():
     """Restituisce l'elenco degli esercizi presenti nel database."""
 
     # Apre la connessione al database SQLite.
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn, conn:
 
         # Recupera i nomi degli esercizi senza duplicati
         # e li ordina alfabeticamente.
@@ -206,7 +209,7 @@ def get_history(exercise, limit=5):
     """
 
     # Apre la connessione al database.
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn, conn:
 
         # Permette di accedere ai risultati tramite
         # il nome delle colonne, anziche tramite indici.
@@ -257,7 +260,7 @@ def get_personal_record(exercise):
     """
 
     # Apre la connessione al database.
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn, conn:
 
         # Permette di accedere ai risultati tramite
         # il nome delle colonne.
@@ -429,14 +432,19 @@ def calculate_variation(initial, final):
     }
 
 
-def compare_progress(exercise, limit=5):
+def compare_progress(exercise, limit=5, *, progress=None):
     """
     Confronta la prima e l'ultima giornata
     tra quelle selezionate per un esercizio.
+
+    Se progress è fornito, riutilizza gli indicatori già calcolati
+    per lo stesso esercizio e periodo, ordinati per data crescente.
+    Altrimenti li recupera dal database come in precedenza.
     """
 
-    # Recupera gli indicatori giornalieri.
-    progress = get_progress(exercise, limit)
+    # Evita una seconda lettura quando gli indicatori sono già disponibili.
+    if progress is None:
+        progress = get_progress(exercise, limit)
 
     # Sono necessarie almeno due giornate per un confronto.
     if len(progress) < 2:
@@ -524,7 +532,7 @@ def save_workout(exercise, weight_kg, reps, sets=1, date=None):
         raise ValueError("Non puoi registrare allenamenti futuri.")
 
     # Apre la connessione al database.
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn, conn:
 
         # Avvia una transazione di scrittura.
         # Evita che due registrazioni simultanee utilizzino
@@ -645,7 +653,7 @@ def save_goal(exercise, target_weight_kg=None, target_reps=None):
     # Recupera la data corrente.
     created_at = current_date.today().isoformat()
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn, conn:
 
         # Recupera l'unico utente presente nel database.
         users = conn.execute("""
@@ -708,7 +716,7 @@ def get_goal(exercise):
 
     results = []
 
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn, conn:
 
         conn.row_factory = sqlite3.Row
 
