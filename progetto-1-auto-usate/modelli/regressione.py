@@ -233,8 +233,15 @@ def main():
     gruppo=parser.add_mutually_exclusive_group(required=True)
     gruppo.add_argument('--riusa-storico',type=Path,metavar='BACKUP',help='Verifica senza nuovi fit dei regressori')
     gruppo.add_argument('--riproduci',action='store_true',help='Ricalcola CV e fit finali da zero')
+    gruppo.add_argument('--solo-grafici',action='store_true',help='Rigenera le 9 figure dai CSV esistenti, senza nuovi fit')
     args=parser.parse_args()
     inizio=perf_counter(); OUT.mkdir(exist_ok=True)
+    if args.solo_grafici:
+        grafici_regressione(OUT)
+        grafici_importanze(leggi_csv(OUT/'interpretazione_coefficienti.csv'), leggi_csv(OUT/'interpretazione_blocchi.csv'), OUT)
+        grafici_permutazione(leggi_csv(OUT/'permutazione_importanza.csv'), OUT)
+        print('OK: 9 grafici rigenerati dai CSV; 0 fit, nessuna tabella modificata.')
+        return
     dati=ROOT/'dati/vendite_filtrate.csv'
     if args.riusa_storico:
         verifica(hash_file(dati)==HASH_CSV,'Il CSV locale non coincide con quello storico')

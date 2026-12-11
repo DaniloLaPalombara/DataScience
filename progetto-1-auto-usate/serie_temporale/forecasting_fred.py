@@ -3,6 +3,10 @@ import hashlib
 import json
 from datetime import date
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from stile_grafici import salva_grafico
+
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -58,9 +62,13 @@ def valuta(date_serie, valori, risultati, cache):
     ax.plot(mesi, np.r_[train[-1], test], label='Osservato', marker='o', markersize=3)
     for nome,p in pred.items():
         ax.plot(mesi, np.r_[train[-1],p], '--', label=nome)
+    ax.axvline(date_serie[862],color='gray',linestyle=':',linewidth=1)
+    # Riporta le metriche già calcolate: non cambia né il fit né la previsione.
+    from stile_grafici import numero_it
+    fig.text(.035,.02,'MAE sul test (punti indice): '+ ' · '.join(r['modello']+' '+numero_it(r['mae'],2) for r in righe),fontsize=9)
     ax.set(title='FRED: confronto delle previsioni a origine fissa (24 mesi)', ylabel='Punti indice')
     ax.legend(); ax.grid(alpha=.2); fig.autofmt_xdate(); fig.tight_layout()
-    fig.savefig(risultati / 'fred_forecast_test.png', dpi=160); plt.close(fig)
+    salva_grafico(fig, risultati / 'fred_forecast_test.png', dpi=160); plt.close(fig)
     # 4. Scegliamo il MAE come criterio principale dichiarato prima della valutazione.
     # Il confronto sul test è descrittivo: non costituisce una nuova validazione indipendente del vincitore.
     migliore = min(righe, key=lambda r:r['mae'])['modello']
@@ -91,7 +99,7 @@ def valuta(date_serie, valori, risultati, cache):
     ax.axvline(date_serie[-1],color='gray',linestyle=':')
     ax.set(title='FRED: proiezione a 12 mesi dall’ultimo dato disponibile',ylabel='Punti indice')
     ax.legend(); ax.grid(alpha=.2); fig.autofmt_xdate(); fig.tight_layout()
-    fig.savefig(risultati / 'fred_forecast_futuro.png',dpi=160); plt.close(fig)
+    salva_grafico(fig, risultati / 'fred_forecast_futuro.png',dpi=160); plt.close(fig)
     print(f'Proiezione {migliore}: {future[0]} = {media[0]:.3f}; {future[-1]} = {media[-1]:.3f}')
     print('OK: 3 CSV, 2 grafici; una ristima finale, nessun tuning.')
 
