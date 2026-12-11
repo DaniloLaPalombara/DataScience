@@ -1,0 +1,81 @@
+Stiamo lavorando al progetto universitario "F1 Analytics" in Python con Streamlit, Pandas e Plotly.
+
+Contesto:
+- Il progetto contiene due dashboard:
+  1. dashboard piloti
+  2. dashboard scuderie
+- L’applicazione è già funzionante.
+- I dati, i KPI, i filtri, la logica e le funzionalità sono già corretti e validati.
+- NON devi modificare calcoli, dataset, KPI, filtri, struttura logica o comportamento dell’app.
+- Devi fare SOLO una revisione grafica mirata.
+
+Obiettivo:
+Applicare tre miglioramenti grafici selezionati, mantenendo invariati dati, KPI e funzionalità.
+
+Modifiche richieste:
+
+1) VALORI NEI GRAFICI DI CONFRONTO
+Nei grafici a barre dei confronti multipli:
+- confronto piloti
+- confronto scuderie
+
+aggiungi il valore numerico esatto direttamente sulle barre, in modo leggibile anche negli screenshot statici.
+Requisiti:
+- mantieni invariati colori e struttura del grafico
+- i valori devono essere ben leggibili
+- per i punti usa formato intero, senza decimali inutili
+- non alterare i dati o l’ordinamento
+
+2) VALORI NEI GRAFICI GP E SPRINT
+Nei grafici "Distribuzione punti GP e Sprint":
+- dashboard piloti
+- dashboard scuderie
+
+mostra i valori numerici direttamente sopra o dentro le barre.
+Requisiti:
+- lascia invariata la logica del grafico
+- mantieni i colori già usati per GP e Sprint
+- mostra i valori come interi, senza decimali inutili
+- il grafico deve restare leggibile su sfondo scuro
+
+3) MARCATORI DISTINTIVI NEL GRAFICO PARTENZA/ARRIVO
+Nel grafico "Partenza e arrivo nei GP" della dashboard piloti:
+- mantieni invariati i dati
+- mantieni la diagonale di riferimento
+- mantieni l’asse verticale coerente con la logica attuale
+- aggiungi marcatori distintivi per i diversi piloti, oltre ai colori
+
+Esempio:
+- un pilota con cerchio
+- uno con quadrato
+- uno con rombo
+- eventualmente triangolo per casi futuri
+
+Obiettivo:
+rendere il grafico più leggibile anche in versione statica, senza cambiare il significato analitico.
+
+Vincoli forti:
+- NON modificare dati
+- NON modificare KPI
+- NON modificare filtri
+- NON modificare tab, struttura dell’interfaccia o navigazione
+- NON introdurre nuove librerie oltre a quelle già usate
+- NON peggiorare il tema grafico scuro esistente
+- NON riscrivere parti non necessarie
+- modifica solo i file realmente coinvolti
+
+Cosa voglio in output:
+1. Una breve spiegazione delle modifiche effettuate.
+2. L’elenco dei file modificati.
+3. Il contenuto completo aggiornato dei file modificati.
+4. Una breve sezione finale con controlli da eseguire per verificare che la revisione sia corretta.
+
+Probabili file coinvolti:
+- parte_a_dashboard/dashboard_piloti.py
+- parte_a_dashboard/dashboard_scuderie.py
+
+Se necessario puoi modificare anche altri file, ma solo se strettamente indispensabile.
+
+Importante:
+questa è una revisione grafica incrementale della versione DASH-05b.
+Mantieni tutto il resto invariato.

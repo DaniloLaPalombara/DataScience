@@ -1,4 +1,52 @@
-﻿# Documentazione tecnica
+# Documentazione tecnica – Progetto 5
+
+**Parte A | Stato della revisione: 11/12/2026 | Versione DASH-05c**
+
+## Guida alla documentazione
+
+Questa documentazione conserva le decisioni, i requisiti, le procedure tecniche e lo storico delle iterazioni. La [relazione accademica](TESINA_PARTE_A.md) approfondisce le motivazioni e i risultati; il [README](README.md) contiene le istruzioni essenziali di utilizzo. Il [registro dei prompt](prompt/REGISTRO_PROMPT_A.md) documenta le singole richieste e le relative valutazioni. Le sezioni storiche descrivono lo stato raggiunto nella fase indicata: previsioni, politiche di esclusione e versioni allora definitive non rappresentano necessariamente lo stato corrente.
+
+## Riferimento tecnico corrente
+
+La versione DASH-05c è stata integrata nel worktree `D:/DataScience-revisione-progetto5` sul branch `progetto5-sviluppo`, partendo dal commit `8d5ccad`. La modifica applicativa riguarda soltanto `confronti()` in `parte_a_dashboard/dashboard_piloti.py`. Il sistema rimane un modello relazionale realizzato tramite CSV e join Pandas, non un DBMS SQL; non richiede servizi generativi a runtime. Le responsabilità della Persona B e la relazione comune `TESINA.md` sono preservate.
+
+### Requisiti operativi
+
+Il sistema deve presentare due dashboard della stagione 2024, consentire selezioni per intervallo di round e sessioni, mostrare profili e confronti, conservare i valori mancanti non imputabili e attribuire i punti alla scuderia effettivamente rappresentata nella sessione. Il caricamento controlla chiavi e tipi, utilizza join molti-a-uno e verifica la conservazione del numero di risultati. Le immagini locali sono facoltative per il funzionamento, con segnaposto in caso di assenza. La separazione fra logica analitica e presentazione permette di intervenire sul layout senza alterare gli aggregati.
+
+### Indicatori e convenzioni implementative
+
+| Indicatore | Definizione nel periodo filtrato |
+|---|---|
+| Punti totali | Somma di `points` delle sessioni selezionate, vuoti interpretati come zero |
+| Vittorie GP | Conteggio delle posizioni finali numeriche pari a 1 nei GP |
+| Podi GP | Conteggio delle posizioni finali numeriche da 1 a 3 nei GP; per la scuderia sono podi individuali |
+| Pole position GP | Conteggio dei flag `polePosition` veri nei GP |
+| Posizione media GP | Media delle sole posizioni finali numeriche disponibili nei GP |
+| Ritiri GP | Conteggio dei risultati con `positionText = DNF` nei GP |
+| Posizione scuderia | Ranking competitivo per punti sull'intero insieme filtrato (1, 2, 2, 4), senza spareggi FIA |
+| Contributo individuale | Punti del pilota per la scuderia divisi per i punti di quella scuderia, moltiplicati per 100; non definito se il denominatore è zero |
+
+I KPI specifici dei GP non sono applicabili se sono selezionate soltanto Sprint o se il gruppo non contiene GP. L'arrotondamento è di presentazione. La cumulata parte da zero all'inizio dell'intervallo, ordinando le Sprint prima dei GP nel medesimo weekend; un soggetto assente in una sessione non aggiunge punti, senza inventare un risultato. Il grafico partenza-arrivo utilizza soltanto coppie numeriche disponibili nei GP.
+
+### Riproducibilità e controlli locali
+
+Dalla cartella del progetto, con Python 3.12.10 disponibile, usare:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m compileall -q parte_a_dashboard
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe parte_a_dashboard/verifica_kpi.py
+.\.venv\Scripts\python.exe -m streamlit run parte_a_dashboard/app.py
+```
+
+Nel worktree di revisione è stato riutilizzato l'interprete dell'ambiente originale, `D:/DataScience/progetto-5-f1-race-strategy/.venv/Scripts/python.exe`, senza reinstallare librerie. Per rigenerare i CSV a partire dalla fonte, occorre invece disporre dell'archivio F1DB originale in `dati/originali/` e seguire [FONTE_DATI.md](dati/FONTE_DATI.md). Lo script `verifica_dati.py` scrive i CSV elaborati: per una semplice verifica dei KPI non serve eseguirlo. La release esatta di F1DB non è stata identificata; l'archivio originale è documentato mediante SHA-256.
+
+---
+
+# Percorso di sviluppo e decisioni storiche
 
 ## 1. Obiettivi del progetto
 
@@ -227,15 +275,15 @@ distinte dagli output originali degli esperimenti.
 
 ## 6. Dashboard
 
-Da sviluppare.
+Alla fase iniziale la dashboard era da sviluppare. Lo sviluppo successivo è descritto nelle sezioni seguenti; la versione corrente è DASH-05c.
 
 ## 7. Simulatore Python
 
-Da sviluppare a cura della Persona B.
+Contributo assegnato alla Persona B; il suo stato corrente non è oggetto della revisione della Parte A.
 
 
 
-## Requisiti grafici delle dashboard
+## Requisiti grafici iniziali delle dashboard (storico)
 
 Le dashboard devono integrare:
 
@@ -353,7 +401,7 @@ La valutazione utilizza tre livelli:
 soddisfatto, parzialmente soddisfatto,
 non soddisfatto.
 
-### Integrazione grafica
+### Integrazione grafica prevista nella fase 3 (storico)
 
 Sono previste 44 immagini:
 - 24 fotografie dei piloti.
@@ -409,7 +457,7 @@ per la generazione del codice.
 I prompt, le risposte e le valutazioni sono
 conservati nella cartella prompt/parte_a.
 
-La versione definitiva deriva da DASH-04.
+Alla data di questa fase la versione integrata derivava da DASH-04; sono seguite DASH-05, DASH-05b e DASH-05c.
 
 ## Architettura dell'applicazione
 
@@ -604,7 +652,7 @@ non sono stati verificati definitivamente.
 
 ---
 
-# Validazione finale della Parte A
+# Validazione della Parte A al 06/12/2026
 
 Data: 06/12/2026
 
@@ -645,8 +693,7 @@ Data: 06/12/2026
 
 ## Gestione delle versioni
 
-La versione originale DASH-03 e stata inizialmente
-sovrascritta durante le successive ottimizzazioni.
+La versione originale DASH-03 è stata inizialmente sovrascritta durante le successive ottimizzazioni e successivamente ripristinata nell’archivio sperimentale.
 
 La versione definitiva e stata archiviata
 nella cartella DASH-04.
@@ -729,8 +776,7 @@ DASH-03b rimane documentato mediante prompt, output
 e valutazione, senza screenshot dedicati attribuibili
 con certezza a tale versione.
 
-DASH-05 costituisce la versione definitiva attuale
-della Parte A.
+DASH-05 costituiva la versione definitiva della Parte A al 09/12/2026.
 
 
 ## Aggiornamento del 11/12/2026 - DASH-05b
@@ -758,8 +804,7 @@ dipendenze dell'applicazione.
 
 La raccolta grafica continua a comprendere 64 assets.
 
-DASH-05b costituisce la versione definitiva attuale
-dell'applicazione della Parte A.
+DASH-05b costituiva la versione definitiva prima della revisione incrementale DASH-05c.
 
 
 ## Aggiornamento del repository - 11/12/2026
@@ -791,3 +836,67 @@ l'ambiente virtuale e i file temporanei.
 Le fonti e le limitazioni relative ai diritti
 di redistribuzione rimangono documentate.
 
+
+---
+
+# Revisione conclusiva di Persona A – 11/12/2026
+
+## Obiettivi e perimetro
+
+La revisione ha valorizzato il percorso di Prompt Engineering, uniformato la relazione allo stile del Progetto 1 (commit `1be58a8`) e migliorato la leggibilità delle figure. Non è stato avviato un nuovo sviluppo analitico. Il worktree separato ha consentito di lasciare inalterate le modifiche locali del Progetto 2 sul branch `main`, gli stash e gli altri worktree.
+
+## Audit della versione di partenza
+
+L'archivio Git di Persona A relativo a `8d5ccad` contiene 425 file; il suo SHA-256 è `a9f19af78a2d6285201b5a595a5ae1dc5732cb507632470b838bb01d4e32b4a3`. Sono stati confrontati i quattro moduli applicativi con DASH-05b, esaminati gli schemi, i CSV e gli esperimenti, e controllate le copie storiche dei dati. Le 24 copie dei quattro CSV operativi sono risultate identiche ai rispettivi riferimenti. Nell'audit, svolto con Python 3.13.5 e Pandas 2.2.3, sono stati esaminati sei scenari di filtro: 162 gruppi pilota/scuderia e sei indicatori per gruppo, per 972 confronti con un ricalcolo separato mediante la libreria standard. Questi controlli sono riportati nella relazione; non equivalgono a un collaudo completo del browser. L'operatore ha poi confermato l'avvio di Streamlit nel worktree dedicato.
+
+| Scenario | Risultati | Punti |
+|---|---:|---:|
+| Stagione completa | 599 | 2659 |
+| Round 1 | 20 | 102 |
+| Round 1–6 | 159 | 683 |
+| Solo Sprint | 120 | 216 |
+| Solo GP | 479 | 2443 |
+| Solo Sprint, round 3 | 0 | 0 |
+
+## Conservazione dei dati e codifica del riferimento
+
+Dopo l'integrazione di DASH-05c, i comandi `git diff 8d5ccad -- dati/`, `git diff 8d5ccad -- parte_a_dashboard/gestione_dati.py` e `git diff 8d5ccad -- requirements.txt` non hanno restituito differenze. Il verificatore indipendente restituisce gli stessi risultati per tutti i 24 piloti, le 10 scuderie e i casi di test. Il file `risultati/kpi_riferimento.txt` è stato rigenerato in UTF-8 senza BOM: sono stati corretti Pérez e Hülkenberg nelle quattro righe interessate. Il confronto delle 56 righe, normalizzando esclusivamente BOM, terminatori di riga e le due grafie errate, conferma l'identità integrale del contenuto numerico e testuale residuo.
+
+SHA-256 dei CSV elaborati dell'archivio di partenza (hash dei byte esportati da Git; eventuali terminatori CRLF del checkout Windows possono cambiare gli hash fisici senza modificare il contenuto):
+
+| File | SHA-256 |
+|---|---|
+| `piloti.csv` | `29ff12cbc5104b96dbc78791c310bbe6696f17d01c6b6a4b7e990a4c4eb36eef` |
+| `scuderie.csv` | `1870ae04b254ff1955344c2f1216e5c09ec4a526e1d206d7cff776bbbb26b1ea` |
+| `gare.csv` | `78902af7322a245ef34e463f5e5b794fb6716871ebb8cd715e6c579d881cd23d` |
+| `risultati.csv` | `920d0c628e382c9c51b7cc66f12100f05b042ef3d3b0924323c44406e7fca1af` |
+| `classifica_piloti.csv` | `b368f199c2ed9dcb19856f358b336a7453d551d2ebdc93cf61a0fa5ea1ee4b80` |
+| `classifica_scuderie.csv` | `00305f3a5a41f04c4ea3b1c9b61b6fbfc36022c5fc1c56a0e78578bb0963259e` |
+
+## Schemi accademici e revisione grafica
+
+I due schemi definitivi derivati da ER-03 sono stati ridisegnati in PNG e SVG con il suffisso `_accademico`, nella cartella `risultati/schema_er/`. Sono rimasti invariati tre entità fondamentali, una associativa, tre relazioni 1:N, 30 attributi e tutte le chiavi. Le figure originali e gli output sperimentali sono preservati. La nuova disposizione e le legende migliorano la leggibilità nella relazione A4; non introducono modifiche al modello dati.
+
+La dashboard è stata esaminata mediante nove schermate DASH-05b (profili, classifiche, confronti, cumulata, GP/Sprint, partenza-arrivo e contributi). Sono emersi tre miglioramenti circoscritti: etichette numeriche nei confronti, etichette sulle barre GP/Sprint e simboli distintivi nel grafico a dispersione. L'identità scura, i colori delle scuderie, le schede, le immagini e i filtri sono rimasti invariati.
+
+## DASH-05c – Prompt Engineering e implementazione
+
+Il prompt effettivamente inviato delimita il compito alla presentazione grafica: «NON devi modificare calcoli, dataset, KPI, filtri, struttura logica o comportamento dell’app.» Il modello ha restituito un solo modulo, `dashboard_piloti.py`. La funzione `confronti()` è condivisa dalle due dashboard; non è quindi necessario modificare `dashboard_scuderie.py`.
+
+Le modifiche utilizzano `texttemplate`, `textposition='outside'`, font chiaro e `cliponaxis=False` per rendere leggibili i valori anche nelle schermate statiche. I conteggi sono interi, la posizione media è formattata a due decimali. I colori delle sessioni restano GP `#A78BFA` e Sprint `#FBBF24`. Sono disponibili 24 simboli di marker, assegnati alle tracce presenti; rimangono invariati i dati, la diagonale e l'asse verticale invertito. Il collaudo locale mostra Verstappen e Pérez distinti mediante cerchi e quadrati nonostante il colore comune.
+
+I tre requisiti specifici sono soddisfatti nelle schermate esaminate. Il modello dichiara 72 grafici verificati e serializzati in ambiente simulato con Pandas 2.2.3 e Plotly 6.5.2: tale dichiarazione è distinta dal rendering effettivamente osservato e dalle verifiche indipendenti. Non si assegna a DASH-05c un nuovo punteggio 10/10 V1–V10 senza ripetere l'intera rubrica. La configurazione del modello nell'ultimo esperimento non è stata verificata separatamente.
+
+Dopo l'integrazione il terminale conferma compilazione senza errori, `pip check` positivo, verificatore KPI invariato e diff circoscritto alla funzione `confronti()`. Non sono state introdotte dipendenze. Non è dimostrata l'assenza di sovrapposizioni delle etichette in tutte le selezioni possibili.
+
+Materiale: [prompt](prompt/parte_a/DASH-05c/prompt.txt), [output](prompt/parte_a/DASH-05c/output.md), [valutazione](prompt/parte_a/DASH-05c/valutazione.md), snapshot in `prompt/parte_a/DASH-05c/codice/` e quattro screenshot nella medesima cartella dell'esperimento. Le nove schermate precedenti sono in `risultati/screenshot_revisione/`. I profili e le classifiche DASH-05b, non modificati da DASH-05c, rimangono utilizzabili nella relazione indicando la versione di acquisizione.
+
+## Relazione e archivio sperimentale
+
+La [relazione di Persona A](TESINA_PARTE_A.md) è stata riorganizzata in nove capitoli, con teoria contestualizzata, estratti autentici, spiegazioni degli indicatori, figure numerate e valutazione critica. Le versioni [Word](relazione/Tesina_Progetto5_ParteA.docx) e [PDF](relazione/Tesina_Progetto5_ParteA.pdf) riprendono l'impaginazione del Progetto 1. La relazione comune non è stata sovrascritta. Il percorso comprende tre esperimenti E-R, otto dashboard e due percorsi di generazione delle immagini; questi ultimi sono documentati mediante riepiloghi e non mediante tutte le richieste integrali. Le valutazioni sono qualitative e sequenziali, non misure di accuratezza generale né confronti causali fra tecniche.
+
+Sono stati rilevati duplicati esatti nell'archivio di partenza (425 file, 165 contenuti distinti, 79 gruppi di file identici, 260 copie aggiuntive, di cui 239 non vuote). Le copie degli snapshot hanno utilità sperimentale e sono conservate. Non si propone alcuna eliminazione di file versionati in questa revisione; l'inventario locale dei file non versionati resta distinto dall'audit Git. Gli asset finali sono 64, gli screenshot sperimentali e di revisione complessivamente 30 (17 precedenti, 9 DASH-05b e 4 DASH-05c), senza contare i ritagli derivati per la relazione. La provenienza dei marchi e le limitazioni di redistribuzione restano documentate.
+
+## Stato e verifiche ancora aperte
+
+La revisione tecnica e grafica della Parte A è completata nei casi verificati; i documenti accademici sono predisposti. Restano da verificare la consegna dettagliata del docente su Learn, i dati mancanti del frontespizio, l'inventario locale e il commit/push della revisione. Il completamento della Parte A non certifica il completamento del simulatore, l'integrazione di gruppo o la conformità definitiva alla consegna. Nessuna modifica alla Parte B è prevista in questa revisione.

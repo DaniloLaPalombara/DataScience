@@ -1,6 +1,10 @@
-﻿# Registro dei prompt - Parte A
+# Registro dei prompt - Parte A
 
-## Metodologia
+## Stato del registro – 11/12/2026
+
+Il percorso documentato comprende 3 esperimenti E-R, 8 esperimenti dashboard e 2 percorsi di generazione grafica. La versione integrata corrente è DASH-05c. Le sezioni seguenti conservano i risultati storici; i criteri C1–C8 riguardano il modello E-R, V1–V10 le dashboard fino a DASH-05b. DASH-05c ha una valutazione specifica distinta. La configurazione GPT-6 Medium è documentata per gli esperimenti testuali fino a DASH-05b, non verificata separatamente per DASH-05c.
+
+## Metodologia E-R
 
 Gli esperimenti vengono condotti in una conversazione
 separata da quella utilizzata per lo sviluppo del progetto.
@@ -295,6 +299,10 @@ I test locali sono stati confermati dall'operatore.
 | DASH-03 | 9 | 1 | 0 |
 | DASH-03b | 9 | 1 | 0 |
 | DASH-04 | 10 | 0 | 0 |
+| DASH-05 | 10 | 0 | 0 |
+| DASH-05b (versione integrata) | 10 | 0 | 0 |
+
+DASH-05b: l'output generativo soddisfa 3 dei 4 requisiti correttivi specifici; il quarto è completato con intervento umano. DASH-05c è valutato separatamente su tre requisiti, senza attribuzione retroattiva di un punteggio V1–V10.
 
 ## Generazione delle immagini
 
@@ -455,3 +463,46 @@ Modifiche ai tre moduli principali:
 
 Versione approvata e integrata nel progetto principale.
 
+
+
+## DASH-05c – Revisione grafica incrementale
+
+- Data: 11/12/2026.
+- Versione di partenza: DASH-05b (commit di audit `8d5ccad`).
+- Modello: ChatGPT; configurazione specifica non verificata separatamente.
+- Tecnica: feedback visivo, raffinamento iterativo e specificazione dei vincoli.
+
+### Obiettivo e contesto
+
+La revisione accademica ha evidenziato la necessità di leggere direttamente i valori delle barre anche negli screenshot statici e di distinguere i piloti con lo stesso colore di scuderia nel grafico partenza-arrivo. Il prompt richiede esplicitamente di mantenere invariati dati, KPI, filtri, logica e funzionalità. Il nome inizialmente proposto DASH-06 è stato sostituito da DASH-05c, denominazione dell'output sperimentale. I file originali sono stati recuperati dalla directory iniziale e copiati nel worktree di revisione.
+
+### Estratto autentico del prompt
+
+> NON devi modificare calcoli, dataset, KPI, filtri, struttura logica o comportamento dell’app.
+>
+> Devi fare SOLO una revisione grafica mirata.
+
+Il prompt completo è in `parte_a/DASH-05c/prompt.txt`.
+
+### Risultato e valutazione
+
+| Requisito specifico | Esito nei casi osservati |
+|---|---|
+| Etichette numeriche nei confronti multipli | Soddisfatto |
+| Etichette numeriche GP/Sprint | Soddisfatto |
+| Marcatori distintivi nel grafico partenza-arrivo | Soddisfatto |
+
+Il modello ha restituito un solo file, `dashboard_piloti.py`, modificando la funzione condivisa `confronti()`. I colori, la diagonale e l'orientamento degli assi rimangono invariati. Sono previsti 24 simboli, con dimensione aumentata dei punti. La formattazione dei conteggi è intera, quella della posizione media a due decimali. L'output dichiara 72 grafici serializzati mediante simulazione Streamlit (Pandas 2.2.3, Plotly 6.5.2); non si tratta di 72 test indipendenti nel browser.
+
+### Verifica e decisione
+
+Quattro schermate reali confermano le etichette dei confronti e delle sessioni, nonché la distinzione cerchio/quadrato fra Verstappen e Pérez. Il diff dopo l'integrazione riguarda esclusivamente `confronti()`; compilazione e `pip check` non hanno mostrato errori e il verificatore KPI ha restituito i valori precedenti. Nessuna differenza Git per `dati/`, `gestione_dati.py` e `requirements.txt` rispetto a `8d5ccad`. La versione viene approvata per i tre requisiti specifici nei casi osservati. La leggibilità con tutti i soggetti contemporaneamente non è stata dimostrata; non viene attribuito un nuovo 10/10 V1–V10.
+
+### Materiale archiviato
+
+- `parte_a/DASH-05c/prompt.txt` e `output.md`: testi originali recuperati.
+- `parte_a/DASH-05c/valutazione.md`: valutazione specifica.
+- `parte_a/DASH-05c/codice/`: snapshot sperimentale.
+- `parte_a/DASH-05c/01_confronto_piloti.png`, `02_marcatori_red_bull.png`, `03_confronto_scuderie.png`, `04_grafici_scuderie.png`: collaudo visivo.
+
+La versione DASH-05c è integrata nell'applicazione principale del worktree di revisione. Le precedenti versioni e gli output originali vengono conservati. La nuova relazione di Persona A è separata dalla relazione comune; la Parte B non è coinvolta.

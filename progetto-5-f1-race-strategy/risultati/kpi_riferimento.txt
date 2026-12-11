@@ -1,4 +1,4 @@
-﻿Nome | Punti | GP | Sprint | Vittorie GP | Podi GP | Pole GP | Pos. media GP | DNF GP
+Nome | Punti | GP | Sprint | Vittorie GP | Podi GP | Pole GP | Pos. media GP | DNF GP
 
 driverId
 Max Verstappen | 437 | 399 | 38 | 9 | 14 | 8 | 2.9565 | 1
@@ -8,10 +8,10 @@ Oscar Piastri | 292 | 265 | 27 | 2 | 8 | 0 | 5.1250 | 0
 Carlos Sainz Jr. | 290 | 262 | 28 | 2 | 9 | 1 | 4.7143 | 2
 George Russell | 245 | 226 | 19 | 2 | 4 | 4 | 5.5909 | 1
 Lewis Hamilton | 223 | 207 | 16 | 2 | 5 | 0 | 5.8636 | 2
-Sergio PÚrez | 152 | 138 | 14 | 0 | 4 | 0 | 7.9000 | 4
+Sergio Pérez | 152 | 138 | 14 | 0 | 4 | 0 | 7.9000 | 4
 Fernando Alonso | 70 | 70 | 0 | 0 | 0 | 0 | 9.8261 | 1
 Pierre Gasly | 42 | 40 | 2 | 0 | 1 | 0 | 11.4500 | 3
-Nico H³lkenberg | 41 | 36 | 5 | 0 | 0 | 0 | 10.6667 | 2
+Nico Hülkenberg | 41 | 36 | 5 | 0 | 0 | 0 | 10.6667 | 2
 Yuki Tsunoda | 30 | 29 | 1 | 0 | 0 | 0 | 11.8500 | 4
 Lance Stroll | 24 | 24 | 0 | 0 | 0 | 0 | 12.6190 | 2
 Esteban Ocon | 23 | 23 | 0 | 0 | 1 | 0 | 13.2381 | 2
@@ -42,12 +42,12 @@ Contributi per scuderia (punti):
 Alpine : Pierre Gasly=42, Esteban Ocon=23, Jack Doohan=0
 Aston Martin : Fernando Alonso=70, Lance Stroll=24
 Ferrari : Charles Leclerc=356, Carlos Sainz Jr.=290, Oliver Bearman=6
-Haas : Nico H³lkenberg=41, Kevin Magnussen=16, Oliver Bearman=1
+Haas : Nico Hülkenberg=41, Kevin Magnussen=16, Oliver Bearman=1
 Kick Sauber : Guanyu Zhou=4, Valtteri Bottas=0
 McLaren : Lando Norris=374, Oscar Piastri=292
 Mercedes : George Russell=245, Lewis Hamilton=223
 RB : Yuki Tsunoda=30, Daniel Ricciardo=12, Liam Lawson=4
-Red Bull : Max Verstappen=437, Sergio PÚrez=152
+Red Bull : Max Verstappen=437, Sergio Pérez=152
 Williams : Alexander Albon=12, Franco Colapinto=5, Logan Sargeant=0
 
 Casi di test:

@@ -263,7 +263,12 @@ def confronti(d, selezionati, entita, gp):
     fig = px.bar(t,x=entita,y=metrica,color=entita,color_discrete_map=palette,
                  hover_data={metrica: ':.2f' if metrica == 'Posizione media GP' else ':.0f'},
                  title=f'Confronto — {metrica}', labels={entita:entita.capitalize()})
-    fig.update_layout(showlegend=False); grafico(fig)
+    # Etichette statiche: interi per i conteggi, due decimali per la media.
+    formato_barre = '%{y:.2f}' if metrica == 'Posizione media GP' else '%{y:.0f}'
+    fig.update_traces(texttemplate=formato_barre, textposition='outside',
+                      textfont=dict(color='#F1F3F5', size=13), cliponaxis=False)
+    fig.update_layout(showlegend=False, uniformtext=dict(minsize=10, mode='show'))
+    grafico(fig)
     serie = cumulata(selezione,entita,calendario=d)
     ordine = serie.Sessione.drop_duplicates().tolist()
     fig = px.line(serie,x='Sessione',y='Cumulata',color=entita,markers=True,
@@ -277,10 +282,15 @@ def confronti(d, selezionati, entita, gp):
     grafico(fig, 380)
     st.caption('La cumulata parte da zero nel periodo selezionato. Nei weekend Sprint: Sprint prima del GP.')
     sessioni = distribuzione(selezione,entita)
-    grafico(px.bar(sessioni,x=entita,y='points',color='sessionType',barmode='group',
+    fig = px.bar(sessioni,x=entita,y='points',color='sessionType',barmode='group',
                    color_discrete_map={'GP':'#A78BFA','SPRINT':'#FBBF24'},
                    hover_data={'points':':.0f'},
-                   labels={'points':'Punti','sessionType':'Sessione',entita:entita.capitalize()},title='Distribuzione punti GP e Sprint'))
+                   labels={'points':'Punti','sessionType':'Sessione',entita:entita.capitalize()},title='Distribuzione punti GP e Sprint')
+    # Valori visibili anche senza interazione con il tooltip.
+    fig.update_traces(texttemplate='%{y:.0f}', textposition='outside',
+                      textfont=dict(color='#F1F3F5', size=12), cliponaxis=False)
+    fig.update_layout(uniformtext=dict(minsize=10, mode='show'))
+    grafico(fig)
     if entita=='pilota':
         arrivi = selezione[selezione.sessionType.eq('GP')].dropna(subset=['gridPositionNumber','positionNumber'])
         if arrivi.empty:
@@ -290,6 +300,15 @@ def confronti(d, selezionati, entita, gp):
                              color_discrete_map=palette,hover_data={'grandPrixName':True,'scuderia':True,
                                          'gridPositionNumber':':.0f','positionNumber':':.0f'},
                              labels={'gridPositionNumber':'Partenza','positionNumber':'Arrivo','grandPrixName':'Gran Premio','scuderia':'Scuderia','pilota':'Pilota'},title='Partenza e arrivo nei GP')
+            # Cambia solo il simbolo dei punti, preservando colori e ordine delle tracce.
+            simboli = ['circle', 'square', 'diamond', 'triangle-up', 'triangle-down',
+                       'cross', 'x', 'pentagon', 'hexagon', 'star', 'triangle-left',
+                       'triangle-right', 'hourglass', 'bowtie', 'diamond-cross',
+                       'diamond-x', 'circle-open', 'square-open', 'diamond-open',
+                       'triangle-up-open', 'triangle-down-open', 'star-open',
+                       'pentagon-open', 'hexagon-open']
+            for i, traccia in enumerate(fig.data):
+                traccia.update(marker=dict(symbol=simboli[i % len(simboli)], size=10))
             massimo = max(arrivi.gridPositionNumber.max(),arrivi.positionNumber.max())
             fig.add_shape(type='line',x0=1,y0=1,x1=massimo,y1=massimo,line=dict(color='#999999',dash='dash'))
             fig.update_yaxes(autorange='reversed',dtick=2); grafico(fig)
