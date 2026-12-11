@@ -121,7 +121,7 @@ class CustomTelegramOutput(TelegramOutput):
 
         # Una colonna per gli esercizi, due per il menu e le conferme.
         exercise_selection = any(
-            button["payload"].startswith("/inform")
+            button["payload"].startswith("/inform") and '"exercise":' in button["payload"]
             for button in buttons
         )
         columns = 1 if exercise_selection or button_type == "vertical" else 2

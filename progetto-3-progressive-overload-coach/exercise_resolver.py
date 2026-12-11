@@ -1,10 +1,6 @@
+import re
 
-from database import get_exercises
-
-
-def normalize_name(value):
-    """Ignora maiuscole, minuscole e spazi superflui."""
-    return " ".join(value.casefold().split())
+from database import get_exercises, normalize_exercise_name as normalize_name
 
 
 # Alias univoci, coerenti con i sinonimi di nlu.yml.
@@ -58,3 +54,43 @@ def resolve_exercise(value):
 
     # Non inventa corrispondenze per nomi sconosciuti.
     return []
+
+
+
+def find_exercise_in_message(text):
+    """Recupera un nome noto dalla frase quando l'entità NLU manca."""
+    if not isinstance(text, str) or not text.strip() or text.startswith("/"):
+        return None
+
+    # Il vocabolario proviene da SQLite, quindi include i nuovi esercizi
+    # senza richiedere un nuovo addestramento del modello Rasa.
+    message = normalize_name(text)
+    names = {normalize_name(name) for name in get_exercises()}
+    names.update(ALIASES)
+    names.update(AMBIGUOUS)
+    occurrences = []
+
+    for name in names:
+        # Cerca il nome intero, non una porzione interna a un'altra parola.
+        pattern = rf"(?<!\w){re.escape(name)}(?!\w)"
+        for match in re.finditer(pattern, message):
+            occurrences.append((match.start(), match.end(), name))
+
+    # Una denominazione completa prevale sulle sue sottostringhe:
+    # ad esempio Low Row Unilaterale prevale su Low Row.
+    complete = {
+        name for start, end, name in occurrences
+        if not any(
+            other_start <= start and end <= other_end
+            and (other_start < start or end < other_end)
+            for other_start, other_end, _ in occurrences
+        )
+    }
+
+    # Se sono citati più esercizi, non scegliere arbitrariamente.
+    if len(complete) != 1:
+        return None
+
+    # Anche un nome generico (es. Leg Press) resta soggetto alla normale
+    # disambiguazione del form, senza selezionare una variante arbitraria.
+    return next(iter(complete))

@@ -36,6 +36,7 @@ entities:
   - sets
   - date
   - limit
+  - muscle_group
 
 
 # SLOT
@@ -83,6 +84,24 @@ slots:
             requested_slot: exercise
           - active_loop: goal_form
             requested_slot: exercise
+
+  # Gruppo muscolare richiesto solo per un esercizio nuovo.
+  # Per gli esercizi esistenti il validatore imposta un valore interno.
+  new_muscle_group:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_entity
+        entity: muscle_group
+        intent: inform
+        conditions:
+          - active_loop: workout_form
+            requested_slot: new_muscle_group
+      - type: from_text
+        intent: inform
+        conditions:
+          - active_loop: workout_form
+            requested_slot: new_muscle_group
 
   # Carico utilizzato durante l'allenamento.
   weight:
@@ -266,131 +285,131 @@ responses:
 
   # Saluto iniziale con menu delle funzionalità.
   utter_greet:
-    - text: "Ciao! Sono il tuo Progressive Overload Coach. Come posso aiutarti?"
+    - text: "👋 Ciao! Sono il tuo Progressive Overload Coach. Pronto a lavorare sui tuoi progressi? 💪 Scegli cosa vuoi fare!"
       buttons:
-        - title: "Registra allenamento"
+        - title: "📝 Registra allenamento"
           payload: "/log_workout"
 
-        - title: "Consulta storico"
+        - title: "📋 Consulta storico"
           payload: "/get_history"
 
-        - title: "Ultimo allenamento"
+        - title: "🕒 Ultimo allenamento"
           payload: "/get_last_workout"
 
-        - title: "Analizza progressi"
+        - title: "📈 Analizza progressi"
           payload: "/get_progress"
 
-        - title: "Record personali"
+        - title: "🏆 Record personali"
           payload: "/get_personal_record"
 
-        - title: "Imposta obiettivo"
+        - title: "🎯 Imposta obiettivo"
           payload: "/set_goal"
 
-        - title: "Controlla obiettivi"
+        - title: "📌 Controlla obiettivi"
           payload: "/get_goal"
 
-        - title: "Suggerisci carico"
+        - title: "💪 Suggerisci carico"
           payload: "/suggest_weight"
 
   utter_goodbye:
-    - text: "Alla prossima! Buon allenamento!"
-    - text: "A presto! Continua a monitorare i tuoi progressi."
+    - text: "👋 Alla prossima! Buon allenamento! 💪"
+    - text: "👋 A presto! Un passo alla volta verso i tuoi obiettivi!"
 
   # Elenco delle funzionalità disponibili.
   utter_help:
-    - text: "Posso aiutarti con le seguenti operazioni. Selezionane una oppure scrivi la tua richiesta."
+    - text: "🙌 Sono qui per aiutarti! Scegli una delle opzioni oppure scrivimi cosa vuoi fare."
       buttons:
-        - title: "Registra allenamento"
+        - title: "📝 Registra allenamento"
           payload: "/log_workout"
 
-        - title: "Consulta storico"
+        - title: "📋 Consulta storico"
           payload: "/get_history"
 
-        - title: "Ultimo allenamento"
+        - title: "🕒 Ultimo allenamento"
           payload: "/get_last_workout"
 
-        - title: "Analizza progressi"
+        - title: "📈 Analizza progressi"
           payload: "/get_progress"
 
-        - title: "Record personali"
+        - title: "🏆 Record personali"
           payload: "/get_personal_record"
 
-        - title: "Imposta obiettivo"
+        - title: "🎯 Imposta obiettivo"
           payload: "/set_goal"
 
-        - title: "Controlla obiettivi"
+        - title: "📌 Controlla obiettivi"
           payload: "/get_goal"
 
-        - title: "Suggerisci carico"
+        - title: "💪 Suggerisci carico"
           payload: "/suggest_weight"
 
   # Assistenza durante la compilazione di un form.
   utter_help_in_form:
-    - text: "Completa l'operazione rispondendo alla domanda che ti ho posto. Se vuoi interromperla, scrivi annulla."
+    - text: "🙂 Completiamo prima questa richiesta. Rispondi alla mia domanda oppure premi Annulla per uscire."
       buttons:
-        - title: "Annulla operazione"
+        - title: "❌ Annulla operazione"
           payload: "/cancel"
 
   # Gestione delle informazioni prive di contesto.
   utter_unexpected_information:
-    - text: "Non ho capito a quale operazione ti riferisci. Vuoi registrare un allenamento, consultare i tuoi dati oppure impostare un obiettivo?"
+    - text: "🤔 Non ho capito a quale operazione ti riferisci. Vuoi registrare un allenamento, consultare i tuoi dati o impostare un obiettivo?"
 
   # Conferma o rifiuto senza un'operazione in sospeso.
   utter_no_pending_confirmation:
-    - text: "Non ci sono operazioni da confermare."
+    - text: "🙂 Non c’è niente da confermare al momento. Come posso aiutarti?"
 
   # Annullamento senza un'operazione in corso.
   utter_no_active_operation:
-    - text: "Non ci sono operazioni da annullare."
+    - text: "👌 Non c’è nessuna operazione in corso da annullare."
 
   utter_out_of_scope:
-    - text: "Posso aiutarti soltanto con gli allenamenti, i progressi e gli obiettivi."
+    - text: "🏋️ Sono specializzato negli allenamenti, nei progressi e negli obiettivi. Chiedimi qualcosa su questi argomenti!"
 
   utter_fallback:
-    - text: "Non ho capito bene la tua richiesta. Puoi riformularla?"
+    - text: "🤔 Non ho capito bene. Potresti riformulare la tua richiesta?"
 
   utter_cancel:
-    - text: "Operazione annullata."
+    - text: "👌 Operazione annullata."
 
   utter_ask_exercise:
-    - text: "Quale esercizio hai svolto?"
+    - text: "🏋️ Quale esercizio hai svolto? Se è nuovo, puoi scrivere nuovo: seguito dal nome."
 
   utter_ask_weight:
-    - text: "Quanti kg hai utilizzato? Se hai svolto l'esercizio a corpo libero, scrivi corpo libero."
+    - text: "⚖️ Quanto peso hai utilizzato? Se non hai usato un carico aggiuntivo, scrivi corpo libero."
 
   utter_ask_sets:
-    - text: "Quante serie hai fatto?"
+    - text: "🔁 Quante serie hai fatto?"
 
   utter_ask_reps:
-    - text: "Quante ripetizioni hai fatto per ogni serie?"
+    - text: "💪 Quante ripetizioni hai fatto per ogni serie?"
 
   utter_ask_date:
-    - text: "Quando hai svolto l'allenamento?"
+    - text: "📅 Quando ti sei allenato? Puoi scrivere oggi, ieri o una data."
 
   utter_ask_limit:
-    - text: "Quante giornate di allenamento vuoi consultare?"
+    - text: "📋 Quante giornate vuoi consultare?"
 
   utter_ask_target_weight:
-    - text: "Quale carico vuoi raggiungere?"
+    - text: "🎯 Quale carico vuoi raggiungere?"
 
   utter_ask_target_reps:
-    - text: "Quante ripetizioni vuoi raggiungere?"
+    - text: "🎯 Quante ripetizioni vuoi raggiungere?"
 
   utter_ask_exercise_form_exercise:
-    - text: "Di quale esercizio vuoi consultare i dati?"
+    - text: "🔍 Di quale esercizio vuoi consultare i dati?"
 
   # Messaggio condiviso quando l'utente interrompe un form.
   utter_form_in_progress:
-    - text: "C'è già un'operazione in corso. Rispondi alla domanda oppure scrivi annulla per interromperla."
+    - text: "🙂 Completiamo prima l’operazione in corso. Rispondi alla domanda oppure scrivi annulla per interromperla."
 
   utter_confirmation_required:
-    - text: "Prima di effettuare una nuova richiesta, conferma o annulla l'operazione in corso. Rispondi sì oppure no."
+    - text: "📝 Prima di passare a una nuova richiesta, conferma o annulla quella in corso. Puoi anche scrivere sì o no."
 
   utter_ask_goal_form_exercise:
-    - text: "Per quale esercizio vuoi impostare un obiettivo?"
+    - text: "🎯 Per quale esercizio vuoi fissare un obiettivo?"
 
   utter_ask_goal_form_goal_target:
-    - text: "Quale obiettivo vuoi raggiungere? Puoi indicare il carico, le ripetizioni oppure entrambi. Ad esempio: 100 kg per 10 ripetizioni."
+    - text: "🎯 Qual è il tuo prossimo obiettivo? Dimmi il carico, le ripetizioni o entrambi. Ad esempio: 100 kg per 10 ripetizioni."
 
 # ============================================================
 # FORM
@@ -402,6 +421,7 @@ forms:
   workout_form:
     required_slots:
       - exercise
+      - new_muscle_group
       - weight
       - sets
       - reps
@@ -428,6 +448,7 @@ actions:
 
   # Registrazione degli allenamenti.
   - validate_workout_form
+  - action_ask_workout_form_new_muscle_group
   - action_confirm_workout
   - action_save_workout
   - action_cancel_workout

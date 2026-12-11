@@ -6,6 +6,7 @@ from contextlib import closing
 from pathlib import Path
 from datetime import date as current_date
 from math import isfinite
+import re
 
 
 # Individua la cartella principale del progetto.
@@ -493,7 +494,36 @@ def compare_progress(exercise, limit=5, *, progress=None):
     }
 
 
-def save_workout(exercise, weight_kg, reps, sets=1, date=None):
+def normalize_exercise_name(value):
+    """Normalizza il nome senza cambiare la denominazione originale."""
+    return " ".join(value.casefold().split())
+
+
+def valid_new_exercise_name(value):
+    """Ammette nomi leggibili, non comandi o messaggi multilinea."""
+    return (
+        isinstance(value, str)
+        and 2 <= len(value) <= 80
+        and any(char.isalpha() for char in value)
+        and re.fullmatch(r"[\w °()'’/\-]+", value) is not None
+        and not value.startswith("/")
+    )
+
+
+def get_muscle_groups():
+    """Restituisce i gruppi muscolari già presenti nello storico."""
+    with closing(sqlite3.connect(DB_PATH)) as conn, conn:
+        rows = conn.execute("""
+            SELECT DISTINCT muscle_group_report
+            FROM workouts
+            WHERE muscle_group_report IS NOT NULL
+              AND TRIM(muscle_group_report) <> ''
+            ORDER BY muscle_group_report
+        """).fetchall()
+    return [row[0] for row in rows]
+
+
+def save_workout(exercise, weight_kg, reps, sets=1, date=None, *, new_muscle_group=None):
     """
     Registra una o piu serie identiche di un esercizio
     nel database degli allenamenti.
@@ -503,7 +533,11 @@ def save_workout(exercise, weight_kg, reps, sets=1, date=None):
     if not isinstance(exercise, str) or not exercise.strip():
         raise ValueError("Il nome dell'esercizio non e valido.")
 
-    exercise = exercise.strip()
+    exercise = " ".join(exercise.split())
+
+    # Per un esercizio nuovo il gruppo deve essere esplicitamente selezionato.
+    if new_muscle_group is not None and not valid_new_exercise_name(exercise):
+        raise ValueError("Nome del nuovo esercizio non valido.")
 
     # Verifica che il numero di ripetizioni sia positivo.
     if type(reps) is not int or reps <= 0:
@@ -552,21 +586,35 @@ def save_workout(exercise, weight_kg, reps, sets=1, date=None):
 
         user_id = users[0][0]
 
-        # Recupera il gruppo muscolare dell'esercizio.
-        # Utilizza le informazioni gia presenti nello storico.
-        muscle_group = conn.execute("""
-            SELECT muscle_group_report
-            FROM workouts
-            WHERE exercise = ?
-            ORDER BY date DESC, id DESC
-            LIMIT 1
-        """, (exercise,)).fetchone()
+        # Verifica l'unicità del nome anche ignorando maiuscole e spazi.
+        names = conn.execute("""
+            SELECT DISTINCT exercise FROM workouts WHERE user_id = ?
+        """, (user_id,)).fetchall()
+        matches = [row[0] for row in names
+                   if normalize_exercise_name(row[0]) == normalize_exercise_name(exercise)]
 
-        # Per ora consente soltanto esercizi gia conosciuti.
-        if muscle_group is None:
-            raise ValueError("Esercizio non presente nello storico.")
+        if new_muscle_group is not None:
+            # Non converte un esercizio esistente in uno nuovo e non crea duplicati.
+            if matches:
+                raise ValueError("L'esercizio è già presente nello storico.")
 
-        muscle_group = muscle_group[0]
+            groups = conn.execute("""
+                SELECT DISTINCT muscle_group_report FROM workouts
+                WHERE user_id = ? AND muscle_group_report IS NOT NULL
+            """, (user_id,)).fetchall()
+            if new_muscle_group not in [row[0] for row in groups if row[0].strip()]:
+                raise ValueError("Gruppo muscolare non valido.")
+            muscle_group = new_muscle_group
+        else:
+            # Mantiene le denominazioni e il gruppo degli esercizi esistenti.
+            if len(matches) != 1:
+                raise ValueError("Esercizio non presente o ambiguo nello storico.")
+            exercise = matches[0]
+            muscle_group = conn.execute("""
+                SELECT muscle_group_report FROM workouts
+                WHERE user_id = ? AND exercise = ?
+                ORDER BY date DESC, id DESC LIMIT 1
+            """, (user_id, exercise)).fetchone()[0]
 
         # Recupera il numero dell'ultima serie registrata
         # per questo esercizio nella giornata indicata.

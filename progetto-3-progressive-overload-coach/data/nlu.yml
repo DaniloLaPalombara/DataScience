@@ -427,6 +427,22 @@ nlu:
     - [3](sets)×[9](reps)
     - [4](sets)X[7](reps)
     - Ho eseguito [5](sets)x[11](reps)
+    - nuovo: [Curl inverso](exercise)
+    - nuovo: [Panca piana con manubri](exercise)
+    - nuovo: [Rematore con manubrio](exercise)
+    - nuovo: [Alzate frontali](exercise)
+    - nuovo: [Pullover ai cavi](exercise)
+    - nuovo: [Step up](exercise)
+    - [Adduttori/Abduttori](muscle_group)
+    - [Bicipiti](muscle_group)
+    - [Dorso](muscle_group)
+    - [Femorali](muscle_group)
+    - [Glutei](muscle_group)
+    - [Petto](muscle_group)
+    - [Polpacci](muscle_group)
+    - [Quadricipiti](muscle_group)
+    - [Spalle](muscle_group)
+    - [Tricipiti](muscle_group)
 
 - intent: cancel
   examples: |
