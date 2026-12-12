@@ -76,8 +76,7 @@ def find_exercise_in_message(text):
         for match in re.finditer(pattern, message):
             occurrences.append((match.start(), match.end(), name))
 
-    # Una denominazione completa prevale sulle sue sottostringhe:
-    # ad esempio Low Row Unilaterale prevale su Low Row.
+    # Una denominazione completa prevale sulle sue sottostringhe
     complete = {
         name for start, end, name in occurrences
         if not any(
@@ -87,7 +86,7 @@ def find_exercise_in_message(text):
         )
     }
 
-    # Se sono citati più esercizi, non scegliere arbitrariamente.
+    # Se sono citati più esercizi, non sceglie arbitrariamente.
     if len(complete) != 1:
         return None
 
