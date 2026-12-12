@@ -4,7 +4,7 @@
 
 Chatbot in lingua italiana per la registrazione degli allenamenti e il monitoraggio dei progressi, sviluppato con Rasa, Python e SQLite.
 
-La versione finale **V14** comprende il codice sorgente, il dataset originale e il modello già addestrato, mentre i database locali, l'ambiente virtuale e le credenziali Telegram sono esclusi da Git. Per la descrizione del progetto, l'analisi dei dati, le scelte implementative, la configurazione Telegram e i test effettuati, si rimanda alla [tesina in PDF](relazione/Relazione%20progetto%203.pdf).
+La versione finale **V14** comprende il codice sorgente, il dataset originale e il modello già addestrato, mentre i database locali, l'ambiente virtuale e le credenziali Telegram sono esclusi da Git. Per la descrizione del progetto, l'analisi dei dati, le scelte implementative, la configurazione Telegram e i test effettuati, si rimanda alla [tesina in PDF](Relazione%20progetto%203.pdf).
 
 ## Avvio rapido su Windows
 
