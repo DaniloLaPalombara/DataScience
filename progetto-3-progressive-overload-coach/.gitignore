@@ -1,3 +1,4 @@
+
 # Ambiente virtuale Python
 .venv/
 
@@ -6,12 +7,14 @@ __pycache__/
 *.pyc
 
 # Modelli addestrati di Rasa
-models/
+models/*
+!models/coach_v14.tar.gz
 .rasa/
 
-# Storico personale degli allenamenti
-dati/privati/
+# Storico degli allenamenti
+dati/privati/*
 elevate_workout_history*.csv
+!dati/privati/elevate_workout_history.csv
 
 # Database locali
 *.db
@@ -27,6 +30,7 @@ credentials.yml
 
 # Configurazioni locali di Visual Studio Code
 .vscode/
+
 # Risultati locali potenzialmente sensibili
 results/
 .pytest_cache/
