@@ -1,0 +1,10 @@
+# Dati originali e derivati: solo locali
+/dati/
+# Ambienti e cache Python
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+# Credenziali e configurazioni locali
+.env
+.env.*
