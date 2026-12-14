@@ -1,0 +1,21 @@
+{
+  "configurazione": {
+    "modello": "LogisticRegression",
+    "max_ngram": 2,
+    "class_weight": "balanced",
+    "C": 10.0
+  },
+  "scenario": "C_riaddestramento",
+  "sviluppo": 13974,
+  "test": 3629,
+  "feature": 82980,
+  "vettori_test_vuoti": 0,
+  "corrette": 2578,
+  "dataset_sha256": "5935a241d278c65329659d149e2eb21de8b496264a0db0d79be445f2901091b4",
+  "python": "3.10.11",
+  "scikit_learn": "1.6.1",
+  "pandas": "2.2.3",
+  "joblib": "1.6.0",
+  "fit_secondi": 13.687157499996829,
+  "senza_avvisi_convergenza": true
+}

@@ -1,0 +1,6 @@
+{
+  "modello": "LogisticRegression",
+  "max_ngram": 2,
+  "class_weight": "balanced",
+  "C": 10.0
+}
