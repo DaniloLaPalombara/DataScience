@@ -762,3 +762,226 @@ Il gruppo ha confermato il completamento delle operazioni di archiviazione e car
 Per rendere leggibili i risultati nella tesina si aggiunge un unico script facoltativo, `grafici_risultati.py`, distinto dai quattro moduli della pipeline, che utilizza matplotlib 3.10.8 (richiede Python >=3.10). Legge i CSV esistenti, e rilegge una volta lo ZIP originale tramite le funzioni di `analisi_dataset.py` per ottenere i conteggi della selezione strutturale; non ricostruisce il corpus, non addestra o valuta nuovamente modelli. Verifica la coerenza dei conteggi del corpus finale e della matrice rispetto al numero di osservazioni riservate. Salva sette PNG in `risultati/grafici/`: distribuzione delle classi (percentuali calcolate separatamente su 123.670 candidati e 17.603 segnalazioni finali), riduzione del dataset (a partire dai candidati univoci), confronto iniziale, sei migliori configurazioni della griglia, ablazione, matrice di confusione finale (conteggi e percentuali per riga) e metriche finali per classe. I grafici di selezione e ablazione si riferiscono alla validazione; gli ultimi due al test. Non vi sono risultati del Task 2.
 
 Lo script è stato eseguito nella copia di prova con matplotlib 3.10.8 e tutti i sette PNG sono stati generati e controllati visivamente. I risultati intermedi della copia di prova possono differire lievemente dalle metriche locali confermate; per la relazione usare i grafici rigenerati sul PC del gruppo dai suoi CSV, non le anteprime di prova. Da verificare localmente l'installazione e l'esecuzione dello script di visualizzazione. Nessun nuovo tuning; nessuna modifica dei CSV o del modello da parte dello script. Conservare CSV aggregati, annotazioni e dati necessari alla riproduzione, non eliminare file sulla base del solo nome. Aggiornamento Git da effettuare dopo controllo dello staging, limitato al progetto 4.
+
+## Verifica dei grafici e preparazione del commit (versione 23)
+
+Il gruppo ha confermato l'esecuzione locale dello script dei grafici e ha fornito l'elenco delle cartelle `dati/` e `risultati/`. Sono presenti tutti i sette PNG attesi in `risultati/grafici/` e i 18 file CSV/JSON di classificazione. La presenza dei PNG è verificata dal listing, non il loro contenuto visivo locale. `git status --short -- .` riporta la rimozione dei tre script storici tracciati 01–03, le modifiche a README, requirements e bozza tesina e i nuovi moduli, documentazione e risultati; gli script 04–12 erano stati archiviati durante la migrazione e non appaiono come cancellazioni tracciate. Il listing non riporta dati o modelli da aggiungere; verificare comunque esplicitamente le regole di esclusione e l'assenza di file già tracciati sotto `dati/` e `.venv/`.
+
+La pulizia proposta conserva lo snapshot originale, il CSV definitivo, il modello locale, i campioni di annotazione (128 e 92 testi), i tre riepiloghi di elaborazione/rappresentazione, tutti i risultati aggregati di classificazione e i sette grafici. Gli audit intermedi `audit_codici_richiamo.csv`, `audit_quasi_duplicati.csv` e `campione_quasi_duplicati_sviluppo.csv` possono essere spostati in una sottocartella del backup esterno, senza cancellarli: non sono letti dai grafici o dal classificatore e possono essere rigenerati mediante `python preprocessing.py --audit`. Non è necessario rieseguire questo comando dopo l'archiviazione. Il file storico `verifica_riorganizzazione.txt` può essere archiviato nello stesso backup, poiché i risultati della prova e la successiva verifica Windows sono già documentati qui. Nessuna modifica alla pipeline o alle metriche; il Task 2 rimane sospeso.
+
+Prima del commit verificare i termini lessicali aggregati in `termini_migliore_validazione.csv` per evitare la pubblicazione accidentale di informazioni identificative; i CSV/JSON aggregati e i PNG possono essere versionati, ma non le descrizioni individuali, i dati, il joblib o il venv. Usare lo staging limitato al progetto 4, controllare tutti i percorsi nello staging dell'intero repository e non effettuare il commit se vi sono file di altri progetti. La pulizia proposta, il commit e il push non sono ancora confermati. Nessun benchmark sistematico dei tempi effettuato.
+
+
+## Ripresa del Task 2 — versione 24, 15 dicembre 2026
+
+Il gruppo ha confermato pulizia e commit del Task 1 il 14 dicembre; il push remoto non è stato confermato. Nessun nuovo tuning della classificazione. La base comune resta `dati/elaborati/dataset_preprocessing.csv` (17.603 righe, 13.974 sviluppo, 3.629 riservate). Si riprende il Task 2 con un unico script `information_extraction.py`, senza numerazione, senza modifiche ai cinque script già validati e senza nuove dipendenze. Non usare il prototipo storico `13_information_extraction.py`.
+
+### Riferimenti e perimetro
+
+Riletti Consegna-progetti.txt, Parte XIV (slide 3, 7–9, 11–13) e gli indici delle tesine 2024/25 `nlp.pdf` e `NLP.pdf` nello ZIP Progetto 4 - esempio. Le tesine forniscono un riferimento per organizzazione, rappresentazione e valutazione dei risultati, non un esempio equivalente di template filling. La slide 9 definisce il riempimento di slot e contempla approcci a regole; la slide 13 indica precision, recall e F1. Obiettivo progettuale: estrarre informazioni automobilistiche dalle descrizioni non strutturate. Tre campi: velocità riportate esplicitamente con unità, chilometraggio accumulato del veicolo (non generiche distanze percorse o autonomia/garanzia), menzioni di sei concetti sintomatici (PERDITA_POTENZA, SPEGNIMENTO, VIBRAZIONE, RUMORE, FUMO, SPIA). Si misurano menzioni, incluse negazioni/ipotesi, non guasti accertati; una velocità menzionata non è necessariamente la velocità al momento del guasto. Non si aggiungono stime di velocità o chilometraggio non scritte.
+
+### Implementazione e controllo
+
+Espressioni regolari per numeri inglesi, intervalli, abbreviazione k e unità; rappresentazione canonica senza conversioni tra sistemi di misura (es. 42000 mi, 45-55 mph, 78000 unita_ignota). Per il chilometraggio si richiedono indicatori contestuali (odometer/mileage, possesso del veicolo, on it), con esclusione di indicatori di consumo. Le soglie e le approssimazioni non sono interpretate come valori esatti: si estraggono valori numerici citati, mantenendo evidenze testuali. Se l'unità è assente non viene inferita. I sinonimi dei sintomi sono un dizionario iniziale limitato, non esaustivo. Nessuna regola usa COMPDESC o la predizione; COMPDESC è utilizzata soltanto per statistiche aggregate e campionamento. I campi sono insiemi di valori distinti per documento; l'estrazione conserva le corrispondenti evidenze. I test sintetici controllano esempi positivi e negativi, inclusi distanza di viaggio, garanzia, autonomia, consumo e velocità.
+
+Nel laboratorio di prova è stato rigenerato il dataset con i moduli riorganizzati (Python 3.13.5, pandas 2.2.3, scikit-learn 1.8.0) per ottenere una copia di lavoro. SHA-256 Linux identico alla precedente copia Linux: `fd2ec4f572f29b42c7ed71035523c7d5e74a5d904e756437f00aef6b80ab2919`. Il nuovo estrattore ha operato solo sulle 13.974 osservazioni di sviluppo; non ha applicato le regole ai 3.629 testi riservati. Il test di classificazione già completato non è un nuovo test indipendente del progetto complessivo. Il nuovo script verifica l'hash del file in ingresso prima/dopo e non lo riscrive. La riesecuzione non sovrascrive il file di annotazione pilota, e controlla che schema, identificativi e testi corrispondano.
+
+Output di prova (non ancora confermato sul PC Windows):
+
+```text
+Test sintetici: OK
+Sviluppo: 13974 | Riservato non elaborato: 3629
+
+=== COPERTURA (documenti, non accuratezza) ===
+                        totale  velocita  chilometraggio  sintomi  almeno_un_campo
+COMPDESC                                                                          
+AIR BAGS                   501         8              10       22               31
+ELECTRICAL SYSTEM         4454       200             593      781             1186
+ENGINE                    3522       495             979     1473             1866
+FUEL/PROPULSION SYSTEM     945        48              41      215              261
+POWER TRAIN               2808       467             715      963             1439
+SERVICE BRAKES             378        29              19       47               76
+STEERING                   477       148              57      233              276
+SUSPENSION                 889       214             236      359              485
+TOTALE                   13974      1609            2650     4093             5620
+
+Documenti per codice sintomo:
+PERDITA_POTENZA 356
+SPEGNIMENTO 1130
+VIBRAZIONE 779
+RUMORE 801
+FUMO 363
+SPIA 1448
+
+Campione pilota già presente: non sovrascritto | /tmp/auto_ie_test/dati/elaborati/annotazioni_ie_pilota.csv
+Dataset invariato (SHA-256 OK). Nessuna metrica IE prima delle annotazioni manuali.
+```
+
+Il chilometraggio più restrittivo produce 2.650 documenti, rispetto alle 3.785 menzioni di distanza/chilometraggio del prototipo non adottato. Non è una misura del miglioramento della precision: i due campi hanno perimetri diversi. Copertura dei tre campi: 1.609/13.974 velocità (11,51%), 2.650/13.974 chilometraggio (18,96%), 4.093/13.974 sintomi (29,29%); almeno un campo 5.620/13.974 (40,22%). Mancano misure di correttezza, non confondere presenza di match con accuracy o recall.
+
+### Piano di annotazione
+
+Campione pilota di 40 descrizioni (5 per classe, seed 42, selezione indipendente dai risultati automatici). File locale `dati/elaborati/annotazioni_ie_pilota.csv`, senza label e predizioni; compilare secondo `relazione/istruzioni_annotazione_ie.md`. I campi manuali sono vuoti in origine; l'indicatore `annotato` distingue osservazioni non ancora lette da quelle prive di informazioni. Il campione pilota serve a verificare e migliorare le regole e la guida. Una volta congelate le regole, predisporre un campione di valutazione separato di 80 descrizioni (10 per classe) nella partizione riservata, senza mostrare le estrazioni agli annotatori prima di consolidare il gold. Precision/Recall/F1 per campo e micro-aggregate mediante confronto di insiemi per documento, conteggi TP/FP/FN e supporti. Campionamento stratificato uniforme non rappresentativo della prevalenza naturale; dichiarare eventuali campi rari e metriche non definibili. Non sono ancora state prodotte annotazioni né metriche. I testi e le estrazioni individuali restano sotto `dati/` e non si pubblicano. La scelta dei campi, regole, dimensioni dei campioni e formato canonico è progettuale.
+
+
+## Verifica locale dell’estrattore iniziale — versione 25, 15 dicembre 2026
+
+Il gruppo ha eseguito `python information_extraction.py` nel venv del progetto su Windows. Test sintetici superati; 13.974 descrizioni di sviluppo elaborate, 3.629 riservate non elaborate. I conteggi per categoria e per sintomo coincidono integralmente con l’output di prova della versione 24. Totali: velocità 1.609, chilometraggio 2.650, sintomi 4.093, almeno un campo 5.620. Sintomi: PERDITA_POTENZA 356, SPEGNIMENTO 1.130, VIBRAZIONE 779, RUMORE 801, FUMO 363, SPIA 1.448. Campione pilota di 40 documenti generato in `dati/elaborati/annotazioni_ie_pilota.csv`. Controllo SHA-256 prima/dopo superato. Nessuna modifica al dataset o alla classificazione.
+
+Prossima operazione: annotazione manuale in cieco dei 40 documenti, seguendo `relazione/istruzioni_annotazione_ie.md`. Conservare il CSV originale in backup locale; mantenere gli identificativi, i testi, il separatore `;` e i valori canonici. La proposta organizzativa è dividere i 40 documenti tra i due membri, con un piccolo sottoinsieme comune da annotare indipendentemente e discutere prima di consolidare il gold. Non consultare le estrazioni automatiche durante questa fase. Nessuna annotazione completata o metrica di precision/recall/F1 ancora disponibile. Il pilota serve allo sviluppo delle regole, non alla stima finale.
+
+
+## Bozza assistita del pilota — versione 26, 15 dicembre 2026
+
+L'utente ha chiarito che svolge l'annotazione da solo: la precedente proposta di suddivisione fra due annotatori non è applicabile. Si adotta un singolo annotatore umano, con eventuale supporto di un assistente generativo per la sola fase pilota. Il file originale, fornito come testo CSV, contiene 40 descrizioni e tutti gli indicatori `annotato=NO`. È stata predisposta una bozza `annotazioni_ie_pilota_da_verificare.csv` leggendo le descrizioni e la guida, senza consultare le estrazioni automatiche individuali. Tutti gli ODINO e i testi sono stati preservati e verificati dopo la scrittura del CSV; delimitatore `;`, UTF-8 con BOM, formato canonico. Le note segnalano le interpretazioni e le ambiguità. Tutte le righe conservano `annotato=NO`: nessuna proposta è ancora una verifica umana.
+
+Il singolo annotatore deve leggere integralmente ciascuna descrizione, correggere i valori proposti e confermare la riga con `SI` solo dopo la revisione. Nel pilota si includono le menzioni negate e ipotetiche, le quantità con unità ignota solo per il chilometraggio e non si deducono velocità da numeri senza unità. I casi di deriva direzionale e avvisi sul display sono da discutere e chiarire nella guida. Il campione finale sarà distinto e annotato direttamente dal singolo annotatore, senza predizioni dell'estrattore né precompilazione generativa, prima del calcolo delle metriche. Non è possibile misurare l'accordo inter-annotatore; la bozza assistita non è gold indipendente e il pilota non stima le prestazioni finali. Non sono state calcolate metriche né modificate le regole o il dataset. File individuali da mantenere esclusivamente in `dati/` locale.
+
+
+## Revisione del pilota e aggiornamento estrattore — versione 27, 15 dicembre 2026
+
+Il singolo annotatore ha rivisto le 40 descrizioni. Il file Excel finale `annotazioni_ie_pilota_verificate.xlsx` contiene 40 ODINO distinti, tutti `annotato=SI`; identificativi e testi coincidono esattamente con il CSV iniziale fornito dall'utente. Conversione in CSV UTF-8 BOM, delimitatore `;`, senza correggere né modificare le annotazioni, spazi compresi. Quattro campi: velocità, chilometraggio, sintomi, richiamo_amministrativo. Il campo amministrativo è stato compilato su richiesta dell'utente con SI quando la nota italiana conteneva «richiamo», NO altrimenti (10 SI, 30 NO); è pertanto un riferimento pilota derivato dalle note, non un'annotazione indipendente del testo. L'estrattore invece legge soltanto il testo inglese, mai le note, la categoria, le predizioni o il gold.
+
+### Cambiamenti metodologici e implementativi
+
+Il foglio contiene 12 codici sintomatici osservati, ai quali si aggiunge FUMO, assente nel pilota: 13 codici complessivi. Si mantengono PERDITA_POTENZA, SPEGNIMENTO, VIBRAZIONE, RUMORE, FUMO, SPIA; si introducono FRENATA_ANOMALA, INSTABILITA_VEICOLO (direzione e assetto, non solo direzione), MALFUNZIONAMENTO_ELETTRICO (comprende elettronica e ADAS senza attribuzione causale), ATTIVAZIONE_INVOLONTARIA, ODORE_ANOMALO, PERDITA_LIQUIDI (anche consumo anomalo/rabbocchi ripetuti, non prova di perdita esterna), CAMBIO_MARCIA_ANOMALO. Negazioni esplicite: esclusione locale con regex prima/dopo il match; non è un'analisi semantica completa. Le ipotesi non negate restano possibili menzioni, come nell'annotazione 11585340. Le regole di velocità supportano anche 65+ mph (ancora 65 mph); per il chilometraggio si ammette una frase autonoma contenente soltanto la distanza come indicazione implicita, euristica potenzialmente ambigua. Richiamo amministrativo: compresenza di recall/recall_code e di indicatori gestionali nel testo; la sola menzione non basta, il contesto può però associare erroneamente un problema a un richiamo. Il gold è preservato, non adattato alle predizioni. I sintomi sono manifestazioni/menzioni riportate, non diagnosi; alcuni codici raggruppano malfunzionamenti di sistemi. Il dizionario resta non esaustivo.
+
+### Valutazione pilota
+
+Confronto esatto per ODINO e campo, insiemi di valori distinti (spazi intorno a | ignorati). Richiamo SI = positivo, NO = assenza; i veri negativi non entrano in precision, recall e F1. Metriche per campo, per sintomo e micro-aggregate dai conteggi TP/FP/FN; denominatore nullo = non definito (cella vuota nel CSV). Nessun calcolo su testi non annotati. Script v2 confrontato con v1 originale sullo stesso gold e solo sui campi comuni, per i sintomi sui 6 codici originali. F1 v1/v2: velocità 0,933333/1; chilometraggio 0,909091/1; sei sintomi originali 0,717949/0,977778. Non confrontare F1 complessivi di template diversi.
+
+Risultati v2 (TP, FP, FN, precision, recall, F1):
+
+| Campo | TP | FP | FN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Velocità | 8 | 0 | 0 | 1 | 1 | 1 |
+| Chilometraggio | 6 | 0 | 0 | 1 | 1 | 1 |
+| Sintomi | 43 | 1 | 2 | 0,977273 | 0,955556 | 0,966292 |
+| Richiamo amministrativo | 8 | 0 | 2 | 1 | 0,8 | 0,888889 |
+| MICRO | 65 | 1 | 4 | 0,984848 | 0,942029 | 0,962963 |
+
+Discrepanze da discutere senza cambiare automaticamente il gold: 11577607 SPIA annotata ma negata nel testo (FN rispetto al file, non necessariamente errore semantico); 11559091 attivazione senza impatto rilevata ma non annotata (FP rispetto al file); 11309268 MALFUNZIONAMENTO_ELETTRICO annotato ma il testo indica sensore MAF diagnosticato, non esplicitamente guasto elettrico/elettronico (FN); 11452031 e 11585340 richiamo amministrativo non riconosciuto (FN: formulazione anomala dei ricambi, esclusione dal richiamo). Quest'ultimo richiede anche chiarimento del criterio amministrativo. FUMO ha supporto zero e precision/recall/F1 non definite. Non inferire capacità di generalizzazione: il pilota ha guidato le regole, è assistito da AI e verificato da una persona, piccoli supporti per diversi codici. Non inseguire il 100% sul pilota.
+
+### Esecuzione di prova sul corpus
+
+Rigenerato in un ambiente separato il corpus con gli script consolidati, hash SHA-256 Linux identico al riferimento fd2ec4f572f29b42c7ed71035523c7d5e74a5d904e756437f00aef6b80ab2919. Eseguito il nuovo script sullo sviluppo (13.974), campione validato rispetto agli ID e ai testi ricampionati, hash invariato; 3.629 riservati non elaborati dall'IE. Test sintetici superati. Non eseguito ancora sul PC dell'utente. Non modificato codice classificazione o preprocessing.
+
+Copertura v2: velocità 1.619, chilometraggio 2.661, sintomi 4.721, richiamo amministrativo 1.175, almeno un campo 7.044. Questi sono match automatici, non conteggi di guasti accertati. L'insieme dei campi è cambiato: confronto di copertura complessiva non equivale a miglioramento di accuratezza. Output per campo e codice:
+
+```text
+Test sintetici: OK
+Sviluppo: 13974 | Riservato non elaborato: 3629
+
+=== COPERTURA (documenti, non accuratezza) ===
+                        totale  velocita  chilometraggio  sintomi  richiamo_amministrativo  almeno_un_campo
+COMPDESC                                                                                                   
+AIR BAGS                   501         8              10       32                      143              179
+ELECTRICAL SYSTEM         4454       202             595      959                      259             1558
+ENGINE                    3522       497             981     1715                      265             2224
+FUEL/PROPULSION SYSTEM     945        50              41      315                      129              455
+POWER TRAIN               2808       467             721     1004                      203             1618
+SERVICE BRAKES             378        29              19       51                       63              140
+STEERING                   477       152              57      237                       30              303
+SUSPENSION                 889       214             237      408                       83              567
+TOTALE                   13974      1619            2661     4721                     1175             7044
+
+Documenti per codice sintomo:
+PERDITA_POTENZA 662
+SPEGNIMENTO 1127
+VIBRAZIONE 779
+RUMORE 802
+FUMO 356
+SPIA 696
+FRENATA_ANOMALA 33
+INSTABILITA_VEICOLO 408
+MALFUNZIONAMENTO_ELETTRICO 269
+ATTIVAZIONE_INVOLONTARIA 16
+ODORE_ANOMALO 186
+PERDITA_LIQUIDI 356
+CAMBIO_MARCIA_ANOMALO 175
+
+Campione pilota già presente: non sovrascritto | /tmp/ie_v2/corpus/dati/elaborati/annotazioni_ie_pilota.csv
+
+=== VALUTAZIONE PILOTA (non test finale) ===
+                  campo  TP  FP  FN  supporto  precision  recall     f1
+               velocita   8   0   0         8     1.0000  1.0000 1.0000
+         chilometraggio   6   0   0         6     1.0000  1.0000 1.0000
+                sintomi  43   1   2        45     0.9773  0.9556 0.9663
+richiamo_amministrativo   8   0   2        10     1.0000  0.8000 0.8889
+                  MICRO  65   1   4        69     0.9848  0.9420 0.9630
+Errori per documento/campo: 5
+Dataset invariato (SHA-256 OK). Riservato non elaborato; nessuna metrica finale.
+```
+
+File nuovi: `risultati/estrazione/metriche_ie_pilota.csv`, `metriche_ie_pilota_per_sintomo.csv` (aggregati), `dati/elaborati/errori_ie_pilota.csv` (individuale, locale). `ie_estrazioni_sviluppo.csv` e `copertura_ie_sviluppo.csv` sono aggiornati dalla v2. Conservare il precedente CSV pilota in backup prima di sostituirlo con quello verificato a 8 colonne; lo script non sovrascrive annotazioni e controlla schema/testi/ID. Le istruzioni aggiornate sostituiscono le precedenti, lasciando questa traccia storica. Nessuna valutazione riservata: prima consolidare le definizioni e annotare separatamente 80 testi in cieco, senza assistenza generativa per la valutazione finale. Nessun commit/push eseguito in questo passaggio.
+
+
+## Versione 28 — verifica locale v2 e protocollo di valutazione finale (15 dicembre 2026)
+
+L'utente ha confermato sul PC Windows tutti i risultati v2: test sintetici OK, sviluppo 13.974, riservato 3.629 non elaborato da IE, copertura 1.619/2.661/4.721/1.175 (velocità/chilometraggio/sintomi/richiamo), almeno un campo 7.044. Pilota preservato: 65 TP, 1 FP, 4 FN, micro precision 0,9848, recall 0,9420, F1 0,9630; cinque discrepanze documento/campo. Nessuna correzione alle annotazioni e nessun nuovo perfezionamento delle regole. Hash invariato confermato dall'output locale. I conteggi per categoria e per sintomo coincidono con quelli riportati nella v27.
+
+Protocollo finale congelato: 80 documenti distinti (10 per ciascuna delle otto categorie), campionamento casuale stratificato seed 42, su riservato ordinato per ODINO, poi rimescolamento; nessuna selezione in base alle predizioni o ai sintomi. Le categorie sono utilizzate solo per campionamento, non sono riportate nel CSV gold. Campione bilanciato per categorie, non rappresentativo delle proporzioni naturali del corpus; i valori micro sono riferiti a questo campione, non stime ponderate sull'intero corpus. La partizione è già stata usata per il test di classificazione, ma non per lo sviluppo delle regole IE. L'indipendenza dichiarata riguarda la valutazione IE rispetto alla sua fase di sviluppo.
+
+Stesso script `information_extraction.py`, nuove modalità senza modifiche a regex o funzione estrai: `prepara_test` salva solo `dati/elaborati/annotazioni_ie_finale.csv` e `manifest_ie_finale.json` (hash dataset, script, selezione, seed). Nessuna estrazione in preparazione; campione non sovrascritto. L'annotatore unico compila autonomamente i quattro campi dalla descrizione, non da note AI o risultati automatici; annotato SI soltanto dopo revisione. Campo amministrativo annotato direttamente dal testo secondo definizione, non con semplice ricerca della parola richiamo. `valuta_test` verifica manifest, identità dei testi/ID, schema, completezza, codici e formati canonici prima dell'estrazione degli 80 testi. Salva metriche per campo e per sintomo e manifest/gold hash aggregato in `risultati/estrazione/`, errori e predizioni individuali solo in `dati/elaborati/`. Le restanti 3.549 descrizioni riservate non sono elaborate in questa modalità. Nessun aggiornamento delle regole o correzione del gold in funzione del test; conservare la prima valutazione. Non pubblicare campioni, testi, predizioni individuali o manifest locale.
+
+Verifica tecnica in ambiente di prova: confronto AST delle regole, funzione estrai, test sintetici e main pilota identici alla v2; preparazione dei 80 testi sul corpus reale in cartella temporanea, nessuna predizione, ripetizione senza sovrascrittura, rifiuto del gold incompleto, hash invariato. Esecuzione della modalità valutazione completa verificata su corpus sintetico di struttura equivalente, con risultato atteso 320 TP/0 FP/0 FN, che NON costituisce risultato sperimentale reale. Il campione reale temporaneo non è incluso nel pacchetto. Nessuna valutazione finale reale eseguita; modalità nuove da verificare sul PC. Nessun commit/push eseguito.
+
+
+## Versione 29 — valutazione finale IE confermata localmente (15 dicembre 2026)
+
+Il protocollo inizialmente prevedeva annotazione esclusivamente umana; in pratica, dopo una compilazione parziale autonoma, una seconda chat AI ha assistito la compilazione, senza che le fossero fornite le espressioni regolari o le predizioni dell'estrattore. L'utente ha confermato la revisione di tutte le 80 righe prima della valutazione. Non si tratta pertanto di un gold esclusivamente umano, né è disponibile una misura di accordo inter-annotatore. Quattro soglie numeriche sono state normalizzate prima del test nel formato puntuale ammesso dal codice, preservando la disuguaglianza nelle note: ODINO 11583001 (>50 mph), 11337333 (>272000 mi), 11544416 (<20000 mi), 11581312 (<30000 mi). Questa semplificazione perde l'informazione sulla disuguaglianza nel confronto automatico. Le 31 diciture DA DISCUTERE sono state rimosse su conferma dell'utente, lasciando le spiegazioni e i valori invariati. Nessuna modifica alle regole a seguito delle annotazioni finali.
+
+Output locale del comando `python information_extraction.py valuta_test`: 80 testi riservati, SHA-256 dataset invariato, 60 discrepanze documento/campo; nessuna elaborazione delle restanti 3.549 descrizioni riservate.
+
+| Campo | TP | FP | FN | Supporto | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Velocità | 11 | 0 | 2 | 13 | 1,0000 | 0,8462 | 0,9167 |
+| Chilometraggio | 9 | 0 | 8 | 17 | 1,0000 | 0,5294 | 0,6923 |
+| Sintomi | 30 | 7 | 45 | 75 | 0,8108 | 0,4000 | 0,5357 |
+| Richiamo amministrativo | 6 | 1 | 9 | 15 | 0,8571 | 0,4000 | 0,5455 |
+| Micro | 56 | 8 | 64 | 120 | 0,8750 | 0,4667 | 0,6087 |
+
+La precision micro indica che 56 dei 64 valori estratti coincidono con il riferimento; il recall indica che 56 dei 120 valori di riferimento vengono recuperati. Il divario rispetto al pilota (precision 0,9848, recall 0,9420, F1 0,9630) è rispettivamente di -10,98, -47,53 e -35,43 punti percentuali, sulla base dei valori arrotondati. Il pilota è stato utilizzato per affinare le regole e non è un test indipendente; le composizioni dei campioni e la procedura di annotazione possono contribuire alle differenze. L'estrattore risulta più preciso che esaustivo. I sintomi contribuiscono a 45/64 FN (70,31%); velocità e chilometraggio non presentano FP nel campione, ma il supporto è ridotto. Le cause linguistiche specifiche delle discrepanze sono da verificare nei file individuali, non inferibili dalle sole metriche aggregate. I 60 errori per documento/campo non equivalgono a 60 documenti errati. Le metriche descrivono il campione bilanciato per categoria e non sono stime della popolazione naturale; il riferimento è assistito da AI, soggetto a errori interpretativi. La valutazione è indipendente dallo sviluppo delle regole IE, non dalla precedente classificazione della partizione. Non modificare le regole o il gold in funzione del test e non confrontare direttamente Micro F1 IE e Macro F1 di classificazione, poiché misurano compiti differenti.
+
+File da acquisire per l’analisi conclusiva: `dati/elaborati/errori_ie_finale.csv` e `risultati/estrazione/metriche_ie_finale_per_sintomo.csv`. Le metriche aggregate sono confermate dal terminale dell’utente; questi file individuali e per sintomo non sono ancora stati ispezionati. Nessun nuovo addestramento o aggiornamento dell’estrattore; nessun commit/push del Task 2 confermato.
+
+
+## Versione 30 — analisi conclusiva IE e grafici
+
+### Analisi conclusiva degli errori (test finale)
+
+I due CSV locali sono stati verificati con il gold congelato: 60 righe documento/campo con discrepanze, riferite a 53 documenti distinti su 80 (27 senza discrepanze rispetto ai quattro campi). Il conteggio delle righe è 2 velocità, 8 chilometraggio, 40 sintomi e 10 richiamo amministrativo; non equivale al numero dei valori FP/FN. Le metriche per sintomo sommano a 30 TP, 7 FP e 45 FN, coerenti con il riepilogo finale.
+
+| Sintomo | TP | FP | FN | Supporto | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| PERDITA_POTENZA | 0 | 1 | 6 | 6 | 0,0000 | 0,0000 | 0,0000 |
+| SPEGNIMENTO | 2 | 0 | 0 | 2 | 1,0000 | 1,0000 | 1,0000 |
+| VIBRAZIONE | 6 | 3 | 0 | 6 | 0,6667 | 1,0000 | 0,8000 |
+| RUMORE | 7 | 0 | 2 | 9 | 1,0000 | 0,7778 | 0,8750 |
+| FUMO | 2 | 0 | 0 | 2 | 1,0000 | 1,0000 | 1,0000 |
+| SPIA | 6 | 0 | 5 | 11 | 1,0000 | 0,5455 | 0,7059 |
+| FRENATA_ANOMALA | 0 | 1 | 3 | 3 | 0,0000 | 0,0000 | 0,0000 |
+| INSTABILITA_VEICOLO | 5 | 0 | 8 | 13 | 1,0000 | 0,3846 | 0,5556 |
+| MALFUNZIONAMENTO_ELETTRICO | 0 | 1 | 11 | 11 | 0,0000 | 0,0000 | 0,0000 |
+| ATTIVAZIONE_INVOLONTARIA | 0 | 0 | 3 | 3 | n.d. | 0,0000 | 0,0000 |
+| ODORE_ANOMALO | 0 | 0 | 2 | 2 | n.d. | 0,0000 | 0,0000 |
+| PERDITA_LIQUIDI | 1 | 1 | 2 | 3 | 0,5000 | 0,3333 | 0,4000 |
+| CAMBIO_MARCIA_ANOMALO | 1 | 0 | 3 | 4 | 1,0000 | 0,2500 | 0,4000 |
+
+La precision non è definita quando non vi sono predizioni positive. Fumo e spegnimento hanno F1 pari a 1 ma solo due occorrenze ciascuno. Cinque codici hanno F1 nullo; i falsi negativi per malfunzionamento elettrico (11), instabilità (8) e perdita di potenza (6) rappresentano 25/45 FN dei sintomi (55,56%).
+
+L'esame dei testi e delle regex congelate evidenzia diverse cause: (i) velocità con unità sottintesa nel secondo intervallo e variante “miles an hour” non prevista; (ii) chilometraggio con numero in parole, errore ortografico “milage”, indicazione al momento del guasto o contesto di possesso troppo distante; (iii) sintomi espressi con formulazioni non coperte, come mancata accelerazione, quadro digitale spento, anomalie radio e telecamera, pedale spugnoso e odore di bruciato; (iv) mancati richiami amministrativi con ricambi in arretrato, appuntamenti cancellati o rimedio non disponibile; (v) differenze di perimetro semantico fra gold e regole. Tre FP di vibrazione derivano dal riconoscimento di “death wobble”, annotato nel gold come sola instabilità quando non si descrive separatamente il tremolio. Un FP di perdita liquidi deriva dal consumo d'olio senza perdita esplicita, incluso nelle regole ma non nel riferimento; un FP amministrativo riguarda una riparazione rifiutata per esclusione del veicolo dal richiamo. Quest'ultimo caso rivela una tensione fra la guida, che contempla l'esclusione contestata, e alcune annotazioni finali più restrittive. Il riferimento rimane invariato: si tratta di analisi post-test, non di correzione delle metriche. Le formulazioni citate sono frammenti minimali e non vengono pubblicati testi integrali o identificativi.
+
+Le regole sono efficaci per riconoscere valori espliciti in formati previsti, ma non generalizzano bene alle parafrasi e ai contesti impliciti. Il risultato finale micro F1 0,6087 è la misura da riportare, non il valore del pilota 0,9630. In futuro si potrebbero ampliare le varianti linguistiche e definire in modo più rigoroso la distinzione tra sintomi correlati; ogni nuova versione richiederebbe una nuova valutazione su un campione indipendente, non un nuovo tuning su questi 80 testi.
+
+Figure riproducibili: `risultati/grafici/ie_metriche_finali.png`, `ie_f1_per_sintomo.png`, `ie_confronto_pilota_test.png`, `ie_errori_per_campo.png`. Il comando `python grafici_risultati.py --ie` legge solo i tre CSV aggregati delle metriche e non modifica l'estrattore, il gold, il manifest, il dataset o le predizioni. Generazione verificata in ambiente di prova con CSV per sintomo fornito dall'utente e tabelle aggregate ricostruite dai risultati locali confermati; produzione sul PC da confermare.
+
+Nessun commit o push Task 2 confermato.
+
+## Versione 31 — analisi congiunta e preparazione del commit finale
+
+L'utente ha confermato la generazione locale dei quattro grafici IE. Il progetto sperimentale è concluso; si aggiunge una sola analisi descrittiva per collegare i due task, senza nuovi esperimenti predittivi. Il modulo `grafici_risultati.py` conserva le modalità precedenti e aggiunge `--congiunta`: usa soltanto ID/categoria/partizione del corpus comune, ID/categoria/sintomi da `ie_estrazioni_sviluppo.csv` e `copertura_ie_sviluppo.csv`; non riesegue modelli o estrazioni. Verifica corrispondenza uno-a-uno con i 13.974 documenti di sviluppo, le otto categorie, i codici del template congelato e i conteggi di copertura. Per ogni categoria registrata COMPDESC e sintomo, conta i documenti in cui è stato riconosciuto almeno una volta e divide per tutti i documenti della categoria, anche senza sintomi. Le categorie sono quelle di riferimento, non quelle predette: non è una valutazione end-to-end. Le percentuali non misurano la prevalenza dei guasti, possono risentire dei filtri e della diversa sensibilità delle regole e non devono sommare a 100% (multi-label).
+
+Output aggregati: `risultati/estrazione/sintomi_per_categoria_conteggi.csv`, `sintomi_per_categoria_percentuali.csv` (otto righe, tredici sintomi e denominatori), `risultati/grafici/ie_sintomi_per_categoria.png`. Test di esecuzione, conteggio univoco per documento, rendering e invarianza SHA-256 degli input riusciti su dati sintetici con numerosità e schema del corpus. Non è disponibile qui il CSV reale delle estrazioni di sviluppo: i valori della heatmap devono essere generati e verificati sul PC dell'utente prima di essere interpretati. Nessun valore empirico congiunto è stato inventato o aggiunto alla relazione. Nessuna modifica al dataset, alle regole IE, al gold, ai manifest, al classificatore o alle metriche.
+
+README consolidato, eliminando istruzioni di migrazione non più attuali (lo storico rimane in questo documento). Pulizia proposta: archiviare fuori dal repository i soli log provvisori `risultati_ie.txt` e `verifica_ie_pilota.txt` se presenti; mantenere in locale originali, corpus, annotazioni, manifest, estrazioni ed errori individuali per la riproducibilità. Conservare risultati aggregati e grafici; escludere dati, modelli, ambiente virtuale e credenziali. Verificare termini lessicali e documenti prima della pubblicazione. Commit e push finali non ancora confermati; non modificare l'estrattore congelato.

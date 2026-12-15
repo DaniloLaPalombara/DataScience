@@ -1,27 +1,25 @@
 # Progetto 4 – Automotive Fault Analysis
 
-Analisi delle segnalazioni di sicurezza automobilistica NHTSA 2020–2024. Text Classification completata; Information Extraction sospesa per la riorganizzazione del codice. Il progetto classifica la categoria registrata, non diagnostica guasti.
+Analisi delle segnalazioni di sicurezza automobilistica NHTSA 2020–2024 mediante Text Classification e Information Extraction. Il progetto classifica la categoria registrata e riconosce informazioni nel testo: non diagnostica guasti. Entrambi i task sono stati valutati sul corpus comune preprocessato.
 
-## Ambiente e dati
+## Ambiente e organizzazione
 
-Python 3.10.11, pandas 2.2.3, scikit-learn 1.6.1 (ambiente locale). Matplotlib 3.10.8 per i grafici facoltativi. Fonte: https://www.nhtsa.gov/nhtsa-datasets-and-apis; tracciato: https://static.nhtsa.gov/odi/ffdd/cmpl/CMPL.txt. Utilizzare lo snapshot originale del gruppo, non un nuovo download. Collocare `COMPLAINTS_RECEIVED_2020-2024.zip` e `CMPL.txt` in `dati/originali/`. Non estrarre lo ZIP.
+Ambiente locale verificato: Python 3.10.11, pandas 2.2.3, scikit-learn 1.6.1, Matplotlib 3.10.8 (grafici). Usare `requirements.txt` nel venv del progetto. Fonte: https://www.nhtsa.gov/nhtsa-datasets-and-apis; tracciato: https://static.nhtsa.gov/odi/ffdd/cmpl/CMPL.txt. Utilizzare lo snapshot originale, non un nuovo download, collocando `COMPLAINTS_RECEIVED_2020-2024.zip` e `CMPL.txt` in `dati/originali/`. Non estrarre lo ZIP.
 
-## Migrazione dalla versione numerata
+| Modulo | Funzione |
+|---|---|
+| `analisi_dataset.py` | EDA, analisi dei filtri e campioni diagnostici |
+| `preprocessing.py` | Corpus definitivo e controlli |
+| `rappresentazione_testi.py` | Rappresentazioni BoW/TF-IDF e mascheramento |
+| `text_classification.py` | Esperimenti, ablazione e classificatore finale |
+| `information_extraction.py` | Template Filling basato su regole, pilota e test |
+| `grafici_risultati.py` | Visualizzazione e analisi aggregata |
 
-1. Conservare una copia degli script 01–12, dei documenti, dei risultati, del CSV finale e del modello precedente fuori dal repository. Non eliminare ancora i file numerati. Se esiste già uno script 13, lasciarlo intatto e non eseguirlo. I documenti di questo pacchetto partono dalla versione 16, precedente al Task 2.
-2. Copiare i quattro nuovi script nella radice del progetto e aggiornare README, DOCUMENTAZIONE e bozza tesina. Non sostituire né cancellare `dati/`, `.venv/`, `risultati/` o `.gitignore`.
-3. Con `.venv` attivo, confrontare l'hash del CSV prima e dopo la rigenerazione. Eseguire il refit finale. Solo dopo verifica di equivalenza, rimuovere gli script 01–12 dal progetto attivo e mantenere il backup. Il vecchio joblib dipende dagli script numerati: usare il nuovo joblib dopo la migrazione.
+`DOCUMENTAZIONE.md` conserva lo storico delle decisioni e verifiche. La relazione è in `relazione/bozza_tesina.md`; il protocollo di annotazione è in `relazione/istruzioni_annotazione_ie.md`.
 
-```powershell
-Get-FileHash .\dati\elaborati\dataset_preprocessing.csv
-python preprocessing.py
-Get-FileHash .\dati\elaborati\dataset_preprocessing.csv
-python text_classification.py finale
-```
+## Riproduzione della classificazione
 
-Il CSV deve contenere 17.603 segnalazioni, 13.974 di sviluppo e 3.629 di test. Valori di riferimento finali: 82.980 feature, accuracy 0,7104, macro F1 0,6037, 2.578 predizioni corrette, 1.051 errate. Verificare anche la matrice di confusione rispetto alla copia precedente. L'hash va confrontato sullo stesso PC: i terminatori di riga possono differire tra sistemi operativi.
-
-## Riproduzione completa da zero
+Da terminale PowerShell nella cartella del progetto, con `.venv` attivo:
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -30,21 +28,46 @@ python preprocessing.py --audit
 python text_classification.py tutto
 ```
 
-`analisi_dataset.py` riproduce gli audit iniziali e i campioni senza sovrascrivere eventuali annotazioni esistenti. `preprocessing.py` genera direttamente `dati/elaborati/dataset_preprocessing.csv`; l'opzione `--audit` riproduce anche il controllo storico intermedio. `rappresentazione_testi.py` può essere eseguito autonomamente per ottenere le statistiche BoW e TF-IDF; non serve lanciarlo separatamente in modalità `tutto` o `esperimenti`.
+Il dataset deve contenere 17.603 segnalazioni (13.974 sviluppo, 3.629 riservate). Confrontare gli hash del dataset sullo stesso sistema operativo; i terminatori di riga possono differire tra sistemi. Non rigenerare il dataset o modificare le regole soltanto per ricreare i grafici.
 
-- `python text_classification.py esperimenti`: confronto iniziale, griglia e ablazione sul solo sviluppo; nessun uso del test per la selezione.
-- `python text_classification.py finale`: rigenera la configurazione congelata senza ripetere gli esperimenti, salva modello e metriche finali. È la modalità predefinita.
-- `python text_classification.py tutto`: riproduce entrambe le fasi. Se la selezione differisce da quella storica, lo script si ferma prima del test. Non scegliere nuovi parametri in base al test.
+- `python text_classification.py esperimenti`: confronto iniziale, griglia e ablazione sul solo sviluppo.
+- `python text_classification.py finale`: refit della configurazione congelata e valutazione finale; modalità predefinita.
+- `python text_classification.py tutto`: entrambe le fasi; se la selezione differisce da quella storica, lo script si ferma prima del test.
+- `python rappresentazione_testi.py`: statistiche BoW/TF-IDF, esecuzione autonoma facoltativa.
 
-I CSV diagnostici restano in `dati/elaborati/`, le metriche aggregate in `risultati/classificazione/`, il modello in `dati/modelli/classificatore_finale.joblib`. Non pubblicare dati, testi, modelli o ambienti virtuali su GitHub. Conservare `.gitignore` con `/dati/` e `/.venv/`; verificare lo staging prima dei commit. Caricare joblib solo da fonti fidate. I risultati intermedi possono variare leggermente per librerie/solutori; conservare i risultati storici documentati. Il Task 2 rimane sospeso.
+Risultati storici sul test: accuracy 0,7104, macro F1 0,6037 (2.578 corrette, 1.051 errate). I risultati possono variare con versioni diverse delle librerie. Il nuovo modello joblib richiede il modulo `rappresentazione_testi.py`; caricare soltanto modelli provenienti da fonti fidate.
 
-## Visualizzazione dei risultati
+## Information Extraction
 
-Dopo aver prodotto il dataset e i CSV degli esperimenti, eseguire:
+La versione congelata riconosce velocità, chilometraggio, 13 sintomi e richiami amministrativi. Usa lo stesso CSV finale, senza modificarlo.
 
 ```powershell
-python -m pip install -r requirements.txt
-python grafici_risultati.py
+python information_extraction.py
+python information_extraction.py prepara_test
 ```
 
-Lo script ausiliario legge i risultati già disponibili e lo ZIP originale per i conteggi iniziali. Genera sette PNG in `risultati/grafici/`, senza addestrare modelli né modificare CSV o joblib. Utilizzare nella relazione i grafici del proprio ambiente locale. La migrazione dei quattro moduli e il caricamento del nuovo modello sono stati confermati dal gruppo; mantenere il backup esterno degli script storici.
+Il primo comando estrae informazioni sullo sviluppo, preserva le annotazioni del pilota e valuta le 40 righe solo se tutte verificate. Il secondo prepara il campione stratificato riservato (80 testi, 10 per categoria, seed 42) senza estrazioni, preserva eventuali annotazioni esistenti e verifica il manifest. Conservare il gold definitivo, il manifest e il codice dell'estrattore invariati. Per riprodurre le metriche storiche servono le annotazioni effettivamente utilizzate, non basta il clone del repository.
+
+```powershell
+python information_extraction.py valuta_test
+```
+
+Eseguire soltanto con gold completo e manifest coerente. Le regole sono state perfezionate sul pilota e non modificate dopo il test finale. Il gold è stato compilato con assistenza AI e revisionato da un unico annotatore umano prima della valutazione. Risultati finali: 56 TP, 8 FP, 64 FN, precision micro 0,8750, recall micro 0,4667, F1 micro 0,6087. Il campione è bilanciato per categoria e non rappresenta la distribuzione naturale; le metriche sono indipendenti dallo sviluppo delle regole IE, non dalla precedente classificazione della partizione riservata.
+
+## Grafici e analisi congiunta
+
+```powershell
+python grafici_risultati.py
+python grafici_risultati.py --ie
+python grafici_risultati.py --congiunta
+```
+
+Il primo comando produce sette grafici di EDA/classificazione, leggendo anche lo ZIP originale per i conteggi iniziali. Il secondo produce quattro grafici IE dalle metriche aggregate. Il terzo legge le estrazioni di sviluppo già salvate e i soli metadati del dataset, controlla ID/categorie e copertura e produce `risultati/grafici/ie_sintomi_per_categoria.png`, oltre ai due CSV aggregati `sintomi_per_categoria_conteggi.csv` e `sintomi_per_categoria_percentuali.csv` in `risultati/estrazione/`. Le percentuali sono calcolate entro categoria NHTSA registrata (non predetta); un documento può avere più sintomi. Le frequenze riconosciute automaticamente non sono stime della prevalenza dei guasti. Nessuno di questi comandi addestra un modello o riesegue l'estrattore; l'analisi congiunta non modifica il manifest o le metriche.
+
+## Conservazione e Git
+
+- Mantenere in locale `dati/` (originali, corpus, campioni, gold, manifest, estrazioni, errori individuali, modello), `.venv/`, cache e credenziali. Conservare una copia esterna sicura dei gold e del manifest: non sono ricostruibili automaticamente nella forma annotata.
+- Conservare nel repository codice, documentazione, requisiti, grafici e risultati aggregati controllati. `riepilogo_ie_finale.json` contiene impronte e parametri, non testi o ID in chiaro.
+- Verificare che `.gitignore` escluda `/dati/`, `/.venv/`, cache e credenziali, che non vi siano dati già tracciati, e controllare il contenuto dei termini lessicali prima della pubblicazione. Non pubblicare termini potenzialmente identificativi o descrizioni individuali.
+- Conservare gli script storici e i log di verifica intermedi nel backup esterno, senza cancellare i risultati riproducibili o i riferimenti di annotazione. Non alterare `information_extraction.py` dopo il congelamento; il manifest ne verifica l'hash.
+- Verificare lo staging dell'intero repository prima del commit: gli altri progetti devono rimanere esclusi.

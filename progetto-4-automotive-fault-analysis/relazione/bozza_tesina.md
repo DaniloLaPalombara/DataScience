@@ -310,3 +310,84 @@ L'archiviazione degli script numerati e il caricamento del modello dopo la migra
 ![Matrice di confusione sul test: conteggi e percentuali per categoria reale](../risultati/grafici/matrice_confusione_finale.png)
 
 ![Precision, recall e F1-score per classe sul test](../risultati/grafici/metriche_per_classe.png)
+
+
+## 5. Information Extraction
+
+### 5.1 Obiettivo e tecnica
+
+Il secondo task analizza direttamente le descrizioni del medesimo dataset preprocessato. Si vuole strutturare il contenuto informativo relativo alle condizioni di utilizzo del veicolo e ai sintomi citati nelle segnalazioni di sicurezza. Il metodo adottato è il template filling basato su regole, introdotto nella Parte XIV del corso (slide 3 e 9). I campi riguardano velocità esplicitamente riportate, chilometraggio accumulato e menzioni di sei concetti sintomatici: perdita di potenza, spegnimento, vibrazione, rumore, fumo, spia. Le espressioni regolari identificano quantità e unità; il chilometraggio richiede indizi contestuali per non confonderlo con una distanza di viaggio, un'autonomia o una soglia di garanzia. Le regole lessicali normalizzano varianti dei sintomi in codici comuni. Un documento può contenere più valori o nessun valore. I risultati sono menzioni testuali e non costituiscono diagnosi, né attestano che un sintomo negato o ipotetico si sia verificato. Le regole non utilizzano le categorie vere o predette.
+
+### 5.2 Prima estrazione sullo sviluppo (copertura verificata)
+
+| Campo | Documenti con almeno un valore | Copertura |
+|---|---:|---:|
+| Velocità | 1.609 | 11,51% |
+| Chilometraggio | 2.650 | 18,96% |
+| Sintomi | 4.093 | 29,29% |
+| Almeno un campo | 5.620 | 40,22% |
+
+Risultati della prima estrazione su 13.974 descrizioni di sviluppo, riprodotti integralmente nell’ambiente locale Windows il 15 dicembre 2026. I test sintetici e il controllo di invarianza SHA-256 del dataset sono stati superati; le 3.629 descrizioni riservate non sono state elaborate. La copertura non rappresenta la correttezza dell'estrazione; i campi possono coesistere. Verrà costruito un gold standard manuale con un campione pilota di 40 documenti per affinare le regole e un campione separato di valutazione di 80 documenti dopo il congelamento delle regole. Come indicato nella Parte XIV, slide 13, si utilizzeranno precision, recall e F1. Le annotazioni e la valutazione devono ancora essere svolte.
+
+
+### Revisione del template e valutazione preliminare (pilota)
+
+Dopo la revisione umana assistita delle 40 descrizioni di sviluppo, il template è stato esteso a quattro campi: velocità, chilometraggio, sintomi (13 codici) e richiamo amministrativo (binario). Il dizionario comprende perdita di potenza, spegnimento, vibrazione, rumore, fumo, spia, frenata anomala, instabilità del veicolo, malfunzionamento elettrico/elettronico, attivazione involontaria, odore anomalo, perdita/consumo anomalo di liquidi e cambio marcia anomalo. Le negazioni esplicite sono filtrate con euristiche locali; il riconoscimento di un sintomo non certifica un guasto. Il richiamo richiede indizi di difficoltà amministrativa, oltre alla menzione del richiamo. Il riferimento pilota per questo campo deriva dalle note (10 positivi), non da un'annotazione indipendente del testo.
+
+Sul pilota, utilizzato per sviluppare le regole, il confronto di insiemi per documento produce 65 TP, 1 FP e 4 FN, precision micro 0,9848, recall micro 0,9420, F1 micro 0,9630. F1 per campo: velocità 1 (8 valori), chilometraggio 1 (6), sintomi 0,9663 (45), richiamo amministrativo 0,8889 (10). FUMO è assente dal gold. Alcune discrepanze dipendono da possibili incoerenze nelle annotazioni, conservate senza correzioni automatiche. Questi risultati non stimano le prestazioni su dati indipendenti; il test finale è ancora da effettuare. Un solo annotatore ha verificato il pilota, con supporto AI; non è disponibile accordo inter-annotatore. Il campione finale è stato annotato separatamente prima di applicare le regole, con la procedura descritta nel paragrafo 5.3.
+
+La versione aggiornata, eseguita in ambiente di prova, trova almeno un campo in 7.044/13.974 descrizioni di sviluppo, di cui 1.619 con velocità, 2.661 con chilometraggio, 4.721 con sintomi e 1.175 con richiamo amministrativo. Le frequenze descrivono copertura automatica, non prevalenza reale. La partizione riservata non è stata elaborata dall'IE; il dataset comune resta invariato. Esecuzione locale successivamente confermata.
+
+
+### 5.3 Protocollo della valutazione indipendente
+
+L'esecuzione v2 è stata riprodotta sul PC Windows il 15 dicembre 2026, confermando integralmente i risultati di copertura e del pilota sopra riportati. Le regole sono state congelate senza ulteriori correzioni. Per la valutazione finale si estrae un campione casuale stratificato di 80 descrizioni (10 per categoria, seed 42) dalla partizione riservata, non utilizzata per lo sviluppo dell'IE. Il campione è bilanciato per categoria, pertanto le metriche aggregate descrivono tale campione e non la distribuzione naturale del corpus. La partizione è già stata utilizzata per il test del classificatore; l'indipendenza riguarda lo sviluppo delle regole IE. Il riferimento è stato prodotto a partire dai testi prima della valutazione automatica, con assistenza di una seconda chat AI e revisione da parte di un unico annotatore umano. Il richiamo amministrativo viene annotato secondo la definizione semantica, non dalla presenza della parola richiamo nelle note. Si confrontano insiemi di valori canonici per documento e campo, con SI come positivo del campo amministrativo. Si riportano TP, FP, FN, precision, recall e F1 per campo, per sintomo e micro-aggregati; denominatori nulli comportano metriche non definite. Nessun perfezionamento successivo sul campione finale. Le nuove modalità separano preparazione ed estrazione e verificano l'integrità dei file con hash e controlli di schema. Annotazione e valutazione finale sono state completate; i risultati sono riportati nel paragrafo seguente.
+
+
+### 5.4 Risultati della valutazione finale
+
+Il protocollo inizialmente prevedeva annotazione esclusivamente umana; in pratica, dopo una compilazione parziale autonoma, una seconda chat AI ha assistito la compilazione, senza che le fossero fornite le espressioni regolari o le predizioni dell'estrattore. L'utente ha confermato la revisione di tutte le 80 righe prima della valutazione. Non si tratta pertanto di un gold esclusivamente umano, né è disponibile una misura di accordo inter-annotatore. Quattro soglie numeriche sono state normalizzate prima del test nel formato puntuale ammesso dal codice, preservando la disuguaglianza nelle note: ODINO 11583001 (>50 mph), 11337333 (>272000 mi), 11544416 (<20000 mi), 11581312 (<30000 mi). Questa semplificazione perde l'informazione sulla disuguaglianza nel confronto automatico. Le 31 diciture DA DISCUTERE sono state rimosse su conferma dell'utente, lasciando le spiegazioni e i valori invariati. Nessuna modifica alle regole a seguito delle annotazioni finali.
+
+La valutazione finale sul PC Windows ha elaborato gli 80 testi annotati, confermando l’invarianza SHA-256 del dataset comune.
+
+| Campo | TP | FP | FN | Supporto | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Velocità | 11 | 0 | 2 | 13 | 1,0000 | 0,8462 | 0,9167 |
+| Chilometraggio | 9 | 0 | 8 | 17 | 1,0000 | 0,5294 | 0,6923 |
+| Sintomi | 30 | 7 | 45 | 75 | 0,8108 | 0,4000 | 0,5357 |
+| Richiamo amministrativo | 6 | 1 | 9 | 15 | 0,8571 | 0,4000 | 0,5455 |
+| Micro | 56 | 8 | 64 | 120 | 0,8750 | 0,4667 | 0,6087 |
+
+La precision micro indica che 56 dei 64 valori estratti coincidono con il riferimento; il recall indica che 56 dei 120 valori di riferimento vengono recuperati. Il divario rispetto al pilota (precision 0,9848, recall 0,9420, F1 0,9630) è rispettivamente di -10,98, -47,53 e -35,43 punti percentuali, sulla base dei valori arrotondati. Il pilota è stato utilizzato per affinare le regole e non è un test indipendente; le composizioni dei campioni e la procedura di annotazione possono contribuire alle differenze. L'estrattore risulta più preciso che esaustivo. I sintomi contribuiscono a 45/64 FN (70,31%); velocità e chilometraggio non presentano FP nel campione, ma il supporto è ridotto. Le cause linguistiche specifiche delle discrepanze sono da verificare nei file individuali, non inferibili dalle sole metriche aggregate. I 60 errori per documento/campo non equivalgono a 60 documenti errati. Le metriche descrivono il campione bilanciato per categoria e non sono stime della popolazione naturale; il riferimento è assistito da AI, soggetto a errori interpretativi. La valutazione è indipendente dallo sviluppo delle regole IE, non dalla precedente classificazione della partizione. Non modificare le regole o il gold in funzione del test e non confrontare direttamente Micro F1 IE e Macro F1 di classificazione, poiché misurano compiti differenti.
+
+### Analisi conclusiva degli errori (test finale)
+
+I due CSV locali sono stati verificati con il gold congelato: 60 righe documento/campo con discrepanze, riferite a 53 documenti distinti su 80 (27 senza discrepanze rispetto ai quattro campi). Il conteggio delle righe è 2 velocità, 8 chilometraggio, 40 sintomi e 10 richiamo amministrativo; non equivale al numero dei valori FP/FN. Le metriche per sintomo sommano a 30 TP, 7 FP e 45 FN, coerenti con il riepilogo finale.
+
+| Sintomo | TP | FP | FN | Supporto | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| PERDITA_POTENZA | 0 | 1 | 6 | 6 | 0,0000 | 0,0000 | 0,0000 |
+| SPEGNIMENTO | 2 | 0 | 0 | 2 | 1,0000 | 1,0000 | 1,0000 |
+| VIBRAZIONE | 6 | 3 | 0 | 6 | 0,6667 | 1,0000 | 0,8000 |
+| RUMORE | 7 | 0 | 2 | 9 | 1,0000 | 0,7778 | 0,8750 |
+| FUMO | 2 | 0 | 0 | 2 | 1,0000 | 1,0000 | 1,0000 |
+| SPIA | 6 | 0 | 5 | 11 | 1,0000 | 0,5455 | 0,7059 |
+| FRENATA_ANOMALA | 0 | 1 | 3 | 3 | 0,0000 | 0,0000 | 0,0000 |
+| INSTABILITA_VEICOLO | 5 | 0 | 8 | 13 | 1,0000 | 0,3846 | 0,5556 |
+| MALFUNZIONAMENTO_ELETTRICO | 0 | 1 | 11 | 11 | 0,0000 | 0,0000 | 0,0000 |
+| ATTIVAZIONE_INVOLONTARIA | 0 | 0 | 3 | 3 | n.d. | 0,0000 | 0,0000 |
+| ODORE_ANOMALO | 0 | 0 | 2 | 2 | n.d. | 0,0000 | 0,0000 |
+| PERDITA_LIQUIDI | 1 | 1 | 2 | 3 | 0,5000 | 0,3333 | 0,4000 |
+| CAMBIO_MARCIA_ANOMALO | 1 | 0 | 3 | 4 | 1,0000 | 0,2500 | 0,4000 |
+
+La precision non è definita quando non vi sono predizioni positive. Fumo e spegnimento hanno F1 pari a 1 ma solo due occorrenze ciascuno. Cinque codici hanno F1 nullo; i falsi negativi per malfunzionamento elettrico (11), instabilità (8) e perdita di potenza (6) rappresentano 25/45 FN dei sintomi (55,56%).
+
+L'esame dei testi e delle regex congelate evidenzia diverse cause: (i) velocità con unità sottintesa nel secondo intervallo e variante “miles an hour” non prevista; (ii) chilometraggio con numero in parole, errore ortografico “milage”, indicazione al momento del guasto o contesto di possesso troppo distante; (iii) sintomi espressi con formulazioni non coperte, come mancata accelerazione, quadro digitale spento, anomalie radio e telecamera, pedale spugnoso e odore di bruciato; (iv) mancati richiami amministrativi con ricambi in arretrato, appuntamenti cancellati o rimedio non disponibile; (v) differenze di perimetro semantico fra gold e regole. Tre FP di vibrazione derivano dal riconoscimento di “death wobble”, annotato nel gold come sola instabilità quando non si descrive separatamente il tremolio. Un FP di perdita liquidi deriva dal consumo d'olio senza perdita esplicita, incluso nelle regole ma non nel riferimento; un FP amministrativo riguarda una riparazione rifiutata per esclusione del veicolo dal richiamo. Quest'ultimo caso rivela una tensione fra la guida, che contempla l'esclusione contestata, e alcune annotazioni finali più restrittive. Il riferimento rimane invariato: si tratta di analisi post-test, non di correzione delle metriche. Le formulazioni citate sono frammenti minimali e non vengono pubblicati testi integrali o identificativi.
+
+Le regole sono efficaci per riconoscere valori espliciti in formati previsti, ma non generalizzano bene alle parafrasi e ai contesti impliciti. Il risultato finale micro F1 0,6087 è la misura da riportare, non il valore del pilota 0,9630. In futuro si potrebbero ampliare le varianti linguistiche e definire in modo più rigoroso la distinzione tra sintomi correlati; ogni nuova versione richiederebbe una nuova valutazione su un campione indipendente, non un nuovo tuning su questi 80 testi.
+
+Figure riproducibili: `risultati/grafici/ie_metriche_finali.png`, `ie_f1_per_sintomo.png`, `ie_confronto_pilota_test.png`, `ie_errori_per_campo.png`. Il comando `python grafici_risultati.py --ie` legge solo i tre CSV aggregati delle metriche e non modifica l'estrattore, il gold, il manifest, il dataset o le predizioni. Generazione verificata in ambiente di prova con CSV per sintomo fornito dall'utente e tabelle aggregate ricostruite dai risultati locali confermati; produzione sul PC da confermare.
+
+### 5.5 Collegamento tra classificazione e informazioni estratte
+
+Per caratterizzare le otto categorie automobilistiche con le informazioni del secondo task, si costruisce una matrice categoria–sintomo di dimensione 8 × 13 sul solo sviluppo (13.974 descrizioni). Le righe rappresentano le categorie NHTSA originali COMPDESC; le colonne i concetti riconosciuti dall'estrattore. Ogni cella contiene la quota percentuale dei documenti della categoria in cui il sintomo è riconosciuto almeno una volta, con denominatore pari al totale dei documenti di quella categoria, inclusi quelli senza sintomi. La normalizzazione permette un confronto descrittivo tra classi di diversa numerosità; il carattere multi-label implica che la somma delle percentuali per riga non debba essere 100%. Non si combinano le predizioni del classificatore con quelle dell'estrattore e non si misura una prestazione end-to-end. La matrice descrive ciò che il sistema riesce a riconoscere nel corpus filtrato, non la prevalenza dei guasti: in particolare il recall limitato del task IE può alterare i confronti. Figura prevista: `risultati/grafici/ie_sintomi_per_categoria.png`. Tabelle aggregate: `risultati/estrazione/sintomi_per_categoria_conteggi.csv` e `sintomi_per_categoria_percentuali.csv`. I valori reali e la discussione saranno inseriti dopo la generazione locale; nessuna modifica alle regole o ai risultati dei due test finali.
