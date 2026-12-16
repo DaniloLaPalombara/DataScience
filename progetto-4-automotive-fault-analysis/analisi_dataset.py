@@ -1,4 +1,8 @@
-"""Analisi esplorativa e verifica dei filtri congelati NHTSA (ex 01-04)."""
+"""Analisi esplorativa NHTSA e verifica dei criteri di selezione del corpus.
+
+Condivide con il preprocessing le funzioni di lettura, normalizzazione e
+selezione. Esporta campioni locali per la revisione qualitativa dei filtri.
+"""
 from pathlib import Path
 from zipfile import ZipFile
 from hashlib import sha256
@@ -40,8 +44,9 @@ COMPONENTI = {
     'SUSPENSION': [r'shock[ -]+absorbers?', r'struts?', r'control[ -]+arms?', r'ball[ -]+joints?', r'coil[ -]+springs?', r'sway[ -]+bars?'],
 }
 
+# Lunghezza minima scelta confrontando le soglie di 10, 20 e 30 segmenti.
 SOGLIA = 20
-# Estensioni motivate dagli esempi del campione 03, valide per tutte le classi.
+# Estensioni emerse dalla revisione del primo campione di sviluppo.
 # Evitiamo parole ambigue isolate (break, motor, sensor, gear, recall).
 AGGIUNTE = {
     'ENGINE': [r'(?:motor|engine)[ -]+blocks?'],
@@ -60,6 +65,7 @@ AGGIUNTE = {
 # Indicatori diagnostici, NON criteri di eliminazione: la presenza di recall
 # non implica che la descrizione sia priva di un sintomo.
 RECALL = re.compile(r'\b(?:recalls?|recall[ -]+notices?)\b')
+
 
 def carica_dataset():
     """Legge lo ZIP, controlla ogni riga e conserva solo sei colonne."""
@@ -85,21 +91,28 @@ def carica_dataset():
         raise ValueError("Il tracciato non coincide con la versione attesa: verificare CMPL.txt.")
     return pd.DataFrame(righe, columns=list(COLONNE))
 
+
 def riepilogo(nome, df):
     print(f"{nome}: {len(df)} record, {df['ODINO'].nunique()} ODINO distinti")
 
+
 def normalizza(testo):
-    # Chiave per confronti: non sovrascrive il testo originale.
+    """Costruisce una chiave testuale uniforme per i confronti."""
+    # NFKC e casefold uniformano le varianti Unicode e le maiuscole;
+    # trattini e spazi sono resi coerenti senza eliminare numeri o negazioni.
     testo = unicodedata.normalize('NFKC', testo).casefold()
     testo = re.sub(r'[\u2010-\u2015\u2212]', '-', testo)
     return ' '.join(testo.split())
+
 
 def compila(regole):
     # Confini di parola: abs non deve coincidere con absolute.
     return re.compile(r'\b(?:' + '|'.join(regole) + r')\b')
 
+
 def conteggi(df):
     return df['COMPDESC'].value_counts().reindex(CLASSI, fill_value=0)
+
 
 def tabella(df, scenari):
     # Tutti gli scenari sono confrontati con la stessa base deduplicata.
@@ -109,13 +122,17 @@ def tabella(df, scenari):
     t.loc['TOTALE'] = t.sum()
     print(t.to_string())
 
+
 def seleziona_candidati(df):
-    """Conta le categorie prima di restringere a veicoli e otto classi."""
+    """Seleziona le segnalazioni single-label prima dei filtri su prodotto e classe."""
+    # Contare prima tutte le categorie evita di trasformare una segnalazione
+    # multi-label in single-label solo perché alcune categorie sono escluse.
     n = df.groupby('ODINO')['COMPDESC'].nunique()
     single = df[df['ODINO'].isin(n[n == 1].index)]
     veicoli = single[single['PROD_TYPE'].eq('V')]
     candidati = veicoli[veicoli['COMPDESC'].isin(CLASSI)].copy()
     return single, veicoli, candidati
+
 
 def base_deduplicata(candidati=None):
     """Selezione strutturale e deduplicazione comuni ad analisi e preprocessing."""
@@ -131,7 +148,8 @@ def base_deduplicata(candidati=None):
     vuoti = df['chiave'].eq('')
     print('Testi vuoti dopo normalizzazione:', int(vuoti.sum()))
     df = df[~vuoti].copy()
-    # Eliminiamo tutti i testi discordanti, non scegliamo una label arbitraria.
+    # Testi uguali con categorie diverse non hanno un riferimento univoco.
+    # Eliminiamo l'intero gruppo; per i duplicati coerenti conserviamo il primo ID.
     conflitti = df.groupby('chiave')['COMPDESC'].transform('nunique').gt(1)
     print('Gruppi discordanti:', df.loc[conflitti, 'chiave'].nunique())
     print('Record in gruppi discordanti:', int(conflitti.sum()))
@@ -144,12 +162,15 @@ def base_deduplicata(candidati=None):
     print('Base deduplicata:', len(df))
     return df
 
+
 def riservato(odino):
     # Circa il 20% degli ID, assegnati in modo stabile prima della revisione.
     # Non è ancora il test definitivo: eventuali quasi duplicati andranno controllati.
     return int(sha256(('progetto4-v1:' + odino).encode()).hexdigest()[:8], 16) % 5 == 0
 
+
 def analisi_iniziale(df):
+    """Controlla integrità, periodo, prodotti, categorie e lunghezza dei testi."""
     print("\n=== 1. INTEGRITA DEL DATASET ===")
     riepilogo("Originale", df)
     print("CMPLID duplicati:", df["CMPLID"].duplicated().sum())
@@ -184,8 +205,8 @@ def analisi_iniziale(df):
     print("\n=== 4. ANALISI PRELIMINARE DEI TESTI ===")
     lunghezze = candidati["CDESCR"].map(lambda testo: len(testo.encode("utf-8").split()))
     print(lunghezze.describe(percentiles=[.05, .10, .50]).to_string())
-    # Replichiamo la normalizzazione ASCII preliminare dell'audit precedente.
-    # Non e' ancora la normalizzazione definitiva NLP.
+    # Diagnostica preliminare sui byte UTF-8: distingue le ripetizioni prima
+    # della normalizzazione Unicode usata nella deduplicazione definitiva.
     chiavi = candidati["CDESCR"].map(lambda testo: testo.encode("utf-8").strip().lower())
     dimensioni = chiavi.value_counts()
     label_per_testo = candidati["COMPDESC"].groupby(chiavi).nunique()
@@ -194,7 +215,9 @@ def analisi_iniziale(df):
     print("Gruppi con label discordanti:", label_per_testo.gt(1).sum())
     return candidati
 
+
 def analisi_filtri(df):
+    """Confronta i dizionari A e B e le soglie di lunghezza."""
     print('\n=== 2. MENZIONI ESPLICITE ===')
     # Il filtro non usa mai la label vera della singola descrizione.
     regole_a = [p for lista in DIRETTI.values() for p in lista]
@@ -218,6 +241,7 @@ def analisi_filtri(df):
 
 
 def campione_filtri(base):
+    """Esporta il campione qualitativo del primo confronto sullo sviluppo."""
     percorso = ROOT / 'dati' / 'validazione_filtri.csv'
     if percorso.exists():
         print('Il campione esiste già: non lo sovrascrivo per conservare le annotazioni.')
@@ -254,7 +278,9 @@ def campione_filtri(base):
     print('Campione:', len(campione), '| File locale:', percorso)
     print('Nessun dataset finale salvato.')
 
+
 def verifica_estensioni(base):
+    """Valuta la copertura delle estensioni e prepara un secondo campione."""
     df = base.copy()
     riservati = df['ODINO'].map(riservato)
     print('Base deduplicata:', len(df), '| Riservati (non analizzati):', int(riservati.sum()))
@@ -282,7 +308,7 @@ def verifica_estensioni(base):
         if regole:
             print(classe, int(base_b['chiave'].str.contains(compila(regole)).sum()))
     # Nuovo campione indipendente da quello usato per definire le aggiunte.
-    # Escludiamo gli ODINO del campione 03; non leggiamo le sue annotazioni.
+    # Escludiamo gli ID del primo campione per non ripetere la stessa revisione.
     vecchio = ROOT / 'dati' / 'validazione_filtri.csv'
     if not vecchio.exists():
         raise FileNotFoundError('Generare prima il campione dei filtri.')

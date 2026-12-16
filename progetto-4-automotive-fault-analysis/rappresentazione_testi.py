@@ -1,4 +1,8 @@
-"""Confronto BoW e TF-IDF sul solo sviluppo (nessun modello addestrato)."""
+"""Rappresentazioni testuali e mascheramento lessicale per la classificazione.
+
+Il confronto BoW/TF-IDF apprende il vocabolario soltanto dal training.
+Il CSV comune ai due task non viene modificato dal mascheramento.
+"""
 from pathlib import Path
 import re
 import pandas as pd
@@ -9,8 +13,7 @@ BASE = Path(__file__).resolve().parent
 DATI = BASE / 'dati' / 'elaborati'
 SEED = 42
 # Stessa tokenizzazione e stesso vocabolario per un confronto controllato.
-# Conserviamo anche parole brevi, negazioni e numeri. La punteggiatura
-# separa i token, ma non viene rimossa dal CSV comune ai due task.
+# La punteggiatura separa i token, ma non viene rimossa dal CSV comune ai due task.
 PARAMETRI = dict(lowercase=False, token_pattern=r'(?u)\b\w+\b',
                  ngram_range=(1, 1), min_df=2, stop_words=None)
 
@@ -33,13 +36,14 @@ def carica_split(df=None):
 
 
 def crea_vettorizzatori():
-    """I vettorizzatori saranno riutilizzabili nello script di classificazione."""
+    """Crea BoW a conteggi e TF-IDF con normalizzazione L2 e IDF smussato."""
     return {'BoW': CountVectorizer(**PARAMETRI),
             'TF-IDF': TfidfVectorizer(**PARAMETRI, norm='l2', smooth_idf=True,
                                      sublinear_tf=False)}
 
 
 def rappresenta(train, val):
+    """Adatta i vettorizzatori al training e confronta le matrici sparse."""
     print(f'Training: {len(train)} | Validazione: {len(val)} | Riservato non vettorizzato: 3629')
     print(pd.concat([train.COMPDESC.value_counts().rename('Training'),
                      val.COMPDESC.value_counts().rename('Validazione')], axis=1).to_string())
@@ -58,6 +62,7 @@ def rappresenta(train, val):
                               documenti=n, feature=p, non_zero=X.nnz,
                               sparsita_pct=100*(1-X.nnz/(n*p)),
                               vettori_vuoti=int((X.getnnz(axis=1)==0).sum())))
+    # Il confronto isola il peso delle feature, non la scelta del vocabolario.
     assert vocabolari[0] == vocabolari[1], 'Vocabolari differenti'
     riepilogo = pd.DataFrame(righe)
     print('\n=== RAPPRESENTAZIONI ===')
@@ -67,19 +72,20 @@ def rappresenta(train, val):
     return matrici
 
 
-
 def carica_dataset():
     return pd.read_csv(DATI / 'dataset_preprocessing.csv', sep=';',
                        encoding='utf-8-sig', dtype=str, keep_default_na=False)
 
+
 def crea_tfidf(max_ngram):
-    """Stessi parametri di 08, con eventuali bigrammi."""
+    """Crea TF-IDF con unigrammi oppure unigrammi e bigrammi."""
     parametri = dict(PARAMETRI, ngram_range=(1, max_ngram))
     return TfidfVectorizer(**parametri, norm='l2', smooth_idf=True,
                            sublinear_tf=False)
 
-# Dizionario esplorativo basato sui coefficienti di 10. Alcuni termini sono
-# ambigui (break, gas, motor). Le regole valgono per tutte le categorie.
+# Termini individuati esaminando i coefficienti del modello sulla fase di
+# sviluppo. Alcuni sono ambigui: il mascheramento è un test di sensibilità,
+# non garantisce di rimuovere tutti gli indizi relativi ai componenti.
 TERMINI = {
     'AIR BAGS': [r'head[ -]*rests?', r'restraints?', r'clock[ -]*springs?', r'air[ -]*bag[es]*'],
     'ELECTRICAL SYSTEM': [r'cameras?', r'screens?', r'radios?', r'modules?', r'ignition', r'displays?'],
@@ -101,14 +107,16 @@ def maschera(testo):
 
 
 def analizzatore_mascherato(testo):
-    # Esclude unigrammi e bigrammi contenenti il segnaposto, senza creare
-    # bigrammi artificiali tra parole che prima non erano adiacenti.
+    # Tokenizziamo dopo la sostituzione e scartiamo gli n-grammi col segnaposto.
+    # In questo modo non creiamo bigrammi tra parole prima non adiacenti.
     return [g for g in ANALIZZATORE(maschera(testo)) if MASK not in g]
 
 
 def crea_tfidf_mascherato():
+    """Crea TF-IDF con analizzatore personalizzato per lo scenario mascherato."""
     return TfidfVectorizer(analyzer=analizzatore_mascherato, token_pattern=None,
                            min_df=2, norm='l2', smooth_idf=True, sublinear_tf=False)
+
 
 def main():
     rappresenta(*carica_split())

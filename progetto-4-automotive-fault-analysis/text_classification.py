@@ -1,6 +1,8 @@
-"""Text Classification NHTSA (ex 09-12).
-Esperimenti: confronto, griglia e ablazione, solo sviluppo.
-Finale: refit della configurazione congelata e test riservato.
+"""Classificazione multiclasse delle segnalazioni NHTSA.
+
+Gli esperimenti confrontano modelli, iperparametri e ablazione sullo sviluppo.
+La valutazione finale riaddestra la configurazione selezionata e usa il test
+riservato soltanto per misurare le prestazioni.
 """
 import argparse
 from itertools import product
@@ -28,7 +30,9 @@ BASE = Path(__file__).resolve().parent
 DATASET = BASE / 'dati' / 'elaborati' / 'dataset_preprocessing.csv'
 RISULTATI = BASE / 'risultati' / 'classificazione'
 MODELLI = BASE / 'dati' / 'modelli'
+# Configurazione scelta sulla validazione, prima di valutare il test.
 CONFIG = dict(modello='LogisticRegression', max_ngram=2, class_weight='balanced', C=10.0)
+
 
 def crea_modelli():
     """Nuove istanze a ogni esperimento; nessun riequilibrio iniziale."""
@@ -39,8 +43,9 @@ def crea_modelli():
         'LinearSVC': LinearSVC(C=1.0, dual='auto', max_iter=10000, random_state=42),
     }
 
+
 def crea_modello(nome, C, peso):
-    """Stessi solutori di 09: cambiano solo C e class_weight."""
+    """Crea un classificatore con regolarizzazione C e pesi di classe scelti."""
     if nome == 'LinearSVC':
         return LinearSVC(C=C, class_weight=peso, dual='auto',
                          max_iter=10000, random_state=rep.SEED)
@@ -49,7 +54,9 @@ def crea_modello(nome, C, peso):
                                   max_iter=2000, random_state=rep.SEED)
     raise ValueError(f'Modello sconosciuto: {nome}')
 
+
 def addestra(train, config, mascherato=False):
+    """Adatta vettorizzatore e modello al training con la configurazione indicata."""
     vett = rep.crea_tfidf_mascherato() if mascherato else rep.crea_tfidf(config['max_ngram'])
     X = vett.fit_transform(train.testo)
     modello = crea_modello(config['modello'], config['C'], config['class_weight'])
@@ -58,7 +65,9 @@ def addestra(train, config, mascherato=False):
         modello.fit(X, train.COMPDESC)
     return vett, modello
 
+
 def confronto_iniziale(train, val, matrici_testi):
+    """Confronta la baseline e i tre algoritmi con entrambe le rappresentazioni."""
     y_train, y_val = train['COMPDESC'], val['COMPDESC']
     labels = sorted(y_train.unique())
     RISULTATI.mkdir(parents=True, exist_ok=True)
@@ -75,6 +84,7 @@ def confronto_iniziale(train, val, matrici_testi):
         for a in avvisi:
             print(f'Avviso {nome}: {a.message}', flush=True)
         pred = modello.predict(X_val)
+        # Macro: ogni categoria ha lo stesso peso, anche se poco rappresentata.
         p, r, f, _ = precision_recall_fscore_support(y_val, pred, labels=labels,
                                                    average='macro', zero_division=0)
         _, _, fw, _ = precision_recall_fscore_support(y_val, pred, labels=labels,
@@ -125,7 +135,9 @@ def confronto_iniziale(train, val, matrici_testi):
     print(pd.DataFrame(matrici[chiave], index=labels, columns=labels).to_string())
     print('\nDataset invariato. Test riservato non vettorizzato né valutato. Nessun modello finale salvato.')
 
+
 def ottimizza(train, val, matrici_testi):
+    """Seleziona gli iperparametri con macro F1 sulla validazione."""
     y_train, y_val = train['COMPDESC'], val['COMPDESC']
     labels = sorted(y_train.unique())
     RISULTATI.mkdir(parents=True, exist_ok=True)
@@ -141,6 +153,8 @@ def ottimizza(train, val, matrici_testi):
                 X_train = vett.fit_transform(train['testo'])
                 X_val = vett.transform(val['testo'])
             print(f'\nN-grammi 1-{max_ngram}: {X_train.shape[1]} feature', flush=True)
+            # Griglia di 24 combinazioni totali: 2 ordini di n-grammi, 2 modelli,
+            # 2 strategie di pesatura e 3 valori della regolarizzazione C.
             for nome, peso, C in product(('LinearSVC', 'LogisticRegression'),
                                          (None, 'balanced'), (0.1, 1.0, 10.0)):
                 modello = crea_modello(nome, C, peso)
@@ -191,7 +205,8 @@ def ottimizza(train, val, matrici_testi):
     print('\nMatrice di confusione (righe vere, colonne predette):')
     print(cm.to_string())
     cm.to_csv(RISULTATI / 'matrice_migliore_validazione.csv', sep=';', index_label='vera')
-    # Coefficienti positivi: indizi di associazione, non causalità.
+    # Coefficienti positivi: indizi di associazione con la classe, non causalità.
+    # Servono a motivare il dizionario esplorativo del mascheramento lessicale.
     termini = vett.get_feature_names_out()
     righe_termini = []
     for i, label in enumerate(modello.classes_):
@@ -207,7 +222,9 @@ def ottimizza(train, val, matrici_testi):
     print('\nDataset invariato. Test riservato non vettorizzato né valutato. Nessun modello finale salvato.')
     return config, vett, modello
 
+
 def ablazione(train, val, config, vett_a, mod_a):
+    """Confronta riferimento, sensibilità lessicale e riaddestramento mascherato."""
     if config != CONFIG:
         raise ValueError('Configurazione diversa dalla vincente verificata nello script 10.')
     assert not train.testo.str.contains(rep.MASK, regex=False).any()
@@ -224,6 +241,8 @@ def ablazione(train, val, config, vett_a, mod_a):
     with threadpool_limits(limits=2):
         assert rep.MASK not in vett_a.vocabulary_
         vett_c, mod_c = addestra(train, config, mascherato=True)
+        # A: riferimento; B: mascheramento solo in validazione con lo stesso
+        # modello; C: riaddestramento con analizzatore mascherato in validazione.
         for nome, vett, modello, testi in [
             ('A_riferimento', vett_a, mod_a, val.testo),
             ('B_sensibilita', vett_a, mod_a, val_mask),
@@ -253,8 +272,10 @@ def ablazione(train, val, config, vett_a, mod_a):
     copertura.to_csv(RISULTATI / 'copertura_ablazione.csv',sep=';')
     print('\nDataset invariato. Test riservato non vettorizzato né valutato. Nessun modello finale salvato.')
 
+
 def valutazione_finale(df):
-    # Configurazione congelata: indipendente dagli esperimenti storici.
+    """Riaddestra sullo sviluppo e valuta la configurazione fissata sul test."""
+    # La configurazione è fissata: il test non partecipa alla sua selezione.
     assert len(df) == 17603 and df.ODINO.is_unique and df.testo.is_unique
     assert set(df.partizione) == {'sviluppo', 'riservato'}
     assert not df[['ODINO', 'testo', 'COMPDESC']].eq('').any().any()
@@ -268,7 +289,8 @@ def valutazione_finale(df):
     print(f'Sviluppo: {len(sviluppo)} | Test riservato: {len(test)}', flush=True)
     print('Configurazione congelata: C_riaddestramento', CONFIG, flush=True)
 
-    # L'analizzatore di 11 maschera i termini e scarta gli n-grammi relativi.
+    # La pipeline incorpora il mascheramento nel vettorizzatore: stesso
+    # trattamento dei testi in addestramento e in predizione.
     pipeline = Pipeline([
         ('tfidf', rep.crea_tfidf_mascherato()),
         ('classificatore', crea_modello(CONFIG['modello'], CONFIG['C'], CONFIG['class_weight'])),
@@ -314,7 +336,8 @@ def valutazione_finale(df):
     RISULTATI.mkdir(parents=True, exist_ok=True)
     MODELLI.mkdir(parents=True, exist_ok=True)
     percorso = MODELLI / 'classificatore_finale.joblib'
-    # Salviamo la pipeline, non i documenti di training.
+    # Salviamo vettorizzatore e classificatore insieme, in modo da applicare
+    # la medesima trasformazione a nuove descrizioni.
     joblib.dump(pipeline, percorso, compress=3)
     # Caricare soltanto artefatti fidati generati da questo progetto.
     caricato = joblib.load(percorso)
@@ -334,6 +357,7 @@ def valutazione_finale(df):
     print('\nSalvataggio e rilettura modello: OK')
     print('Modello:', percorso)
     print('Dataset invariato. Valutazione finale completata; nessun ulteriore tuning previsto.')
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

@@ -1,4 +1,4 @@
-"""Grafici riproducibili di analisi e classificazione; nessun addestramento."""
+
 from pathlib import Path
 import pandas as pd
 import matplotlib
@@ -23,7 +23,8 @@ def salva(fig, nome):
 
 
 def barre_metriche(df, etichette, titolo, nome, colonne=('accuracy', 'f1_macro'), legenda_esterna=False):
-    # Tutte le metriche sono proporzioni; asse comune da 0 a 1.
+    """Confronta metriche su una scala percentuale comune."""
+    # Metriche in [0, 1], visualizzate come percentuali sulla stessa scala.
     fig, ax = plt.subplots(figsize=(10, max(3.8, .65 * len(df) + 1.8)))
     y = list(range(len(df)))
     larghezza = .75 / len(colonne)
@@ -46,6 +47,7 @@ def barre_metriche(df, etichette, titolo, nome, colonne=('accuracy', 'f1_macro')
 
 
 def main():
+    """Genera le sette figure relative a dataset e classificazione."""
     from analisi_dataset import carica_dataset, seleziona_candidati, conteggi, CLASSI
     # Lettura dei risultati esistenti: non importiamo il classificatore.
     finale = leggi(DATI / 'dataset_preprocessing.csv')
@@ -67,28 +69,36 @@ def main():
         raise ValueError('Matrice di confusione e test non coerenti.')
     OUT.mkdir(parents=True, exist_ok=True)
 
-    # 1. Distribuzione delle otto classi, percentuali su denominatori distinti.
+    # Distribuzione delle classi: ogni quota usa il totale del proprio corpus.
     fig, ax = plt.subplots(figsize=(10,5.7))
     y = list(range(len(CLASSI)))
     for valori, offset, etichetta in [(prima,-.19,'Candidati (n='+str(len(candidati))+')'), (dopo,.19,'Finale (n='+str(len(finale))+')')]:
         quota = valori / valori.sum() * 100
         b = ax.barh([v+offset for v in y], quota, .36, label=etichetta)
         ax.bar_label(b, fmt='%.1f%%', padding=3, fontsize=8)
-    ax.set_yticks(y, CLASSI); ax.invert_yaxis(); ax.set_xlim(0, 42)
-    ax.set_xlabel('Percentuale di documenti'); ax.set_title('Distribuzione delle classi prima e dopo il preprocessing')
-    ax.legend(); ax.grid(axis='x',alpha=.2); ax.set_axisbelow(True)
+    ax.set_yticks(y, CLASSI)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 42)
+    ax.set_xlabel('Percentuale di documenti')
+    ax.set_title('Distribuzione delle classi prima e dopo il preprocessing')
+    ax.legend()
+    ax.grid(axis='x',alpha=.2)
+    ax.set_axisbelow(True)
     salva(fig,'distribuzione_classi')
 
-    # 2. Riduzione del corpus, partendo da segnalazioni univoche (non record grezzi).
+    # Riduzione del corpus: si parte da segnalazioni univoche, non dai record.
     fasi = ['Candidati','Deduplicazione','Almeno 20 segmenti','Filtro B','Filtro B esteso','Varianti finali','Preprocessing finale']
     valori = [len(candidati), *filtri['Totale'].astype(int).tolist(), len(finale)]
     fig,ax = plt.subplots(figsize=(10,5))
-    b = ax.barh(fasi,valori); ax.invert_yaxis(); ax.set_xlim(0,max(valori)*1.23)
+    b = ax.barh(fasi,valori)
+    ax.invert_yaxis()
+    ax.set_xlim(0,max(valori)*1.23)
     ax.bar_label(b, labels=[f'{v:,}'.replace(',','.') for v in valori],padding=4)
-    ax.set_xlabel('Segnalazioni'); ax.set_title('Riduzione del dataset durante il preprocessing')
+    ax.set_xlabel('Segnalazioni')
+    ax.set_title('Riduzione del dataset durante il preprocessing')
     salva(fig,'riduzione_dataset')
 
-    # 3–4. Confronti esclusivamente sulla validazione, senza risultati del test.
+    # Confronto tra classificatori e griglia: esclusivamente sulla validazione.
     confronto = confronto.sort_values('f1_macro',ascending=False)
     etichette = [m if r=='Nessuna' else f'{m} · {r}' for m,r in zip(confronto.modello,confronto.rappresentazione)]
     barre_metriche(confronto,etichette,'Confronto iniziale dei classificatori – validazione','confronto_classificatori')
@@ -96,11 +106,11 @@ def main():
     etichette = [f'{m} | 1–{n} grammi | {p} | C={c:g}' for m,n,p,c in zip(top.modello,top.max_ngram,top.class_weight,top.C)]
     barre_metriche(top,etichette,'Sei migliori configurazioni per Macro F1 – validazione','ottimizzazione')
 
-    # 5. Ablazione lessicale: nessun risultato del test mescolato alla validazione.
+    # Ablazione lessicale: confronto tra i tre scenari sulla validazione.
     ablazione = ablazione.set_index('scenario').loc[['A_riferimento','B_sensibilita','C_riaddestramento']]
     barre_metriche(ablazione,['A – Riferimento','B – Mascheramento in validazione','C – Riaddestramento'],'Studio di ablazione – validazione','ablazione')
 
-    # 6. Matrice normalizzata per classe reale, con conteggi in ogni cella.
+    # Matrice di confusione sul test: percentuali per classe reale e conteggi.
     matrice = matrice.loc[matrice.index,matrice.index].astype(int)
     quote = matrice.div(matrice.sum(axis=1),axis=0)*100
     fig,ax = plt.subplots(figsize=(11,8))
@@ -110,11 +120,13 @@ def main():
     for i in range(len(matrice)):
         for j in range(len(matrice)):
             ax.text(j,i,f'{matrice.iloc[i,j]}\n{quote.iloc[i,j]:.1f}%',ha='center',va='center',fontsize=8,color='white' if quote.iloc[i,j]>55 else 'black')
-    ax.set_xlabel('Categoria predetta'); ax.set_ylabel('Categoria reale'); ax.set_title('Matrice di confusione – test finale')
+    ax.set_xlabel('Categoria predetta')
+    ax.set_ylabel('Categoria reale')
+    ax.set_title('Matrice di confusione – test finale')
     fig.colorbar(im,ax=ax,label='Percentuale per classe reale')
     salva(fig,'matrice_confusione_finale')
 
-    # 7. Precision, recall e F1 delle singole categorie sul test.
+    # Prestazioni per categoria sul test: precision, recall e F1.
     classe = classe[classe['categoria'].isin(CLASSI)].sort_values('f1-score',ascending=False)
     barre_metriche(classe,classe.categoria.tolist(),'Prestazioni per categoria – test finale','metriche_per_classe',('precision','recall','f1-score'))
     print('Grafici completati. Nessun dataset o modello modificato.')
@@ -137,30 +149,49 @@ def grafici_ie():
     if len(sintomi) != 13 or sintomi['sintomo'].duplicated().any() or not sintomi[['TP','FP','FN']].sum().eq(finale.loc['sintomi',['TP','FP','FN']]).all():
         raise ValueError('Metriche sintomi incoerenti.')
     OUT.mkdir(parents=True, exist_ok=True)
-    # 1. Metriche per campo sul test, percentuali e supporti.
+    # Metriche di IE per campo: il supporto indica i valori annotati nel gold.
     barre_metriche(finale.rename(columns={'f1':'f1-score'}), [f'{n} (n={s})' for n,s in zip(nomi,finale.supporto)], 'Information Extraction – test finale (80 testi)', 'ie_metriche_finali', ('precision','recall','f1-score'), legenda_esterna=True)
-    # 2. F1 per sintomo; supporto visibile anche per risultati pari a zero.
+    # F1 per sintomo: mostriamo il supporto per rendere visibili i casi rari.
     s = sintomi.sort_values(['f1','supporto'], ascending=False)
     fig,ax = plt.subplots(figsize=(11,8))
     b = ax.barh(range(len(s)),s.f1)
     ax.set_yticks(range(len(s)),[f'{n.replace("_"," ").title()} (n={t})' for n,t in zip(s.sintomo,s.supporto)], fontsize=9)
     ax.bar_label(b,labels=[f'{v:.1%}' for v in s.f1],padding=4,fontsize=9)
-    ax.invert_yaxis(); ax.set_xlim(0,1.12); ax.set_xticks([0,.2,.4,.6,.8,1],['0%','20%','40%','60%','80%','100%']); ax.grid(axis='x',alpha=.2); ax.set_axisbelow(True)
-    ax.set_title('Information Extraction – F1 per sintomo (test finale)'); salva(fig,'ie_f1_per_sintomo')
-    # 3. Confronto pilota/test, senza interpretarli come campioni equivalenti.
+    ax.invert_yaxis()
+    ax.set_xlim(0,1.12)
+    ax.set_xticks([0,.2,.4,.6,.8,1],['0%','20%','40%','60%','80%','100%'])
+    ax.grid(axis='x',alpha=.2)
+    ax.set_axisbelow(True)
+    ax.set_title('Information Extraction – F1 per sintomo (test finale)')
+    salva(fig,'ie_f1_per_sintomo')
     fig,ax = plt.subplots(figsize=(9,4.8))
-    x = range(3); cols=['precision','recall','f1']
+    x = range(3)
+    cols=['precision','recall','f1']
     for i,(r,label) in enumerate([(pilota.loc['MICRO'],'Pilota (40 testi; sviluppo regole)'),(finale.loc['MICRO'],'Test finale (80 testi)')]):
         b=ax.bar([j+(i-.5)*.34 for j in x],r[cols].astype(float),width=.34,label=label)
         ax.bar_label(b,labels=[f'{v:.1%}' for v in r[cols]],padding=3,fontsize=9)
-    ax.set_xticks(list(x),['Precision','Recall','Micro F1']); ax.set_ylim(0,1.22); ax.set_yticks([0,.2,.4,.6,.8,1],['0%','20%','40%','60%','80%','100%']); ax.legend(loc='upper right',fontsize=8); ax.grid(axis='y',alpha=.2); ax.set_axisbelow(True)
-    ax.set_title('Confronto descrittivo: pilota e test finale'); salva(fig,'ie_confronto_pilota_test')
-    # 4. Falsi positivi e negativi: valori, non numero di documenti.
+    ax.set_xticks(list(x),['Precision','Recall','Micro F1'])
+    ax.set_ylim(0,1.22)
+    ax.set_yticks([0,.2,.4,.6,.8,1],['0%','20%','40%','60%','80%','100%'])
+    ax.legend(loc='upper right',fontsize=8)
+    ax.grid(axis='y',alpha=.2)
+    ax.set_axisbelow(True)
+    ax.set_title('Confronto descrittivo: pilota e test finale')
+    salva(fig,'ie_confronto_pilota_test')
+    # FP e FN contano valori estratti.
     fig,ax=plt.subplots(figsize=(9,4.7))
     for i,col in enumerate(['FP','FN']):
         b=ax.barh([j+(i-.5)*.34 for j in range(4)],finale.iloc[:-1][col],height=.34,label=col)
         ax.bar_label(b,padding=3)
-    ax.set_yticks(range(4),nomi[:-1]); ax.invert_yaxis(); ax.set_xlim(0,max(finale.iloc[:-1].FN)*1.20); ax.set_xlabel('Valori estratti erroneamente o mancanti'); ax.set_title('Information Extraction – errori per campo'); ax.legend(); ax.grid(axis='x',alpha=.2); ax.set_axisbelow(True); salva(fig,'ie_errori_per_campo')
+    ax.set_yticks(range(4),nomi[:-1])
+    ax.invert_yaxis()
+    ax.set_xlim(0,max(finale.iloc[:-1].FN)*1.20)
+    ax.set_xlabel('Valori estratti erroneamente o mancanti')
+    ax.set_title('Information Extraction – errori per campo')
+    ax.legend()
+    ax.grid(axis='x',alpha=.2)
+    ax.set_axisbelow(True)
+    salva(fig,'ie_errori_per_campo')
     print('Grafici IE completati. Nessun dato, gold, modello o regola modificati.')
 
 
@@ -208,7 +239,8 @@ def grafico_congiunto():
         ris / 'sintomi_per_categoria_conteggi.csv', sep=';', encoding='utf-8-sig')
     quote.assign(totale_documenti=totali).to_csv(
         ris / 'sintomi_per_categoria_percentuali.csv', sep=';', encoding='utf-8-sig', float_format='%.4f')
-    # Colore proporzionale alla quota entro classe, non al numero assoluto.
+    # Percentuali entro classe, non conteggi assoluti: le categorie hanno
+    # numerosità diverse. Le quote non sono stime della prevalenza dei guasti.
     fig, ax = plt.subplots(figsize=(13, 6.6))
     massimo = max(1, float(quote.to_numpy().max()))
     im = ax.imshow(quote, cmap='Blues', vmin=0, vmax=massimo, aspect='auto')

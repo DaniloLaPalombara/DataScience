@@ -1,5 +1,7 @@
-"""Preprocessing definitivo NHTSA (ex 05-07), direttamente dallo ZIP.
---audit riproduce anche i controlli storici sul dataset intermedio.
+"""Costruzione del corpus comune a classificazione e Information Extraction.
+
+Applica i filtri definitivi, controlla i quasi duplicati, maschera i codici
+di richiamo e salva il CSV solo dopo i controlli di integrità.
 """
 import argparse
 from pathlib import Path
@@ -12,6 +14,7 @@ import analisi_dataset as analisi
 
 ROOT = Path(__file__).resolve().parent
 PERCORSO = ROOT / 'dati' / 'elaborati' / 'dataset_preprocessing.csv'
+# Soglie esplorative del coseno e dimensione dei blocchi per il prodotto sparso.
 SOGLIE = (0.85, 0.90)
 BLOCCO = 128
 # Formato tipico di identificativo NHTSA per campagne veicoli, es. 23V123000.
@@ -21,18 +24,23 @@ RECALL = re.compile(r'\brecalls?\b')
 # Marcatori amministrativi espliciti, osservati nello sviluppo.
 DELETE_VOQ = re.compile(r'\bdelete\s+voq\b|\bmarked for deletion\b')
 
-# Ultime varianti osservate esclusivamente nel campione di sviluppo 04.
+# Varianti ortografiche rilevate nella seconda revisione sullo sviluppo.
 # Il filtro vale per tutte le categorie, indipendentemente da COMPDESC.
 VARIANTI_FINALI = [r'(?:air|ait)[ -]*bages?']
 
+# Soglia conservativa adottata per escludere quasi duplicati lessicali.
 SOGLIA = 0.85
+
 
 def leggi(percorso):
     return pd.read_csv(percorso, sep=';', encoding='utf-8-sig', dtype=str,
                        keep_default_na=False)
 
+
 def similarita_elevate(testi):
-    """Coppie i<j e coseno >=0,85, con prodotto sparso a blocchi."""
+    """Genera coppie distinte con similarità coseno almeno pari a 0,85."""
+    # Bigrammi binari e norma L2: il prodotto scalare coincide con il coseno.
+    # Il calcolo a blocchi evita di materializzare tutta la matrice quadrata.
     vett = CountVectorizer(binary=True, ngram_range=(2, 2), lowercase=False,
                            token_pattern=r'(?u)\b\w+\b', dtype=np.float64)
     X = normalize(vett.fit_transform(testi), norm='l2')
@@ -47,10 +55,12 @@ def similarita_elevate(testi):
 def coppie_simili(testi):
     return {(i, j) for i, j, _ in similarita_elevate(testi)}
 
+
 def filtra_descrizioni(base):
-    # Riproduce selezione single-label, veicoli, otto categorie, deduplicazione.
+    """Applica i filtri lessicali e di lunghezza preservando la partizione."""
+    # La base è già stata selezionata e deduplicata da analisi_dataset.
     df = base.copy()
-    # Manteniamo esattamente la partizione deterministica degli script 03 e 04.
+    # L'assegnazione per ID precede la revisione dei filtri e resta stabile.
     df['partizione'] = df['ODINO'].map(
         lambda odino: 'riservato' if analisi.riservato(odino) else 'sviluppo')
     b = analisi.compila([p for d in (analisi.DIRETTI, analisi.COMPONENTI)
@@ -58,10 +68,9 @@ def filtra_descrizioni(base):
     extra = analisi.compila([p for lista in analisi.AGGIUNTE.values() for p in lista])
     varianti = analisi.compila(VARIANTI_FINALI)
 
-    # Stesse regole congelate per sviluppo e riservato. Non ispezioniamo i
-    # testi riservati e non modifichiamo le regole in base ai loro conteggi.
-    # La chiave dello script 02 e' il testo comune normalizzato: NFKC,
-    # casefold, trattini uniformi e spazi compattati. Numeri e negazioni restano.
+    # Applichiamo le stesse regole a ogni testo, senza usare la sua etichetta.
+    # Le regole sono state definite prima della valutazione finale. La chiave
+    # normalizzata conserva numeri e negazioni, utili anche per l'estrazione.
     lunghezza = df['chiave'].str.split().str.len()
     lungo = df.loc[lunghezza.ge(analisi.SOGLIA)].copy()
     base_b = lungo.loc[~lungo['chiave'].str.contains(b)].copy()
@@ -105,13 +114,16 @@ def filtra_descrizioni(base):
     if not all(controlli.values()):
         raise ValueError('Corpus non valido: nessun file salvato.')
 
-    # Un solo CSV per Text Classification e Information Extraction.
-    # ODINO, COMPDESC e partizione sono metadati: solo testo e' input NLP.
+    # ODINO identifica la segnalazione,
+    # COMPDESC è la categoria di riferimento e partizione separa sviluppo/test.
+    # La sola variabile testuale di ingresso è 'testo'.
     corpus = finale[['ODINO', 'COMPDESC', 'chiave', 'partizione']].rename(
         columns={'chiave': 'testo'}).sort_values('ODINO', kind='stable')
     return corpus.reset_index(drop=True), riepilogo
 
+
 def audit_intermedio(df):
+    """Misura duplicati approssimati e codici di richiamo senza alterare il corpus."""
     if not df['ODINO'].is_unique or not df['testo'].is_unique:
         raise ValueError('ID o testi duplicati nel dataset di partenza.')
     if set(df['partizione']) != {'sviluppo', 'riservato'}:
@@ -184,8 +196,10 @@ def audit_intermedio(df):
     print('\nCoppie campionate (solo sviluppo):', len(righe_campione))
     print('Audit terminato. Dataset invariato; nessun classificatore addestrato.')
 
+
 def consolida(df):
-    # Evita di elaborare accidentalmente una versione gia' consolidata.
+    """Rimuove record non validi e coppie quasi duplicate prima del salvataggio."""
+    # Il controllo delle numerosità impedisce di consolidare due volte il corpus.
     if len(df) != 17671 or df['partizione'].value_counts().to_dict() != {
             'sviluppo': 14028, 'riservato': 3643}:
         raise ValueError('Atteso il dataset intermedio di 17.671 segnalazioni.')
@@ -205,16 +219,17 @@ def consolida(df):
     conta('Senza marcatori cancellazione', df)
     print('Ricerca somiglianze prima del mascheramento...', flush=True)
     prima = coppie_simili(df['testo'])
-    # Un unico segnaposto non rivela il numero della campagna; altri numeri restano.
+    # Il segnaposto elimina l'identificativo specifico della campagna,
+    # ma preserva la menzione del richiamo e gli altri valori numerici.
     codici = df['testo'].str.contains(CODICE)
     print('Testi con codici mascherati per partizione:')
     print(df.loc[codici, 'partizione'].value_counts().to_string(), flush=True)
     df['testo'] = df['testo'].str.replace(CODICE, 'recall_code', regex=True)
     print('Ricerca somiglianze dopo il mascheramento...', flush=True)
     dopo = coppie_simili(df['testo'])
-    # Rimuoviamo tutti gli estremi delle coppie, senza scegliere label arbitrarie
-    # o spostare record tra partizioni. L'unione prima/dopo serve perche'
-    # il mascheramento puo' creare o nascondere somiglianze.
+    # Escludiamo entrambi gli estremi, anche per coppie tra sviluppo e test.
+    # L'unione prima/dopo intercetta le somiglianze che il mascheramento
+    # potrebbe creare o nascondere.
     coinvolti = {i for coppia in prima | dopo for i in coppia}
     print('Coppie prima:', len(prima), '| dopo:', len(dopo),
           '| unione:', len(prima | dopo), '| ID coinvolti:', len(coinvolti))
@@ -223,7 +238,7 @@ def consolida(df):
     # Eventuali uguaglianze testuali dopo la sostituzione.
     df = df.loc[~df['testo'].duplicated(keep=False)].copy()
     conta('Senza duplicati esatti residui', df)
-    # Un codice con spazi puo' essere sostituito da un solo segmento.
+    # Il mascheramento può ridurre la lunghezza: ripetiamo il controllo.
     df = df.loc[df['testo'].str.split().str.len().ge(20)].reset_index(drop=True)
     conta('Almeno 20 segmenti finali', df)
     tab = pd.crosstab(df['COMPDESC'], df['partizione']).reindex(

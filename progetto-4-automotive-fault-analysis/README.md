@@ -71,3 +71,8 @@ Il primo comando produce sette grafici di EDA/classificazione, leggendo anche lo
 - Verificare che `.gitignore` escluda `/dati/`, `/.venv/`, cache e credenziali, che non vi siano dati già tracciati, e controllare il contenuto dei termini lessicali prima della pubblicazione. Non pubblicare termini potenzialmente identificativi o descrizioni individuali.
 - Conservare gli script storici e i log di verifica intermedi nel backup esterno, senza cancellare i risultati riproducibili o i riferimenti di annotazione. Non alterare `information_extraction.py` dopo il congelamento; il manifest ne verifica l'hash.
 - Verificare lo staging dell'intero repository prima del commit: gli altri progetti devono rimanere esclusi.
+
+
+### Revisione dei commenti
+
+I cinque moduli non congelati sono stati revisionati per migliorare la leggibilità, senza cambiare la logica. Il file `information_extraction.py` resta identico alla versione della valutazione finale: il manifest controlla anche commenti e terminatori di riga. La versione 32 di `DOCUMENTAZIONE.md` descrive i blocchi di questo modulo e le verifiche di equivalenza.
