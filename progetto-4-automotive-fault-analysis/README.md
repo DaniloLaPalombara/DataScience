@@ -6,7 +6,7 @@ Analisi delle segnalazioni di sicurezza automobilistica della National Highway T
 
 Il progetto comprende due task di Natural Language Processing (NLP) applicati allo stesso dataset preprocessato di 17.603 descrizioni: Text Classification, per individuare la categoria automobilistica della segnalazione, e Information Extraction, per estrarre velocità, chilometraggio, sintomi e problemi amministrativi relativi ai richiami. Il sistema analizza le segnalazioni e non effettua diagnosi dei guasti.
 
-Il repository privato contiene il codice sorgente, i dati originali, il dataset preprocessato, i campioni annotati necessari alla riproduzione, i risultati aggregati e i 12 grafici finali. Il modello addestrato, l'ambiente virtuale e gli altri dati derivati sono esclusi da Git. L'accesso ai dati è riservato ai destinatari autorizzati. Per l'analisi dei dati, le scelte metodologiche e la discussione dei risultati si rimanda alla [relazione del progetto](relazione/bozza_tesina.md).
+Il repository contiene il codice sorgente, i dati originali, il dataset preprocessato, i campioni annotati necessari alla riproduzione, i risultati aggregati e i 12 grafici finali. Il modello addestrato, l'ambiente virtuale e gli altri dati derivati sono esclusi da Git. Per l'analisi dei dati, le scelte metodologiche e la discussione dei risultati si rimanda alla [relazione del progetto](relazione/bozza_tesina.md).
 
 ## Avvio rapido su Windows
 
@@ -41,7 +41,7 @@ L'ultimo comando deve restituire `No broken requirements found.`. Non è necessa
 
 ### 3. Preparazione del dataset
 
-Il dataset proviene dalla sezione [Datasets and APIs della NHTSA](https://www.nhtsa.gov/nhtsa-datasets-and-apis). Per riprodurre gli esperimenti utilizzare la copia originale impiegata nel progetto, non un nuovo download della banca dati, che viene aggiornata nel tempo.
+Il dataset proviene dalla sezione [Datasets and APIs della NHTSA](https://www.nhtsa.gov/nhtsa-datasets-and-apis). Per riprodurre gli esperimenti utilizzare la copia originale impiegata nel progetto.
 
 I file necessari sono già inclusi nel repository privato:
 
@@ -61,7 +61,7 @@ dati/
 
 Lo ZIP NHTSA deve rimanere compresso. Il dataset preprocessato è già pronto per entrambi i task: contiene 17.603 descrizioni, di cui 13.974 di sviluppo e 3.629 riservate alla valutazione.
 
-Per verificare le copie congelate, eseguire:
+Per verificare le copie, eseguire:
 
 ```powershell
 Get-FileHash .\dati\originali\COMPLAINTS_RECEIVED_2020-2024.zip -Algorithm SHA256
@@ -77,7 +77,6 @@ Get-FileHash .\dati\elaborati\annotazioni_ie_finale.csv -Algorithm SHA256
 | Script IE | `de414821034ce6769ff1194dc860c0afdc4042590d46b7166ce29368f18f0527` |
 | Gold Standard finale | `45b3f72cd5b50fa504814e4900c8a4e0151478134d6d41e7ddd3d30414fc9913` |
 
-Le descrizioni libere possono contenere informazioni identificative: mantenere il repository privato e limitare l'accesso ai destinatari autorizzati. Non pubblicare i dati senza le opportune verifiche e autorizzazioni.
 
 **Facoltativo – riproduzione della preparazione dei dati:** per rieseguire l'analisi esplorativa e il preprocessing, conservare prima una copia del CSV congelato, quindi eseguire:
 
