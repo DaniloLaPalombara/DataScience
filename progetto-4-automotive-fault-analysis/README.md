@@ -1,78 +1,153 @@
-# Progetto 4 – Automotive Fault Analysis
+# Automotive Fault Analysis
 
-Analisi delle segnalazioni di sicurezza automobilistica NHTSA 2020–2024 mediante Text Classification e Information Extraction. Il progetto classifica la categoria registrata e riconosce informazioni nel testo: non diagnostica guasti. Entrambi i task sono stati valutati sul corpus comune preprocessato.
+**Progetto 4 – Data Science**
 
-## Ambiente e organizzazione
+Analisi delle segnalazioni di sicurezza automobilistica della National Highway Traffic Safety Administration (NHTSA) relative al periodo 2020–2024, sviluppata in Python con pandas, scikit-learn e Matplotlib.
 
-Ambiente locale verificato: Python 3.10.11, pandas 2.2.3, scikit-learn 1.6.1, Matplotlib 3.10.8 (grafici). Usare `requirements.txt` nel venv del progetto. Fonte: https://www.nhtsa.gov/nhtsa-datasets-and-apis; tracciato: https://static.nhtsa.gov/odi/ffdd/cmpl/CMPL.txt. Utilizzare lo snapshot originale, non un nuovo download, collocando `COMPLAINTS_RECEIVED_2020-2024.zip` e `CMPL.txt` in `dati/originali/`. Non estrarre lo ZIP.
+Il progetto comprende due task di Natural Language Processing (NLP) applicati allo stesso dataset preprocessato di 17.603 descrizioni: Text Classification, per individuare la categoria automobilistica della segnalazione, e Information Extraction, per estrarre velocità, chilometraggio, sintomi e problemi amministrativi relativi ai richiami. Il sistema analizza le segnalazioni e non effettua diagnosi dei guasti.
 
-| Modulo | Funzione |
+Il repository privato contiene il codice sorgente, i dati originali, il dataset preprocessato, i campioni annotati necessari alla riproduzione, i risultati aggregati e i 12 grafici finali. Il modello addestrato, l'ambiente virtuale e gli altri dati derivati sono esclusi da Git. L'accesso ai dati è riservato ai destinatari autorizzati. Per l'analisi dei dati, le scelte metodologiche e la discussione dei risultati si rimanda alla [relazione del progetto](relazione/bozza_tesina.md).
+
+## Avvio rapido su Windows
+
+### 1. Prerequisiti e download
+
+Sono necessari Git, Python 3.10 (versione utilizzata: 3.10.11), PowerShell e una connessione Internet per scaricare il progetto e le dipendenze.
+
+```powershell
+git --version
+py -3.10 --version
+```
+
+Aprire PowerShell nella cartella in cui si desidera scaricare il repository:
+
+```powershell
+git clone https://github.com/DaniloLaPalombara/DataScience.git DataScience-Test
+cd .\DataScience-Test\progetto-4-automotive-fault-analysis
+```
+
+Se il repository è già stato scaricato, aprire direttamente la cartella `progetto-4-automotive-fault-analysis`.
+
+### 2. Installazione delle dipendenze (solo al primo avvio)
+
+```powershell
+py -3.10 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+L'ultimo comando deve restituire `No broken requirements found.`. Non è necessario attivare manualmente l'ambiente virtuale.
+
+### 3. Preparazione del dataset
+
+Il dataset proviene dalla sezione [Datasets and APIs della NHTSA](https://www.nhtsa.gov/nhtsa-datasets-and-apis). Per riprodurre gli esperimenti utilizzare la copia originale impiegata nel progetto, non un nuovo download della banca dati, che viene aggiornata nel tempo.
+
+I file necessari sono già inclusi nel repository privato:
+
+```text
+dati/
+├── originali/
+│   ├── COMPLAINTS_RECEIVED_2020-2024.zip
+│   └── CMPL.txt
+├── validazione_filtri.csv
+├── validazione_filtri_estesi.csv
+└── elaborati/
+    ├── dataset_preprocessing.csv
+    ├── annotazioni_ie_pilota.csv
+    ├── annotazioni_ie_finale.csv
+    └── manifest_ie_finale.json
+```
+
+Lo ZIP NHTSA deve rimanere compresso. Il dataset preprocessato è già pronto per entrambi i task: contiene 17.603 descrizioni, di cui 13.974 di sviluppo e 3.629 riservate alla valutazione.
+
+Per verificare le copie congelate, eseguire:
+
+```powershell
+Get-FileHash .\dati\originali\COMPLAINTS_RECEIVED_2020-2024.zip -Algorithm SHA256
+Get-FileHash .\dati\elaborati\dataset_preprocessing.csv -Algorithm SHA256
+Get-FileHash .\information_extraction.py -Algorithm SHA256
+Get-FileHash .\dati\elaborati\annotazioni_ie_finale.csv -Algorithm SHA256
+```
+
+| File | SHA-256 atteso |
 |---|---|
-| `analisi_dataset.py` | EDA, analisi dei filtri e campioni diagnostici |
-| `preprocessing.py` | Corpus definitivo e controlli |
-| `rappresentazione_testi.py` | Rappresentazioni BoW/TF-IDF e mascheramento |
-| `text_classification.py` | Esperimenti, ablazione e classificatore finale |
-| `information_extraction.py` | Template Filling basato su regole, pilota e test |
-| `grafici_risultati.py` | Visualizzazione e analisi aggregata |
+| ZIP NHTSA | `f1f746d06e27b8388786bc13078fef80445dc77e1d819a1f9c9337d7ea9fe76f` |
+| Dataset preprocessato | `5935a241d278c65329659d149e2eb21de8b496264a0db0d79be445f2901091b4` |
+| Script IE | `de414821034ce6769ff1194dc860c0afdc4042590d46b7166ce29368f18f0527` |
+| Gold Standard finale | `45b3f72cd5b50fa504814e4900c8a4e0151478134d6d41e7ddd3d30414fc9913` |
 
-`DOCUMENTAZIONE.md` conserva lo storico delle decisioni e verifiche. La relazione è in `relazione/bozza_tesina.md`; il protocollo di annotazione è in `relazione/istruzioni_annotazione_ie.md`.
+Le descrizioni libere possono contenere informazioni identificative: mantenere il repository privato e limitare l'accesso ai destinatari autorizzati. Non pubblicare i dati senza le opportune verifiche e autorizzazioni.
 
-## Riproduzione della classificazione
-
-Da terminale PowerShell nella cartella del progetto, con `.venv` attivo:
+**Facoltativo – riproduzione della preparazione dei dati:** per rieseguire l'analisi esplorativa e il preprocessing, conservare prima una copia del CSV congelato, quindi eseguire:
 
 ```powershell
-python -m pip install -r requirements.txt
-python analisi_dataset.py
-python preprocessing.py --audit
-python text_classification.py tutto
+.\.venv\Scripts\python.exe analisi_dataset.py
+.\.venv\Scripts\python.exe preprocessing.py
 ```
 
-Il dataset deve contenere 17.603 segnalazioni (13.974 sviluppo, 3.629 riservate). Confrontare gli hash del dataset sullo stesso sistema operativo; i terminatori di riga possono differire tra sistemi. Non rigenerare il dataset o modificare le regole soltanto per ricreare i grafici.
+Il preprocessing riscrive `dati/elaborati/dataset_preprocessing.csv`. Confrontarne l'impronta SHA-256 con quella riportata sopra; se differisce, non modificare il manifest e ripristinare il CSV congelato prima della valutazione IE. Non occorre rieseguire il preprocessing per utilizzare il dataset già incluso.
 
-- `python text_classification.py esperimenti`: confronto iniziale, griglia e ablazione sul solo sviluppo.
-- `python text_classification.py finale`: refit della configurazione congelata e valutazione finale; modalità predefinita.
-- `python text_classification.py tutto`: entrambe le fasi; se la selezione differisce da quella storica, lo script si ferma prima del test.
-- `python rappresentazione_testi.py`: statistiche BoW/TF-IDF, esecuzione autonoma facoltativa.
-
-Risultati storici sul test: accuracy 0,7104, macro F1 0,6037 (2.578 corrette, 1.051 errate). I risultati possono variare con versioni diverse delle librerie. Il nuovo modello joblib richiede il modulo `rappresentazione_testi.py`; caricare soltanto modelli provenienti da fonti fidate.
-
-## Information Extraction
-
-La versione congelata riconosce velocità, chilometraggio, 13 sintomi e richiami amministrativi. Usa lo stesso CSV finale, senza modificarlo.
+### 4. Text Classification
 
 ```powershell
-python information_extraction.py
-python information_extraction.py prepara_test
+.\.venv\Scripts\python.exe text_classification.py tutto
 ```
 
-Il primo comando estrae informazioni sullo sviluppo, preserva le annotazioni del pilota e valuta le 40 righe solo se tutte verificate. Il secondo prepara il campione stratificato riservato (80 testi, 10 per categoria, seed 42) senza estrazioni, preserva eventuali annotazioni esistenti e verifica il manifest. Conservare il gold definitivo, il manifest e il codice dell'estrattore invariati. Per riprodurre le metriche storiche servono le annotazioni effettivamente utilizzate, non basta il clone del repository.
+Il comando esegue il confronto dei classificatori, l'ottimizzazione degli iperparametri, lo studio di ablazione e la valutazione finale. Al termine, il modello viene salvato in `dati/modelli/classificatore_finale.joblib` e le metriche in `risultati/classificazione/`.
+
+Per eseguire soltanto l'addestramento della configurazione finale e la relativa valutazione, utilizzare la modalità `finale` al posto di `tutto`.
+
+### 5. Information Extraction
 
 ```powershell
-python information_extraction.py valuta_test
+.\.venv\Scripts\python.exe information_extraction.py
 ```
 
-Eseguire soltanto con gold completo e manifest coerente. Le regole sono state perfezionate sul pilota e non modificate dopo il test finale. Il gold è stato compilato con assistenza AI e revisionato da un unico annotatore umano prima della valutazione. Risultati finali: 56 TP, 8 FP, 64 FN, precision micro 0,8750, recall micro 0,4667, F1 micro 0,6087. Il campione è bilanciato per categoria e non rappresenta la distribuzione naturale; le metriche sono indipendenti dallo sviluppo delle regole IE, non dalla precedente classificazione della partizione riservata.
+Il comando estrae le informazioni dalle 13.974 descrizioni di sviluppo. Non richiede l'addestramento di un modello. La valutazione pilota viene eseguita se il relativo file di annotazioni è completo.
 
-## Grafici e analisi congiunta
+Per riprodurre le metriche storiche dell'Information Extraction, conservare i seguenti file già inclusi in `dati/elaborati/`:
+
+- `annotazioni_ie_pilota.csv`
+- `annotazioni_ie_finale.csv`
+- `manifest_ie_finale.json`
+
+Dopo il comando di sviluppo, eseguire:
 
 ```powershell
-python grafici_risultati.py
-python grafici_risultati.py --ie
-python grafici_risultati.py --congiunta
+.\.venv\Scripts\python.exe information_extraction.py prepara_test
+.\.venv\Scripts\python.exe information_extraction.py valuta_test
 ```
 
-Il primo comando produce sette grafici di EDA/classificazione, leggendo anche lo ZIP originale per i conteggi iniziali. Il secondo produce quattro grafici IE dalle metriche aggregate. Il terzo legge le estrazioni di sviluppo già salvate e i soli metadati del dataset, controlla ID/categorie e copertura e produce `risultati/grafici/ie_sintomi_per_categoria.png`, oltre ai due CSV aggregati `sintomi_per_categoria_conteggi.csv` e `sintomi_per_categoria_percentuali.csv` in `risultati/estrazione/`. Le percentuali sono calcolate entro categoria NHTSA registrata (non predetta); un documento può avere più sintomi. Le frequenze riconosciute automaticamente non sono stime della prevalenza dei guasti. Nessuno di questi comandi addestra un modello o riesegue l'estrattore; l'analisi congiunta non modifica il manifest o le metriche.
+Il test finale utilizza 80 descrizioni annotate (10 per categoria). Il manifest verifica l'integrità del dataset, dello script e della selezione del campione; conservare i file originali senza modificarne il contenuto o i terminatori di riga. La procedura è riferita a Windows e alle versioni delle dipendenze indicate. Il file `.gitattributes` impedisce la conversione automatica dei terminatori di riga dei dati e dello script IE da parte di Git. Un diverso ambiente di rigenerazione del dataset può comunque produrre hash differenti. Non modificare il manifest per aggirare il controllo. In assenza del Gold Standard originale, `prepara_test` crea un campione da annotare secondo le [istruzioni di annotazione](relazione/istruzioni_annotazione_ie.md), ma questo non riproduce automaticamente la valutazione storica.
 
-## Conservazione e Git
+### 6. Generazione dei grafici
 
-- Mantenere in locale `dati/` (originali, corpus, campioni, gold, manifest, estrazioni, errori individuali, modello), `.venv/`, cache e credenziali. Conservare una copia esterna sicura dei gold e del manifest: non sono ricostruibili automaticamente nella forma annotata.
-- Conservare nel repository codice, documentazione, requisiti, grafici e risultati aggregati controllati. `riepilogo_ie_finale.json` contiene impronte e parametri, non testi o ID in chiaro.
-- Verificare che `.gitignore` escluda `/dati/`, `/.venv/`, cache e credenziali, che non vi siano dati già tracciati, e controllare il contenuto dei termini lessicali prima della pubblicazione. Non pubblicare termini potenzialmente identificativi o descrizioni individuali.
-- Conservare gli script storici e i log di verifica intermedi nel backup esterno, senza cancellare i risultati riproducibili o i riferimenti di annotazione. Non alterare `information_extraction.py` dopo il congelamento; il manifest ne verifica l'hash.
-- Verificare lo staging dell'intero repository prima del commit: gli altri progetti devono rimanere esclusi.
+Dopo aver eseguito le fasi precedenti, è possibile rigenerare tutti i grafici:
 
+```powershell
+.\.venv\Scripts\python.exe grafici_risultati.py
+.\.venv\Scripts\python.exe grafici_risultati.py --ie
+.\.venv\Scripts\python.exe grafici_risultati.py --congiunta
+```
 
-### Revisione dei commenti
+I 12 grafici vengono salvati in `risultati/grafici/`. L'ultimo comando produce anche due tabelle aggregate dei sintomi riconosciuti per categoria automobilistica. La generazione dei grafici non riaddestra il classificatore e non modifica le regole di estrazione.
 
-I cinque moduli non congelati sono stati revisionati per migliorare la leggibilità, senza cambiare la logica. Il file `information_extraction.py` resta identico alla versione della valutazione finale: il manifest controlla anche commenti e terminatori di riga. La versione 32 di `DOCUMENTAZIONE.md` descrive i blocchi di questo modulo e le verifiche di equivalenza.
+## Consultazione dei risultati
+
+I risultati finali sono già disponibili nel repository e possono essere consultati senza installare le dipendenze o ripetere gli esperimenti.
+
+| Task | Metrica | Risultato |
+|---|---|---:|
+| Text Classification | Accuracy | 71,04% |
+| Text Classification | Macro F1-score | 60,37% |
+| Information Extraction | Precision micro | 87,50% |
+| Information Extraction | Recall micro | 46,67% |
+| Information Extraction | F1-score micro | 60,87% |
+
+- [Risultati della Text Classification](risultati/classificazione/)
+- [Risultati dell'Information Extraction](risultati/estrazione/)
+- [Grafici](risultati/grafici/)
+- [Documentazione tecnica](DOCUMENTAZIONE.md)
+
+Le metriche di classificazione sono calcolate sulle 3.629 descrizioni riservate; quelle di estrazione sulle 80 descrizioni del Gold Standard, annotato con assistenza AI e revisionato da un annotatore umano. Per il significato delle metriche e i limiti sperimentali si rimanda alla relazione.

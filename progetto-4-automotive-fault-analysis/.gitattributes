@@ -1,0 +1,3 @@
+# Preserva i byte dei file verificati con SHA-256.
+/information_extraction.py -text
+/dati/** -text
