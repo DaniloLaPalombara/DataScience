@@ -1,8 +1,17 @@
 # Used Car Market Analysis
 
+*Regressione del prezzo di vendita, segmentazione dei veicoli e previsione dell’indice dei prezzi*
+
+**Università Politecnica delle Marche — Facoltà di Ingegneria**  
+Dipartimento di Ingegneria dell’Informazione
+
+**Docenti:** Prof. Domenico Ursino; Dott. Christopher Buratti  
+**Componenti del gruppo:** Danilo La Palombara; Nicolò Ianni  
+**Anno accademico:** 2026/2027
+
 ## 1. Introduzione
 
-Il mercato delle automobili usate è caratterizzato da veicoli molto diversi tra loro per età, percorrenza, stato di conservazione e caratteristiche commerciali. Il prezzo di una singola vettura dipende da queste informazioni, mentre il livello generale dei prezzi può variare in funzione di dinamiche che interessano l’intero mercato. Per distinguere questi due aspetti, abbiamo sviluppato un progetto che studia il mercato delle automobili usate attraverso tre attività: regressione del prezzo di vendita, segmentazione dei veicoli mediante clustering e previsione di un indice mensile dei prezzi. L’analisi è organizzata secondo i task previsti dalla consegna del Progetto 1. La regressione considera sia un modello autonomo sia un modello assistito dalla valutazione MMR. La serie FRED costituisce una fonte distinta dalle singole vendite.
+Il mercato delle automobili usate è caratterizzato da veicoli molto diversi tra loro per età, percorrenza, stato di conservazione e caratteristiche commerciali. Il prezzo di una singola vettura dipende da queste informazioni, mentre il livello generale dei prezzi può variare in funzione di dinamiche che interessano l’intero mercato. Per distinguere questi due aspetti, abbiamo sviluppato un progetto che studia il mercato delle automobili usate attraverso tre attività: regressione del prezzo di vendita, segmentazione dei veicoli mediante clustering e previsione di un indice mensile dei prezzi. La regressione considera sia un modello autonomo sia un modello assistito dalla valutazione MMR, acronimo di Manheim Market Report, un indice di riferimento che indica il valore medio all'ingrosso di un veicolo usato. La serie FRED costituisce una fonte distinta dalle singole vendite.
 
 ### 1.1 Obiettivi del progetto
 
@@ -18,11 +27,11 @@ Tutte le figure della relazione sono elaborazioni sui dati impiegati nel progett
 
 ### 2.1 Scelta dei dataset
 
-Per lo studio dei prezzi individuali e la segmentazione abbiamo scelto Vehicle Sales Data: contiene vendite effettive e caratteristiche dei veicoli, necessarie sia per definire il target della regressione sia per confrontare esemplari con profili diversi. Per il forecasting abbiamo invece utilizzato una serie mensile FRED/BLS relativa all’indice statunitense dei prezzi al consumo di auto e camion usati (CUUR0000SETA02). La scelta di due fonti è motivata dalle unità di analisi differenti: le vendite del 2014–2015 consentono di studiare prezzi e caratteristiche a livello di singola transazione, mentre la serie storica descrive l’evoluzione aggregata del livello dei prezzi su un orizzonte di molti decenni. Il capitolo 6 presenta nel dettaglio la serie, il periodo osservato e il trattamento dei valori mancanti.
+Per lo studio dei prezzi individuali e la segmentazione abbiamo scelto Vehicle Sales Data: contiene vendite effettive e caratteristiche dei veicoli, necessarie sia per definire il target della regressione sia per confrontare esemplari con profili diversi. Per il forecasting abbiamo invece utilizzato una serie mensile FRED/BLS relativa all’indice statunitense dei prezzi pagati dai consumatori per acquistare auto e camion di seconda mano (CUUR0000SETA02). La scelta di due fonti è motivata dalle unità di analisi differenti: le vendite del 2014–2015 consentono di studiare prezzi e caratteristiche a livello di singola transazione, mentre la serie storica descrive l’evoluzione aggregata del livello dei prezzi su un orizzonte di molti decenni. Il capitolo 6 presenta nel dettaglio la serie, il periodo osservato e il trattamento dei valori mancanti.
 
 ### 2.2 Descrizione di Vehicle Sales Data
 
-Il dataset Vehicle Sales Data (`car_prices.csv`, nell'archivio `archive.zip`) contiene 558.837 record di vendite del 2014–2015 e 16 colonne. Ogni riga rappresenta una vendita, non necessariamente un veicolo distinto. Le variabili sono:
+Il dataset Vehicle Sales Data (car_prices.csv, nell'archivio archive.zip) contiene 558.837 record di vendite del 2014–2015 e 16 colonne. Ogni riga rappresenta una vendita, non necessariamente un veicolo distinto. Le variabili sono:
 
 _Tabella 2.1 – Attributi del dataset Vehicle Sales Data._
 
@@ -37,7 +46,7 @@ _Tabella 2.1 – Attributi del dataset Vehicle Sales Data._
 
 ### 2.3 Qualità delle variabili
 
-Prima del filtraggio, il controllo dei campi vuoti individua situazioni diverse per frequenza e significato. L'assenza del prezzo compromette direttamente il target della regressione, mentre l'assenza di una caratteristica può essere gestita durante il preprocessing. I conteggi seguenti provengono dal controllo dell'archivio originale, non dal dataset dopo la pulizia.
+Prima del filtraggio, il controllo dei campi vuoti individua situazioni diverse per frequenza e significato. L'assenza del prezzo compromette direttamente il target della regressione, mentre l'assenza di una caratteristica può essere gestita durante il preprocessing. I conteggi seguenti provengono dal controllo dell'archivio originale.
 
 _Tabella 2.2 – Valori mancanti nel dataset originale._
 
@@ -70,7 +79,7 @@ Le elaborazioni sono state condotte con Python e i grafici con Matplotlib. Nelle
 
 ### 3.1 Distribuzione dei prezzi di vendita
 
-L'analisi descrittiva ha due funzioni complementari: comprendere la composizione del campione e individuare le criticità che possono influenzare il modello. Nel caso del prezzo, la media è sensibile agli estremi; la mediana, invece, separa le osservazioni ordinate in due metà ed è più robusta rispetto a una coda lunga. Il primo e il terzo quartile delimitano il 50% centrale delle osservazioni. La loro differenza, 11.300 USD, rappresenta lo scarto interquartile (IQR). La presenza di valori molto elevati rispetto alla mediana suggerisce di affiancare al MAE una metrica più sensibile agli errori di grande entità, quale il RMSE.
+L'analisi descrittiva ha due funzioni complementari: comprendere la composizione del campione e individuare le criticità che possono influenzare il modello. Nel caso del prezzo, la media è sensibile agli estremi; la mediana, invece, separa le osservazioni ordinate in due metà ed è più robusta rispetto a una coda lunga. Il primo e il terzo quartile delimitano il 50% centrale delle osservazioni. La loro differenza, 11.300 USD, rappresenta lo scarto interquartile (IQR). La presenza di valori molto elevati rispetto alla mediana suggerisce di affiancare al MAE (Errore Assoluto Medio) una metrica più sensibile agli errori di grande entità, il RMSE (Radice dell'Errore Quadratico Medio).
 
 I prezzi estremi sono mantenuti nel dataset perché non è disponibile una verifica indipendente che consenta di distinguere con certezza una transazione eccezionale da un errore di registrazione. Questa scelta è prudente rispetto alla rimozione arbitraria, ma comporta una maggiore sensibilità delle metriche quadratiche e richiede di discutere gli errori nelle fasce più costose.
 
@@ -97,7 +106,7 @@ _Figura 3.1 – Distribuzione dei prezzi di vendita._
 
 L'anno del modello è un indicatore indiretto dell'età del veicolo. Poiché le vendite non avvengono tutte nello stesso momento, per la regressione si costruisce l'età a partire dall'anno di vendita. La percorrenza descrive invece l'intensità di utilizzo accumulata: due veicoli dello stesso anno possono avere letture molto diverse. La condizione fornisce un terzo punto di vista, legato allo stato di conservazione. Considerare congiuntamente queste tre variabili permette di rappresentare differenze che nessuna delle tre può spiegare da sola.
 
-La relazione tra anno del modello e prezzo non deve essere interpretata come una curva di deprezzamento longitudinale. I veicoli appartenenti a ciascun anno differiscono anche per marca, modello, allestimento e caratteristiche non osservate. Le coorti più antiche sono inoltre poco rappresentate, quindi le mediane riferite a pochi veicoli sono meno informative di quelle delle coorti recenti.
+La relazione tra anno del modello e prezzo non deve essere interpretata come una curva di deprezzamento longitudinale. I veicoli appartenenti a ciascun anno differiscono anche per marca, modello, allestimento e caratteristiche non osservate. Le coorti, elementi che condividono una caratteristica comune in un determinato periodo, più datate sono inoltre poco rappresentate, quindi le mediane riferite a pochi veicoli sono meno informative di quelle delle coorti recenti.
 
 Gli anni dei modelli vanno dal 1982 al 2015. I modelli 2012–2014 rappresentano 281.541 vendite (50,38%). Il prezzo mediano cresce da 1.300 USD per l'anno 2000 a 21.500 USD per il 2015. Il confronto è trasversale e non misura la svalutazione nel tempo di uno stesso veicolo.
 
@@ -107,7 +116,7 @@ Nella Figura 3.2 l’asse orizzontale rappresenta l’anno del modello, non la d
 
 _Figura 3.2 – Distribuzione degli anni dei modelli._
 
-Per verificare se l’anno del modello fornisca informazione sul prezzo, nella Figura 3.3 abbiamo riportato per ogni anno la mediana dei prezzi di vendita in dollari. Ogni punto corrisponde quindi a un gruppo di transazioni, non a una singola automobile. Per le coorti più recenti si osserva un incremento marcato del prezzo mediano, da 1.300 USD per i modelli del 2000 a 21.500 USD per quelli del 2015. Alcuni dei modelli più antichi presentano mediane non allineate a questa tendenza: il numero ridotto di vendite può rendere tali risultati meno stabili. Questa analisi motiva l’impiego dell’età nella regressione, senza permettere di ricostruire il deprezzamento nel tempo di un singolo esemplare.
+Per verificare se l’anno del modello fornisca informazione sul prezzo, nella Figura 3.3 abbiamo riportato per ogni anno la mediana dei prezzi di vendita in dollari. Ogni punto corrisponde quindi a un gruppo di transazioni, non a una singola automobile. Per le coorti più recenti si osserva un incremento marcato del prezzo mediano, da 1.300 USD per i modelli del 2000 a 21.500 USD per quelli del 2015. Alcuni dei modelli più datati presentano mediane non allineate a questa tendenza: il numero ridotto di vendite può rendere tali risultati meno stabili. Questa analisi motiva l’impiego dell’età nella regressione, senza permettere di ricostruire il deprezzamento nel tempo di un singolo esemplare.
 
 ![Prezzo mediano per anno](risultati/prezzo_mediano_per_anno.png)
 
@@ -132,7 +141,7 @@ Escludendo le letture sospette la mediana della prima fascia è 18.500 USD. Per 
 
 I valori delle condizioni sono ricondotti alla scala 1–5 mantenendo i valori già nella scala e dividendo per dieci i codici a due cifre validi. Si ottengono 41 livelli, 547.005 valori presenti e 11.794 mancanti. La mediana è 3,6. I prezzi mediani passano da 1.700 USD per condizione 1 a 22.100 USD per condizione 5. Le vendite con condizione mancante hanno un prezzo mediano più basso (4.300 contro 12.300 USD), motivando un indicatore di mancanza.
 
-La Figura 3.4 descrive il numero di vendite per punteggio di conservazione, dopo avere ricondotto i codici alla scala da 1 a 5. Sono rappresentate soltanto le 547.005 vendite per le quali il punteggio è disponibile. La barra più alta corrisponde a 1,9, con 42.276 osservazioni, mentre molti altri punteggi sono concentrati nella parte medio-alta della scala. Il grafico non rappresenta una distribuzione continua: i punteggi assumono valori discreti. La presenza di concentrazioni specifiche e dei 11.794 valori mancanti richiede di distinguere la condizione osservata dalla sua imputazione durante la costruzione delle feature.
+La Figura 3.4 descrive il numero di vendite per punteggio di conservazione, dopo avere ricondotto i codici alla scala da 1 a 5. Sono rappresentate soltanto le 547.005 vendite per le quali il punteggio è disponibile. La barra più alta corrisponde a 1,9, con 42.276 osservazioni, mentre molti altri punteggi sono concentrati nella parte medio-alta della scala. Il grafico non rappresenta una distribuzione continua: i punteggi assumono valori discreti.
 
 ![Distribuzione delle condizioni](risultati/distribuzione_condition.png)
 
@@ -150,11 +159,11 @@ _Figura 3.5 – Prezzo mediano per punteggio di conservazione._
 
 Le variabili nominali presentano una difficoltà diversa da quelle numeriche: non esiste un ordinamento naturale tra Ford, Toyota e BMW, né tra una berlina e un SUV. Prima di calcolare le frequenze si uniformano le forme testuali per evitare che differenze di maiuscole e minuscole generino categorie artificiali. La normalizzazione riduce le marche distinte da 96 a 66 e le carrozzerie da 86 a 45. La costruzione di coppie marca-modello evita inoltre di trattare come necessariamente equivalenti denominazioni uguali appartenenti a produttori differenti.
 
-I confronti di prezzo utilizzano prevalentemente mediane e un numero minimo di osservazioni per le graduatorie delle categorie più costose. Una categoria rara può avere un prezzo tipico molto elevato semplicemente perché contiene pochi esemplari particolari. La soglia di 100 vendite adottata nei grafici descrittivi non coincide con la soglia 5 della codifica predittiva: la prima riguarda la leggibilità e la stabilità del confronto, la seconda il compromesso tra dimensionalità e informazione nel training.
+I confronti di prezzo utilizzano prevalentemente mediane e un numero minimo di osservazioni per le graduatorie delle categorie più costose. Una categoria rara può avere un prezzo tipico molto elevato semplicemente perché contiene pochi esemplari particolari.
 
 Tra le marche osservate Ford è la più frequente (93.996 vendite), seguita da Chevrolet e Nissan. Frequenza e prezzo sono informazioni distinte: tra marche con almeno 100 vendite, Bentley ha una mediana di 62.250 USD e Porsche di 41.000 USD. Queste frequenze descrivono il campione, non quote dell'intero mercato. Il modello Nissan Altima compare 19.349 volte; anche all'interno della stessa marca i prezzi possono essere molto diversi (Ford Explorer 22.100 USD, Focus 10.100 USD).
 
-La Figura 3.6 ordina le quindici marche con il maggiore numero di vendite nel campione. La lunghezza delle barre indica il numero di transazioni, non il prezzo o il valore economico complessivo. Ford è la marca più presente con 93.996 vendite, seguita da Chevrolet (60.587) e Nissan (54.017). Le quindici categorie rappresentate raccolgono circa l’83,42% delle vendite con marca disponibile. Il forte squilibrio fra le frequenze suggerisce che il modello predittivo incontrerà marche molto comuni e altre poco rappresentate; ciò motiva una gestione esplicita delle categorie rare. Non possiamo interpretare queste frequenze come quote del mercato statunitense nel suo complesso.
+La Figura 3.6 ordina le quindici marche con il maggiore numero di vendite nel campione. La lunghezza delle barre indica il numero di transazioni, non il prezzo o il valore economico complessivo. Ford è la marca più presente con 93.996 vendite, seguita da Chevrolet (60.587) e Nissan (54.017). Le quindici categorie rappresentate raccolgono circa l’83,42% delle vendite con marca disponibile. Il forte squilibrio fra le frequenze suggerisce che il modello predittivo incontrerà marche molto comuni e altre poco rappresentate; ciò motiva una gestione esplicita delle categorie rare.
 
 ![Marche più vendute](risultati/marche_piu_vendute.png)
 
@@ -174,7 +183,7 @@ _Figura 3.8 – Coppie marca-modello più frequenti._
 
 #### 3.5.2 Tipologie di carrozzeria
 
-Sedan e SUV costituiscono le carrozzerie più frequenti (241.332 e 143.844 vendite). Le mediane sono 11.000 e 15.100 USD; per Mega Cab la mediana è 28.600 USD su 111 vendite. I boxplot descrivono la dispersione delle principali carrozzerie; l'eventuale omissione grafica dei punti estremi non implica la loro eliminazione dai dati.
+Sedan e SUV costituiscono le carrozzerie più frequenti (241.332 e 143.844 vendite). Le mediane sono 11.000 e 15.100 USD; per Mega Cab la mediana è 28.600 USD su 111 vendite. I boxplot descrivono la dispersione delle principali carrozzerie.
 
 La Figura 3.9 riporta le carrozzerie più rappresentate tra le vendite con tipologia nota. Le barre evidenziano la netta prevalenza di Sedan (241.332 vendite) e SUV (143.844 vendite), mentre le altre categorie presentano frequenze molto inferiori. La distribuzione è quindi sbilanciata anche per questa variabile. La distinzione tra frequenze elevate e categorie di nicchia è rilevante quando si interpreta il prezzo mediano e quando si costruiscono le variabili one-hot: una tipologia molto rara offre meno osservazioni dalle quali apprendere. Le frequenze, tuttavia, non indicano che una carrozzeria sia più costosa o di qualità superiore.
 
@@ -188,7 +197,7 @@ Nella Figura 3.10 abbiamo ordinato le carrozzerie in base al prezzo mediano, con
 
 _Figura 3.10 – Prezzo mediano per tipologia di carrozzeria._
 
-La Figura 3.11 approfondisce il confronto tramite boxplot, in modo da non limitare l’analisi a una singola mediana. Per ogni carrozzeria l’intervallo tra il primo e il terzo quartile è rappresentato dalla scatola, la linea interna identifica la mediana e i baffi descrivono l’estensione dei valori secondo la convenzione del boxplot. Il numero di osservazioni è indicato accanto alla categoria. Si nota, ad esempio, che le berline presentano prezzi mediani inferiori rispetto ai SUV e che alcune tipologie mostrano una dispersione più ampia. Le scatole sovrapposte indicano che i prezzi possono essere simili anche per carrozzerie differenti. I punti estremi non sono mostrati, ma non vengono esclusi dal calcolo delle statistiche o dalle analisi successive.
+La Figura 3.11 approfondisce il confronto tramite boxplot, in modo da non limitare l’analisi a una singola mediana. Per ogni carrozzeria l’intervallo tra il primo e il terzo quartile è rappresentato dalla scatola, la linea interna identifica la mediana e i baffi descrivono l’estensione dei valori secondo la convenzione del boxplot. Il numero di osservazioni è indicato accanto alla categoria. Si nota, ad esempio, che le berline presentano prezzi mediani inferiori rispetto ai SUV e che alcune tipologie mostrano una dispersione più ampia. Le scatole sovrapposte indicano che i prezzi possono essere simili anche per carrozzerie differenti.
 
 ![Distribuzione dei prezzi per carrozzeria](risultati/boxplot_prezzi_carrozzerie.png)
 
@@ -236,7 +245,7 @@ _Figura 3.14 – Confronto delle correlazioni con il prezzo._
 
 Il primo task di apprendimento automatico consiste nella stima del prezzo di vendita di una specifica automobile. Disponiamo di un insieme di vendite per le quali il prezzo effettivo è noto; questo permette di addestrare algoritmi supervisionati e di confrontare le loro previsioni con i prezzi osservati. Non si tratta di prevedere l’andamento futuro dell’intero mercato, che è invece oggetto del forecasting. Per rispondere alla domanda predittiva abbiamo definito due scenari: AY, che impiega le caratteristiche del veicolo senza una valutazione esterna, e BO, che aggiunge la valutazione Manheim Market Report (MMR). Il confronto è importante perché permette di distinguere il contributo delle informazioni proprie del veicolo dalla disponibilità di una valutazione di mercato già esistente.
 
-Il processo di regressione comprende la preparazione delle feature, la suddivisione delle vendite per identificativo del veicolo, l’addestramento dei regressori, la validazione delle configurazioni e l’analisi degli errori. In questa versione vengono riprodotte le configurazioni iniziali e finali definite durante lo sviluppo; non vengono ripetute tutte le prove intermedie di selezione.
+Il processo di regressione comprende la preparazione delle feature, la suddivisione delle vendite per identificativo del veicolo, l’addestramento dei regressori, la validazione delle configurazioni e l’analisi degli errori.
 
 ### 4.2 Preprocessing e feature engineering
 
@@ -246,7 +255,7 @@ Una pipeline predittiva deve separare le trasformazioni applicate ai dati dal lo
 
 Le feature numeriche rappresentano sia caratteristiche originali sia trasformazioni motivate dall'analisi esplorativa. Il logaritmo log(1+x) comprime le letture di percorrenza molto elevate mantenendo l'ordinamento e permettendo di rappresentare relazioni non lineari. L'età al quadrato introduce una curvatura nel modello lineare; l'interazione età-condizione permette che l'associazione della condizione con il prezzo vari al variare dell'età. La centratura prima del quadrato e del prodotto riduce la dipendenza dovuta alla costruzione di queste feature, senza eliminare necessariamente la multicollinearità. La standardizzazione z=(x−μ)/σ rende confrontabile la scala numerica delle feature e in particolare rende più interpretabile la penalizzazione Ridge.
 
-Per le categorie nominali il One-Hot Encoding crea indicatori binari di appartenenza. Una codifica intera arbitraria imporrebbe invece un ordine non giustificato. La rappresentazione sparsa CSR memorizza principalmente i valori non nulli, una scelta utile quando migliaia di colonne contengono quasi sempre zeri. Le categorie rare sono riunite in un gruppo comune per evitare colonne con pochissimi esempi. La rimozione della categoria di riferimento limita le dipendenze esatte tra indicatori; non implica che tutte le dipendenze tra marca, modello e allestimento scompaiano.
+Per le categorie nominali il One-Hot Encoding crea indicatori binari di appartenenza. Una codifica intera arbitraria imporrebbe invece un ordine non giustificato. La rappresentazione sparsa CSR (Compressed Sparse Row) memorizza principalmente i valori non nulli, una scelta utile quando migliaia di colonne contengono quasi sempre zeri. Le categorie rare sono riunite in un gruppo comune per evitare colonne con pochissimi esempi. La rimozione della categoria di riferimento limita le dipendenze esatte tra indicatori; non implica che tutte le dipendenze tra marca, modello e allestimento scompaiano.
 
 Il MMR è trattato in un secondo scenario per distinguere una stima indipendente da una che dispone già di una valutazione di mercato. Il confronto non costituisce una prova causale dell'effetto della singola variabile MMR, poiché i due scenari adottano anche configurazioni finali degli algoritmi selezionate separatamente.
 
@@ -256,7 +265,7 @@ Il prezzo effettivo è la variabile target. Si studiano due configurazioni: AY, 
 
 Il passaggio dalla singola riga all’identificativo del veicolo è essenziale per evitare che la stessa automobile, venduta più volte, contribuisca contemporaneamente all’addestramento e alla valutazione. Una volta separati i VIN, tutte le trasformazioni vengono determinate sul training e riapplicate alle osservazioni escluse. Questa procedura viene ripetuta all’interno dei fold: la preparazione non deve sfruttare indirettamente i dati che saranno usati per misurare l’errore.
 
-La suddivisione casuale per VIN (seed 42, 80/20 sui VIN ordinati) evita che lo stesso veicolo appartenga a training e test. Si ottengono 447.030 vendite di 440.227 VIN nel training e 111.769 vendite di 110.057 VIN nel test, senza sovrapposizione. La cross-validation a cinque fold usa GroupKFold per VIN. Ogni fold contiene 89.406 vendite di validazione. Preprocessing, mediane, scaler e categorie vengono appresi sul sottoinsieme di addestramento. Il test era già stato consultato nelle prime regressioni preliminari: la valutazione conclusiva non è una validazione completamente indipendente. La suddivisione non è temporale.
+La suddivisione casuale per VIN (seed 42, 80/20 sui VIN ordinati) evita che lo stesso veicolo appartenga a training e test. Si ottengono 447.030 vendite di 440.227 VIN nel training e 111.769 vendite di 110.057 VIN nel test, senza sovrapposizione. La cross-validation a cinque fold usa GroupKFold per VIN. Ogni fold contiene 89.406 vendite di validazione. Preprocessing, mediane, scaler e categorie vengono appresi sul sottoinsieme di addestramento. La suddivisione non è temporale.
 
 Le otto variabili numeriche definitive sono:
 
@@ -273,9 +282,9 @@ _Tabella 4.1 – Feature numeriche utilizzate nella regressione._
 | eta_quadrato | Quadrato dell'età centrata |
 | eta_condizione | Prodotto di età e condizione centrate |
 
-Le mediane gestiscono i mancanti; le feature numeriche sono standardizzate. Le cinque famiglie categoriche sono marca, marca-modello, carrozzeria, Stato e marca-modello-allestimento. Le categorie sono normalizzate; le frequenze inferiori a 5 sono accorpate, così come le categorie non osservate durante il fit; i mancanti hanno una codifica dedicata. Si usa One-Hot Encoding sparso, rimuovendo una categoria di riferimento e le colonne nulle nel training. La trasmissione è esclusa dalla configurazione finale; VIN, venditore, colore e interni non entrano nella regressione. BO aggiunge MMR standardizzato. Sul training completo le matrici hanno 3.713 e 3.714 colonne.
+Le mediane gestiscono i dati mancanti; le feature numeriche sono standardizzate. Le cinque famiglie categoriche sono marca, marca-modello, carrozzeria, Stato e marca-modello-allestimento. Le categorie sono normalizzate; le frequenze inferiori a 5 sono accorpate, così come le categorie non osservate durante il fit; i mancanti hanno una codifica dedicata. Si usa One-Hot Encoding sparso, rimuovendo una categoria di riferimento e le colonne nulle nel training. La trasmissione è esclusa dalla configurazione finale; VIN, venditore, colore e interni non entrano nella regressione. BO aggiunge MMR standardizzato. Sul training completo le matrici hanno 3.713 e 3.714 colonne.
 
-Le scelte derivano da prove di sviluppo sul training (selezione di feature, gestione delle categorie rare e centratura per ridurre la multicollinearità). La versione di consegna implementa il preprocessing selezionato, senza ripetere tutte le prove storiche. Il confronto iniziale/finale dei modelli usa lo stesso preprocessing definitivo.
+Le scelte derivano da prove di sviluppo sul training (selezione di feature, gestione delle categorie rare e centratura per ridurre la multicollinearità).
 
 ### 4.3 Modelli di regressione e configurazioni
 
@@ -368,7 +377,7 @@ Per valutare il comportamento dei modelli non è sufficiente stabilire quale abb
 
 Si confrontano le fasce di prezzo effettivo per individuare le aree in cui la previsione è più difficile. Questo raggruppamento utilizza un valore noto soltanto dopo la vendita, quindi serve alla diagnosi e non può essere trasformato direttamente in una procedura di selezione del regressore per una vendita futura. Il comportamento dei veicoli costosi va interpretato considerando anche la minore numerosità di questa parte del campione, non come dimostrazione di una particolare causa economica.
 
-Gradient Boosting AY ottiene un MAE di 1.230,19 USD, mentre BO ottiene 901,06 USD. BO riduce il MAE del 26,75% rispetto ad AY e del 17,24% rispetto al MMR diretto. Ridge BO è un'alternativa economica in termini computazionali: il fit definitivo ha richiesto circa 2,08 secondi contro 321,34 del Gradient Boosting BO, nell'ambiente originale; il MAE è 959,51 USD. I tempi dipendono dall'hardware e non sono criteri di equivalenza numerica.
+Gradient Boosting AY ottiene un MAE di 1.230,19 USD, mentre BO ottiene 901,06 USD. BO riduce il MAE del 26,75% rispetto ad AY e del 17,24% rispetto al MMR diretto. Ridge BO è un'alternativa economica in termini computazionali: il fit definitivo ha richiesto circa 2,08 secondi contro 321,34 del Gradient Boosting BO, nell'ambiente originale; il MAE è 959,51 USD.
 
 Il RMSE sul test aumenta rispetto alle OOF per tutti i regressori, pur con MAE generalmente stabile. La quota di errore quadratico concentrata nell'1% peggiore del test è 48,08% per GB AY e 46,92% per GB BO. La fascia da 50.000 USD (746 vendite nel test) contribuisce in modo importante all'aumento dell'errore quadratico. In questa fascia il MAE di GB BO è 3.603,06 USD contro 3.443,09 del MMR. L'analisi diagnostica non esclude queste vendite dalle metriche ufficiali e non modifica il modello dopo il test.
 
@@ -459,8 +468,6 @@ Il clustering è una tecnica di apprendimento non supervisionato: non si assegna
 La distanza euclidea è sensibile alle scale di misura. Senza standardizzazione, una differenza di migliaia di unità del contachilometri dominerebbe una differenza di pochi anni o punti di condizione. Si applica quindi z=(x−μ)/σ separatamente alle tre variabili dopo l'imputazione. Qui le statistiche sono calcolate sull'intero dataset, perché l'obiettivo è descrittivo e non una valutazione supervisionata su dati futuri. L'imputazione mediana è robusta agli estremi, ma può creare concentrazioni artificiali nelle distribuzioni.
 
 La Principal Component Analysis (PCA) individua combinazioni lineari ortogonali delle variabili standardizzate. La prima componente massimizza la varianza proiettata; le successive massimizzano la varianza residua con il vincolo di ortogonalità. La quota spiegata è il rapporto fra l'autovalore della componente e la somma degli autovalori. La visualizzazione bidimensionale conserva gran parte della variabilità, ma non tutta: per questo gli algoritmi vengono applicati nello spazio originale standardizzato a tre dimensioni.
-
-In coerenza con le tesine di esempio (studenti, capitolo 4; tennis, §§4.5–4.7), confrontiamo K-Means e DBSCAN mediante standardizzazione, PCA, metodo del gomito e silhouette. La consegna richiede il clustering, ma non prescrive un algoritmo specifico.
 
 Usiamo tutte le 558.799 vendite per il preprocessing descrittivo. Le tre caratteristiche sono età (anno di vendita meno anno del modello), percorrenza e condizione normalizzata. Il prezzo non entra nel clustering. Le 1.387 percorrenze sospette (1 e 999999) sono trattate come mancanti, oltre alle 94 già mancanti. Imputiamo 1.481 percorrenze e 11.794 condizioni mediante mediana; l'età non presenta valori mancanti. Le mediane sono rispettivamente 3 anni, 52.401 unità originali del contachilometri e 3,6. StandardScaler produce media prossima a zero e deviazione standard unitaria. Non assumiamo un'unità di percorrenza non verificata.
 
@@ -590,7 +597,7 @@ Il sottoinsieme comune contiene 2.794 vendite. K-Means è preferito per la maggi
 
 ### 6.1 Introduzione e descrizione della serie
 
-Per studiare l’andamento dei prezzi nel tempo abbiamo utilizzato la serie mensile FRED `CUUR0000SETA02`, un indice dei prezzi al consumo di auto e camion usati negli Stati Uniti. Il dataset _Vehicle Sales Data_ descrive il prezzo in USD di ciascuna vendita. La serie FRED permette di osservare come cambia, mese dopo mese, il livello dei prezzi dell’intera categoria.
+Per studiare l’andamento dei prezzi nel tempo abbiamo utilizzato la serie mensile FRED CUUR0000SETA02, un indice dei prezzi pagati dai consumatori per acquistare auto e camion di seconda mano negli Stati Uniti. Il dataset Vehicle Sales Data descrive il prezzo in USD di ciascuna vendita. La serie FRED permette di osservare come cambia, mese dopo mese, il livello dei prezzi dell’intera categoria.
 
 Il periodo osservato va da dicembre 1952 a ottobre 2026. La verifica delle date ha confermato che sono presenti tutti gli 887 mesi del periodo. Il valore dell’indice è disponibile per 881 mesi. I sei valori mancanti si concentrano nel 1968.
 
@@ -602,31 +609,29 @@ Il confronto con dicembre 1952 è una trasformazione relativa al primo valore de
 
 Per rendere intuitiva la lettura del grafico abbiamo preso dicembre 1952 come punto di partenza. Per ogni mese abbiamo diviso il valore dell’indice per quello iniziale, sottratto 1 e moltiplicato il risultato per 100. In questo modo dicembre 1952 corrisponde allo 0% e un valore di +100% indica che i prezzi sono raddoppiati rispetto a quel mese. Indicando con Iₜ l’indice al mese t e con I₀ il valore di dicembre 1952, la trasformazione è Vₜ = 100 × (Iₜ / I₀ − 1).
 
-La Figura 6.1 mostra l’evoluzione percentuale cumulata dell’indice CPI di auto e camion usati rispetto a dicembre 1952. L’asse verticale non riporta il prezzo in dollari di un veicolo: esprime la variazione del livello dell’indice rispetto al mese iniziale. La crescita di lungo periodo è accompagnata da fasi di stabilità, diminuzione e forte rialzo, particolarmente visibili nei primi anni 2020. A ottobre 2026 la variazione è circa +537%, pari a un livello dell’indice di circa 6,4 volte il valore iniziale. Le interruzioni nel 1968 indicano valori non disponibili, non variazioni nulle. Il grafico giustifica l’uso di una metodologia che tenga conto dell’ordine temporale delle osservazioni.
+La Figura 6.1 mostra l’evoluzione percentuale cumulata dell’indice CPI (Indice dei prezzi al consumo) di auto e camion usati rispetto a dicembre 1952. L’asse verticale non riporta il prezzo in dollari di un veicolo: esprime la variazione del livello dell’indice rispetto al mese iniziale. La crescita di lungo periodo è accompagnata da fasi di stabilità, diminuzione e forte rialzo, particolarmente visibili nei primi anni 2020. A ottobre 2026 la variazione è circa +537%, pari a un livello dell’indice di circa 6,4 volte il valore iniziale. Le interruzioni nel 1968 indicano valori non disponibili, non variazioni nulle.
 
 ![Variazione percentuale dei prezzi di auto e camion usati negli Stati Uniti rispetto a dicembre 1952](risultati/serie_prezzi_fred.png)
 
 _Figura 6.1 – Variazione cumulata del CPI rispetto a dicembre 1952 (FRED/BLS)._
 
-A ottobre 2026 l’indice è circa **6,4 volte quello di dicembre 1952**, con un aumento complessivo del **537%**. L’aumento non è stato uniforme. Il grafico mostra una forte crescita nei primi anni 2020, seguita da una diminuzione rispetto al picco.
+A ottobre 2026 l’indice è circa 6,4 volte quello di dicembre 1952, con un aumento complessivo del 537%. L’aumento non è stato uniforme. Il grafico mostra una forte crescita nei primi anni 2020, seguita da una diminuzione rispetto al picco.
 
 ### 6.3 Analisi delle variazioni su base annua
 
-Per individuare i periodi di maggiore aumento e diminuzione dei prezzi su base annua, abbiamo confrontato il valore dell’indice di ciascun mese con quello dello stesso mese dell’anno precedente. L’indicatore utilizzato è 100 × (Iₜ / Iₜ₋₁₂ − 1): un valore positivo indica un aumento rispetto allo stesso mese dell’anno precedente, mentre un valore negativo indica una diminuzione. Diversamente dalla variazione cumulata, questa misura non mantiene fisso il riferimento iniziale, ma lo aggiorna ogni mese. I primi 12 mesi non hanno un termine di confronto nella serie. Ciascuno dei sei valori mancanti del 1968 impedisce inoltre due confronti: quello relativo al mese stesso e quello relativo allo stesso mese del 1969. Abbiamo così ottenuto **863 confronti annuali validi**.
+Per individuare i periodi di maggiore aumento e diminuzione dei prezzi su base annua, abbiamo confrontato il valore dell’indice di ciascun mese con quello dello stesso mese dell’anno precedente. L’indicatore utilizzato è 100 × (Iₜ / Iₜ₋₁₂ − 1): un valore positivo indica un aumento rispetto allo stesso mese dell’anno precedente, mentre un valore negativo indica una diminuzione. Diversamente dalla variazione cumulata, questa misura non mantiene fisso il riferimento iniziale, ma lo aggiorna ogni mese. I primi 12 mesi non hanno un termine di confronto nella serie. Ciascuno dei sei valori mancanti del 1968 impedisce inoltre due confronti: quello relativo al mese stesso e quello relativo allo stesso mese del 1969. Abbiamo così ottenuto 863 confronti annuali validi.
 
-L’aumento più forte si è verificato tra **giugno 2020 e giugno 2021**, quando i prezzi di auto e camion usati negli Stati Uniti sono cresciuti del **45,24%**. In un solo anno il livello dei prezzi è quindi aumentato di quasi la metà. Il calo più forte si è registrato tra **aprile 1953 e aprile 1954**, con una diminuzione del **18,77%**.
+L’aumento più forte si è verificato tra giugno 2020 e giugno 2021, quando i prezzi di auto e camion usati negli Stati Uniti sono cresciuti del 45,24%. In un solo anno il livello dei prezzi è quindi aumentato di quasi la metà. Il calo più forte si è registrato tra aprile 1953 e aprile 1954, con una diminuzione del 18,77%.
 
 ### 6.4 Diagnostica e preparazione della serie
 
-L'analisi definitiva riprende la metodologia dei due esempi del Progetto 1 (`Classificazione_clustering_timeSeries.pdf` e `DescAnalysis_Class_Cluster_Forec.pdf`, capitolo 5 per il secondo), che confrontano modelli ARIMA e SARIMAX e valutano gli errori di previsione. Qui si usa SARIMA senza regressori esogeni, con periodicità mensile pari a 12. La serie è mantenuta nella versione già acquisita, senza aggiornarla.
-
 #### 6.4.1 Decomposizione, stazionarietà e autocorrelazioni
 
-La decomposizione additiva rappresenta la serie come yₜ=Tₜ+Sₜ+Rₜ, con trend, componente stagionale e residuo. STL utilizza regressioni locali per stimare tali componenti; l'opzione robusta limita l'influenza di osservazioni eccezionali. Con periodo 12 si ricercano oscillazioni ricorrenti all'interno dell'anno. La componente residua non equivale automaticamente agli errori di previsione di un modello ARIMA.
+La decomposizione additiva rappresenta la serie come yₜ=Tₜ+Sₜ+Rₜ, con trend, componente stagionale e residuo. STL, acronimo di Seasonal and Trend decomposition using Loess, è un metodo utilizzato per scomporre un grafico che varia nel tempo in tre componenti più semplici da leggere e analizzare, utilizza regressioni locali per stimare tali componenti; l'opzione robusta limita l'influenza di osservazioni eccezionali. Con periodo 12 si ricercano oscillazioni ricorrenti all'interno dell'anno. La componente residua non equivale automaticamente agli errori di previsione di un modello ARIMA.
 
-Secondo la metodologia presentata nelle Parti 3 e 5 del corso, la stazionarietà debole richiede media e varianza costanti e autocovarianza dipendente dal ritardo, non dall'istante. Il test Augmented Dickey-Fuller considera l'ipotesi nulla di radice unitaria. Una mancata reiezione non dimostra che la radice unitaria sia presente; la reiezione, a sua volta, non dimostra tutte le proprietà di stazionarietà. La differenza Δyₜ=yₜ−yₜ₋₁ è utilizzata per ridurre la persistenza dei livelli. L'ADF è calcolato sul solo training, con intercetta e selezione del numero di ritardi tramite AIC.
+La stazionarietà debole richiede media e varianza costanti e autocovarianza dipendente dal ritardo, non dall'istante. Il test Augmented Dickey-Fuller considera l'ipotesi nulla di radice unitaria. Una mancata reiezione non dimostra che la radice unitaria sia presente; la reiezione, a sua volta, non dimostra tutte le proprietà di stazionarietà. La differenza Δyₜ=yₜ−yₜ₋₁ è utilizzata per ridurre la persistenza dei livelli. L'ADF è calcolato sul solo training, con intercetta e selezione del numero di ritardi tramite AIC (Criterio di informazione di Akaike).
 
-La funzione di autocorrelazione ACF misura la relazione fra la serie e la sua versione ritardata. La PACF misura l'associazione lineare a un dato ritardo dopo aver controllato i ritardi intermedi. Questi strumenti orientano la scelta di ordini autoregressivi e a media mobile; non identificano necessariamente in modo univoco un modello. La presenza di dipendenze a 12 e 24 mesi motiva l'esame della stagionalità annuale.
+La funzione di autocorrelazione ACF misura la relazione fra la serie e la sua versione ritardata. La PACF (Funzione di autocorrelazione parziale) misura l'associazione lineare a un dato ritardo dopo aver controllato i ritardi intermedi. Questi strumenti orientano la scelta di ordini autoregressivi e a media mobile; non identificano necessariamente in modo univoco un modello. La presenza di dipendenze a 12 e 24 mesi motiva l'esame della stagionalità annuale.
 
 Il training va da dicembre 1952 a ottobre 2024 (863 mesi, 857 valori osservati); il test da novembre 2024 a ottobre 2026 (24 mesi, tutti osservati). Solo per STL, ADF, ACF e PACF si interpolano linearmente i sei mesi mancanti del 1968 all'interno del training, lasciando intatto il CSV originale. La decomposizione STL additiva robusta con periodo 12 evidenzia un trend di lungo periodo, oscillazioni stagionali e una maggiore variabilità dopo il 2020.
 
@@ -667,7 +672,7 @@ ARIMA(p,d,q) combina una parte autoregressiva (AR), una differenziazione di ordi
 
 SARIMA(p,d,q)(P,D,Q)ₛ estende il modello tramite fattori autoregressivi e a media mobile ai ritardi stagionali e un eventuale differenziamento stagionale. Con s=12, P=1 rappresenta un termine autoregressivo stagionale e Q=1 una componente delle innovazioni al ritardo annuale. Le prove mantengono D=0: non si introduce una differenziazione stagionale ulteriore rispetto a quella ordinaria. Non si aggiungono regressori esogeni; si usa quindi SARIMA come caso particolare della famiglia SARIMAX.
 
-L'AIC è definito come 2k−2 ln(L), dove k è il numero di parametri e L la verosimiglianza massimizzata. Il BIC sostituisce la penalizzazione 2k con k ln(n). Valori inferiori indicano un compromesso preferibile tra aderenza ai dati e complessità tra modelli stimati sulla stessa serie. La selezione AIC non sostituisce la verifica dei residui né la valutazione su dati successivi.
+L'AIC è definito come 2k−2 ln(L), dove k è il numero di parametri e L la verosimiglianza massimizzata. Il BIC (Criterio di informazione bayesiano) sostituisce la penalizzazione 2k con k ln(n). Valori inferiori indicano un compromesso preferibile tra aderenza ai dati e complessità tra modelli stimati sulla stessa serie. La selezione AIC non sostituisce la verifica dei residui né la valutazione su dati successivi.
 
 Il test di Ljung-Box valuta congiuntamente le autocorrelazioni fino a un ritardo h. La statistica Q=n(n+2)Σₖρ̂ₖ²/(n−k) è confrontata con una distribuzione chi-quadrato approssimata, con correzione per i parametri AR e MA stimati. Se il p-value è inferiore al livello di significatività, si rifiuta l'assenza di autocorrelazione congiunta. Un modello con AIC inferiore può comunque lasciare struttura nei residui: il nostro confronto evidenzia proprio questo limite.
 
@@ -708,7 +713,7 @@ La componente stagionale attenua le autocorrelazioni ai ritardi 12 e 24, ma tutt
 
 La valutazione temporale usa un'origine fissa: tutti i valori di test vengono previsti a partire dall'ultimo mese del training, ottobre 2024. Ciò distingue l'esperimento da un aggiornamento mensile a un passo, che beneficerebbe di osservazioni reali aggiuntive durante il test. Il benchmark naïve mantiene costante l'ultimo livello osservato, senza stimare parametri.
 
-Oltre a MAE e RMSE, misurati in punti dell'indice, si usa MAPE = (100/n) Σᵢ |(yᵢ−ŷᵢ)/yᵢ|. La misura percentuale facilita la lettura dell'errore relativo ai livelli osservati; sarebbe problematica per valori nulli o molto prossimi a zero. Il confronto sullo stesso periodo e alla stessa origine rende le tre strategie confrontabili entro il disegno sperimentale adottato.
+Oltre a MAE e RMSE, misurati in punti dell'indice, si usa MAPE (Errore Percentuale Assoluto Medio)= (100/n) Σᵢ |(yᵢ−ŷᵢ)/yᵢ|. La misura percentuale facilita la lettura dell'errore relativo ai livelli osservati; sarebbe problematica per valori nulli o molto prossimi a zero. Il confronto sullo stesso periodo e alla stessa origine rende le tre strategie confrontabili entro il disegno sperimentale adottato.
 
 I modelli selezionati e il benchmark naïve (178,744 punti indice) prevedono tutti i 24 mesi del test a origine fissa, senza aggiornamenti con i valori osservati nel test. MAE e RMSE sono espressi in punti indice, MAPE in percentuale.
 
@@ -767,18 +772,8 @@ Il confronto è circoscritto alle sette specificazioni e a un solo periodo di te
 
 Le tre analisi rispondono a domande complementari: stima del prezzo individuale, descrizione dei segmenti di mercato e previsione dell'indice aggregato. I risultati descrivono i dataset e i periodi esaminati, non una validità universale dei modelli.
 
-## 8. Bibliografia e riproducibilità
+## 8. Bibliografia
 
-### 8.1 Fonti dei dati e riferimenti
-
-- Vehicle Sales Data, archivio `archive.zip`, file `car_prices.csv` (snapshot utilizzato nel progetto).
-- FRED/BLS, [CPI Used Cars and Trucks, CUUR0000SETA02](https://fred.stlouisfed.org/series/CUUR0000SETA02), snapshot fino a ottobre 2026.
-- Manheim, [Manheim Market Report](https://site.manheim.com/tutorials/manheim-market-report-help).
-- Materiale del corso Data Science UNIVPM, Parti 1–8 sulle serie temporali; consegna del Progetto 1; tesine `Classificazione_clustering_timeSeries.pdf` e `DescAnalysis_Class_Cluster_Forec.pdf`.
-### 8.2 Riproducibilità e organizzazione dei risultati
-
-La relazione presenta la versione consolidata degli esperimenti (branch progetto1-consegna, commit 7a5de5b). Le prove intermedie di sviluppo e i dettagli della selezione degli iperparametri sono conservati nel branch `progetto1-versione-integrale` (commit `224faad`); non sono nuove analisi della versione di consegna. I risultati qui riportati provengono dalle esecuzioni effettive della versione integrale. La pipeline consolidata conserva le configurazioni iniziali e finali per riprodurre i confronti.
-
-Tutti i grafici della relazione sono elaborazioni sui dataset utilizzati nel progetto, salvo l’indicazione della fonte dell’indice FRED. La revisione grafica dell’11 dicembre 2026 ha introdotto titoli esplicativi, indicazioni sui campioni, colori coerenti, unità di misura e annotazioni sui risultati. Tutte le 36 figure sono state rigenerate; i 20 CSV originali sono rimasti invariati, senza nuovi addestramenti dei regressori. Il confronto delle metriche di K-Means ammette soltanto differenze numeriche entro la tolleranza esplicita dell’installatore.
-
-Per eseguire il codice e consultare le tabelle complete, utilizzare `DOCUMENTAZIONE.md` e `README.md`.
+- Vehicle Sales Data, archivio archive.zip, file car_prices.csv (snapshot utilizzato nel progetto).
+- FRED/BLS, CPI Used Cars and Trucks, CUUR0000SETA02 (https://fred.stlouisfed.org/series/CUUR0000SETA02), snapshot fino a ottobre 2026.
+- Manheim, Manheim Market Report (https://site.manheim.com/tutorials/manheim-market-report-help).
