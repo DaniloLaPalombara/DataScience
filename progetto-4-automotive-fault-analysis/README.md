@@ -9,7 +9,7 @@ Il progetto comprende due task NLP applicati allo stesso dataset di 17.603 descr
 - **Text Classification:** classificazione delle segnalazioni in otto categorie automobilistiche.
 - **Information Extraction:** estrazione di velocità, chilometraggio, sintomi e problemi amministrativi relativi ai richiami.
 
-Il repository privato contiene il codice, i dati necessari all'esecuzione, i campioni annotati, i risultati e i grafici. Il modello addestrato, l'ambiente virtuale e gli altri file generati sono esclusi da Git. Per le scelte metodologiche e l'analisi dei risultati si rimanda alla [relazione del progetto](relazione/bozza_tesina.md).
+Il repository contiene il codice, i dati necessari all'esecuzione, i campioni annotati, i risultati e i grafici. Il modello addestrato, l'ambiente virtuale e gli altri file generati sono esclusi da Git. Per le scelte metodologiche e l'analisi dei risultati si rimanda alla [relazione del progetto](relazione/bozza_tesina.md).
 
 ## Avvio rapido su Windows
 
