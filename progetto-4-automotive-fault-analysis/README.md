@@ -9,7 +9,7 @@ Il progetto comprende due task NLP applicati allo stesso dataset di 17.603 descr
 - **Text Classification:** classificazione delle segnalazioni in otto categorie automobilistiche.
 - **Information Extraction:** estrazione di velocità, chilometraggio, sintomi e problemi amministrativi relativi ai richiami.
 
-Il repository privato contiene il codice, i dati necessari all'esecuzione, i campioni annotati, i risultati e i grafici. Il modello addestrato, l'ambiente virtuale e gli altri file generati sono esclusi da Git. Per le scelte metodologiche e l'analisi dei risultati si rimanda alla [relazione del progetto](relazione/bozza_tesina.md).
+Il repository privato contiene il codice, i dati necessari all'esecuzione, i campioni annotati, i risultati e i grafici. Il modello addestrato, l'ambiente virtuale e gli altri file generati sono esclusi da Git. Per le scelte metodologiche e l'analisi dei risultati si rimanda alla relazione del progetto, consegnata separatamente.
 
 ## Avvio rapido su Windows
 
@@ -61,17 +61,17 @@ Per eseguire soltanto l'addestramento e la valutazione del modello finale, utili
 
 I comandi eseguono l'estrazione sullo sviluppo, la valutazione pilota, la verifica del campione finale e la valutazione sulle 80 descrizioni annotate. Le metriche vengono salvate in `risultati/estrazione/`.
 
-I Gold Standard e il manifest sono già inclusi. Non modificare il dataset preprocessato, le annotazioni, lo script IE o il manifest utilizzati per la valutazione.
+I campioni annotati di riferimento e il manifest sono già inclusi. Non modificare il dataset preprocessato, le annotazioni, lo script IE o il manifest utilizzati per la valutazione.
 
 ### 6. Generazione dei grafici
 
 ```powershell
-.\.venv\Scripts\python.exe grafici_risultati.py
-.\.venv\Scripts\python.exe grafici_risultati.py --ie
-.\.venv\Scripts\python.exe grafici_risultati.py --congiunta
+.\.venv\Scripts\python.exe grafici_risultati.py --tutti
 ```
 
-I 12 grafici vengono salvati in `risultati/grafici/`.
+Il comando genera i 12 grafici in `risultati/grafici/` a partire dai risultati aggregati già presenti nel repository. Le tabelle in `risultati/dataset/` riportano i conteggi della preparazione dei dati. Non è necessario ripetere gli esperimenti per rigenerare le figure.
+
+Per generare solo i grafici del dataset e della classificazione, omettere il parametro `--tutti`; per quelli dell'estrazione usare `--ie` e per il grafico dei sintomi per categoria usare `--congiunta`.
 
 ## Riproduzione del preprocessing (facoltativa)
 
@@ -96,9 +96,9 @@ I risultati e i grafici sono già consultabili senza rieseguire gli esperimenti.
 | Information Extraction | Recall micro | 46,67% |
 | Information Extraction | F1-score micro | 60,87% |
 
+- [Riepiloghi del dataset](risultati/dataset/)
 - [Risultati della classificazione](risultati/classificazione/)
 - [Risultati dell'estrazione](risultati/estrazione/)
 - [Grafici](risultati/grafici/)
-- [Documentazione tecnica](DOCUMENTAZIONE.md)
 
-La valutazione IE utilizza un Gold Standard annotato con assistenza AI e revisionato da un annotatore umano. Le impronte di integrità sono riportate nella documentazione tecnica e nel [riepilogo della valutazione finale IE](risultati/estrazione/riepilogo_ie_finale.json).
+La valutazione dell'Information Extraction utilizza un campione di riferimento di 80 descrizioni, annotato con assistenza AI e revisionato congiuntamente da due persone. Le impronte di integrità sono riportate nel [riepilogo della valutazione finale IE](risultati/estrazione/riepilogo_ie_finale.json).
