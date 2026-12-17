@@ -9,11 +9,7 @@ Il progetto comprende due task NLP applicati allo stesso dataset di 17.603 descr
 - **Text Classification:** classificazione delle segnalazioni in otto categorie automobilistiche.
 - **Information Extraction:** estrazione di velocità, chilometraggio, sintomi e problemi amministrativi relativi ai richiami.
 
-<<<<<<< HEAD
 Il repository privato contiene il codice, i dati necessari all'esecuzione, i campioni annotati, i risultati e i grafici. Il modello addestrato, l'ambiente virtuale e gli altri file generati sono esclusi da Git. Per le scelte metodologiche e l'analisi dei risultati si rimanda alla relazione del progetto, consegnata separatamente.
-=======
-Il repository contiene il codice, i dati necessari all'esecuzione, i campioni annotati, i risultati e i grafici. Il modello addestrato, l'ambiente virtuale e gli altri file generati sono esclusi da Git. Per le scelte metodologiche e l'analisi dei risultati si rimanda alla [relazione del progetto](relazione/bozza_tesina.md).
->>>>>>> 390dda0ce556a899dd7d67c335ec202c2eb5448a
 
 ## Avvio rapido su Windows
 
@@ -105,4 +101,4 @@ I risultati e i grafici sono già consultabili senza rieseguire gli esperimenti.
 - [Risultati dell'estrazione](risultati/estrazione/)
 - [Grafici](risultati/grafici/)
 
-La valutazione dell'Information Extraction utilizza un campione di riferimento di 80 descrizioni, annotato con assistenza AI e revisionato congiuntamente da due persone. Le impronte di integrità sono riportate nel [riepilogo della valutazione finale IE](risultati/estrazione/riepilogo_ie_finale.json).
+La valutazione dell'Information Extraction utilizza un campione di riferimento di 80 descrizioni, le cui annotazioni sono state revisionate congiuntamente da due persone. Le impronte di integrità sono riportate nel [riepilogo della valutazione finale IE](risultati/estrazione/riepilogo_ie_finale.json).
