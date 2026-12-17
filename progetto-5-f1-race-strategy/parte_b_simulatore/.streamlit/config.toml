@@ -1,0 +1,10 @@
+[theme]
+base = "dark"
+primaryColor = "#F0444B"
+backgroundColor = "#10131A"
+secondaryBackgroundColor = "#171B25"
+textColor = "#F0F2F6"
+font = "sans serif"
+
+[client]
+showErrorDetails = "full"
