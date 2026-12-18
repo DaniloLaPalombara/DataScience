@@ -1,0 +1,21 @@
+Utilizzando la stessa impostazione grafica della dashboard PILOTA appena generata, realizza esclusivamente UNA immagine dedicata all'entità SCUDERIA e al profilo Red Bull Racing nella stagione 2024.
+
+Utilizza esattamente questi valori verificati:
+- Punti: 589 (537 GP + 52 Sprint).
+- Vittorie: 13 (9 GP + 4 Sprint).
+- Podi: 24 (18 GP + 6 Sprint).
+- Risultati registrati: 60 (48 GP + 12 Sprint).
+- Giri più veloci: 4 (4 GP + 0 Sprint).
+- Nazionalità della scuderia: Austria.
+- Contributo Max Verstappen: 437 punti.
+- Contributo Sergio Pérez: 152 punti.
+
+Inserisci una rappresentazione grafica del contributo dei due piloti, un confronto tra punti GP e Sprint e un confronto delle prestazioni per sessione.
+
+Ricorda che l'associazione tra piloti e scuderia avviene attraverso RISULTATO. Non confondere i 60 record di RISULTATO con il numero di sessioni disputate.
+
+Assicurati che i dati, le etichette, gli assi e le proporzioni dei grafici siano coerenti con i valori forniti. Non aggiungere valori numerici non verificati.
+
+Mantieni il tema motorsport scuro, gli accenti rossi, la leggibilità e il formato orizzontale 16:9 della dashboard precedente.
+
+Genera una sola immagine della dashboard SCUDERIA, senza produrre codice o altre dashboard.

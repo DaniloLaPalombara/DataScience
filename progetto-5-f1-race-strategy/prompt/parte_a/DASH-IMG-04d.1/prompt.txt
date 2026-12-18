@@ -1,0 +1,12 @@
+Mantieni invariata la dashboard RISULTATO appena generata, preservando tutti i KPI, i valori numerici, i grafici, la tabella, lo stile e la disposizione degli elementi.
+
+Apporta esclusivamente questa modifica:
+
+- Elimina il riquadro "Chiave primaria composta" e tutta la relativa spiegazione testuale.
+- Sostituiscilo con un riquadro intitolato "Disponibilità dei dati — Punti", contenente:
+  - Valori disponibili: 288 (48,1%).
+  - Valori mancanti: 311 (51,9%).
+  - Totale risultati: 599.
+- Rappresenta la distribuzione mediante una barra orizzontale proporzionale, utilizzando il rosso e il grigio chiaro.
+
+Mantieni integralmente invariato tutto il resto. Genera una sola immagine della dashboard aggiornata.

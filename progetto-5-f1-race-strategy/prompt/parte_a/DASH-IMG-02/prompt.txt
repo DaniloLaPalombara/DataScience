@@ -1,0 +1,14 @@
+Le quattro dashboard generate presentano una buona qualità grafica, ma sono state riscontrate alcune criticità rispetto allo schema concettuale e relazionale fornito.
+
+Rigenera le quattro immagini mantenendo lo stile grafico motorsport e correggendo i seguenti problemi:
+
+1. PILOTA e SCUDERIA non hanno una relazione diretta. Sono collegate esclusivamente attraverso l'entità associativa RISULTATO.
+2. La chiave primaria composta di RISULTATO è costituita da raceId, driverId e sessionType.
+3. Rispetta le cardinalità indicate nello schema E-R originale.
+4. Non introdurre attributi assenti dallo schema, come la data di nascita del pilota o il tempo del giro più veloce. L'attributo fastestLap è booleano.
+5. Distingui esplicitamente le sessioni GP e SPRINT nei filtri, nelle tabelle e negli indicatori pertinenti.
+6. Nella dashboard GARA mostra anche il numero di giri.
+7. Non inventare identificativi, risultati o valori numerici presentandoli come dati reali. Se un valore non è disponibile, utilizza un segnaposto oppure dichiaralo esplicitamente come illustrativo.
+8. Mantieni la coerenza delle informazioni tra tutte e quattro le dashboard.
+
+Genera nuovamente quattro immagini distinte delle dashboard, senza sviluppare codice o applicazioni.

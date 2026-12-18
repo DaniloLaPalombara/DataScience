@@ -1,0 +1,7 @@
+Sto realizzando un progetto universitario di Data Science sulla Formula 1, con riferimento alla stagione 2024.
+
+Analizza lo schema concettuale E-R e lo schema relazionale allegati e genera una dashboard per ciascuna delle entità rappresentate: PILOTA, SCUDERIA, GARA e RISULTATO.
+
+Le dashboard devono consentire di analizzare le informazioni e le prestazioni relative alle rispettive entità, tenendo conto degli attributi, delle chiavi e delle relazioni presenti negli schemi.
+
+Genera quattro immagini distinte delle dashboard, senza sviluppare codice o applicazioni.

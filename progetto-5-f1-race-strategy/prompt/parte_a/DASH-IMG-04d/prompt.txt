@@ -1,0 +1,25 @@
+Utilizzando la stessa impostazione grafica delle dashboard PILOTA, SCUDERIA e GARA appena generate, realizza esclusivamente UNA immagine dedicata all'entità RISULTATO della stagione 2024 di Formula 1.
+
+Utilizza esattamente questi valori verificati:
+- Risultati registrati: 599 (479 GP + 120 Sprint).
+- Punti assegnati: 2659 (2443 GP + 216 Sprint).
+- Sessioni disputate: 30 (24 GP + 6 Sprint).
+- Vittorie: 30 (24 GP + 6 Sprint).
+- Podi: 90 (72 GP + 18 Sprint).
+- Giri più veloci: 24 (24 GP + 0 Sprint).
+
+Rappresenta graficamente la distribuzione dei risultati registrati per sessione e il confronto tra GP e Sprint.
+
+Inserisci una tabella di dettaglio contenente esattamente questi tre record verificati:
+raceId | driverId | constructorId | sessionType | Posizione | Punti
+1102 | max-verstappen | red-bull | GP | 1 | 26
+1106 | max-verstappen | red-bull | GP | 1 | 25
+1106 | max-verstappen | red-bull | SPRINT | 1 | 8
+
+Evidenzia brevemente che la chiave primaria composta è raceId, driverId, sessionType. I due risultati della gara 1106 appartengono a sessioni differenti e costituiscono record distinti.
+
+Non confondere il numero di sessioni con il numero di risultati registrati. Non introdurre relazioni dirette tra PILOTA e SCUDERIA, tempi sul giro o valori numerici non verificati.
+
+Mantieni uno stile motorsport moderno, tema scuro, accenti rossi, testi leggibili e formato orizzontale 16:9, coerente con le precedenti dashboard.
+
+Genera una sola immagine della dashboard RISULTATO, senza produrre codice o altre dashboard.

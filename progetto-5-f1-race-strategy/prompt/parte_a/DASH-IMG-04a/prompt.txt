@@ -1,0 +1,19 @@
+Nell'esperimento precedente hai analizzato correttamente i CSV, ma hai introdotto errori numerici durante la generazione delle immagini e accorpato le dashboard.
+
+Questa volta genera esclusivamente UNA immagine, dedicata all'entità PILOTA e al profilo di Max Verstappen nella stagione 2024.
+
+Utilizza esattamente questi valori verificati:
+- Punti: 437 (399 GP + 38 Sprint).
+- Vittorie: 13 (9 GP + 4 Sprint).
+- Podi: 18 (14 GP + 4 Sprint).
+- Partecipazioni: 30 (24 GP + 6 Sprint).
+- Giri più veloci: 3 (3 GP + 0 Sprint).
+- Nazionalità: Paesi Bassi.
+- Abbreviazione: VER.
+- Scuderia rappresentata tramite RISULTATO: Red Bull Racing.
+
+Rappresenta graficamente il confronto tra GP e Sprint utilizzando esclusivamente i valori forniti. Assicurati che le proporzioni dei grafici corrispondano ai valori numerici. Non aggiungere altri valori numerici non verificati.
+
+Mantieni uno stile motorsport moderno, tema scuro, testi leggibili e una disposizione ordinata in formato orizzontale 16:9.
+
+Genera una sola immagine della dashboard PILOTA. Non generare le altre dashboard e non produrre codice.

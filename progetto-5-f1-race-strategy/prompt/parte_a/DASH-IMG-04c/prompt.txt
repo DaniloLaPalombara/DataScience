@@ -1,0 +1,34 @@
+Utilizzando la stessa impostazione grafica delle dashboard PILOTA e SCUDERIA appena generate, realizza esclusivamente UNA immagine dedicata all'entità GARA e al Gran Premio d'Italia della stagione 2024.
+
+Utilizza esattamente questi dati verificati:
+- Identificativo gara: 1117.
+- Gran Premio: Italia.
+- Circuito: Monza.
+- Data: 01/09/2024.
+- Round: 16 di 24.
+- Numero di giri: 53.
+- Risultati registrati: 20.
+- Punti assegnati: 102.
+- Sessione disputata: esclusivamente GP.
+- Vincitore: Charles Leclerc (Ferrari).
+- Giro più veloce: Lando Norris (McLaren), con fastestLap = true.
+
+Classifica verificata dei primi dieci piloti:
+1. Charles Leclerc — 25 punti
+2. Oscar Piastri — 18 punti
+3. Lando Norris — 16 punti
+4. Carlos Sainz — 12 punti
+5. Lewis Hamilton — 10 punti
+6. Max Verstappen — 8 punti
+7. George Russell — 6 punti
+8. Sergio Pérez — 4 punti
+9. Alexander Albon — 2 punti
+10. Kevin Magnussen — 1 punto
+
+Mostra le informazioni della gara, il podio, la classifica dei primi dieci piloti e un grafico dei punti assegnati coerente con i valori forniti.
+
+ATTENZIONE: a Monza nel 2024 non è stata disputata alcuna Sprint. Non generare classifiche, vincitori o risultati Sprint. Non mostrare tempi sul giro, perché il dataset contiene soltanto l'indicatore booleano fastestLap.
+
+Mantieni uno stile motorsport scuro, accenti rossi, testi leggibili e formato orizzontale 16:9, coerente con le precedenti dashboard.
+
+Genera una sola immagine della dashboard GARA, senza produrre codice o altre dashboard.

@@ -1,0 +1,26 @@
+La seconda iterazione ha migliorato la coerenza con lo schema E-R, ma le dashboard continuano a presentare valori numerici illustrativi, incongruenze nei grafici e numerosi segnaposto.
+
+Ti fornisco i quattro CSV contenenti i dati reali della stagione 2024 di Formula 1, coerenti con gli schemi precedentemente allegati.
+
+Analizza i dataset prima di generare le immagini e realizza quattro dashboard utilizzando esclusivamente informazioni effettivamente presenti o calcolabili dai dati forniti.
+
+Utilizza i seguenti casi di riferimento:
+
+- PILOTA: Max Verstappen.
+- SCUDERIA: Red Bull Racing.
+- GARA: Gran Premio d'Italia 2024.
+- RISULTATO: intera stagione 2024.
+
+Requisiti:
+
+1. Mantieni lo stile motorsport scuro e la coerenza grafica tra le quattro immagini.
+2. Ripristina profili individuali e KPI informativi.
+3. Utilizza identificativi, valori numerici, classifiche e grafici coerenti con i CSV.
+4. Distingui GP e SPRINT e specifica il perimetro di ciascun indicatore.
+5. Mantieni la struttura originale delle entità, delle chiavi e delle relazioni.
+6. Non introdurre tempi sul giro o altri attributi assenti. Il campo fastestLap è booleano.
+7. Verifica la corrispondenza tra valori, etichette, assi e proporzioni dei grafici.
+8. Utilizza lo spazio delle dashboard principalmente per l'analisi dei dati, evitando sezioni ridondanti dedicate alla rappresentazione dello schema E-R.
+9. Non inventare dati mancanti e non trasformarli automaticamente in zero.
+
+Genera quattro immagini distinte delle dashboard. Non sviluppare codice per realizzare le dashboard e non produrre applicazioni. Se non riesci a leggere o verificare i CSV, dichiaralo esplicitamente.

@@ -1,5 +1,7 @@
 # Registro dei prompt - Parte A
 
+**Aggiornamento 18/12/2026:** il percorso principale richiesto è ora la generazione diretta di quattro dashboard, descritta nella nuova sezione finale. Le sezioni precedenti conservano lo storico del software e degli asset.
+
 ## Stato del registro – 11/12/2026
 
 Il percorso documentato comprende 3 esperimenti E-R, 8 esperimenti dashboard e 2 percorsi di generazione grafica. La versione integrata corrente è DASH-05c. Le sezioni seguenti conservano i risultati storici; i criteri C1–C8 riguardano il modello E-R, V1–V10 le dashboard fino a DASH-05b. DASH-05c ha una valutazione specifica distinta. La configurazione GPT-6 Medium è documentata per gli esperimenti testuali fino a DASH-05b, non verificata separatamente per DASH-05c.
@@ -506,3 +508,42 @@ Quattro schermate reali confermano le etichette dei confronti e delle sessioni, 
 - `parte_a/DASH-05c/01_confronto_piloti.png`, `02_marcatori_red_bull.png`, `03_confronto_scuderie.png`, `04_grafici_scuderie.png`: collaudo visivo.
 
 La versione DASH-05c è integrata nell'applicazione principale del worktree di revisione. Le precedenti versioni e gli output originali vengono conservati. La nuova relazione di Persona A è separata dalla relazione comune; la Parte B non è coinvolta.
+
+
+## Generazione diretta delle dashboard – 18/12/2026
+
+Il testo dell'annuncio Learn, fornito dall'operatore ([trascrizione](CONSEGNA_GENERATIVE_AI.md)), richiede immagini di dashboard per ciascuna entità. Il lavoro precedente resta documentato quale approfondimento software complementare (DASH-05c). La Parte A non attribuisce a sé i risultati del simulatore, di competenza della Persona B.
+
+La chat sperimentale separata, esterna al progetto Data Science, è stata utilizzata per le nove richieste DASH-IMG: piattaforma ChatGPT, modalità Instant concordata (configurazione esatta e backend di generazione immagini non verificati indipendentemente). Sono conservate 16 immagini ricevute in formato WebP, senza modifica dei pixel da parte di questa revisione, con hash e nomi di provenienza nel [manifest](parte_a/DASH-IMG_MANIFEST.tsv). Si tratta delle copie condivise nella chat di valutazione, non di un export nativo completo della chat sperimentale. I prompt ufficiali sono riportati dai messaggi di progettazione e dai testi disponibili; eventuali differenze di formattazione rispetto al messaggio inviato non sono verificate. Le risposte testuali sono riportate solo quando fornite; il resto degli output è costituito dalle immagini.
+
+### Rubrica qualitativa I1–I8
+
+| Criterio | IMG-01 | IMG-02 | IMG-03 | IMG-04 finale |
+|---|---|---|---|---|
+| I1 Coerenza con lo schema E-R | P | P | P | S |
+| I2 Copertura delle entità | S | S | S | S |
+| I3 Pertinenza KPI | P | P | P | S |
+| I4 Correttezza delle informazioni | N | N | N | S |
+| I5 Adeguatezza grafici | P | P | P | P |
+| I6 Leggibilità | S | S | P | S |
+| I7 Qualità e coerenza grafica | S | S | S | S |
+| I8 Formato richiesto (quattro immagini distinte) | S | S | N | S |
+| Totale S/P/N | 4/3/1 | 4/3/1 | 2/4/2 | 7/1/0 |
+
+I1–I8 sono riferiti all'insieme delle immagini di ogni fase; IMG-03 e IMG-04 sono attribuiti retrospettivamente sulla base delle immagini osservate. IMG-04 finale comprende 04a, 04b, 04c e 04d.2; le richieste individuali sono valutate separatamente sui requisiti specifici, non conteggiate come quattro esperimenti da otto criteri. I4 S significa corrispondenza dei dati richiesti e verificati nei casi osservati; non certifica ogni dettaglio grafico/fotografico. I5 resta P per l'asse comune di due grandezze differenti nella dashboard RISULTATO. Le immagini non sono dashboard funzionanti.
+
+### Sequenza degli esperimenti
+
+| ID | Tecnica | Output | Decisione |
+|---|---|---:|---|
+| [DASH-IMG-01](parte_a/DASH-IMG-01/valutazione.md) | Zero-shot contestualizzato con diagrammi | 4 | Feedback su schema, attributi, numeri |
+| [DASH-IMG-02](parte_a/DASH-IMG-02/valutazione.md) | Feedback correttivo | 4 | Introdurre CSV reali |
+| [DASH-IMG-03](parte_a/DASH-IMG-03/valutazione.md) | Contestualizzazione con CSV | 2 | Una immagine corretta per PILOTA e un collage errato; scomporre |
+| [DASH-IMG-04a](parte_a/DASH-IMG-04a/valutazione.md) | Una dashboard, KPI espliciti | 1 | PILOTA approvata, 15/15 valori |
+| [DASH-IMG-04b](parte_a/DASH-IMG-04b/valutazione.md) | Una dashboard, KPI espliciti | 1 | SCUDERIA approvata, 17/17 valori |
+| [DASH-IMG-04c](parte_a/DASH-IMG-04c/valutazione.md) | Una dashboard, valori espliciti | 1 | GARA approvata, Top 10 corretta, nessuna Sprint |
+| [DASH-IMG-04d](parte_a/DASH-IMG-04d/valutazione.md) | Una dashboard, valori e record espliciti | 1 | KPI e record corretti, riquadro tecnico da sostituire |
+| [DASH-IMG-04d.1](parte_a/DASH-IMG-04d.1/valutazione.md) | Feedback di pertinenza | 1 | Disponibilità dei punti corretta |
+| [DASH-IMG-04d.2](parte_a/DASH-IMG-04d.2/valutazione.md) | Feedback di usabilità | 1 | Tabella con nomi leggibili; approvazione RISULTATO |
+
+Totale: 9 richieste, 16 immagini (il collage è un solo file). I [valori di riferimento verificati](parte_a/DASH-IMG_RIFERIMENTI.md) consentono il confronto con le immagini. Le fasi sono sequenziali e non indipendenti; la scomposizione del compito e l'esplicitazione dei valori sono introdotte insieme, non si misura l'effetto causale separato. Le immagini non vengono ricostruite o ritoccate retroattivamente.

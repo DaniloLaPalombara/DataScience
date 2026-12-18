@@ -1,0 +1,15 @@
+Mantieni integralmente invariata la dashboard RISULTATO appena generata.
+
+Modifica esclusivamente la tabella in basso a sinistra:
+- Sostituisci il titolo "Esempi di record di RISULTATO" con "Risultati per gara e sessione".
+- Sostituisci gli identificativi tecnici e i nomi delle colonne dei CSV con denominazioni leggibili dall'utente.
+
+Utilizza esattamente questa tabella:
+Gran Premio | Pilota | Scuderia | Sessione | Pos. | Punti
+Bahrain | M. Verstappen | Red Bull | GP | 1 | 26
+Cina | M. Verstappen | Red Bull | GP | 1 | 25
+Cina | M. Verstappen | Red Bull | Sprint | 1 | 8
+
+Mantieni uno stile professionale, con intestazioni in italiano e valori ben leggibili.
+
+Non modificare nessun altro elemento della dashboard, inclusi KPI, grafici, valori numerici, colori e riquadro sulla disponibilità dei dati.
