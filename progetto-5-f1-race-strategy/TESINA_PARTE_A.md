@@ -1,4 +1,4 @@
-# F1 Race Strategy & Performance Analyzer
+﻿# F1 Race Strategy & Performance Analyzer
 
 **Progetto 5 – Prompt Engineering | Relazione di Persona A**
 
@@ -64,6 +64,13 @@ Il dominio è limitato alla stagione 2024. F1DB [3] è stato acquisito il 6 dice
 La chiave composta è univoca; i riferimenti alle anagrafiche sono validi. I record GP e Sprint sono distinti mediante `sessionType`. I punti stagionali coincidono con le classifiche della fonte per 24 piloti su 24 e 10 scuderie su 10, secondo la verifica precedente; non costituisce una certificazione FIA indipendente. Le aggregazioni di riferimento per le immagini sono state calcolate nuovamente sui CSV elaborati. Dei 599 record, 311 hanno `points` mancante (239 GP e 72 SPRINT); 288 lo hanno valorizzato. Non si interpreta automaticamente il dato mancante come errore della fonte o come assenza di un risultato. Nella presente verifica delle immagini si sommano i valori disponibili senza riscrivere i record. L'applicazione complementare adottava, per il punteggio aggregato, la convenzione di trattare i vuoti come zero, preservandoli nei CSV: per i gruppi non vuoti la somma coincide numericamente.
 
 I risultati di una gara sono distinti dalle sessioni: ciascun record identifica la prestazione del pilota nella sessione, mentre una gara può avere GP e Sprint. `fastestLap` è un flag booleano; non permette di ottenere tempi sul giro. Le informazioni non derivabili dallo schema non devono essere presentate come dati effettivi. I ritratti, le livree, le foto del circuito e i loghi nelle immagini generate sono elementi illustrativi, non fotografie o vettoriali validati. La loro accuratezza e i diritti di eventuale redistribuzione non sono stati accertati.
+
+### Verifica della riproducibilità
+
+Il 18 dicembre 2026 è stato recuperato l'archivio F1DB originale, verificandone la corrispondenza tramite SHA-256. L'archivio è stato incluso nel repository.
+
+La procedura di preparazione è stata rieseguita in una directory temporanea. Tutti e sei i CSV rigenerati sono risultati identici byte per byte ai file elaborati conservati nel progetto. Sono stati inoltre confermati l'integrità referenziale, l'unicità delle chiavi e la corrispondenza delle classifiche di tutti i 24 piloti e delle 10 scuderie.
+
 
 ## 4. Progettazione del modello dati
 
@@ -294,3 +301,4 @@ Il lavoro risponde al caso d'uso indicato dal docente tramite quattro immagini g
 [8] Registro interno [REGISTRO_PROMPT_A.md](prompt/REGISTRO_PROMPT_A.md), [documentazione](DOCUMENTAZIONE.md), nove cartelle DASH-IMG e hash nel [manifest](prompt/parte_a/DASH-IMG_MANIFEST.tsv).
 
 [10] Christopher Buratti, annuncio Learn «Quinto progetto (Generative AI)», 16 dicembre 2025 (data riferita); testo fornito dall'operatore il 18 dicembre 2026, [trascrizione](prompt/CONSEGNA_GENERATIVE_AI.md). Accesso diretto alla piattaforma non verificato indipendentemente.
+

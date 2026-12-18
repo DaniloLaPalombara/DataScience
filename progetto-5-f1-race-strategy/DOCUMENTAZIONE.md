@@ -943,3 +943,22 @@ I1–I8 sono riferiti all'insieme delle immagini di ogni fase; IMG-03 e IMG-04 s
 | [DASH-IMG-04d.2 ](prompt/parte_a/DASH-IMG-04d.2/valutazione.md) | Feedback di usabilità | 1 | Tabella con nomi leggibili; approvazione RISULTATO |
 
 Totale: 9 richieste, 16 immagini (il collage è un solo file). I [valori di riferimento verificati ](prompt/parte_a/DASH-IMG_RIFERIMENTI.md) consentono il confronto con le immagini. Le fasi sono sequenziali e non indipendenti; la scomposizione del compito e l'esplicitazione dei valori sono introdotte insieme, non si misura l'effetto causale separato. Le immagini non vengono ricostruite o ritoccate retroattivamente.
+
+## Verifica di riproducibilità del 18/12/2026
+
+L'archivio originale f1db-csv.zip (4.517.704 byte) è incluso nel repository in dati/originali/.
+
+Il suo SHA-256 coincide con quello registrato al momento dell'acquisizione.
+
+Lo script verifica_dati.py è stato eseguito in una directory temporanea, senza modificare i CSV già presenti nel progetto.
+
+Risultati:
+- Integrità referenziale e unicità delle chiavi verificate.
+- Classifica piloti: 24/24 corrispondenze.
+- Classifica scuderie: 10/10 corrispondenze.
+- Sei CSV rigenerati identici byte per byte.
+- 479 risultati GP e 120 risultati Sprint.
+- 2.443 punti GP e 216 punti Sprint.
+
+La verifica dimostra la riproducibilità della trasformazione a partire dall'archivio conservato, non una certificazione indipendente della fonte.
+

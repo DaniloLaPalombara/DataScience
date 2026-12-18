@@ -17,3 +17,8 @@ dati/originali/
 
 # Assets residui della versione intermedia
 prompt/parte_a/DASH-03b/codice/
+
+# Eccezione per la riproducibilita del dataset F1DB
+!dati/originali/
+dati/originali/*
+!dati/originali/f1db-csv.zip

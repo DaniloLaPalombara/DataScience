@@ -77,3 +77,15 @@ progetto-5-f1-race-strategy/
 - [Schema concettuale](risultati/schema_er/schema_concettuale_accademico.svg) e [schema relazionale](risultati/schema_er/schema_relazionale_accademico.svg).
 
 I 64 asset comprendono 20 bandiere, 10 loghi, 10 monoposto e 24 ritratti. Ritratti e monoposto sono rappresentazioni illustrative generate con IA, non fotografie ufficiali. Le fonti sono documentate in `assets/`; i diritti di redistribuzione di alcuni materiali non sono stati definitivamente accertati. L'applicazione dispone di segnaposto per immagini mancanti.
+
+## Rigenerazione del dataset
+
+L'archivio originale F1DB è incluso in dati/originali/f1db-csv.zip.
+
+Per estrarre i dati ed eseguire il controllo:
+
+    Expand-Archive -Path ".\dati\originali\f1db-csv.zip" -DestinationPath ".\dati\originali" -Force
+    python parte_a_dashboard/verifica_dati.py
+
+La procedura è stata verificata il 18 dicembre 2026 in una directory temporanea. Tutti e sei i CSV rigenerati sono identici byte per byte a quelli pubblicati.
+
