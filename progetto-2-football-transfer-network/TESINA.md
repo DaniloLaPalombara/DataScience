@@ -1,85 +1,63 @@
 # Football Transfer Network Analysis
 
-Università Politecnica delle Marche — Facoltà di Ingegneria — Dipartimento di Ingegneria dell’Informazione
+**Progetto di Data Science — Progetto 2**
 
-**Progetto 2 – Data Science**
+*Analisi strutturale e comparativa dei trasferimenti calcistici 2005–2024 tramite NetworkX*
 
-Analisi strutturale e comparativa dei trasferimenti calcistici (2005–2024) tramite NetworkX
+**Università Politecnica delle Marche — Facoltà di Ingegneria**  
+Dipartimento di Ingegneria dell’Informazione
 
-Docenti: Prof. Domenico Ursino; Dott. Michele Marchetti
+**Docenti:** Prof. Domenico Ursino; Dott. Christopher Buratti  
+**Componenti del gruppo:** Danilo La Palombara; Nicolò Ianni  
+**Anno accademico:** 2026/2027
 
-Componenti del gruppo: ______________________________
+## Indice (pagine della versione Word)
 
-Anno accademico: __________________
-
-## Indice (pagine della versione PDF)
-
-- 1. Introduzione — p. 5
-  - 1.1 Obiettivi e domande di ricerca — p. 5
-  - 1.2 Strumenti e organizzazione del lavoro — p. 5
-- 2. Dataset e preparazione dei dati — p. 6
-  - 2.1 Qualità delle variabili — p. 6
-  - 2.2 Preprocessing e identificazione delle società — p. 7
-  - 2.3 Analisi esplorativa dei trasferimenti — p. 7
-- 3. Costruzione della rete — p. 9
-  - 3.1 Implementazione e verifica — p. 9
-- 4. Proprietà strutturali della rete — p. 10
-  - 4.1 Dimensione e densità — p. 10
-  - 4.2 Grado e intensità dei trasferimenti — p. 10
-  - 4.3 Distribuzione dei pesi — p. 12
-  - 4.4 Componenti connesse e distanze — p. 12
-  - 4.5 Reciprocità e clustering — p. 13
-- 5. Misure di centralità — p. 14
-  - 5.1 Impostazione metodologica — p. 14
-  - 5.2 Centralità di grado e strength — p. 14
-  - 5.3 Closeness centrality — p. 15
-  - 5.4 Betweenness centrality — p. 16
-  - 5.5 Eigenvector centrality — p. 16
-  - 5.6 PageRank — p. 16
-  - 5.7 Confronto delle graduatorie — p. 19
-  - 5.8 Sintesi dei profili di centralità — p. 20
+- 1. Introduzione — p. 4
+  - 1.1 Obiettivi e domande di ricerca — p. 4
+  - 1.2 Strumenti e organizzazione del lavoro — p. 4
+- 2. Dataset e preparazione dei dati — p. 5
+  - 2.1 Qualità delle variabili — p. 5
+  - 2.2 Preprocessing e identificazione delle società — p. 6
+  - 2.3 Analisi esplorativa dei trasferimenti — p. 6
+- 3. Costruzione della rete — p. 8
+  - 3.1 Implementazione e verifica — p. 8
+- 4. Proprietà strutturali della rete — p. 9
+  - 4.1 Dimensione e densità — p. 9
+  - 4.2 Grado e intensità dei trasferimenti — p. 9
+  - 4.3 Distribuzione dei pesi — p. 11
+  - 4.4 Componenti connesse e distanze — p. 11
+  - 4.5 Reciprocità e clustering — p. 12
+- 5. Misure di centralità — p. 13
+  - 5.1 Impostazione metodologica — p. 13
+  - 5.2 Centralità di grado e strength — p. 13
+  - 5.3 Closeness centrality — p. 14
+  - 5.4 Betweenness centrality — p. 15
+  - 5.5 Eigenvector centrality — p. 15
+  - 5.6 PageRank — p. 15
+  - 5.7 Confronto delle graduatorie — p. 18
+  - 5.8 Sintesi dei profili di centralità — p. 19
 - 6. Strutture locali e comunità — p. 20
   - 6.1 Censimento delle triadi — p. 20
-  - 6.2 K-core — p. 22
+  - 6.2 K-core — p. 21
   - 6.3 Clique — p. 22
-  - 6.4 Community detection mediante Louvain — p. 23
-  - 6.5 Collegamento con le centralità — p. 26
-- 7. Ego network — p. 27
-  - 7.1 Definizione e metodologia — p. 27
-  - 7.2 Juventus — p. 27
-  - 7.3 Real Madrid — p. 28
-  - 7.4 Manchester City — p. 29
-  - 7.5 Confronto delle tre reti locali — p. 30
-- 8. Analisi comparativa della rete — p. 31
-  - 8.1 Confronto delle reti quinquennali — p. 31
-  - 8.2 Evoluzione del PageRank — p. 32
-  - 8.3 Sensibilità ai prestiti — p. 33
-- 9. Conclusioni e limiti — p. 35
-  - 9.1 Discussione dei risultati — p. 35
-  - 9.2 Limitazioni metodologiche — p. 35
-  - 9.3 Riproducibilità e revisione finale — p. 35
-- Riferimenti bibliografici — p. 36
-
-## Elenco delle figure
-
-- Figura 2.1 – Numero di trasferimenti validi per anno. — p. 8
-- Figura 2.2 – Distribuzione delle categorie ricavate dal campo fee. — p. 8
-- Figura 4.1 – Distribuzione dei gradi entranti e uscenti. — p. 11
-- Figura 4.2 – Frequenze dei pesi degli archi, asse verticale logaritmico. — p. 12
-- Figura 4.3 – Dimensioni delle componenti fortemente connesse, asse verticale logaritmico. — p. 13
-- Figura 5.1 – Prime dieci società per closeness nelle due direzioni. — p. 15
-- Figura 5.2 – Graduatorie di betweenness, eigenvector e PageRank pesato; le scale sono specifiche per ciascuna metrica. — p. 18
-- Figura 5.3 – Matrice di correlazione di Spearman sui nodi comuni. — p. 19
-- Figura 6.1 – Frequenze delle 13 configurazioni debolmente connesse. — p. 21
-- Figura 6.2 – Distribuzione del core number. — p. 22
-- Figura 6.3 – Dimensione delle 14 comunità; il paese indicato è quello più rappresentato, non necessariamente maggioritario. — p. 25
-- Figura 6.4 – Visualizzazione aggregata delle comunità e dei 25 archi intercomunitari selezionati per peso. L’assenza di un arco nel grafico non implica assenza di trasferimenti. — p. 26
-- Figura 7.1 – Juventus e i 12 partner principali. — p. 28
-- Figura 7.2 – Real Madrid e i 12 partner principali. — p. 29
-- Figura 7.3 – Manchester City e i 12 partner principali. — p. 30
-- Figura 8.1 – Indicatori strutturali nei quattro quinquenni. — p. 32
-- Figura 8.2 – Posizione relativa dei tre club. — p. 33
-- Figura 8.3 – Sensibilità degli indicatori all’esclusione dei prestiti identificati. — p. 34
+  - 6.4 Community detection mediante Louvain — p. 22
+  - 6.5 Collegamento con le centralità — p. 25
+- 7. Ego network — p. 26
+  - 7.1 Definizione e metodologia — p. 26
+  - 7.2 Juventus — p. 26
+  - 7.3 Real Madrid — p. 27
+  - 7.4 Manchester City — p. 28
+  - 7.5 Confronto delle tre reti locali — p. 29
+- 8. Analisi comparativa della rete — p. 30
+  - 8.1 Confronto delle reti quinquennali — p. 30
+  - 8.2 Evoluzione del PageRank — p. 31
+  - 8.3 Sensibilità ai prestiti — p. 32
+- 9. Conclusioni e limiti — p. 34
+  - 9.1 Discussione dei risultati — p. 34
+  - 9.2 Limitazioni metodologiche — p. 34
+  - 9.3 Riproducibilità e revisione finale — p. 34
+- Riferimenti bibliografici — p. 35
 
 ## 1. Introduzione
 La Social Network Analysis (SNA) studia le relazioni tra entità attraverso gli strumenti della teoria dei grafi. Nel mercato calcistico, il trasferimento di un calciatore stabilisce una relazione direzionale tra la società di provenienza e quella di destinazione. L'aggregazione di queste relazioni permette di studiare il mercato non soltanto attraverso le singole operazioni, ma anche attraverso la struttura complessiva delle connessioni tra società.
@@ -242,7 +220,7 @@ La componente dominante comprende il 97,58% dei club. Le componenti singole non 
 | Maggiore SCC orientata | 1.494 | 2,567993 | 6 |
 | Proiezione non orientata della WCC | 1.531 | 2,409122 | 5 |
 
-Le distanze minime sono calcolate esattamente tramite BFS senza pesi, poiché una frequenza non è una distanza. La maggiore SCC consente di considerare tutte le coppie ordinate al suo interno, escludendo le distanze da un nodo a se stesso. Il diametro è la massima distanza minima. Nella proiezione non orientata i cammini non devono rispettare il verso degli archi; il confronto è descrittivo, in quanto gli insiemi di nodi differiscono.
+Le distanze minime sono calcolate esattamente tramite BFS (Ricerca in Ampiezza) senza pesi, poiché una frequenza non è una distanza. La maggiore SCC (Componente Fortemente Connessa) consente di considerare tutte le coppie ordinate al suo interno, escludendo le distanze da un nodo a se stesso. Il diametro è la massima distanza minima. Nella proiezione non orientata i cammini non devono rispettare il verso degli archi; il confronto è descrittivo, in quanto gli insiemi di nodi differiscono.
 
 Nella Tabella 4.2 la distanza media orientata risulta pari a 2,568 e il diametro a 6: nella maggiore SCC il numero medio di archi necessari per collegare una coppia ordinata è inferiore a tre. Nella proiezione non orientata dell'intera rete i corrispondenti valori sono 2,409 e 5. Il secondo risultato è compatibile con l'eliminazione dei vincoli di direzione, ma non rappresenta un confronto controllato sulle stesse coppie, poiché comprende anche i 37 nodi esterni alla SCC dominante. L'algoritmo BFS esplora i nodi per distanza crescente a partire dalla sorgente e, in assenza di costi sugli archi, restituisce il numero minimo di passi. Le metriche non sono interpretate come tempi o costi di trasferimento.
 
@@ -260,7 +238,7 @@ Queste due metriche descrivono proprietà complementari: la reciprocità riguard
 ### 5.1 Impostazione metodologica
 Le misure di centralità consentono di distinguere ruoli differenti nella rete dei trasferimenti. Il grafo orientato completo è utilizzato per grado, closeness, betweenness e PageRank. Per l'eigenvector si considera la maggiore componente fortemente connessa, di 1.494 nodi, ottenendo una soluzione positiva univoca a meno della normalizzazione. Le altre 37 società non ricevono un punteggio eigenvector in questa configurazione. Il peso è una frequenza di trasferimenti e non viene utilizzato come distanza.
 
-Una graduatoria unica non è sufficiente per esprimere il ruolo di una società nel mercato. Il grado misura una proprietà locale e non considera collegamenti indiretti. Closeness e betweenness utilizzano cammini minimi e descrivono proprietà dell'intera rete. Eigenvector e PageRank attribuiscono invece rilevanza in maniera ricorsiva, tenendo conto delle relazioni con nodi a loro volta importanti. Per questo motivo i punteggi non hanno una scala direttamente confrontabile e l'analisi considera le rispettive posizioni relative. In accordo con le lezioni sulle centralità (Parte IX, pp. 53–70 del PDF), la scelta di una misura è legata alla domanda a cui deve rispondere.
+Una graduatoria unica non è sufficiente per esprimere il ruolo di una società nel mercato. Il grado misura una proprietà locale e non considera collegamenti indiretti. Closeness e betweenness utilizzano cammini minimi e descrivono proprietà dell'intera rete. Eigenvector e PageRank attribuiscono invece rilevanza in maniera ricorsiva, tenendo conto delle relazioni con nodi a loro volta importanti. Per questo motivo i punteggi non hanno una scala direttamente confrontabile e l'analisi considera le rispettive posizioni relative.
 
 ### 5.2 Centralità di grado e strength
 Le centralità entrante e uscente sono rispettivamente $k_i^{in}/(n-1)$ e $k_i^{out}/(n-1)$; la centralità di grado totale è la loro somma e può teoricamente superare uno in un grafo orientato. La strength è invece la somma dei pesi degli archi incidenti nella direzione considerata. Udinese occupa la prima posizione per grado entrante (223), uscente (217) e totale (440). Genoa domina per strength entrante (656) e uscente (701). Si distingue così l'ampiezza delle relazioni dall'intensità dei movimenti.
@@ -337,7 +315,7 @@ Emergono tre profili: Udinese per ampiezza, vicinanza e intermediazione struttur
 ## 6. Strutture locali e comunità
 
 ### 6.1 Censimento delle triadi
-Il censimento esatto sul grafo orientato distingue 16 configurazioni di sottografi indotti da tre nodi, secondo la classificazione illustrata nelle lezioni (Parte IX, pp. 75–88 del PDF). Su 596.929.245 terne, 528.027.345 sono di tipo 003, 35.352.256 di tipo 012 e 29.310.026 di tipo 102; le restanti 4.239.618 (0,71%) sono debolmente connesse.
+Il censimento esatto sul grafo orientato distingue 16 configurazioni di sottografi indotti da tre nodi. Su 596.929.245 terne, 528.027.345 sono di tipo 003, 35.352.256 di tipo 012 e 29.310.026 di tipo 102; le restanti 4.239.618 (0,71%) sono debolmente connesse.
 
 Le triadi sono definite considerando tutte le relazioni presenti tra tre nodi distinti. Il loro numero totale è $\binom{1531}{3}=596929245$, che costituisce un controllo dell'esattezza del censimento. Il codice MAN identifica il numero di diadi mutue (M), asimmetriche (A) e nulle (N); alcune configurazioni sono distinte da un suffisso che specifica la disposizione delle frecce. Per esempio, 003 indica tre diadi nulle, 102 una diade mutua e due nulle, 201 due diadi mutue e una nulla. Il censimento non considera il peso degli archi. L'obiettivo è comprendere come si organizzano le relazioni a tre club, senza confondere la loro frequenza con quella dei singoli trasferimenti. La Tabella 6.1 elenca tutte le configurazioni connesse.
 
@@ -370,7 +348,7 @@ In particolare, il tipo 111 comprende una diade mutua e una asimmetrica; il tipo
 ### 6.2 K-core
 La decomposizione sulla proiezione non orientata individua un core massimo di ordine 55, con 291 nodi (19,01%) e 13.078 archi. Ogni nodo ha almeno 55 vicini all'interno del nucleo. La densità del nucleo è 0,30994, contro 0,04110 della proiezione completa.
 
-Il k-core, presentato nella Parte IX delle lezioni (pp. 91–94 del PDF), si costruisce rimuovendo ripetutamente i nodi che possiedono meno di k vicini nella rete residua. Il processo termina quando tutti i nodi rimasti soddisfano la soglia. Il core number di un nodo corrisponde al massimo ordine del core cui appartiene. La decomposizione individua quindi una zona di coesione che non può essere desunta da una semplice graduatoria di grado: il grado deve essere sostenuto da relazioni interne al sottografo. In questo progetto viene applicata alla proiezione non orientata, poiché il requisito riguarda l'esistenza dei collegamenti tra i club e non la loro direzione. La differenza di densità, circa 31% nel nucleo contro 4,11% nella proiezione completa, descrive una regione relativamente più coesa della rete osservata.
+Il k-core si costruisce rimuovendo ripetutamente i nodi che possiedono meno di k vicini nella rete residua. Il processo termina quando tutti i nodi rimasti soddisfano la soglia. Il core number di un nodo corrisponde al massimo ordine del core cui appartiene. La decomposizione individua quindi una zona di coesione che non può essere desunta da una semplice graduatoria di grado: il grado deve essere sostenuto da relazioni interne al sottografo. In questo progetto viene applicata alla proiezione non orientata, poiché il requisito riguarda l'esistenza dei collegamenti tra i club e non la loro direzione. La differenza di densità, circa 31% nel nucleo contro 4,11% nella proiezione completa, descrive una regione relativamente più coesa della rete osservata.
 
 La Figura 6.2 visualizza quanti nodi condividono ciascun core number. L'asse orizzontale non rappresenta il grado originario del club: un nodo con molti vicini poco connessi tra loro può avere un core number inferiore al suo grado. La barra arancione evidenzia i 291 nodi del nucleo di ordine 55, il massimo valore osservato. Nel nucleo ciascun club dispone di almeno 55 partner distinti interni, indipendentemente dal numero dei trasferimenti o dal verso delle relazioni originarie. La figura mostra quindi una forma di coesione collettiva, complementare alla centralità individuale.
 
@@ -379,7 +357,7 @@ La Figura 6.2 visualizza quanti nodi condividono ciascun core number. L'asse ori
 *Figura 6.2 – Distribuzione del core number.*
 
 ### 6.3 Clique
-Una clique è un insieme di nodi tutti collegati tra loro (Parte IX delle lezioni, pp. 89–90 del PDF). Si distingue la clique massimale, alla quale non può essere aggiunto alcun altro nodo mantenendo la completezza, dalla clique massima, che ha la maggiore cardinalità fra tutte le clique. La differenza è importante perché possono esistere molte clique massimali di dimensioni differenti. La ricerca viene effettuata sulla proiezione non orientata: ogni coppia del gruppo deve avere almeno una relazione in uno dei due versi, non necessariamente trasferimenti reciproci. Un k-core richiede invece almeno k vicini interni e non la completezza del sottografo. Una clique di q nodi appartiene a un core di ordine almeno q−1, da cui deriva il limite superiore dato dal massimo core number più uno.
+Una clique è un insieme di nodi tutti collegati tra loro. Si distingue la clique massimale, alla quale non può essere aggiunto alcun altro nodo mantenendo la completezza, dalla clique massima, che ha la maggiore cardinalità fra tutte le clique. La differenza è importante perché possono esistere molte clique massimali di dimensioni differenti. La ricerca viene effettuata sulla proiezione non orientata: ogni coppia del gruppo deve avere almeno una relazione in uno dei due versi, non necessariamente trasferimenti reciproci. Un k-core richiede invece almeno k vicini interni e non la completezza del sottografo. Una clique di q nodi appartiene a un core di ordine almeno q−1, da cui deriva il limite superiore dato dal massimo core number più uno.
 
 L'enumerazione delle clique massimali sulla proiezione non orientata è stata interrotta dopo 100.000 risultati. La maggiore dimensione osservata è 29; il limite superiore dato dalla degeneracy più uno è 56. Pertanto 29 ≤ ω(G) ≤ 56, senza certificazione del massimo globale. La clique osservata comprende 29 società del sistema calcistico inglese (incluso Cardiff City), con 406 coppie collegate. La ricerca è parziale e dipende dall'ordine di enumerazione: le frequenze delle clique osservate non sono stime rappresentative della rete.
 
@@ -441,7 +419,7 @@ L'intersezione tra core e comunità aiuta a distinguere due aspetti della strutt
 ### 7.1 Definizione e metodologia
 Le tre società selezionate (Juventus, Real Madrid e Manchester City) sono confrontate mediante sottografi indotti dal nodo centrale e dall'unione dei suoi predecessori e successori. Le metriche riguardano tutti i vicini; le figure mostrano soltanto i 12 partner più frequenti, ordinati per somma dei pesi nelle due direzioni, con parità risolte per ID. Il colore distingue la comunità dell'ego dalle altre; lo spessore degli archi incidenti cresce con la frequenza, con una scala di spessore comune alle tre figure.
 
-Un'ego network è una sottorete centrata su un nodo, chiamato ego, e sui suoi vicini, chiamati alter (Parte IX, p. 73 del PDF). In questo caso il raggio è uno e l'insieme comprende sia predecessori sia successori del club. Il sottografo è indotto: vengono mantenuti anche gli archi tra gli alter, e non soltanto quelli incidenti all'ego. La densità tra soli vicini è quindi un indicatore distinto dalla densità del sottografo completo. Un vicino è reciproco se esiste un arco in entrambi i versi rispetto all'ego, mentre la quota di appartenenza alla stessa comunità è calcolata sui vicini distinti. La Tabella 7.1 confronta tutte le metriche sul sottografo completo; le figure utilizzano lo stesso criterio di selezione per evitare di rappresentare contemporaneamente centinaia di nodi e migliaia di archi. La posizione circolare dei partner non rappresenta la distanza geografica. La dimensione dei nodi evidenzia il club focale e non codifica una centralità.
+Un ego network è una sottorete centrata su un nodo, chiamato ego, e sui suoi vicini, chiamati alter. In questo caso il raggio è uno e l'insieme comprende sia predecessori sia successori del club. Il sottografo è indotto: vengono mantenuti anche gli archi tra gli alter, e non soltanto quelli incidenti all'ego. La densità tra soli vicini è quindi un indicatore distinto dalla densità del sottografo completo. Un vicino è reciproco se esiste un arco in entrambi i versi rispetto all'ego, mentre la quota di appartenenza alla stessa comunità è calcolata sui vicini distinti. La Tabella 7.1 confronta tutte le metriche sul sottografo completo; le figure utilizzano lo stesso criterio di selezione per evitare di rappresentare contemporaneamente centinaia di nodi e migliaia di archi. La posizione circolare dei partner non rappresenta la distanza geografica. La dimensione dei nodi evidenzia il club focale e non codifica una centralità.
 
 *Tabella 7.1 – Confronto delle tre ego network complete.*
 
@@ -585,14 +563,10 @@ I risultati dipendono dalla copertura della fonte: l’autore seleziona 50 campi
 
 La pipeline utilizza gli otto script descritti nel README, nell'ordine: controllo del dataset, preprocessing, costruzione del GraphML, analisi strutturale, centralità, strutture e comunità, ego network e scenari. Il modulo `stile_grafici.py` definisce la configurazione condivisa delle figure e non introduce ulteriori algoritmi. L'ambiente di riferimento è Python 3.12.10 su Windows, con NetworkX 3.7, Pandas 3.1.2, Matplotlib 3.11.2, SciPy 1.18.1 e NumPy 2.5.5. Le versioni complete delle dipendenze sono fissate in `requirements.txt`. I dati originali e gli artefatti rigenerabili rimangono esclusi da Git, ma sono necessari alla riesecuzione delle fasi che li utilizzano.
 
-La verifica originaria del 6 dicembre 2026 è stata eseguita da una copia separata del repository al commit `e3a9839`, con un nuovo ambiente virtuale e il solo CSV originale. Le dipendenze sono state installate da `requirements.txt` e `pip check` non ha rilevato incompatibilità. L'esecuzione sequenziale degli otto script, con `PYTHONHASHSEED=42`, è terminata in 2 minuti e 54,36 secondi, senza comprendere clonazione e installazione. Sei report su sette coincidevano nel confronto testuale; il report delle comunità differiva soltanto nella ricerca parziale delle clique (1.128 clique di dimensione 29 rispetto alle 1.944 originali, massimo osservato invariato). Non sono stati confrontati byte per byte tutti i CSV e PNG della prova originaria. Il tempo è indicativo e dipende dall'hardware. Nella revisione grafica successiva sono state rigenerate tutte le 18 figure sul dataset e sul grafo originali attraverso sei procedure isolate in cartelle temporanee. Gli hash SHA-256 iniziali e successivi confermano che il dataset, i CSV di preprocessing, il GraphML, i cinque CSV dei risultati e i sette report conservati sono rimasti identici. Le nuove esecuzioni hanno prodotto risultati coincidenti, fatta eccezione per l'ordine dell'enumerazione parziale delle clique, gestito come illustrato nella sezione 6.3. Non sono state introdotte nuove metriche, modifiche del preprocessing o dei parametri degli algoritmi.
+La verifica è stata eseguita da una copia separata del repository al commit `e3a9839`, con un nuovo ambiente virtuale e il solo CSV originale. Le dipendenze sono state installate da `requirements.txt` e `pip check` non ha rilevato incompatibilità. L'esecuzione sequenziale degli otto script, con `PYTHONHASHSEED=42`, è terminata in 2 minuti e 54,36 secondi, senza comprendere clonazione e installazione. Sei report su sette coincidevano nel confronto testuale; il report delle comunità differiva soltanto nella ricerca parziale delle clique (1.128 clique di dimensione 29 rispetto alle 1.944 originali, massimo osservato invariato). Non sono stati confrontati byte per byte tutti i CSV e PNG della prova originaria. Il tempo è indicativo e dipende dall'hardware. Nella revisione grafica successiva sono state rigenerate tutte le 18 figure sul dataset e sul grafo originali attraverso sei procedure isolate in cartelle temporanee. Gli hash SHA-256 iniziali e successivi confermano che il dataset, i CSV di preprocessing, il GraphML, i cinque CSV dei risultati e i sette report conservati sono rimasti identici. Le nuove esecuzioni hanno prodotto risultati coincidenti, fatta eccezione per l'ordine dell'enumerazione parziale delle clique, gestito come illustrato nella sezione 6.3. Non sono state introdotte nuove metriche, modifiche del preprocessing o dei parametri degli algoritmi.
 
 Il confronto dei due inventari registra 49 file iniziali e 50 dopo la revisione grafica, senza duplicati SHA-256 né nomi ripetuti; l'unico nuovo file permanente della fase grafica è il modulo condiviso. La riscrittura della relazione integra le stesse figure e i risultati verificati, con una numerazione per capitolo. I sorgenti, gli artefatti e le istruzioni consentono di ricondurre ogni risultato alla relativa elaborazione. Una nuova esecuzione integrale finale nell'ambiente di consegna rimane distinta dalle verifiche per fase e deve essere conclusa prima della consegna ufficiale. Il repository è disponibile all’indirizzo https://github.com/DaniloLaPalombara/DataScience, nella cartella `progetto-2-football-transfer-network`.
 
 ## Riferimenti bibliografici
-- Domenico Ursino, *Corso di Data Science – Parte IX: Social Network Analysis*, materiale didattico del corso (143 pagine PDF).
-- Consegna ufficiale dei progetti del corso di Data Science.
 - Tiago Cumetti, *Football Transfers Dataset (2005–2024)*, Zenodo, DOI: https://doi.org/10.5281/zenodo.17921143. Documentazione dell’autore: https://github.com/TiagoCumetti/football_transfers_dataset (consultata il 6 dicembre 2026). Il README dichiara licenza CC BY 4.0, 50 campionati nazionali, 41.734 calciatori e dati raccolti da Transfermarkt. La scheda Zenodo non è stata consultabile direttamente durante questa verifica.
 - NetworkX, documentazione: https://networkx.org/documentation/stable/
-
-- Tesine di esempio del corso, *Social Network Analysis della saga “Harry Potter” tramite la libreria NetworkX* e *Il Calcio come Rete Sociale*, A.A. 2024–2025 (riferimenti di struttura e metodologia).
